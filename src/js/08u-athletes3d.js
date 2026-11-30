@@ -119,13 +119,13 @@ function a3Body(kind,g,tone,capW){
     a3Loft(B,{ax:'x',r:ft.map(q=>[q[0]*fk,q[1]*fk,q[2]*fk,q[3]*fk,(q[4]||0)*fk]),n:14,c:[0,0,s*HW],mir,flat:.004,uv:RG.CLT,w:(x,y)=>a3w(SH,FT,a3S(.075,.045,y))});
     /* upper arm (skin), deltoid under the pad */
     const ua=[[.835,.054,.054,0],[.80,.064,.06,0],[.76,.06,.054,.006],[.72,.054,.048,.006],[.68,.046,.042,.002],[.645,.04,.037,0],[.62,.036,.035,0]];
-    a3Loft(B,{r:ua.map(q=>[q[0],q[1]*ta,q[2]*ta,q[3]]),n:12,c:[0,0,s*SW],mir,uv:ska,vf:1,w:(x,y)=>y>.75?a3w(A3_CHE,UA,a3S(.85,.79,y)):a3w(UA,FA,a3S(.655,.615,y))});
+    a3Loft(B,{r:ua.map(q=>[q[0],q[1]*ta,q[2]*ta,q[3]]),n:12,c:[0,0,s*SW],mir,uv:ska,vf:1,w:(x,y)=>y>.75?a3w(A3_CHE,UA,a3S(.87,.82,y)):a3w(UA,FA,a3S(.655,.615,y))});
     /* sleeve (jersey) */
     const sl=ref?[[.862,.05,.046],[.835,.064,.062],[.79,.064,.062],[.745,.06,.058],[.72,.059,.057],[.715,.053,.051]]:[[.866,.06,.055],[.835,.074,.072],[.79,.072,.069],[.755,.067,.064],[.735,.066,.063],[.73,.058,.056]];
-    a3Loft(B,{r:sl.map(q=>[q[0],q[1]*ta,q[2]*ta]),n:12,c:[0,0,s*SW],mir,uv:RG.SLV,w:(x,y)=>a3w(A3_CHE,UA,a3S(.87,.775,y))});
+    a3Loft(B,{r:sl.map(q=>[q[0],q[1]*ta,q[2]*ta]),n:12,c:[0,0,s*SW],mir,uv:RG.SLV,w:(x,y)=>a3w(A3_CHE,UA,a3S(.9,.84,y))});
     /* shoulder pad cap */
     if(!ref){const cp=[[.772,.074,.052],[.80,.09,.064],[.822,.085,.06],[.838,.066,.046],[.847,.036,.026],[.851,.006,.005]],kk=Math.pow(g,.9);
-      a3Loft(B,{r:cp.map(q=>[q[0],q[1]*kk,q[2]*kk,0,.004]),n:14,c:[0,0,s*SW],mir,uv:RG.CAP,vf:1,w:(x,y,z)=>a3w(A3_CHE,UA,clamp((Math.abs(z)-SW+.004)/.06,0,1)*.42)})}
+      a3Loft(B,{r:cp.map(q=>[q[0],q[1]*kk,q[2]*kk,0,.004]),n:14,c:[0,0,s*SW],mir,uv:RG.CAP,vf:1,w:(x,y,z)=>a3w(A3_CHE,UA,clamp((Math.abs(z)-SW+.004)/.06,0,1)*.2)})}
     /* forearm (skin) and glove / hand */
     const fa=[[.645,.038,.036,0],[.61,.043,.04,.003],[.575,.04,.036,.002],[.54,.033,.031,0],[.51,.027,.026,0],[.49,.025,.025,0]],tf=Math.pow(ta,.9);
     a3Loft(B,{r:fa.map(q=>[q[0],q[1]*tf,q[2]*tf,q[3]]),n:12,c:[0,0,s*SW],mir,uv:ska,vf:1,w:(x,y)=>a3w(UA,FA,a3S(.655,.615,y))});
@@ -163,16 +163,16 @@ function a3Num(d,num){
     for(let k=0;k<n;k++){const dg=+t[k],b0=B.p.length/3,x0=-wd/2+k*(dw+gap);
       for(let ri=0;ri<=Rr;ri++)for(let ci=0;ci<=C;ci++){const y=yc+hh/2-hh*ri/Rr,[ra,rb]=rad(y),x=s*(x0+dw*ci/C),q=Math.sqrt(Math.max(0,1-(x/ra)*(x/ra))),z=s*(d.SW+rb*q+.004);
         let nx=x/(ra*ra),nz=s*q/rb;const l=Math.hypot(nx,nz)||1;B.p.push(x,y,z);B.n.push(nx/l,0,nz/l);
-        B.u.push((dg*51+4+43*ci/C)/512,1-(6+116*ri/Rr)/128);const w=a3w(A3_CHE,UA,a3S(.87,.775,y));B.si.push(w[0],w[1],0,0);B.sw.push(1-w[2],w[2],0,0)}
+        B.u.push((dg*51+4+43*ci/C)/512,1-(6+116*ri/Rr)/128);const w=a3w(A3_CHE,UA,a3S(.9,.84,y));B.si.push(w[0],w[1],0,0);B.sw.push(1-w[2],w[2],0,0)}
       for(let ri=0;ri<Rr;ri++)for(let ci=0;ci<C;ci++){const a=b0+ri*(C+1)+ci,b=a+1,c=a+C+1,e=c+1;
         const pa=a*3,pb=b*3,pc=c*3,e1x=B.p[pb]-B.p[pa],e1y=B.p[pb+1]-B.p[pa+1],e1z=B.p[pb+2]-B.p[pa+2],e2x=B.p[pc]-B.p[pa],e2y=B.p[pc+1]-B.p[pa+1],e2z=B.p[pc+2]-B.p[pa+2];
         if((e1y*e2z-e1z*e2y)*B.n[pa]+(e1x*e2y-e1y*e2x)*B.n[pa+2]>0)B.ix.push(a,b,c,b,e,c);else B.ix.push(a,c,b,b,c,e)}}}
   return a3Geo(B,true)}
 /* helmet: shell lofted along x (stripe stays an even width over the crown), face opening, jaw guards, facemask bars, visor, chin strap */
+const A3_HSH=[[-.094,.012,.012,-.004,0,2.5,-2.5],[-.084,.044,.042,-.008,0,2.48,-2.48],[-.066,.064,.06,-.011,0,2.42,-2.42],[-.04,.074,.07,-.012,0,2.36,-2.36],[-.012,.078,.074,-.011,0,2.3,-2.3],
+    [.014,.078,.074,-.007,0,2.12,-2.12],[.036,.074,.071,-.003,0,1.32,-1.32],[.058,.066,.064,.003,0,1.1,-1.1],[.076,.052,.053,.008,0,1.02,-1.02],[.09,.031,.036,.013,0,1,-1],[.097,.008,.012,.016,0,1,-1]],A3_HC=[.004,.935,0];
 function a3Helm(big,vis){
-  const B=a3Buf(),RG=A3_RG,HW0=()=>a3w(A3_HED,A3_HED,0),c=[.004,.935,0],UA=[2.55,-2.55],VR=[-.094,.1];
-  const sh=[[-.094,.012,.012,-.004,0,2.5,-2.5],[-.084,.044,.042,-.008,0,2.48,-2.48],[-.066,.064,.06,-.011,0,2.42,-2.42],[-.04,.074,.07,-.012,0,2.36,-2.36],[-.012,.078,.074,-.011,0,2.3,-2.3],
-    [.014,.078,.074,-.007,0,2.12,-2.12],[.036,.074,.071,-.003,0,1.32,-1.32],[.058,.066,.064,.003,0,1.1,-1.1],[.076,.052,.053,.008,0,1.02,-1.02],[.09,.031,.036,.013,0,1,-1],[.097,.008,.012,.016,0,1,-1]];
+  const B=a3Buf(),RG=A3_RG,HW0=()=>a3w(A3_HED,A3_HED,0),c=A3_HC,UA=[2.55,-2.55],VR=[-.094,.1],sh=A3_HSH;
   a3Loft(B,{ax:'x',r:sh,n:22,c,uv:RG.SHL,at:256,ua:UA,vr:VR,w:HW0});
   for(let s=-1;s<=1;s+=2){const jg=[[.0,.078,.074,-.008,0,2.02,2.34],[.03,.075,.072,-.005,0,1.86,2.34],[.055,.069,.066,-.002,0,1.84,2.28],[.075,.058,.055,0,0,1.9,2.2]].map(q=>s>0?q:[q[0],q[1],q[2],q[3],q[4],-q[5],-q[6]]);
     a3Loft(B,{ax:'x',r:jg,n:5,c,uv:RG.SHL,at:256,ua:UA,vr:VR,w:HW0})}
@@ -186,6 +186,28 @@ function a3Helm(big,vis){
   /* chin strap */
   a3Tube(B,[[.03,.878,-.062],[.06,.866,-.04],[.078,.86,0],[.06,.866,.04],[.03,.878,.062]],.0045,5,RG.CS,A3_HED);
   if(vis)a3Loft(B,{r:[[.918,.087,.085],[.95,.085,.083]],n:12,c:[.012,0,0],a0:-1.0,a1:1.0,uv:RG.VIS,at:256,w:HW0});
+  return a3Geo(B,false)}
+/* helmet numbers (decal style N): the player's number on both sides (upright, reading front to back from each side) and
+   a small one low on the back, conformed to the shell (a3HR: the lofted rings at helmet-local x), digit atlas UVs;
+   rigid on the head bone like the shell */
+function a3HR(h){const R=A3_HSH;if(h<=R[0][0])return R[0];for(let i=0;i<R.length-1;i++){const a=R[i],b=R[i+1];if(h<=b[0]){const w=(h-a[0])/(b[0]-a[0]);return [h,a[1]+(b[1]-a[1])*w,a[2]+(b[2]-a[2])*w,a[3]+(b[3]-a[3])*w]}}return R[R.length-1]}
+function a3HNum(num){
+  const t=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2);if(!t)return null;const B=a3Buf(),c=A3_HC,n=t.length,C=4,Rr=4,W=()=>0;
+  const quad=(b0)=>{for(let ri=0;ri<Rr;ri++)for(let ci=0;ci<C;ci++){const a=b0+ri*(C+1)+ci,b=a+1,cc=a+C+1,e=cc+1;
+    const pa=a*3,pb=b*3,pc=cc*3,e1x=B.p[pb]-B.p[pa],e1y=B.p[pb+1]-B.p[pa+1],e1z=B.p[pb+2]-B.p[pa+2],e2x=B.p[pc]-B.p[pa],e2y=B.p[pc+1]-B.p[pa+1],e2z=B.p[pc+2]-B.p[pa+2];
+    if((e1y*e2z-e1z*e2y)*B.n[pa]+(e1z*e2x-e1x*e2z)*B.n[pa+1]+(e1x*e2y-e1y*e2x)*B.n[pa+2]>0)B.ix.push(a,b,cc,b,e,cc);else B.ix.push(a,cc,b,b,cc,e)}};
+  const put=(x,y,z,nx,ny,nz,dg,ci,ri)=>{const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;B.p.push(x+nx*.0026,y+ny*.0026,z+nz*.0026);B.n.push(nx,ny,nz);B.u.push((dg*51+4+43*ci/C)/512,1-(6+116*ri/Rr)/128);B.si.push(A3_HED,A3_HED,0,0);B.sw.push(1,0,0,0)};
+  /* sides: columns along the shell (x), rows down the side (angle from the crown) */
+  const hh=.05,wd=n>1?.066:.034,gap=wd*.07,dw=(wd-gap*(n-1))/n;
+  for(let s=-1;s<=1;s+=2)for(let k=0;k<n;k++){const dg=+t[k],b0=B.p.length/3,x0=-wd/2+k*(dw+gap);
+    for(let ri=0;ri<=Rr;ri++)for(let ci=0;ci<=C;ci++){const h=-.006+s*(x0+dw*ci/C),q=a3HR(h),th=1.38+(ri/Rr-.5)*hh/q[2];
+      put(c[0]+h,c[1]+q[3]+q[1]*Math.cos(th),s*q[2]*Math.sin(th),0,Math.cos(th)/q[1],s*Math.sin(th)/q[2],dg,ci,ri)}quad(b0)}
+  /* back: a plane grid projected forward onto the rear of the shell */
+  const bh=.028,bw=n>1?.04:.02,bg=bw*.08,bd=(bw-bg*(n-1))/n;
+  for(let k=0;k<n;k++){const dg=+t[k],b0=B.p.length/3,z0=-bw/2+k*(bd+bg);
+    for(let ri=0;ri<=Rr;ri++)for(let ci=0;ci<=C;ci++){const z=z0+bd*ci/C,y=.914+bh/2-bh*ri/Rr;let h=-.094;
+      for(let st=0;st<60;st++){const q=a3HR(h),cy=c[1]+q[3],r=Math.hypot((y-cy)/q[1],z/q[2]);if(r<=1)break;h+=.0015}
+      put(c[0]+h,y,z,(c[0]+h)/.0088,(y-.93)/.0064,z/.0056,dg,ci,ri)}quad(b0)}
   return a3Geo(B,false)}
 function a3BallGeo(){const B=a3Buf(),L=.153*1.12,R=.097*1.12,rs=[];for(let i=0;i<=14;i++){const x=-L+2*L*i/14,t=x/L,r=R*Math.pow(Math.max(0,1-t*t),.72)+.003;rs.push([x,r,r])}
   a3Loft(B,{ax:'x',r:rs,n:18,a0:-Math.PI,uv:[0,0,256,128],at:256,ah:128,w:()=>a3w(0,0,0)});return a3Geo(B,false)}
@@ -238,8 +260,18 @@ function a3TeamTex(team,U){
     dg.lineWidth=12;dg.strokeStyle=ol;dg.strokeText(String(i),0,0);dg.fillStyle=N;dg.fillText(String(i),0,0);dg.restore()}
   /* helmet: shell + stripes + side decals, facemask, visor, chin strap */
   const [hc,hg]=a3Cv(256,256,tk),Hh=athHex(U.h),hs=U.hs|0,hcol=athHex(U.hc||'#ffffff');a3Fill(hg,Hh,RG.SHL);
-  if(hs){const w=hs===1?12:hs===2?6:5,us=hs===1?[.5]:hs===2?[.47,.53]:[.455,.5,.545];hg.fillStyle=hcol;for(const u of us)hg.fillRect(u*256-w/2,0,w,192);if(hs===1){hg.fillStyle=shade(hcol,-.35);hg.fillRect(128-8,0,2,192);hg.fillRect(128+6,0,2,192)}}
-  const dk=U.d||'L';if(dk!=='X'){const dcol=athHex(U.dc||hcol);let bd=null;if(dk==='M'&&typeof bdgCanvas==='function'){try{bd=bdgCanvas(team,64*tk,true)}catch(e){bd=null}}
+  /* stripes (uniform hs / hc): 1 a wide centre stripe, 2 twin stripes, 3 a centre stripe flanked by pinstripes; edged in
+     the first uniform colour that reads on both the stripe and the shell (decal, numbers, jersey, team colours) */
+  if(hs){const ac=[U.dc,U.n,U.j,team.c2,team.c1].map(athHex).find(q=>q!==hcol&&q!==Hh&&contrasty(q,hcol)&&contrasty(q,Hh))||null,bar=(x,w,q)=>{hg.fillStyle=q;hg.fillRect(x-w/2,0,w,192)};
+    if(hs===1){if(ac)bar(128,22,ac);bar(128,16,hcol)}
+    else if(hs===2){for(const d of [-9,9]){if(ac)bar(128+d,10,ac);bar(128+d,6,hcol)}}
+    else{if(ac)bar(128,15,ac);bar(128,10,hcol);for(const d of [-14,14]){if(ac)bar(128+d,7,ac);bar(128+d,4,hcol)}}}
+  /* side decal (style N: the player's number, a per-player mesh with its own digit atlas, a3HNum) */
+  const dk=U.d||'L';let hdig=null;
+  if(dk==='N'){const [hc2,hg2]=a3Cv(512,128,tk),dcol=athHex(U.dc||hcol);hg2.textAlign='center';hg2.textBaseline='middle';hg2.lineJoin='round';
+    for(let i=0;i<10;i++){hg2.save();hg2.translate(i*51+25.5,66);hg2.scale(.66,1);hg2.font='900 116px "Futura-CondensedExtraBold","Arial Black","Helvetica Neue",Arial,sans-serif';
+      hg2.lineWidth=13;hg2.strokeStyle=shade(Hh,lum(Hh)>.5?-.55:-.45);hg2.strokeText(String(i),0,0);hg2.fillStyle=dcol;hg2.fillText(String(i),0,0);hg2.restore()}hdig=a3Tex(hc2)}
+  else if(dk!=='X'){const dcol=athHex(U.dc||hcol);let bd=null;if(dk==='M'&&typeof bdgCanvas==='function'){try{bd=bdgCanvas(team,64*tk,true)}catch(e){bd=null}}
     for(const side of [1,-1]){hg.save();hg.translate((side>0?.2:.8)*256,.47*192);hg.rotate(side*Math.PI/2);
       if(bd)hg.drawImage(bd,-24,-27,48,54);
       else{hg.fillStyle=dcol;hg.strokeStyle=shade(Hh,-.45);hg.lineWidth=4;hg.lineJoin='round';
@@ -249,21 +281,22 @@ function a3TeamTex(team,U){
       hg.restore()}}
   a3Fill(hg,athHex(U.m||'#888888'),RG.FM);const vg=hg.createLinearGradient(0,192,0,256);vg.addColorStop(0,'#3a4452');vg.addColorStop(1,'#101318');hg.fillStyle=vg;hg.fillRect(64,192,64,64);
   a3Fill(hg,lum(Hh)>.7?'#2a2b2f':'#ececec',RG.CS);
-  return {body:a3Tex(cv),dig:a3Tex(dc),helm:a3Tex(hc)}}
+  return {body:a3Tex(cv),dig:a3Tex(dc),helm:a3Tex(hc),hdig}}
 /* roughness for the shared body atlas layout (G channel): matte jersey mesh, a sheen on the pants, sweat-glossy skin */
 function a3Rough(){if(A3.rough)return A3.rough;const [cv,g]=a3Cv(128,128),RG=A3_RG,q=r=>[r[0]/4,r[1]/4,r[2]/4,r[3]/4];g.fillStyle='rgb(200,200,200)';g.fillRect(0,0,128,128);
   for(const r of [RG.SHO,RG.PAN])a3Fill(g,'rgb(140,140,140)',q(r));a3Fill(g,'rgb(170,170,170)',q(RG.CLT));a3Fill(g,'rgb(160,160,160)',q(RG.GLV));
   for(let i=0;i<4;i++){a3Fill(g,'rgb(118,118,118)',q(a3SKA(i)));a3Fill(g,'rgb(112,112,112)',q(a3SKF(i)))}
   const t=new THREE.CanvasTexture(cv);t.anisotropy=A3.an||4;A3.rough=t;A3.res.add(t);return t}
 function a3Team(team){
-  const U=uniColorsC(team);let e=A3.teams.get(team);if(e&&e.U===U)return e;if(e)for(const k of ['mb','mn','mh'])e[k].dispose();
+  const U=uniColorsC(team);let e=A3.teams.get(team);if(e&&e.U===U)return e;if(e)for(const k of ['mb','mn','mh','mhn'])if(e[k])e[k].dispose();
   const T=a3TeamTex(team,U),hf=U.hf||'g',hi=A3.det>=2;
   /* detail 2: a soft cloth sheen on jersey mesh and pants (skin keeps its own roughness from the atlas), crisper helmet clearcoat */
   e={U,mb:hi?new THREE.MeshPhysicalMaterial({map:T.body,roughness:.74,metalness:0,sheen:.3,sheenRoughness:.6,sheenColor:new THREE.Color(.75,.75,.75)}):new THREE.MeshStandardMaterial({map:T.body,roughness:.74,metalness:0}),
     mn:new THREE.MeshStandardMaterial({map:T.dig,alphaTest:.5,alphaToCoverage:A3.aa,roughness:.6,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),
     mh:new THREE.MeshPhysicalMaterial({map:T.helm,roughness:hf==='m'?.52:hf==='c'?.18:.26,metalness:hf==='c'?.75:.04,clearcoat:hf==='m'?0:1,clearcoatRoughness:hi?.03:.05,side:THREE.DoubleSide,envMap:typeof g3EnvTex==='function'?g3EnvTex():null,envMapIntensity:(hf==='m'?.5:1.1)*(hi?1.12:1)})};
   e.mb.roughnessMap=a3Rough();e.mb.roughness=1;
-  for(const k of ['mb','mn','mh'])A3.res.add(e[k]);A3.teams.set(team,e);return e}
+  e.mhn=T.hdig?new THREE.MeshPhysicalMaterial({map:T.hdig,alphaTest:.5,roughness:hf==='m'?.5:.3,metalness:0,clearcoat:hf==='m'?0:.8,clearcoatRoughness:.08,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}):null;
+  for(const k of ['mb','mn','mh','mhn'])if(e[k])A3.res.add(e[k]);A3.teams.set(team,e);return e}
 function a3RefMat(){if(A3.ref)return A3.ref;const [cv,g]=a3Cv(512,512,a3TK()),RG=A3_RG;
   const stripe=(r,w)=>{a3Fill(g,'#f4f4f2',r);g.fillStyle='#121214';for(let x=0;x<r[2];x+=w*2)g.fillRect(r[0]+x,r[1],w,r[3])};
   stripe(RG.JER,8);g.fillStyle='#121214';g.fillRect(0,0,256,10);stripe(RG.SLV,8);g.fillStyle='#121214';g.fillRect(256,56,128,8);
@@ -284,13 +317,14 @@ function a3Fig(p,team){
   const bones=[];for(let i=0;i<A3_NB;i++)bones.push(new THREE.Bone());const sk=new THREE.Skeleton(bones);sk.update=function(){if(this.boneTexture)this.boneTexture.needsUpdate=true};
   const mk=(geo,mat)=>{const m=new THREE.SkinnedMesh(geo,mat);m.bindMode=THREE.DetachedBindMode;m.bind(sk,new THREE.Matrix4());m.castShadow=true;m.receiveShadow=true;m.frustumCulled=true;A3.g.add(m);return m};
   const tm=ref?null:a3Team(team),body=mk(bg.geo,ref?a3RefMat():tm.mb),bs=new THREE.Sphere(new THREE.Vector3(p.x,1,p.y),1.6*clamp(ht/74,.9,1.12));body.boundingSphere=bs;
-  const f={p,ref,team,tm,sk,body,num:null,helm:null,H:A3_H0*clamp(ht/74,.88,1.12),d:bg.d,a:a3An(),bs,seen:0,n:null};
+  const f={p,ref,team,tm,sk,body,num:null,helm:null,hnum:null,H:A3_H0*clamp(ht/74,.88,1.12),d:bg.d,a:a3An(),bs,seen:0,n:null};
   if(!ref){const nk='n'+g+'_'+p.num;let ng=A3.geo.get(nk);if(ng===undefined){ng=a3Num(bg.d,p.num);A3.geo.set(nk,ng)}
     if(ng){f.num=mk(ng,tm.mn);f.num.castShadow=false;f.num.receiveShadow=true;f.num.boundingSphere=bs}
     const big=p.role==='OL'||p.role==='DL',vis=!!((p._acc||((pl.id|0)*2654435761>>>0))&4)&&!big,hk='h'+(big?1:0)+(vis?1:0);let hg=A3.geo.get(hk);if(!hg){hg=a3Helm(big,vis);A3.geo.set(hk,hg)}
-    f.helm=new THREE.Mesh(hg,tm.mh);f.helm.matrixAutoUpdate=false;f.helm.castShadow=true;f.helm.receiveShadow=true;A3.g.add(f.helm)}
+    f.helm=new THREE.Mesh(hg,tm.mh);f.helm.matrixAutoUpdate=false;f.helm.castShadow=true;f.helm.receiveShadow=true;A3.g.add(f.helm);
+    if(tm.mhn){const nk2='hn'+p.num;let g2=A3.geo.get(nk2);if(g2===undefined){g2=a3HNum(p.num);A3.geo.set(nk2,g2)}if(g2){f.hnum=new THREE.Mesh(g2,tm.mhn);f.hnum.matrixAutoUpdate=false;f.hnum.receiveShadow=true;A3.g.add(f.hnum)}}}
   return f}
-function a3Drop(f){for(const m of [f.body,f.num,f.helm])if(m){if(m.parent)m.parent.remove(m)}if(f.sk.boneTexture)f.sk.boneTexture.dispose()}
+function a3Drop(f){for(const m of [f.body,f.num,f.helm,f.hnum])if(m){if(m.parent)m.parent.remove(m)}if(f.sk.boneTexture)f.sk.boneTexture.dispose()}
 const A3T=new Float32Array(17),A3O=new Float32Array(17);
 function a3Eval(p,a,now,dt){
   const T=A3T;let dd=Math.hypot(p.x-a.px,p.y-a.py);a.px=p.x;a.py=p.y;if(dd>1.6)dd=0;
@@ -469,8 +503,12 @@ function a3Solve(f,now,dt){
     let tx=Q[0]+wx,ty=Q[1]+wy,tz=Q[2]+wz;
     if(hw>0){const k=L?0:3;tx+=(A3HT[k]-tx)*hw;ty+=(A3HT[k+1]-ty)*hw;tz+=(A3HT[k+2]-tz)*hw}
     if(reach>0){tx+=(blx-tx-.05)*reach;ty+=(bly-ty)*reach;tz+=(blz+s*.045-tz)*reach}
-    /* shrug: a hand above the shoulder lifts the joint up and out so the arm clears the pad */
-    const rise=clamp((ty-Q[1]+.05)/.2,0,1);if(rise>0){const c=A3_CHE*12,k2=rise*(ref?.6:1);Q[0]+=A3F[c+3]*.022*k2+A3F[c+6]*s*.022*k2;Q[1]+=A3F[c+4]*.022*k2+A3F[c+7]*s*.022*k2;Q[2]+=A3F[c+5]*.022*k2+A3F[c+8]*s*.022*k2}
+    /* shoulder pivot: a hand above the shoulder lifts the joint up, out and a touch back (the shoulder blade turning) so
+       the arm rises from the outer edge of the pad instead of through it; pose limit: a raised hand stays outside the
+       shoulder line (no reaching across the pad or the helmet) */
+    const rise=clamp((ty-Q[1]+.06)/.18,0,1);if(rise>0){const c=A3_CHE*12,k2=athE(rise)*(ref?.6:1),uu=.036*k2,oo=.03*k2,bb=-.01*k2;
+      for(let j=0;j<3;j++)Q[j]+=A3F[c+3+j]*uu+A3F[c+6+j]*s*oo+A3F[c+j]*bb;
+      const lo=s*((tx-Q[0])*A3F[c+6]+(ty-Q[1])*A3F[c+7]+(tz-Q[2])*A3F[c+8]),nd=.04*k2;if(lo<nd){const ad=(nd-lo)*s;tx+=A3F[c+6]*ad;ty+=A3F[c+7]*ad;tz+=A3F[c+8]*ad}}
     const pxo=ex-.05,pzo=s*.1;if(pbx==null)a3IK(Q[0],Q[1],Q[2],tx,ty,tz,.172,.148,pxo*ctw+pzo*stw,ey,-pxo*stw+pzo*ctw,IK);else a3IK(Q[0],Q[1],Q[2],tx,ty,tz,.172,.148,pbx,pby,pbz,IK);
     const hzx=IK[7]*IK[11]-IK[8]*IK[10],hzy=IK[8]*IK[9]-IK[6]*IK[11],hzz=IK[6]*IK[10]-IK[7]*IK[9];
     a3Bas(M,Q[0]-IK[0],Q[1]-IK[1],Q[2]-IK[2],hzx,hzy,hzz);a3Set(UA,M,Q[0],Q[1],Q[2]);
@@ -483,6 +521,7 @@ function a3Solve(f,now,dt){
     bm[o16+12]=Tx+H*(Rr[0]*lx+Rr[3]*ly+Rr[6]*lz);bm[o16+13]=Ty+H*(Rr[1]*lx+Rr[4]*ly+Rr[7]*lz);bm[o16+14]=Tz+H*(Rr[2]*lx+Rr[5]*ly+Rr[8]*lz);bm[o16+15]=1}
   if(f.sk.boneTexture)f.sk.boneTexture.needsUpdate=true;
   if(f.helm){f.helm.matrix.fromArray(bm,A3_HED*16);f.helm.matrixWorldNeedsUpdate=true}
+  if(f.hnum){f.hnum.matrix.fromArray(bm,A3_HED*16);f.hnum.matrixWorldNeedsUpdate=true}
   const pk=A3_PEL*12;f.bs.center.set(Tx+H*(Rr[0]*A3F[pk+9]+Rr[3]*A3F[pk+10]+Rr[6]*A3F[pk+11]),Ty+H*(Rr[1]*A3F[pk+9]+Rr[4]*A3F[pk+10]+Rr[7]*A3F[pk+11]),Tz+H*(Rr[2]*A3F[pk+9]+Rr[5]*A3F[pk+10]+Rr[8]*A3F[pk+11]));
   /* ball in hand (world): carry arm, both hands, cocked to throw, dive */
   if(car){const toW=(i,x,y,z,out)=>{a3Pt(i,x,y,z,Q,0);out[0]=Tx+H*(Rr[0]*Q[0]+Rr[3]*Q[1]+Rr[6]*Q[2]);out[1]=Ty+H*(Rr[1]*Q[0]+Rr[4]*Q[1]+Rr[7]*Q[2]);out[2]=Tz+H*(Rr[2]*Q[0]+Rr[5]*Q[1]+Rr[8]*Q[2])};
@@ -538,12 +577,12 @@ function ath3dFrame(group,now,dt){
     if(!f){f=a3Fig(p,team);A3.figs.set(k,f)}
     if(f.p!==p){f.p=p;f.a.px=p.x;f.a.py=p.y;f.a.kL=-1;f.a.kU=-1;f.a.yi=false;f.a.fall=0}
     if(f.seen!==A3.fr-1&&f.seen!==A3.fr){f.a.px=p.x;f.a.py=p.y;f.a.yi=false}
-    f.seen=A3.fr;a3Eval(p,f.a,now,dt);a3Solve(f,now,dt);f.body.visible=true;if(f.num)f.num.visible=true;if(f.helm)f.helm.visible=true};
+    f.seen=A3.fr;a3Eval(p,f.a,now,dt);a3Solve(f,now,dt);f.body.visible=true;if(f.num)f.num.visible=true;if(f.helm)f.helm.visible=true;if(f.hnum)f.hnum.visible=true};
   try{
     if(S.home)for(const p of P)run(p,p.team||(p.side==='o'?offT():defT()));
     if(S.home&&P.length&&typeof offiFrame==='function'&&LG.settings.officials!==false){const L=offiFrame(now);if(L)for(const o of L)run(o,null)}
   }finally{ATH.car=c0;ATH.dt=d0;ATH.deadAt=a0;ATH.deadPlay=p0}
-  for(const [k,f] of A3.figs){if(f.seen===A3.fr)continue;f.body.visible=false;if(f.num)f.num.visible=false;if(f.helm)f.helm.visible=false;if(A3.fr-f.seen>900){a3Drop(f);A3.figs.delete(k)}}
+  for(const [k,f] of A3.figs){if(f.seen===A3.fr)continue;f.body.visible=false;if(f.num)f.num.visible=false;if(f.helm)f.helm.visible=false;if(f.hnum)f.hnum.visible=false;if(A3.fr-f.seen>900){a3Drop(f);A3.figs.delete(k)}}
   a3BallFrame(dt);a3FlagFrame();
 }
 function ath3dReset(){
