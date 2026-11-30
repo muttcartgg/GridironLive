@@ -1013,6 +1013,9 @@ table.sched .tname span{white-space:normal}
    watermark, drive tracker, situation chip and the bug's sub-strip step aside and come back between plays */
 :root.lv #ticker,:root.lv #wpG,:root.lv #lower,:root.lv #dbm,:root.lv #wm,:root.lv #drv,:root.lv #sit{opacity:0!important;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 
+/* the field canvas owns every touch (06 input: tap / flick / drag): iOS must never pan, zoom or start a text selection or
+   callout on it, or it cancels the pointer mid-gesture (pointercancel) and the flick is lost */
+#field{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 /* Play-call sheets (offense + defense): a dark broadcast panel anchored to the bottom that grows to the full
    height when needed; only the play list scrolls (finger-friendly, never clipped) and a pill says there is more */
 #call{max-height:100%;max-height:100dvh;gap:6px;padding:28px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
@@ -1429,6 +1432,11 @@ body.ff #ctlTip{visibility:hidden}
 .sr>.seg.many::-webkit-scrollbar{display:none}
 .sr>.seg.many button{flex:1 0 auto}
 .sr>.seg button{padding:0 8px;white-space:nowrap}
+/* registry sliders (04 SETTINGS_EXTRA range entries): full width under the label, value on the right */
+.sr:has(>.sx-rng){flex-direction:column;align-items:stretch;gap:6px}
+.sx-rng{display:flex;align-items:center;gap:12px}
+.sx-rng input{flex:1;min-width:0;height:36px;margin:0;accent-color:#F2F1EE}
+.sx-rng output{flex:none;min-width:46px;text-align:right;font:600 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--fg)}
 .sr .aud{display:flex;gap:8px;align-items:center}.sr .aud select{flex:1;min-width:0}
 .sr-h{margin:16px 0 4px;font:700 13px/1 var(--body);color:var(--m-mute)}
 .card.set .note{font-size:13px;margin:2px 0 8px}
@@ -9726,6 +9734,7 @@ function hubLeague(){
 /* v7 settings registry: any module can add a setting or a button to the Settings tab without editing hubSettings.
    SETTINGS_EXTRA.push({card:'Realism',key:'penalties',label:'Penalties',opts:[['normal','Normal'],['low','Fewer'],['off','Off']],def:'normal'})
      → stored in LG.settings[key]; numbers and the strings '1'/'0' are converted back (opts values 1/0 become true/false when bool:true)
+     range:[min,max,step] (instead of opts) draws a slider, stored as a number as it moves; fmt(v) labels its value
    SETTINGS_EXTRA.push({card:'Rosters & data',button:'Import rosters (JSON)',id:'impRosters',note:'optional help text',onClick:()=>openRosterImport(LG)})
    Entries render in the order pushed, in the Settings section their card maps to (SET_CARD); `when` hides an entry. */
 const SETTINGS_EXTRA=[];
@@ -9735,6 +9744,7 @@ SETTINGS_EXTRA.push({card:'Graphics',key:'gq3d',label:'Quality',opts:[['auto','A
 function bindSettingsExtra(seg){
   for(const e of SETTINGS_EXTRA){
     if(e.button){on('sx-'+e.id,()=>{try{e.onClick()}catch(err){console.error(err);toast('Something went wrong')}});continue}
+    if(e.range){const r=document.getElementById('sx-'+e.key);if(r){r.oninput=()=>{const v=+r.value;LG.settings[e.key]=v;r.nextElementSibling.textContent=e.fmt?e.fmt(v):v;if(e.after)e.after(v)};r.onchange=()=>saveNow()}continue}
     seg('sx-'+e.key,v=>{const o=e.opts.find(([x])=>String(x)===v);let val=o?o[0]:v;if(e.bool)val=String(val)==='1';LG.settings[e.key]=val;if(e.after)e.after(val)});
   }
 }
@@ -9759,6 +9769,7 @@ function hubSettings(){
     if(e.button)return row(esc(e.label||e.button),`<button class="btn sm ghost" id="sx-${e.id}">${esc(e.button)}</button>`,note);
     const v=s[e.key]==null?e.def:s[e.key];
     if(e.bool)return row(esc(e.label),tg('sx-'+e.key,!!v),note);
+    if(e.range)return row(esc(e.label),`<span class="sx-rng"><input type="range" id="sx-${e.key}" min="${e.range[0]}" max="${e.range[1]}" step="${e.range[2]}" value="${v}" aria-label="${esc(e.label)}"><output>${e.fmt?e.fmt(v):v}</output></span>`,note);
     return row(esc(e.label),seg('sx-'+e.key,e.opts,v),note)};
   const regs=(k,w)=>((reg[k]||{})[w]||[]).map(regRow).join('');
   const sec=(k,title,main,more)=>`<section class="card set" id="set-${k}"><div class="h2">${title}</div>${main}${more?`<details class="more" data-k="${k}"${SET_OPEN.has(k)?' open':''}><summary>More</summary><div class="more-b">${more}</div></details>`:''}</section>`;
@@ -14849,17 +14860,48 @@ function resize(){
   SAFE=safeInsets();const av=H-topY-(bottomBug&&!sb.hidden?Math.max(70,H-sb.getBoundingClientRect().top+4):0);sc=fitScale(av);
 }
 addEventListener('resize',resize);
-const aimScale=()=>maxRange()/(Math.min(W,H)*.55);
+/* ---------- reading a touch (tuned for a real iPhone; shared by Arcade 06c and Simulation) ----------
+   Distances are shares of the screen's short side U (390 pt on an iPhone 14-16, either way up), so one physical stroke
+   reads the same on every phone and orientation. Times are the touch's own timestamps (iOS stamps the touch itself, not
+   the busy frame that gets round to it); speed is measured over the last GST.win ms before the finger lifts.
+     tap    up within tapT ms, never more than tap·U from where it went down (a rolling fingertip still taps)
+     flick  one quick straight stroke: up within flickT ms, at least flickD·U long, still moving at flickV·U per second or
+            more as it lifts, not bent (net / path >= straight). Debounce: once a drag has settled into a steer (past the
+            slop, then slower than settle × the flick speed) or stayed down past flickT it is a drag for good
+     drag   everything else (steering, a defender's run, the sling pull): it never fires a move on release
+   Settings › Controls & camera: Flick sensitivity scales the flick bars (higher = easier), Steering the drag radius,
+   Aim the pull for a given depth (1 = as tuned, .5-1.5). */
+const GST={tap:.045,tapT:330,flickD:.075,flickV:1.7,flickT:320,win:48,straight:.72,slop:.022,settle:.33,rev:150};
+const ctlSens=k=>{const v=LG&&LG.settings?+LG.settings[{steer:'sensSteer',aim:'sensAim',flick:'sensFlick'}[k]]:NaN;return v>=.4&&v<=2?v:1};
+const gU=()=>Math.max(280,Math.min(W||innerWidth,H||innerHeight));
+function gstNow(e,t){const n=performance.now(),s=e&&e.timeStamp;return (!t||t.clk!=='p')&&s>0&&Math.abs(s-n)<1500?s:n}
+function gstStart(t,e){const s=e&&e.timeStamp,n=performance.now();t.clk=s>0&&Math.abs(s-n)<1500?'e':'p';t.t0=gstNow(e,t);t.hist=[[t.t0,t.x,t.y]];t.path=0;t.age=0;t.steer=0;t.multi=0;return t}
+/* speed (px/s) over at least the last GST.win ms (the whole touch when it is shorter); a finger that stopped reads ~0 */
+function gstVel(t,te){const h=t.hist,l=h[h.length-1];let k=h.length-1;while(k>0&&te-h[k][0]<GST.win)k--;const s=h[k];return hyp(l[1]-s[1],l[2]-s[2])/Math.max(8,te-s[0])*1000}
+function gstMove(t,e){const te=gstNow(e,t),h=t.hist,l=h[h.length-1];t.path+=hyp(t.x-l[1],t.y-l[2]);h.push([Math.max(te,l[0]),t.x,t.y]);while(h.length>3&&te-h[1][0]>220)h.shift();
+  t.age=te-t.t0;t.moved=Math.max(t.moved,hyp(t.x-t.sx,t.y-t.sy));
+  if(!t.steer&&t.moved>GST.slop*gU()){const fs=ctlSens('flick');if(t.age>GST.flickT*(.75+.25*fs)||t.age>110&&gstVel(t,te)<GST.flickV*gU()/fs*GST.settle)t.steer=1}}
+/* the finished touch: {k:'tap'|'flick'|'drag'|'multi', dx, dy (px, screen), d, v (px/s), ms}; ARC.last keeps it (QA) */
+function gstRead(t,e){
+  if(e&&e.clientX!=null){t.x=e.clientX;t.y=e.clientY}gstMove(t,e);
+  const U=gU(),fs=ctlSens('flick'),te=t.hist[t.hist.length-1][0],ms=te-t.t0,dx=t.x-t.sx,dy=t.y-t.sy,d=hyp(dx,dy),v=gstVel(t,te),str=d/Math.max(d,t.path,1);
+  let k='drag';if(t.multi)k='multi';else if(ms<=GST.tapT&&t.moved<=Math.max(10,GST.tap*U))k='tap';
+  else if(!t.steer&&ms<=GST.flickT*(.75+.25*fs)&&d>=GST.flickD*U/fs&&v>=GST.flickV*U/fs&&str>=GST.straight)k='flick';
+  const g={k,dx,dy,d:Math.round(d),v:Math.round(v),ms:Math.round(ms),steer:!!t.steer,mode:t.arc||t.mode};if(typeof ARC==='object')ARC.last=g;return g}
+const aimScale=()=>maxRange()/(Math.min(W,H)*.55)*ctlSens('aim');
 function updateAim(){
   if(!touch||touch.mode!=='aim'||!play||play.thrown||S.phase!=='live'){aim=null;return}
   const k=aimScale(),mr=maxRange();let [ax,ay]=is3D()?g3Aim(touch.sx-touch.x,touch.sy-touch.y,k,Q):[(touch.sx-touch.x)*k,(touch.sy-touch.y)*k/VY];const d=hyp(ax,ay);if(d>mr){ax*=mr/d;ay*=mr/d}
   const dd=Math.min(d,mr);aim={x:Q.x+ax,y:Q.y+ay,err:aimError(dd,S.bullet)*(S.lob&&!S.bullet?.9:1),bullet:S.bullet,lob:S.lob&&!S.bullet};
 }
+/* the floating stick: its ring is .18·U (70 px on a 390-pt phone) over Steering sensitivity; m is reported on the 70-px
+   scale the engine's dead zone (m > 12) was tuned for */
 function updateStick(t){
-  let dxs=t.x-t.ox,dys=t.y-t.oy,m=hyp(dxs,dys);const R0=70;
+  const R0=gU()*.18/ctlSens('steer');let dxs=t.x-t.ox,dys=t.y-t.oy,m=hyp(dxs,dys);
   if(m>R0){t.ox=t.x-dxs/m*R0;t.oy=t.y-dys/m*R0;dxs=t.x-t.ox;dys=t.y-t.oy;m=R0}
-  if(is3D()){const u=g3ScreenVec(dxs,dys,t.ox,t.oy);stick={dx:u[0],dy:u[1],m,ox:t.ox,oy:t.oy,x:t.x,y:t.y};return}   // 3D: the field direction under the drag
-  const wy=dys/VY,n=hyp(dxs,wy)||1;stick={dx:dxs/n,dy:wy/n,m,ox:t.ox,oy:t.oy,x:t.x,y:t.y};
+  m*=70/R0;
+  if(is3D()){const u=g3ScreenVec(dxs,dys,t.ox,t.oy);stick={dx:u[0],dy:u[1],m,R:R0,ox:t.ox,oy:t.oy,x:t.x,y:t.y};return}   // 3D: the field direction under the drag
+  const wy=dys/VY,n=hyp(dxs,wy)||1;stick={dx:dxs/n,dy:wy/n,m,R:R0,ox:t.ox,oy:t.oy,x:t.x,y:t.y};
 }
 function defenderAt(sx,sy){const [wx,wy]=toWorld(sx,sy);let b=null,bd=2.6;for(const d of DEF){const dd=hyp(d.x-wx,(d.y-wy)*.8);if(dd<bd){bd=dd;b=d}}return b}
 ['touchstart','touchmove','gesturestart','contextmenu','selectstart','dblclick'].forEach(ev=>cv.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault()},{passive:false}));
@@ -14880,7 +14922,7 @@ cv.addEventListener('pointerdown',e=>{
   if(touch&&touch.mode==='aim'&&e.pointerId!==touch.id){S.bullet=!S.bullet;$('#bulletBtn').setAttribute('aria-pressed',String(S.bullet));updateAim();return}
   if(touch)return;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  const t={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX,oy:e.clientY,t0:performance.now(),moved:0};
+  const t=gstStart({id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX,oy:e.clientY,moved:0},e);
   const ex=S.auto?autoSprite():null;   // Road to Glory: a receiver / back steers himself, the QB stays AI
   if(!uOff())t.mode='dstick';
   else if(ex&&ex!==Q)t.mode='stick';
@@ -14892,21 +14934,22 @@ cv.addEventListener('pointermove',e=>{
   if(S.phase==='replay'&&typeof teleMove==='function'){teleMove(e);return}
   if(!touch||e.pointerId!==touch.id)return;
   if(touch.arc){arcMove(e);return}
-  touch.x=e.clientX;touch.y=e.clientY;touch.moved=Math.max(touch.moved,hyp(touch.x-touch.sx,touch.y-touch.sy));
-  if(touch.mode==='aim?'&&touch.moved>10)touch.mode='aim';
+  touch.x=e.clientX;touch.y=e.clientY;gstMove(touch,e);
+  if(touch.mode==='aim?'&&touch.moved>Math.max(10,GST.tap*gU()))touch.mode='aim';
   if(touch.mode==='aim')updateAim();
   if(touch.mode==='stick'||touch.mode==='dstick')updateStick(touch);
 });
 function up(e){
   if(S.phase==='replay'&&typeof teleUp==='function'){teleUp(e);return}
   if(!touch||e.pointerId!==touch.id)return;const t=touch;touch=null;stick=null;
-  if(t.arc){arcUp(t);return}
+  if(e.type==='pointercancel'){aim=null;return}   // iOS took the touch back (a system swipe, an alert): nothing fires
+  if(t.arc){arcUp(t,e);return}
   if(S.phase!=='live'||!play){aim=null;return}
   if(t.mode==='aim'&&aim&&!play.thrown){if(hyp(aim.x-Q.x,aim.y-Q.y)>2.5)throwBall(aim.x,aim.y,S.bullet);aim=null;return}
   if(t.mode==='aim?'&&!play.thrown){play.scramble=true;play.scrT=play.t;if(!S.conv){tstat().rushAtt++;ps(Q).ra++}hint('Scramble! Drag to steer · JUKE / SPIN / TRUCK');$('#bulletBtn').hidden=true;aim=null;hideActs();showActs();return}
-  const dtm=performance.now()-t.t0,ddx=t.x-t.sx,ddy=t.y-t.sy;
-  if(t.mode==='stick'&&isRunner()&&(!S.auto||userCtl(play.carrier))&&dtm<230&&t.moved>34){if(Math.abs(ddx)>Math.abs(ddy)&&ddx>0)doDive();else if(Math.abs(ddy)>=Math.abs(ddx))doJuke(Math.sign(ddy)||1)}
-  if(t.mode==='dstick'&&dtm<220&&t.moved<12){const d=defenderAt(t.x,t.y);if(d&&d!==S.ctrl)switchDefender(d);else userTackle()}
+  const g=gstRead(t,e),ddx=g.dx,ddy=g.dy;
+  if(t.mode==='stick'&&isRunner()&&(!S.auto||userCtl(play.carrier))&&g.k==='flick'){if(Math.abs(ddx)>Math.abs(ddy)&&ddx>0)doDive();else if(Math.abs(ddy)>=Math.abs(ddx))doJuke(Math.sign(ddy)||1)}
+  if(t.mode==='dstick'&&g.k==='tap'){const d=defenderAt(t.x,t.y);if(d&&d!==S.ctrl)switchDefender(d);else userTackle()}
 }
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 /* keyboard (for testing on a computer) */
@@ -15087,13 +15130,17 @@ function padDraw(c){
    buttons). Camera: Auto (follows the scheme) | Steady | Broadcast (08 updateCam's auto-framing).
    PASS    touch anywhere and pull back like a slingshot: the ball goes the other way, a longer pull throws deeper and
            faster. The dotted arc lands exactly where the ball will come down: pointing near a receiver locks it onto
-           his lead spot (arcLead, the same flight time the throw uses). Release to throw; a pull under ARC.pull px
-           cancels. Tap a receiver (his badge or his body) for a quick bullet on his lead. Badges over the receivers
+           his lead spot (arcLead, the same flight time the throw uses). Release to throw; a pull under arcPull() (.06 of
+           the screen's short side) cancels; Aim sensitivity shortens the pull for a given depth. Tap a receiver (his badge or his body) for a quick bullet on his lead. Badges over the receivers
            show how open each one is; RUN scrambles. Accuracy stays the QB's (aimError), a little more forgiving.
    RUN     the carrier runs upfield on his own; drag up / down anywhere to steer between lanes (drag back to reverse
            field). A quick flick up / down = juke that way, flick back = spin, flick toward the goal line or a
            two-finger tap = dive; a tap = the move the moment needs (hurdle a diving tackler, truck / stiff-arm a man in
            reach, otherwise a short burst). The user's runner turns with little momentum (ARC.f); the AI keeps it all.
+           Tap / flick / drag are told apart by 06-input's gstRead (speed and length as shares of the screen): a steer
+           never fires a juke, a fingertip that rolls on a tap does not steer (GST.slop), dragging back only reverses
+           field after GST.rev ms (a flick back spins without turning round first), and a second finger's dive is the
+           only move that touch makes.
    DEFENSE the highlighted defender plays his assignment until you drag (then the stick drives him, snapping to the
            pursuit angle when you point roughly at the carrier); tap = the defender nearest the ball, a swipe toward
            the carrier = dive tackle (near a thrown ball: go for the ball), two-finger tap = dive.
@@ -15101,7 +15148,8 @@ function padDraw(c){
    ========================================================= */
 const arcade=()=>!(LG&&LG.settings&&LG.settings.ctl==='sim');
 const camSteady=()=>{const m=LG&&LG.settings&&LG.settings.camMode;return m==='steady'||m!=='broadcast'&&arcade()};
-const ARC={f:2.6,R:58,flickT:260,flickD:28,tapT:240,tapD:14,pull:20,acc:.9,mag:3.2};
+const ARC={f:2.6,R:.15,pull:.06,acc:.9,mag:3.2,last:null};   // R, pull: shares of the screen's short side (gU)
+const arcPull=()=>Math.max(16,ARC.pull*gU());
 const arcPS=()=>typeof PLAYER_SCALE==='number'&&PLAYER_SCALE>0?PLAYER_SCALE:1;
 /* the user's QB is in the pocket with the ball (career mode: only when the QB is your player) */
 function arcQB(){if(!play||!uOff()||play.st||play.type!=='pass'||play.thrown||play.scramble||play.carrier!==Q)return false;const ex=S.auto?autoSprite():null;return S.auto?ex===Q:true}
@@ -15113,8 +15161,8 @@ function arcBadge(o){if(is3D()){const p=fieldToScreen(o.x,o.y,2.15);return [p[0]
 function arcRcvAt(sx,sy){let b=null,bd=34;for(const o of arcRcvs()){const [bx,by]=arcBadge(o),s=scE(),bp=is3D()?fieldToScreen(o.x,o.y,1):[X(o.x),Y(o.y)-s*1.3*arcPS()];const d=Math.min(hyp(bx-sx,by-sy),hyp(bp[0]-sx,bp[1]-sy)*1.1);if(d<bd){bd=d;b=o}}return b}
 /* slingshot aim from the pull (start - finger) */
 function arcAim(t){
-  const px=t.sx-t.x,py=t.sy-t.y,pull=hyp(px,py),span=Math.min(W,H)*.5;
-  if(pull<ARC.pull){aim=null;return}
+  const px=t.sx-t.x,py=t.sy-t.y,pull=hyp(px,py),span=Math.min(W,H)*.5/ctlSens('aim');
+  if(pull<arcPull()){aim=null;return}
   const mr=maxRange(),k=mr/span;let [ax,ay]=is3D()?g3Aim(px,py,k,Q):[px*k,py*k/VY],d=hyp(ax,ay);if(d>mr){ax*=mr/d;ay*=mr/d;d=mr}
   const pr=clamp(pull/span,0,1),tm=lerp(1.08,.9,pr);let tx=Q.x+ax,ty=Q.y+ay,r=null,bd=ARC.mag+d*.1;
   for(const o of arcRcvs()){const L=arcLead(o,false,tm),e=hyp(L[0]-tx,L[1]-ty);if(e<bd){bd=e;r=o;t.lx=L[0];t.ly=L[1]}}
@@ -15124,13 +15172,13 @@ function arcAim(t){
 }
 function arcThrow(){if(!aim||!play||play.thrown)return;const a=aim;aim=null;play.tMul=a.tm;throwBall(a.x,a.y,false,a.r||null,false);play.tMul=null;ctlTip('passed')}
 function arcBullet(r){if(!play||play.thrown)return;const L=arcLead(r,true,1);aim=null;throwBall(L[0],L[1],true,r,false)}
-/* runner: vertical lane steering from a floating origin */
+/* runner: vertical lane steering from a floating origin; its radius is .15·U over Steering sensitivity */
 function arcSteer(t){
-  let dx=t.x-t.ox,dy=t.y-t.oy;const R=ARC.R,m=hyp(dx,dy);if(m>R){t.ox=t.x-dx/m*R;t.oy=t.y-dy/m*R;dx=t.x-t.ox;dy=t.y-t.oy}
+  let dx=t.x-t.ox,dy=t.y-t.oy;const R=ARC.R*gU()/ctlSens('steer'),m=hyp(dx,dy);if(m>R){t.ox=t.x-dx/m*R;t.oy=t.y-dy/m*R;dx=t.x-t.ox;dy=t.y-t.oy}
   const ux=dx/R,uy=dy/R;let hx,hy;
-  if(ux<-.6){const n=hyp(ux,uy)||1;hx=ux/n;hy=uy/n}   // dragged back: reverse field
+  if(ux<-.6&&t.age>=GST.rev){const n=hyp(ux,uy)||1;hx=ux/n;hy=uy/n}   // dragged back (and held, not a flick): reverse field
   else{hy=Math.abs(uy)<.1?0:clamp((uy-Math.sign(uy)*.1)*1.25,-.94,.94);hx=Math.sqrt(1-hy*hy)}
-  stick={dx:hx,dy:hy,m:60,ox:t.ox,oy:t.oy,x:t.x,y:t.y,arc:1};
+  stick={dx:hx,dy:hy,m:60,R,ox:t.ox,oy:t.oy,x:t.x,y:t.y,arc:1};
 }
 function arcBurst(){const pl=play,c=pl&&pl.carrier;if(!c||pl.dive>0||(pl.burstCD||0)>0)return;pl.burstT=.6;pl.burstCD=2;c.fat=(c.fat||0)+.03;haptic('light');sfx('cut');toast('Burst!')}
 /* one tap: the move the moment needs */
@@ -15158,8 +15206,8 @@ function arcAssist(d,gx,gy){
 }
 /* ---------- pointer handling (06-input hands every live-play touch here while arcade() is on) ---------- */
 function arcDown(e){
-  const now=performance.now();
-  if(touch&&touch.arc){   // a second finger
+  if(touch&&touch.arc){   // a second finger: the dive, and the first finger's lift fires nothing more
+    if(touch.arc==='sling'||touch.multi)return true;touch.multi=1;stick=null;
     if(touch.arc==='run'&&isRunner())doDive();else if(touch.arc==='def')arcDive(-1,0);return true}
   if(touch)return false;
   const ex=S.auto?autoSprite():null;let mode=null;
@@ -15168,29 +15216,29 @@ function arcDown(e){
   else if(isRunner()&&userCtl(play.carrier))mode='run';
   if(!mode)return false;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  touch={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX,oy:e.clientY,t0:now,moved:0,arc:mode,mode:'arc',rcv:mode==='sling'?arcRcvAt(e.clientX,e.clientY):null};
+  touch=gstStart({id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX,oy:e.clientY,moved:0,arc:mode,mode:'arc',rcv:mode==='sling'?arcRcvAt(e.clientX,e.clientY):null},e);
   return true;
 }
 function arcMove(e){
-  const t=touch;t.x=e.clientX;t.y=e.clientY;t.moved=Math.max(t.moved,hyp(t.x-t.sx,t.y-t.sy));
-  if(t.arc==='sling'){if(!arcQB()){aim=null;return}if(t.moved>10)arcAim(t)}
-  else if(t.arc==='run'){if(isRunner())arcSteer(t)}
-  else if(t.arc==='def'&&t.moved>10)updateStick(t);
+  const t=touch;if(t.multi)return;t.x=e.clientX;t.y=e.clientY;gstMove(t,e);const slop=GST.slop*gU();
+  if(t.arc==='sling'){if(!arcQB()){aim=null;return}if(t.moved>slop)arcAim(t)}
+  else if(t.arc==='run'){if(isRunner()&&t.moved>slop)arcSteer(t)}
+  else if(t.arc==='def'&&t.moved>slop)updateStick(t);
 }
-function arcUp(t){
-  stick=null;const dtm=performance.now()-t.t0,ddx=t.x-t.sx,ddy=t.y-t.sy,tap=dtm<ARC.tapT&&t.moved<ARC.tapD,flick=dtm<ARC.flickT&&t.moved>ARC.flickD;
+function arcUp(t,e){
+  stick=null;const g=gstRead(t,e),ddx=g.dx,ddy=g.dy,tap=g.k==='tap',flick=g.k==='flick';g.act='';
   if(S.phase!=='live'||!play){aim=null;return}
   if(t.arc==='sling'){
     if(!arcQB()){aim=null;return}
-    if(tap&&t.rcv){arcBullet(t.rcv);return}
-    if(aim&&t.moved>=ARC.pull){arcThrow();return}
+    if(tap&&t.rcv){g.act='bullet';arcBullet(t.rcv);return}
+    if(aim&&hyp(t.sx-t.x,t.sy-t.y)>=arcPull()){g.act='throw';arcThrow();return}
     aim=null;if(tap)hint('Pull back to throw · tap a receiver for a bullet · RUN to scramble');return}
-  if(t.arc==='run'){if(!isRunner())return;
-    if(flick){if(Math.abs(ddy)>=Math.abs(ddx)*.8)doJuke(Math.sign(ddy)||1);else if(ddx>0)doDive();else doSpin();return}
-    if(tap)arcTap();return}
-  if(t.arc==='def'){
-    if(tap){const d=defenderAt(t.x,t.y);if(d&&d!==S.ctrl)switchDefender(d);else arcSwitch();return}
-    if(flick){if(is3D()){const u=g3ScreenVec(ddx,ddy,t.sx,t.sy);arcDive(u[0],u[1]);return}const wx=ddx,wy=ddy/VY,n=hyp(wx,wy)||1;arcDive(wx/n,wy/n)}}
+  if(t.arc==='run'){if(!isRunner()||g.k==='multi')return;
+    if(flick){if(Math.abs(ddy)>=Math.abs(ddx)*.8){g.act='juke';doJuke(Math.sign(ddy)||1)}else if(ddx>0){g.act='dive';doDive()}else{g.act='spin';doSpin()}return}
+    if(tap){g.act='tap';arcTap()}return}
+  if(t.arc==='def'){if(g.k==='multi')return;
+    if(tap){g.act='switch';const d=defenderAt(t.x,t.y);if(d&&d!==S.ctrl)switchDefender(d);else arcSwitch();return}
+    if(flick){g.act='dive';if(is3D()){const u=g3ScreenVec(ddx,ddy,t.sx,t.sy);arcDive(u[0],u[1]);return}const wx=ddx,wy=ddy/VY,n=hyp(wx,wy)||1;arcDive(wx/n,wy/n)}}
 }
 /* ---------- snap / carry hooks: the right one-line tip, once ---------- */
 const TIPS={pass:'Pull back anywhere to aim · let go to throw · tap a receiver for a bullet',
@@ -15272,6 +15320,14 @@ SETTINGS_EXTRA.push({card:'Controls & camera',key:'camMode',label:'Camera',opts:
   note:'Auto: the steady side view with Arcade controls, the auto-framing broadcast camera with Simulation.'});
 SETTINGS_EXTRA.push({card:'Controls & camera',key:'ctlTips',label:'Control tips',opts:[[1,'On'],[0,'Off']],def:1,bool:true,
   note:'A one-line tip the first time each control comes up.',after:v=>{if(v&&LG)LG.settings.tipsSeen={}}});
+/* sensitivity sliders (04 hubSettings draws `range` entries as sliders): 1 = as tuned, read live by ctlSens (06) */
+const sensPct=v=>Math.round(v*100)+'%';
+SETTINGS_EXTRA.push({card:'Controls & camera',key:'sensSteer',label:'Steering sensitivity',range:[.5,1.5,.05],def:1,fmt:sensPct,
+  note:'How far you drag to change lanes, or to move the joystick in Simulation. Higher: less finger travel.'});
+SETTINGS_EXTRA.push({card:'Controls & camera',key:'sensAim',label:'Aim sensitivity',range:[.5,1.5,.05],def:1,fmt:sensPct,
+  note:'How far you pull back for a deep throw (slingshot, or drag-to-aim in Simulation). Higher: a shorter pull throws deeper.'});
+SETTINGS_EXTRA.push({card:'Controls & camera',key:'sensFlick',label:'Flick sensitivity',range:[.5,1.5,.05],def:1,fmt:sensPct,
+  note:'How quick and long a flick must be to juke, spin or dive. Lower: fewer surprise moves while you steer.'});
 
 /* =========================================================
    07 · Synthesized audio + broadcast HUD
@@ -16426,7 +16482,7 @@ function drawSideline(c,s,now,front){
 function drawStick(c){
   padDraw(c);
   if(!stick||stick.key||stick.ox==null||LG.settings.stickUI===false)return;
-  c.save();c.globalAlpha=.32;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(stick.ox,stick.oy,70,0,7);c.stroke();c.globalAlpha=.55;c.fillStyle='#fff';c.beginPath();c.arc(stick.x,stick.y,22,0,7);c.fill();c.restore();
+  c.save();c.globalAlpha=.32;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(stick.ox,stick.oy,stick.R||70,0,7);c.stroke();c.globalAlpha=.55;c.fillStyle='#fff';c.beginPath();c.arc(stick.x,stick.y,22,0,7);c.fill();c.restore();
 }
 /* fireworks over the stands, flashbulbs, field storming (the dusk/night grade lives in 08f drawGrade) */
 function drawSky(c,now){
@@ -18785,27 +18841,26 @@ function g3Camera(dt){
     c.position.set(cs.cx+Math.sin(cs.ca)*r,cel?2.4+.5*q:3.1,cs.cz+Math.cos(cs.ca)*r);c.lookAt(cs.cx,cel?1.25:1.05,cs.cz);c.fov=port?42:26;c.aspect=G3.w/G3.h;c.updateProjectionMatrix();cs.x=cs.cx;cs.z=cs.cz;return}
   /* TV + special teams: what the shot follows (fx), the ground rows it must keep in view (far, near), how wide it is (w),
      smoothing (st). Landscape is the classic press-box angle; portrait climbs higher so the field, not the stands, fills
-     the tall frame. Runs tighten (bigger players) with a lead from the carrier's smoothed velocity. */
+     the tall frame. Runs tighten (bigger players) with a lead from the carrier's smoothed velocity. Passes: g3PassShot.
+     As the TV shot widens past its usual width (a deep drop-back, a long ball in the air) the rig climbs and backs off
+     a little (G3PS.lift), driven by cs.lw: the requested width (before the fit), smoothed like the zoom, so the climb
+     eases with it, never steps, and cannot feed back into the fit's own widening. */
   let pitch=port?36:18.5,dist=port?64:88;
+  if(mode==='tv'){const L=G3PS.lift[port?1:0],q=clamp(((cs.lw==null?cs.w:cs.lw)-L[0])/(L[1]-L[0]),0,1),e=q*q*(3-2*q);pitch+=e*L[2];dist+=e*L[3]}
   let w=port?24:36,wMax=port?30:42,fx=S.los+w*(port?.06:.12),far=null,near=null,st=.5,wst=.8,bias=null;
   const live=(S.phase==='live'||S.phase==='dead'||S.phase==='replay')&&play;
   if(mode==='st'){pitch+=port?2:4;dist+=8;const t=ball.state==='air'?null:play.carrier;
     if(t){g3Lead(cs,t,dt);w=port?26:44;wMax=port?34:54;fx=t.x+clamp(cs.lvx*(port?.35:.55),-7,7);far=t.y-6;near=t.y+4;st=.26}
     else{w=port?34:60;wMax=port?46:70;fx=lerp(ball.x,ball.tx==null?ball.x:ball.tx,.35);far=Math.min(ball.y,ball.ty==null?ball.y:ball.ty)-4;near=Math.max(ball.y,ball.ty==null?ball.y:ball.ty)+4;st=.42}}
   else if(live){const h=play.carrier||Q;
-    if(ball.state==='air'&&!ball.pitch){const tx=ball.tx==null?ball.x:ball.tx,ty=ball.ty==null?ball.y:ball.ty,fx0=ball.fx==null?ball.x:ball.fx,fy0=ball.fy==null?ball.y:ball.fy,d=hyp(tx-fx0,ty-fy0);
-      fx=lerp(ball.x,tx,.5);w=clamp(d*(port?.6:.9)+(port?10:16),port?24:40,port?40:64);wMax=port?48:70;far=Math.min(ty,ball.y)-1;near=Math.max(ty,ball.y,fy0)+2;st=.36;wst=.6;bias=.7}
-    else if(aim&&Q){const d=hyp(aim.x-Q.x,aim.y-Q.y);fx=lerp(Q.x,aim.x,.5);w=clamp(d*(port?.7:1.02)+(port?12:16),port?26:42,port?44:66);wMax=port?52:72;
-      far=Math.min(aim.y-1,-1.5);near=Math.max(Q.y,aim.y)+2;st=.3;wst=.4;bias=.85}
-    else if(h&&play.type==='pass'&&!play.thrown&&!play.scramble&&h===Q){
-      /* dropback: from the QB to the deepest receiver, every route's depth on screen */
-      let x1=Q.x+12,y0=Q.y,y1=Q.y;for(const p of OFF){if(p===Q||p.blocker||!eligible(p))continue;if(p.x>x1)x1=p.x;if(p.y<y0)y0=p.y;if(p.y>y1)y1=p.y}
-      const x0=Q.x-5;w=clamp((x1-x0)*1.08+4,port?26:44,port?40:62);wMax=port?44:66;fx=Math.max((x0+x1)/2,x0+w*.42);far=y0-1;near=y1+1.5;st=.38;wst=.7;bias=.75}
+    const ps=ball.state==='air'&&!ball.pitch?'air':h&&Q&&h===Q&&play.type==='pass'&&!play.thrown&&!play.scramble?'drop':'';
+    if(ps){const f=g3PassShot(ps,port,pitch*Math.PI/180,dist);fx=f[0];w=f[1];wMax=f[2];far=f[3];near=f[4];st=ps==='air'?.34:.4;wst=ps==='air'?.7:.8;bias=.7}
     else if(h){g3Lead(cs,h,dt);const open=Math.abs(h.x-S.los)>12&&Math.hypot(h.vx||0,h.vy||0)>6;
       w=port?(open?23:21):(open?35:31);wMax=port?28:44;fx=h.x+clamp(cs.lvx*(port?.32:.5),port?-3.5:-5,port?4:7.5);far=h.y-5;near=h.y+4;st=.2;wst=.7}
     if(S.phase==='dead'){fx=cs.x;far=null;w=cs.w}}
   else if(S.phase==='presnap'||S.phase==='pat'||S.phase==='wait'){
     let y0=S.ballY-4,y1=S.ballY+4;for(const p of P){if(p.y<y0)y0=p.y;if(p.y>y1)y1=p.y}far=y0-1;near=y1+1;bias=.85}
+  if(mode==='tv'){if(cut||cs.lw==null){cs.lw=w;cs.lwv=0}else g3Damp(cs,'lw',w,wst,dt)}
   /* fit: helmets of the far row below the score bug, the near row above the bottom UI */
   const Pr=pitch*Math.PI/180;let tz=cs.z;
   if(far!=null){G3.bot=G3.h-Math.max(SAFE.b||0,22,G3.bugB||0)-(S.phase==='presnap'?G3.h*(port?.12:.2):G3.h*(port?.08:.04));
@@ -18818,6 +18873,60 @@ function g3Camera(dt){
   if(live&&S.phase!=='dead'){const b=ball.state==='air'?ball:(play.carrier||Q);if(b){const hw=cs.w*.43;let o=b.x<cs.x-hw?b.x+hw-cs.x:b.x>cs.x+hw?b.x-hw-cs.x:0;if(o)cs.x+=o*Math.min(1,dt*10)}}
   g3Rig(cs.x,cs.z,cs.w,pitch,dist,0);
 }
+/* ---------- the pass shot ----------
+   Drop-back (and the sling aim): the QB plus the DEEPEST receiver, both where he is and where a ball thrown would meet
+   him (his route walked ahead by the time left to a typical release, G3PS.rel s after the snap, plus the flight time;
+   held inside the QB's range), and the aim spot while you pull. Counting the time to the release, a deep call opens
+   from the snap; and when the call will open up anyway (its routes walked G3PS.hold s ahead) the shot keeps the
+   presnap width at the snap instead of tightening first and then pumping back out. Deep balls hang a little longer
+   (lofted), so their lead is stretched (x1.15 past 22 yd). The span
+   from a few yards behind the QB to the deepest of those sets the width: a curl or a flat stays at the tight run-size
+   shot, four verticals open up as the routes get deep. Per play the far edge and the rows only ever grow (a ratchet), so
+   the shot never pumps as men cut or the projection wobbles; the springs ease it. Ball in the air: the ball (its height
+   read as depth, so a lob's apex stays in) and where it comes down plus the intended man; that span shrinks as the ball
+   travels, a smooth push-in to the catch. Returns [fx, w, wMax, far, near] for g3Camera's fit (bug clearance unchanged).
+   lift: [width where the climb starts, width where it is full, + pitch°, + distance] for landscape, portrait. */
+const G3PS={rel:1.5,hold:2.4,min:[36,24],max:[66,52],cap:[70,56],back:[4.5,3.5],front:[4,3],lift:[[40,64,5.5,12],[27,50,8,10]]};
+/* where receiver p will be T seconds on: along what is left of his route, then his release line (stop routes stop) */
+function g3RouteAhead(p,T){let x=p.x,y=p.y,left=Math.max(0,(p.spd||7)*T);
+  const pts=p.route?p.route.slice(p.wi||0):[];if(p.cont&&!p.stop)pts.push(p.cont);
+  for(const q of pts){if(left<=0)break;const d=hyp(q[0]-x,q[1]-y);if(d>left){x+=(q[0]-x)/d*left;y+=(q[1]-y)/d*left;left=0;break}x=q[0];y=q[1];left-=d}
+  return [x,y]}
+/* the deepest receiver and his spot `lead` s + a throw's flight from now: [man, [x, y]] */
+function g3Deepest(lead,mr){const cs=G3.cs;let best=null,bx=-1e9;
+  for(const p of OFF){if(p===Q||p.blocker||!eligible(p))continue;let a=[p.x,p.y];
+    for(let i=0;i<2;i++){const d=hyp(a[0]-Q.x,a[1]-Q.y);a=g3RouteAhead(p,Math.min(3.6,lead+flightT(d,false,false,Q.pl.thr)*(d>22?1.15:1)))}
+    const dq=hyp(a[0]-Q.x,a[1]-Q.y);if(dq>mr)a=[Q.x+(a[0]-Q.x)*mr/dq,Q.y+(a[1]-Q.y)*mr/dq];
+    const deep=Math.max(p.x,a[0])+(p===cs.pr?2.5:0);if(deep>bx){bx=deep;best=[p,a]}}   // the man already framed keeps it unless another is clearly deeper
+  return best}
+/* the shot that keeps (xL,yL) and (xR,yR) in: rows nearer the camera than the target row tz see a narrower span
+   (depth D − (y − tz)·cos P), so each edge is weighted by k = D / depth → [centre x, width at the target row, k left] */
+function g3Span(xL,yL,xR,yR,D,Pr,tz){const cp=Math.cos(Pr),k=y=>D/Math.max(D*.5,D-(y-tz)*cp),a=k(yL),b=k(yR);return [(xL*a+xR*b)/(a+b),2*Math.max(0,xR-xL)*a*b/(a+b),a]}
+function g3PassShot(kind,port,Pr,D){const cs=G3.cs,o=port?1:0,mr=typeof maxRange==='function'?maxRange():55,tz=cs.z==null?CEN:cs.z,
+    fit=v=>clamp(v*1.04+2,G3PS.min[o],G3PS.max[o]);let xL,yL,xR,yR,y0,y1,w,fx;
+  if(kind==='drop'){
+    /* left: a few yards behind the QB; right: the deepest of the deep man, his projected spot and the aim spot */
+    const best=g3Deepest(Math.max(0,G3PS.rel-(play.t||0)),mr);
+    xL=Q.x-G3PS.back[o];yL=Q.y;xR=Q.x+(port?8:11);yR=Q.y;y0=y1=Q.y;
+    const pts=[];if(best){const [p,a]=best;cs.pr=p;pts.push([p.x,p.y],a)}if(aim)pts.push([aim.x,aim.y]);
+    for(const q of pts){if(q[0]>xR){xR=q[0];yR=q[1]}y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+    xR+=G3PS.front[o];
+    /* per play the far edge, the rows and the width only grow (no pumping); a call that will open up anyway (its
+       routes walked G3PS.hold s ahead need about the presnap width or more) keeps that width instead of tightening first */
+    let R=cs.pass;
+    if(!R||R.pl!==play||R.k!=='drop'){R=cs.pass={pl:play,k:'drop',xR,yR,y0,y1,w:0};
+      const L=g3Deepest(Math.max(0,G3PS.hold-(play.t||0)),mr);
+      if(L&&cs.w>0&&fit(g3Span(xL,yL,Math.max(L[0].x,L[1][0])+G3PS.front[o],L[1][1],D,Pr,tz)[1])>=cs.w-3)R.w=Math.min(cs.w,G3PS.max[o])}
+    else{if(xR>R.xR){R.xR=xR;R.yR=yR}R.y0=Math.min(R.y0,y0);R.y1=Math.max(R.y1,y1)}
+    const f=g3Span(xL,yL,R.xR,R.yR,D,Pr,tz);w=R.w=Math.max(R.w,fit(f[1]));y0=R.y0;y1=R.y1;fx=g3Anchor(f,xL,w)}
+  else{const tx=ball.tx==null?ball.x:ball.tx,ty=ball.ty==null?ball.y:ball.ty,r=play.intended,up=Math.max(0,(ball.z||0)-2.15)/Math.tan(Pr);
+    const pts=[[ball.x,ball.y],[tx,ty]];if(r&&r.side==='o')pts.push([r.x,r.y]);
+    xL=1e9;xR=-1e9;y0=ball.y-up;y1=ball.y;for(const q of pts){if(q[0]<xL){xL=q[0];yL=q[1]}if(q[0]>xR){xR=q[0];yR=q[1]}y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+    xL-=G3PS.back[o];xR+=G3PS.front[o];cs.pass=null;const f=g3Span(xL,yL,xR,yR,D,Pr,tz);w=fit(f[1]);fx=g3Anchor(f,xL,w)}
+  return [fx,w,G3PS.cap[o],y0-1,y1+(kind==='air'?2:1.5)]}
+/* the left edge (the QB, or the ball as it leaves) is the one that must stay in: when the width is capped, or the zoom
+   spring still lags the target (its current width cs.w), the centre slides toward the left anchor, never away */
+function g3Anchor(f,xL,w){const cw=G3.cs.w>0?Math.min(w,G3.cs.w):w;return Math.min(f[0],xL+cw/2/f[2])}
 /* the carrier's velocity, smoothed (the lead must not twitch on every cut) */
 function g3Lead(cs,h,dt){if(cs.lp!==h){cs.lp=h;cs.lvx=h.vx||0;return}cs.lvx+=((h.vx||0)-cs.lvx)*Math.min(1,dt*4.5)}
 /* ---------- light, shadows, sky, crowd, video board, weather ---------- */
