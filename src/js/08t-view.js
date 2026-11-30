@@ -195,7 +195,7 @@ function g3Camera(dt){
   /* replays ride the ball low and close; a touchdown pushes in on the scorer and drifts round him */
   if(mode==='cine'&&!S.photo){const cel=S.phase!=='replay'&&S.celebrate,h=cel||null,hb=!h&&ball.state==='held'&&play&&play.carrier;
     const bx=h?h.x:hb?play.carrier.x:ball.x,by=h?h.y:hb?play.carrier.y:ball.y;
-    if(cut||cs.cx==null){cs.cx=bx;cs.cz=by;cs.cxv=cs.czv=0;cs.ca=cel?-.75:-.42}g3Damp(cs,'cx',bx,cel?.3:.18,dt);g3Damp(cs,'cz',by,cel?.35:.24,dt);cs.ca+=dt*(cel?.2:.07);
+    if(cut||cs.cx==null){cs.cx=bx;cs.cz=by;cs.cxv=cs.czv=0;cs.ca=(cel?-.75:-.42)+(typeof t3RevCam==='function'&&t3RevCam(cel,by,(port?17:15.5)*(cel?1.45:1.08))?Math.PI:0)}g3Damp(cs,'cx',bx,cel?.3:.18,dt);g3Damp(cs,'cz',by,cel?.35:.24,dt);cs.ca+=dt*(cel?.2:.07);
     const age=G3.t-(cs.t0||0),q=1-Math.pow(1-clamp(age/1.1,0,1),3),r=(port?17:15.5)*(cel?1.45-.5*q:1.08-.08*q),c=G3.cam;
     c.position.set(cs.cx+Math.sin(cs.ca)*r,cel?2.4+.5*q:3.1,cs.cz+Math.cos(cs.ca)*r);c.lookAt(cs.cx,cel?1.25:1.05,cs.cz);c.fov=port?42:26;c.aspect=G3.w/G3.h;c.updateProjectionMatrix();cs.x=cs.cx;cs.z=cs.cz;return}
   /* TV + special teams: what the shot follows (fx), the ground rows it must keep in view (far, near), how wide it is (w),
@@ -288,27 +288,11 @@ function g3PassShot(kind,port,Pr,D){const cs=G3.cs,o=port?1:0,mr=typeof maxRange
 function g3Anchor(f,xL,w){const cw=G3.cs.w>0?Math.min(w,G3.cs.w):w;return Math.min(f[0],xL+cw/2/f[2])}
 /* the carrier's velocity, smoothed (the lead must not twitch on every cut) */
 function g3Lead(cs,h,dt){if(cs.lp!==h){cs.lp=h;cs.lvx=h.vx||0;return}cs.lvx+=((h.vx||0)-cs.lvx)*Math.min(1,dt*4.5)}
-/* ---------- light, shadows, sky, crowd, video board, weather ---------- */
-const G3L={day:{h:['#c4dbff','#3f5d2c',1.12],s:['#fff4e2',2.75],f:0,el:56,dx:-.55,dz:-.83,ex:1},late:{h:['#d8d2c4','#3d5130',1.0],s:['#ffd9a8',2.45],f:0,el:34,dx:-.88,dz:-.47,ex:1},
-  sunset:{h:['#c09284','#2c3620',.98],s:['#ff9a52',2.9],f:.3,el:11,dx:-.98,dz:-.2,ex:1.02},night:{h:['#141c30','#040604',.08],s:['#f7f8ff',4.3],f:.5,fd:[.05,.3,-.95],el:55,dx:-.55,dz:.62,ex:.82}};
-/* the key light (sun, or the far light banks at night) follows the shot; its shadow box is snapped to whole shadow-map
-   texels in light space, so shadows do not crawl or shimmer while the camera pans */
-const G3SH={half:42,map:2048};
-function g3Light(){const st=G3.env?G3.env.stage:'day',L=G3L[st]||G3L.day,wk=G3.env?G3.env.wk:'dry',dim=wk!=='dry'&&st!=='night'?.62:1,hm=wk!=='dry'?1.2:1;
-  G3.hemi.color.set(L.h[0]);G3.hemi.groundColor.set(L.h[1]);G3.hemi.intensity=L.h[2]*hm;G3.sun.color.set(L.s[0]);G3.sun.intensity=L.s[1]*dim;G3.R.toneMappingExposure=L.ex;G3.fill.intensity=L.f*dim;
-  const e=L.el*Math.PI/180,ce=Math.cos(e),dx=L.dx*ce,dy=Math.sin(e),dz=L.dz*ce,rl=Math.hypot(dz,dx)||1,rx=dz/rl,rz=-dx/rl,ux=dy*rz,uy=dz*rx-dx*rz,uz=-dy*rx,tx=G3.cs.x,tz=G3.cs.z;
-  /* 08v fits the box to the visible field (light-space footprint of the camera, texel-snapped); fallback: a fixed box on the shot */
-  const T=typeof g3qShadowFit==='function'?g3qShadowFit(dx,dy,dz,rx,rz,ux,uy,uz):null;let X,Y,Z;
-  if(T){X=T[0];Y=T[1];Z=T[2]}else{const q=2*G3SH.half/G3SH.map,a=tx*rx+tz*rz,b=tx*ux+tz*uz,da=Math.round(a/q)*q-a,db=Math.round(b/q)*q-b;X=tx+da*rx+db*ux;Y=db*uy;Z=tz+da*rz+db*uz}
-  G3.sun.target.position.set(X,Y,Z);G3.sun.position.set(X+dx*160,Y+dy*160,Z+dz*160);G3.sun.target.updateMatrixWorld();
-  /* fill: opposite the key by day; at night a low back light from the far banks (turf sheen toward the camera, rim light) */
-  const fd=L.fd;G3.fill.target.position.set(tx,0,tz);if(fd)G3.fill.position.set(tx+fd[0]*120,fd[1]*120,tz+fd[2]*120);else G3.fill.position.set(tx-dx*100,60,tz-dz*100+40);G3.fill.target.updateMatrixWorld();
-  if(!G3.fogK||G3.fogK!==st+wk){G3.fogK=st+wk;const c=(SKY3[st]||SKY3.day)[1];G3.scene.fog=st==='night'?new THREE.Fog('#020308',90,520):new THREE.Fog(wk==='dry'?c:'#8a929c',wk==='dry'?260:150,wk==='dry'?1500:700)}}
-onFx('td',()=>{G3.ex=1});onFx('roar',()=>{G3.ex=Math.max(G3.ex,.75)});onFx('turnover',()=>{G3.ex=Math.max(G3.ex,.85)});onFx('safety',()=>{G3.ex=Math.max(G3.ex,.8)});
-onFx('fg',e=>{if(e&&e.good)G3.ex=Math.max(G3.ex,.7)});onFx('tackle',e=>{if(e&&e.big)G3.ex=Math.max(G3.ex,.4)});
-function g3Crowd(dt,now){const m=G3.env&&G3.env.crowd;if(!m)return;if(S.celebrate)G3.ex=Math.max(G3.ex,.6);G3.ex=Math.max(0,G3.ex-dt*.22);const u=m.material.uniforms,st=G3.env.stage;
-  const sd=G3.env.side;if(sd){const v=sd.material.uniforms;v.uT.value=now/1000;v.uJ.value=G3.ex*.8;v.uL.value=st==='night'?1:st==='sunset'?.9:1;v.uN.value=0}
-  u.uT.value=now/1000;u.uJ.value=G3.ex;u.uL.value=st==='night'?.34:st==='sunset'?.8:G3.env.wk!=='dry'?.8:1;u.uN.value=st==='night'?1:st==='sunset'?.4:0}
+/* ---------- light, shadows, sky, crowd, video board, weather ----------
+   the light through the game (time of day, sun, light banks, sky, fog) and the crowd's mood: 08t-light (t3Tod, t3Mood) */
+const G3SH={half:42,map:2048};   // shadow box fallback without 08v's fit
+function g3Light(){const d=G3.t-(G3.tl==null?G3.t:G3.tl);G3.tl=G3.t;t3Tod(Math.min(.1,Math.max(0,d)))}
+function g3Crowd(dt,now){t3Mood(dt,now)}
 /* twice a second: the logos (t3Logos re-requests them only when they would change) and the video board, redrawn when the
    score, clock, down or its logos change */
 function g3Board(now){const b=G3.env&&G3.env.board;if(!b||now-(b.t||0)<500)return;b.t=now;t3Logos(G3.env);const dd=$('#dd'),k=[S.score[0],S.score[1],S.q,Math.ceil(S.clock),dd?dd.textContent:''].join('|');if(k===b.key)return;b.key=k;t3BoardDraw(b.cv,G3.env.logo);b.tex.needsUpdate=true}
@@ -378,9 +362,11 @@ function g3Overlay2D(c,now){
   if(typeof arcDraw==='function'&&S.phase==='live')arcDraw(c,s,now);
   if(S.phase==='live'||S.phase==='presnap')drawStick(c);
   g3KickUI(c,now);
-  if(G3.env&&(G3.env.stage==='night'||G3.env.stage==='sunset')&&S.phase!=='kick'){const g=G3.vig&&G3.vig.w===W&&G3.vig.h===H&&G3.vig.st===G3.env.stage?G3.vig.g:null;let gr=g;
-    if(!gr){gr=c.createRadialGradient(W/2,H*.55,Math.min(W,H)*.35,W/2,H*.55,Math.hypot(W,H)*.62);gr.addColorStop(0,'rgba(0,0,8,0)');gr.addColorStop(.55,G3.env.stage==='night'?'rgba(0,2,12,.12)':'rgba(30,10,0,.05)');gr.addColorStop(1,G3.env.stage==='night'?'rgba(0,2,12,.8)':'rgba(30,10,0,.3)');G3.vig={w:W,h:H,st:G3.env.stage,g:gr}}
-    c.fillStyle=gr;c.fillRect(0,0,W,H)}
+  /* the dark round the frame at dusk and at night: one gradient, its strength following the light (08t-light) */
+  const vT=G3T.T,vn=vT&&!vT.dome?clamp((vT.D-.15)/.85,0,1):0;
+  if(G3.env&&vn>.01&&S.phase!=='kick'){let gr=G3.vig&&G3.vig.w===W&&G3.vig.h===H?G3.vig.g:null;
+    if(!gr){gr=c.createRadialGradient(W/2,H*.55,Math.min(W,H)*.35,W/2,H*.55,Math.hypot(W,H)*.62);gr.addColorStop(0,'rgba(0,0,8,0)');gr.addColorStop(.55,'rgba(0,2,12,.12)');gr.addColorStop(1,'rgba(0,2,12,.8)');G3.vig={w:W,h:H,g:gr}}
+    c.globalAlpha=vn;c.fillStyle=gr;c.fillRect(0,0,W,H);c.globalAlpha=1}
   if(S.ts<.9){const a=(1-S.ts)*.9,bh=H*.07;c.fillStyle=`rgba(0,0,0,${a})`;c.fillRect(0,0,W,bh);c.fillRect(0,H-bh,W,bh)}
   if(G3.est&&G3.est.t0&&G3.est.kind!=='final'){const e=G3.est,p=(performance.now()-e.t0)/e.dur,a=clamp(Math.min((p-.06)/.14,(1-p)/.1),0,1);if(a>0)g3Lower3(c,e,a)}
 }
