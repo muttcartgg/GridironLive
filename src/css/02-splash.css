@@ -1,15 +1,15 @@
-/* Splash (src/index.html #splash): painted with the first frame, before the game's script is parsed. The wordmark is the
+/* Splash (src/index.html #launch): painted with the first frame, before the game's script is parsed. The wordmark is the
    title screen's (.ttl-word); the bar creeps on the compositor (a transform animation keeps moving while the main thread
    parses), 09 boot() fills it and fades the splash out over the title screen. Same navy as the iOS launch screen. */
-#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:
+#launch{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:
   radial-gradient(70% 55% at 8% -6%,rgba(255,244,214,.16),rgba(255,244,214,0) 70%),radial-gradient(70% 55% at 92% -6%,rgba(255,244,214,.16),rgba(255,244,214,0) 70%),
   radial-gradient(90% 50% at 50% 112%,rgba(70,170,110,.14),rgba(70,170,110,0) 70%),#090C12;color:#fff;transition:opacity .42s ease,visibility 0s linear .42s}
-#splash.done{opacity:0;visibility:hidden;pointer-events:none}
-#splash .sp-in{display:flex;flex-direction:column;align-items:center;gap:22px;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
-#splash .sp-word{font-size:clamp(56px,min(19vw,17vh),118px)}
-#splash .sp-bar{position:relative;width:min(220px,52vw);height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
-#splash .sp-bar i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(.04);background:linear-gradient(90deg,#F23A4F,#FFD23F);animation:spCreep 2.6s cubic-bezier(.12,.7,.22,1) .1s forwards}
-#splash.done .sp-bar i{animation:none;transform:scaleX(1);transition:transform .2s ease-out}
-#splash .sp-note{margin:0;font:600 11px/1 var(--f-text,sans-serif);letter-spacing:.16em;text-transform:uppercase;color:rgba(235,238,244,.55)}
+#launch.done{opacity:0;visibility:hidden;pointer-events:none}
+#launch .sp-in{display:flex;flex-direction:column;align-items:center;gap:22px;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+#launch .sp-word{font-size:clamp(56px,min(19vw,17vh),118px)}
+#launch .sp-bar{position:relative;width:min(220px,52vw);height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#launch .sp-bar i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(.04);background:linear-gradient(90deg,#F23A4F,#FFD23F);animation:spCreep 2.6s cubic-bezier(.12,.7,.22,1) .1s forwards}
+#launch.done .sp-bar i{animation:none;transform:scaleX(1);transition:transform .2s ease-out}
+#launch .sp-note{margin:0;font:600 11px/1 var(--f-text,sans-serif);letter-spacing:.16em;text-transform:uppercase;color:rgba(235,238,244,.55)}
 @keyframes spCreep{to{transform:scaleX(.9)}}
-@media (prefers-reduced-motion:reduce){#splash .sp-bar i{animation:none;transform:scaleX(.6)}#splash{transition:none}}
+@media (prefers-reduced-motion:reduce){#launch .sp-bar i{animation:none;transform:scaleX(.6)}#launch{transition:none}}

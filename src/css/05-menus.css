@@ -7,7 +7,6 @@
    ========================================================= */
 :root{--m-p1:var(--c-raise);--m-p2:var(--c-ctrl);--m-line:var(--c-rule);--m-line2:var(--c-rule2);--m-mute:var(--c-mute);--m-grain:none}
 :where(.screen,#modal,#pausem){--disp:var(--tv);--panel:var(--m-p1);--panel2:var(--m-p2);--line:var(--m-line);--mute:var(--m-mute)}
-#splash .logo{font-family:var(--tv);font-weight:800}
 
 /* ---------- surfaces ---------- */
 .screen{background:var(--m-grain),radial-gradient(130% 60% at 50% -12%,#202021 0%,rgba(32,32,33,0) 64%),linear-gradient(180deg,#101011,#080809 72%)}

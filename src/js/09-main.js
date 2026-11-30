@@ -42,7 +42,7 @@ function frame(now){
 addEventListener('pagehide',()=>flushSave());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()});
 /* the splash (src/index.html, 02-splash.css): the bar fills and it fades out once the title screen has drawn */
-function splashDone(){const s=document.getElementById('splash');if(!s||s._done)return;s._done=1;s.classList.add('done');setTimeout(()=>s.remove(),600)}
+function splashDone(){const s=document.getElementById('launch');if(!s||s._done)return;s._done=1;s.classList.add('done');setTimeout(()=>s.remove(),600)}
 function boot(){resize();importLegacy();showSlots();requestAnimationFrame(t=>{last=t;splashDone();frame(t)});
   /* iOS: ask the shell for the current safe areas, then pull the saves it did not inject at launch in the background */
   try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.device;if(h)h.postMessage('ready')}catch(e){}KV.prefetch()}

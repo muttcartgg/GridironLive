@@ -474,10 +474,6 @@ table.box td{font-size:13.5px}
 .pph>.pph-c{background:var(--c1);box-shadow:none}
 .uni-th{background:rgba(236,233,226,.04)}
 .ue-prev{background:var(--c-raise)!important;box-shadow:none!important}
-#splash{background:var(--c-base)}
-#splash .logo{font:800 clamp(72px,22vw,140px)/.8 var(--f-disp);text-align:left;letter-spacing:0;animation:logoIn var(--t-med) var(--ease-out)}
-#splash .logo span{display:inline-block;margin-top:.1em;padding:.1em .34em .06em .26em;font-size:.46em;background:var(--c-acc);color:var(--c-acc-ink);clip-path:polygon(0 0,100% 0,calc(100% - .22em) 100%,0 100%)}
-@keyframes logoIn{from{opacity:0;transform:translateY(6px)}}
 
 /* colour swatches: square chips with a chalk ring when chosen */
 .ue-sw button,.ue-sw .cust{border-radius:0;border:1px solid rgba(236,233,226,.22);box-shadow:none}

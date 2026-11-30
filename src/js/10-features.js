@@ -293,7 +293,7 @@ $('#pmPhoto').onclick=()=>{ac();$('#pauseInfo').hidden=true;enterPhoto()};
    Haptics follow the Haptics setting on their own; the click sound follows Menu tap sounds. */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;
   haptic(b.matches('.btn:not(.ghost):not(.sm),#snapGo,[role="switch"]')?'medium':'light');if(!(LG&&LG.settings.uiSounds===false))sfx('tap')},true);
-setTimeout(()=>{const sp=$('#splash');if(sp)sp.remove()},2200);
+/* the launch splash (src/index.html #launch) is taken down by 09 boot() once the title screen has drawn */
 
 /* instant replay (08b): only after a play the engine marked big (05 replayGate / 05e stReplay); an automatic replay shows
    the last couple of seconds once, a little slowed, and hands back (a tap on the field ends any replay, 06) */
