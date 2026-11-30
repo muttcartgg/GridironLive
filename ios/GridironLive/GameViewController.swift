@@ -164,23 +164,60 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
     private let light = UIImpactFeedbackGenerator(style: .light)
     private let medium = UIImpactFeedbackGenerator(style: .medium)
     private let heavy = UIImpactFeedbackGenerator(style: .heavy)
+    private let rigid = UIImpactFeedbackGenerator(style: .rigid)
+    private let soft = UIImpactFeedbackGenerator(style: .soft)
+    private let selection = UISelectionFeedbackGenerator()
     private let notify = UINotificationFeedbackGenerator()
 
-    /// Taptic feedback requested by the game: light, medium, heavy, success, error.
-    private func playHaptic(_ kind: String) {
+    /// Taptic feedback requested by the game. The body is either one pulse by name
+    /// (light, medium, heavy, rigid, soft, selection, success, warning, error) or a pattern:
+    /// { "p": [[delayMs, kind, intensity], ...], "s": scale } — up to 12 steps within 2 s, intensity 0...1 (impacts only).
+    private func playHaptic(_ body: Any) {
+        if let kind = body as? String {
+            fireHaptic(kind, intensity: 1)
+            return
+        }
+        guard let request = body as? [String: Any], let steps = request["p"] as? [Any] else {
+            fireHaptic("light", intensity: 1)
+            return
+        }
+        let scale = (request["s"] as? NSNumber)?.doubleValue ?? 1
+        for item in steps.prefix(12) {
+            guard let step = item as? [Any], step.count >= 2, let kind = step[1] as? String else { continue }
+            let delay = min(2000, max(0, (step[0] as? NSNumber)?.doubleValue ?? 0))
+            var level = 1.0
+            if step.count > 2, let value = step[2] as? NSNumber {
+                level = value.doubleValue
+            }
+            let intensity = CGFloat(min(1, max(0.05, level * scale)))
+            if delay < 1 {
+                fireHaptic(kind, intensity: intensity)
+            } else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay / 1000) { [weak self] in
+                    self?.fireHaptic(kind, intensity: intensity)
+                }
+            }
+        }
+    }
+
+    private func fireHaptic(_ kind: String, intensity: CGFloat) {
         switch kind {
-        case "heavy": heavy.impactOccurred()
-        case "medium": medium.impactOccurred()
+        case "heavy": heavy.impactOccurred(intensity: intensity)
+        case "medium": medium.impactOccurred(intensity: intensity)
+        case "rigid": rigid.impactOccurred(intensity: intensity)
+        case "soft": soft.impactOccurred(intensity: intensity)
+        case "selection": selection.selectionChanged()
         case "success": notify.notificationOccurred(.success)
+        case "warning": notify.notificationOccurred(.warning)
         case "error": notify.notificationOccurred(.error)
-        default: light.impactOccurred()
+        default: light.impactOccurred(intensity: intensity)
         }
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         switch message.name {
         case "haptic":
-            playHaptic(message.body as? String ?? "light")
+            playHaptic(message.body)
         case "kvget":
             answerKV(message.body)
         case "export":

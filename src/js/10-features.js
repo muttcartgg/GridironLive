@@ -7,16 +7,29 @@
 /* gameplay sliders (Settings → Gameplay sliders) */
 function SL(k){const s=LG&&LG.settings&&LG.settings.sl;return s&&s[k]!=null?s[k]:1}
 
-/* haptics: native Taptic Engine through the iOS bridge, vibration elsewhere */
-/* one vocabulary everywhere: light = a UI tap or a cut, medium = contact (tackle, catch in traffic), heavy = a big hit or a
-   turnover, success / error = scores and misses. Never spammy: the same kind waits 90 ms, anything waits 45 ms, and a
-   heavier pulse is not followed by a lighter one inside 160 ms (it would just blur into it) */
-const HAPW={light:1,medium:2,heavy:3,success:3,error:3};let hapLast=0,hapK='',hapW=0;
+/* haptics: native Taptic Engine through the iOS bridge, vibration elsewhere. Settings → Haptics: Off / Light / Full.
+   Single pulses: light (a UI tap, a cut), medium (contact), heavy, rigid, soft, selection, success, warning, error.
+   Game patterns (07e fires them from the fx bus): [delay ms, pulse, intensity 0–1] steps, sent to the app in one message
+   ({p:[...], s}) so iOS times them itself (ios GameViewController playHaptic). Light mode keeps the first two steps,
+   at about half strength, with no notification buzz. Never spammy: the same kind waits 90 ms, anything waits 45 ms,
+   and a heavier pattern is not followed by a lighter one inside 160 ms (it would just blur into it). */
+const HAP_PAT={tap:[[0,'light',.5]],snap:[[0,'rigid',.6],[60,'soft',.35]],catch:[[0,'soft',.8],[45,'light',.45]],hit:[[0,'medium',.8]],
+  bigHit:[[0,'heavy',1],[80,'rigid',.65],[170,'soft',.4]],sack:[[0,'heavy',1],[110,'heavy',.65],[240,'medium',.45]],
+  td:[[0,'success',1],[210,'heavy',.9],[350,'medium',.7],[490,'medium',.7],[650,'heavy',1]],tdAgainst:[[0,'heavy',.6],[150,'soft',.45]],
+  turnover:[[0,'warning',1],[170,'heavy',.95],[310,'rigid',.55]],kick:[[0,'rigid',.95],[55,'soft',.45]],firstDown:[[0,'light',.65],[95,'medium',.6]]};
+const HAPW={light:1,tap:1,selection:1,soft:1,snap:1,firstDown:1,medium:2,rigid:2,catch:2,hit:2,kick:2,tdAgainst:2,heavy:3,bigHit:3,sack:3,td:3,turnover:3,success:3,warning:3,error:3};let hapLast=0,hapK='',hapW=0;
+const hapLevel=()=>{const v=LG&&LG.settings.haptics;return v===false||v==='off'?0:v==='light'?.55:1};
+function hapSteps(k,lv){const p=HAP_PAT[k]||[[0,k,1]];if(lv>=1)return p;
+  const soft={success:'medium',warning:'medium',error:'medium',heavy:'medium'};return p.slice(0,2).map(([d,s,i])=>[d,soft[s]||s,Math.round((i==null?1:i)*lv*100)/100])}
 function haptic(k){
-  if(!LG||LG.settings.haptics===false)return;
+  const lv=LG?hapLevel():1;if(!lv)return;
   {const t=performance.now(),w=HAPW[k]||1,dt=t-hapLast;if(dt<45||k===hapK&&dt<90||w<hapW&&dt<160)return;hapLast=t;hapK=k;hapW=w}
-  try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic;if(h){h.postMessage(k);return}
-    if(navigator.vibrate)navigator.vibrate(k==='heavy'?40:k==='medium'?22:k==='success'?[30,40,30]:k==='error'?[60,30,60]:10)}catch(e){}
+  const p=hapSteps(k,lv);if(typeof window!=='undefined'&&window.__HAPLOG__)window.__HAPLOG__.push([k,JSON.stringify(p)]);
+  try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic;
+    if(h){h.postMessage(lv>=1&&!HAP_PAT[k]?k:{p,s:1});return}
+    if(navigator.vibrate){const ms={heavy:40,rigid:28,medium:22,soft:16,light:10,selection:8,success:30,warning:35,error:45},v=[];let at=0;
+      for(const [d,s,i] of p){const len=Math.max(6,Math.round((ms[s]||12)*(i==null?1:i)));if(v.length)v.push(Math.max(10,d-at));else if(d>0)v.push(0,d);v.push(len);at=d+len}
+      navigator.vibrate(v.length===1?v[0]:v)}}catch(e){}
 }
 
 /* wind: speed and direction for the whole game; pushes passes and kicks */
@@ -289,10 +302,10 @@ function gameOfWeek(){
 /* wiring for buttons that live in the page shell */
 $('#pmBox').onclick=()=>{ac();pausePanel('box')};$('#pmPbp').onclick=()=>{ac();pausePanel('pbp')};$('#pmDrv').onclick=()=>{ac();pausePanel('drv')};
 $('#pmPhoto').onclick=()=>{ac();$('#pauseInfo').hidden=true;enterPhoto()};
-/* tap feedback: a firmer tick for primary actions and switches, a light one for everything else.
+/* tap feedback: a firmer tick for primary actions and switches, a selection tick for tabs and segments, a soft tap for the rest.
    Haptics follow the Haptics setting on their own; the click sound follows Menu tap sounds. */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;
-  haptic(b.matches('.btn:not(.ghost):not(.sm),#snapGo,[role="switch"]')?'medium':'light');if(!(LG&&LG.settings.uiSounds===false))sfx('tap')},true);
+  haptic(b.matches('.btn:not(.ghost):not(.sm),#snapGo,[role="switch"]')?'medium':b.closest('#tabs,#subtabs,.seg')?'selection':'tap');/* tabs and segments tick like iOS pickers */if(!(LG&&LG.settings.uiSounds===false))sfx('tap')},true);
 /* the launch splash (src/index.html #launch) is taken down by 09 boot() once the title screen has drawn */
 
 /* instant replay (08b): only after a play the engine marked big (05 replayGate / 05e stReplay); an automatic replay shows

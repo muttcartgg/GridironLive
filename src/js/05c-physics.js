@@ -276,7 +276,7 @@ function tackled(c,d){
   const pl=play;c.fallen=true;d.fallen=true;dirty(c);dirty(d);setAnim(c,'tackled');setAnim(d,'tackle');pl.tackler=d;
   const closing=hyp(d.vx-c.vx,d.vy-c.vy);const big=closing>9&&Math.random()<(d.pl.tkl>=4||d.pl.str>=4?.6:.25);
   fx('tackle',{c,d,big,assists:tkPair(c,d,big)});
-  S.shake=.12+d.pl.str*.05+(big?.25:0);spawnTurf(c.x,c.y,big?16:10);credit(d,'tkl',1,big?6:3);haptic(big?'heavy':'medium');injuryCheck(c,d,big);
+  S.shake=.12+d.pl.str*.05+(big?.25:0);spawnTurf(c.x,c.y,big?16:10);credit(d,'tkl',1,big?6:3);haptic(big?'bigHit':'hit');injuryCheck(c,d,big);
   /* forward progress: the carrier's forward momentum vs the tacklers' (a big back falls forward, a small one is stopped cold) */
   let help=0;for(const o of DEF){if(o!==d&&o.stun<=0&&hyp(o.x-c.x,o.y-c.y)<1.7)help+=o.mass||230}
   const md=d.mass||230,pc=(c.mass||210)*Math.max(0,c.vx)*(.7+.08*c.pl.str),pd=(md*Math.max(0,-d.vx)+md*(TK.behind?1.2:TK.head?2.6:1.8))*(.78+.075*d.pl.str)+help*1.8;

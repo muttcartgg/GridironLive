@@ -1,0 +1,48 @@
+/* 99 · TV transitions (10d): a broadcast stinger. A skewed team-colour band (pinstriped, lit from the top left, two
+   secondary-colour slashes) with double edge stripes sweeps across; a dark ribbon edged in the secondary colour carries
+   the network mark and the label, sliding through against the band.
+   .full: in, hold (the screen swaps under it), out. .out: starts covering, sweeps off. .rm: Reduce motion, a fade in place.
+   The strip is wider than the screen plus the skew (100vw + 80vh) and its stripes are symmetric, so the panel's centre
+   is the screen's centre at the hold; --sa / --sb place the slashes inside the visible part of the panel. */
+#tvw{position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden;display:none;
+  --mk:clamp(30px,calc(4vmin + 3vmax),64px);--lbz:clamp(13px,calc(1.5vmin + 1.3vmax),24px);--rh:clamp(64px,calc(9vmin + 5vmax),140px);--sa:20%;--sb:80%}
+@media (orientation:portrait){#tvw{--sa:37%;--sb:63%}}
+#tvw.on{display:block;pointer-events:auto}
+#tvw .st{position:absolute;top:-12%;bottom:-12%;left:50%;width:calc(100vw + 80vh);margin-left:calc(-50vw - 40vh);display:flex;will-change:transform;transform:translate3d(-140%,0,0) skewX(-14deg)}
+#tvw .st>i{flex:none;height:100%}
+#tvw .s0,#tvw .s4{width:calc(.5vw + .5vh);background:var(--c2);margin:0 calc(.8vw + .8vh)}
+#tvw .s1,#tvw .s3{width:calc(2.2vw + 1.8vh);background:var(--c2)}
+#tvw .s2,#tvw .s3b{width:calc(1vw + .8vh);background:var(--c3)}
+#tvw .s0{margin-left:0}#tvw .s4{margin-right:0}
+#tvw .pn{position:relative;flex:1;height:100%;overflow:hidden;color:var(--ink);background:var(--c1)}
+#tvw .tx{position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,transparent calc(var(--sa) - 9px),var(--c2) calc(var(--sa) - 9px) calc(var(--sa) - 5px),transparent calc(var(--sa) - 5px) calc(var(--sa) - 2px),var(--c2) calc(var(--sa) - 2px) var(--sa),transparent var(--sa) var(--sb),var(--c2) var(--sb) calc(var(--sb) + 2px),transparent calc(var(--sb) + 2px) calc(var(--sb) + 5px),var(--c2) calc(var(--sb) + 5px) calc(var(--sb) + 9px),transparent calc(var(--sb) + 9px)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 18px),
+    radial-gradient(120% 90% at 30% 18%,rgba(255,255,255,.22),transparent 60%),
+    linear-gradient(180deg,transparent 55%,rgba(0,0,0,.3))}
+#tvw .rb{position:absolute;left:0;right:0;top:50%;height:var(--rh);margin-top:calc(var(--rh) / -2);display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c1) 45%,#05070b),color-mix(in srgb,var(--c1) 30%,#05070b));
+  border-top:3px solid var(--c4);border-bottom:3px solid var(--c4);box-shadow:0 0 0 1px var(--c3),0 10px 30px rgba(0,0,0,.35)}
+#tvw .in{display:flex;align-items:center;gap:clamp(10px,2.4vmin,20px);transform:skewX(14deg);color:#fff;white-space:nowrap}
+#tvw .mk{display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+#tvw .mk .nwm{font-size:var(--mk)}
+#tvw .lb{font:800 var(--lbz)/1 var(--f-disp);letter-spacing:.16em;text-transform:uppercase;font-style:normal;padding-left:clamp(10px,2.4vmin,20px);border-left:3px solid var(--c4)}
+#tvw .lb[hidden]{display:none}
+#tvw.full .st{animation:tvwFull var(--d,420ms) cubic-bezier(.7,0,.3,1) both}
+#tvw.out .st{animation:tvwOut var(--d,380ms) cubic-bezier(.55,0,.45,1) both}
+#tvw.full .in{animation:tvwSlideF var(--d,420ms) cubic-bezier(.25,.6,.35,1) both}
+#tvw.out .in{animation:tvwSlideO var(--d,380ms) cubic-bezier(.3,.5,.4,1) both}
+@keyframes tvwFull{0%{transform:translate3d(-140%,0,0) skewX(-14deg)}42%,56%{transform:translate3d(0,0,0) skewX(-14deg)}100%{transform:translate3d(140%,0,0) skewX(-14deg)}}
+@keyframes tvwOut{0%,26%{transform:translate3d(0,0,0) skewX(-14deg)}100%{transform:translate3d(140%,0,0) skewX(-14deg)}}
+/* the mark slides through against the band: in from the right, past the centre during the hold, out to the left */
+@keyframes tvwSlideF{0%{transform:translateX(38vw) skewX(14deg);opacity:0}25%{opacity:1}42%{transform:translateX(4vw) skewX(14deg)}56%{transform:translateX(-3vw) skewX(14deg)}100%{transform:translateX(-34vw) skewX(14deg)}}
+@keyframes tvwSlideO{0%{transform:translateX(5vw) skewX(14deg)}26%{transform:translateX(-2vw) skewX(14deg)}100%{transform:translateX(-30vw) skewX(14deg)}}
+/* Reduce motion: no movement, the same card fading in place */
+#tvw.rm .st{left:0;right:0;top:0;bottom:0;width:auto;margin:0;transform:none;animation:none}
+#tvw.rm .st>i{display:none}
+#tvw.rm .in{transform:none;animation:none}
+#tvw.rm.full{animation:tvwFade var(--d,300ms) linear both}
+#tvw.rm.out{animation:tvwFadeOut var(--d,300ms) linear both}
+@keyframes tvwFade{0%{opacity:0}40%,58%{opacity:1}100%{opacity:0}}
+@keyframes tvwFadeOut{0%,25%{opacity:1}100%{opacity:0}}

@@ -105,7 +105,7 @@ function stInt(d){
   pl.st={kind:'int',phase:'ret',t:0,poss0:S.poss,chg:true,imp:'o',gx:d.x,rx:d.x,lastSide:'d',ck:S.ctrlKey};stClear();
   ball={state:'held',x:d.x,y:d.y,z:0};pl.carrier=d;tstat().int++;ps(Q).int++;dres('INT');S.rzActive=false;
   fx('intercept',{kind:'int',p:d,qb:Q,x:d.x,y:d.y,team:offT()});fx('turnover',{team:defT(),kind:'int'});
-  banner('Intercepted',defT().c1);sfx(uOff()?'groan':'roar');slowMo(.45);haptic(d.user?'success':'heavy');
+  banner('Intercepted',defT().c1);sfx(uOff()?'groan':'roar');slowMo(.45);haptic('turnover');
   stCtrlInit();showActs();hint(d.user?'Pick! Drag to bring it back · JUKE / SPIN / TRUCK':'Picked off! Chase him · drag to steer · TACKLE to dive');
 }
 function stScrimYds(c,x){const g=Math.round(x-S.los),st=tstat();
@@ -249,7 +249,7 @@ function stTackleCheck(c){
 function stTackled(c,d){
   const pl=play,dir=stDir(c);c.fallen=true;d.fallen=true;dirty(c);dirty(d);setAnim(c,'tackled');setAnim(d,'tackle');pl.tackler=d;
   const big=hyp(d.vx-c.vx,d.vy-c.vy)>9&&Math.random()<(d.pl.tkl>=4||d.pl.str>=4?.6:.25);
-  fx('tackle',{c,d,big});S.shake=.12+d.pl.str*.05+(big?.25:0);spawnTurf(c.x,c.y,big?16:10);credit(d,'tkl',1,big?6:3);haptic(big?'heavy':'medium');injuryCheck(c,d,big);
+  fx('tackle',{c,d,big});S.shake=.12+d.pl.str*.05+(big?.25:0);spawnTurf(c.x,c.y,big?16:10);credit(d,'tkl',1,big?6:3);haptic(big?'bigHit':'hit');injuryCheck(c,d,big);
   const md=d.mass||230,pc=(c.mass||210)*Math.max(0,c.vx*dir)*(.7+.08*c.pl.str),pd=(md*Math.max(0,-d.vx*dir)+md*(TK.behind?1.2:TK.head?2.6:1.8))*(.78+.075*d.pl.str);
   const fp=clamp((pc-pd)/700+R(-.25,.25),-1.2,1.4);pl.fp=Math.max(0,fp);c.pile=d.pile=.4;c.pileV=d.pileV=dir*pl.fp/.4;
   if(big){hitStop(.075);slowMo(.28);toast('BIG HIT!');sfx('thump');pl.bigHit=true}
