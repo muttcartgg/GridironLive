@@ -302,10 +302,10 @@ function gameOfWeek(){
 /* wiring for buttons that live in the page shell */
 $('#pmBox').onclick=()=>{ac();pausePanel('box')};$('#pmPbp').onclick=()=>{ac();pausePanel('pbp')};$('#pmDrv').onclick=()=>{ac();pausePanel('drv')};
 $('#pmPhoto').onclick=()=>{ac();$('#pauseInfo').hidden=true;enterPhoto()};
-/* tap feedback: a firmer tick for primary actions and switches, a light one for everything else.
+/* tap feedback: a firmer tick for primary actions and switches, a selection tick for tabs and segments, a soft tap for the rest.
    Haptics follow the Haptics setting on their own; the click sound follows Menu tap sounds. */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;
-  haptic(b.matches('.btn:not(.ghost):not(.sm),#snapGo,[role="switch"]')?'medium':'light');if(!(LG&&LG.settings.uiSounds===false))sfx('tap')},true);
+  haptic(b.matches('.btn:not(.ghost):not(.sm),#snapGo,[role="switch"]')?'medium':b.closest('#tabs,#subtabs,.seg')?'selection':'tap');   // tabs and segments tick like iOS pickersif(!(LG&&LG.settings.uiSounds===false))sfx('tap')},true);
 /* the launch splash (src/index.html #launch) is taken down by 09 boot() once the title screen has drawn */
 
 /* instant replay (08b): only after a play the engine marked big (05 replayGate / 05e stReplay); an automatic replay shows

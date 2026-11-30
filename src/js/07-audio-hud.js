@@ -22,7 +22,8 @@ function mixBuild(){const A=AC,g=v=>{const n=A.createGain();n.gain.value=v;retur
   const bus=()=>{const b=g(1),s=g(0);b.connect(master);b.connect(s).connect(rv);return [b,s]};
   const [cr,crS]=bus(),[fx,fxS]=bus(),[mu,muS]=bus();MIX={master,lim,rv,ret,cr,crS,fx,fxS,mu,muS,duck:1,vk:''};mixLevels()}
 function mixLevels(){if(!MIX||!AC)return;const t=AC.currentTime,set=(p,v)=>{try{p.cancelScheduledValues(t);p.setTargetAtTime(v,t,.06)}catch(e){p.value=v}};
-  set(MIX.master.gain,muted?0:volGain(volOf('volMaster'))*MIX.duck);set(MIX.cr.gain,volGain(volOf('volCrowd')));set(MIX.fx.gain,volGain(volOf('volFx')));set(MIX.mu.gain,volGain(volOf('volMusic')))}
+  const pz=typeof CR!=='undefined'&&CR.pz?.35:1;   // the pause menu keeps Effects and Music down (07e mixPause)
+  set(MIX.master.gain,muted?0:volGain(volOf('volMaster'))*MIX.duck);set(MIX.cr.gain,volGain(volOf('volCrowd')));set(MIX.fx.gain,volGain(volOf('volFx'))*pz);set(MIX.mu.gain,volGain(volOf('volMusic'))*pz)}
 /* the level an HTML <audio> clip (an uploaded stadium sound) should play at on bus k */
 function aVol(k,v){return muted?0:Math.max(0,Math.min(1,(v==null?1:v)*volGain(volOf('volMaster'))*volGain(volOf(k==='music'?'volMusic':k==='crowd'?'volCrowd':'volFx'))))}
 /* stadium reverb: stereo decaying noise, pre-delay from the far stands, darker as it fades; len seconds */
@@ -61,7 +62,8 @@ function hitSound(o){o=o||{};const s=o.big?1:o.small?.45:.7,a=Math.min(3,o.assis
 function bootSound(o){o=o||{};const p=o.punt?.82:1;knock(0,.02,2800,.7,.26);drop(150*p,55,0,.16,.5);tone(255*p,0,.08,'sine',.07);noise(.18,180,1,.4,'lowpass')}
 /* a catch: leather into hands; a contested one adds pads */
 function catchSound(o){o=o||{};knock(0,.03,rr(850,1000),1.4,.16);drop(180,90,0,.09,.13);if(o.contested){knock(.02,.04,rr(1300,1800),1.1,.12);drop(120,45,.02,.2,.18)}}
-function sfx(k,o){if(!AC||muted)return;try{const t=AC.currentTime;
+function sfx(k,o){if(k==='thump'&&typeof haptic==='function'&&S.home&&!S.ff&&!S.simmed)haptic('kick');   // the boot on the ball: felt even with the sound off
+  if(!AC||muted)return;try{
   if(k==='whistle')whistle(o);
   else if(k==='hike')snapSound(o);else if(k==='thump')bootSound(o);else if(k==='catch')catchSound(o);
   else if(k==='zip')noise(.15,2400,2,.2);else if(k==='cut')noise(.08,1400,2,.12);

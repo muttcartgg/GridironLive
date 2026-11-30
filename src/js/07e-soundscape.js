@@ -88,6 +88,8 @@ function paSting(kind){if(!AC||muted||!MIX)return;try{if(kind==='td'){drop(62,30
   else{brass([220,277.2,329.6],0,.25,.04,3000);cymbal(0,.9,.035)}}catch(e){}}
 /* pause and background: the pause menu leaves a distant murmur (Effects and Music sit lower); a hidden app suspends audio */
 function mixPause(on){if(!MIX||CR.pz===on)return;CR.pz=on;try{const t=AC.currentTime,k=on?.35:1;MIX.fx.gain.setTargetAtTime(volGain(volOf('volFx'))*k,t,.12);MIX.mu.gain.setTargetAtTime(volGain(volOf('volMusic'))*k,t,.12)}catch(e){}}
+/* the Sound switch and Key moments' fast-forward flip `muted` directly: the master follows within a quarter second */
+setInterval(()=>{if(MIX&&MIX.mt!==muted){MIX.mt=muted;mixLevels()}},250);
 document.addEventListener('visibilitychange',()=>{if(!AC||!MIX)return;try{
   if(document.hidden){MIX.duck=0;mixLevels();clearTimeout(CR.sus);CR.sus=setTimeout(()=>{if(document.hidden&&AC.state==='running'){try{AC.suspend()}catch(e){}}},180)}
   else{clearTimeout(CR.sus);MIX.duck=1;const p=AC.resume&&AC.resume();if(p&&p.catch)p.catch(()=>{});mixLevels()}}catch(e){}});
@@ -99,7 +101,8 @@ if(typeof showHub==='function'){const _sh=showHub;showHub=function(){const r=_sh
 if(typeof onFx==='function'){
   const host=()=>S.home?hostT():null,ours=t=>t===S.home,live=()=>!!S.home&&!S.ff&&!S.simmed;
   onFx('snap',()=>{if(live())haptic('snap');if(CR.chantOn)crowdChant(false)});
-  onFx('tackle',e=>{if(!live())return;const big=!!e.big;if(crowdOn())sfx('hit',{big,assists:e.assists,small:!big&&!(e.assists>0)&&Math.random()<.5});if(big&&typeof BC!=='undefined')BC.hype=Math.min(1,BC.hype+.1)});
+  onFx('tackle',e=>{if(!live())return;const big=!!e.big,n=Array.isArray(e.assists)?e.assists.length:e.assists|0;   // assists: the pile joiners (05c tkPair)
+    if(crowdOn())sfx('hit',{big,assists:n,small:!big&&!n&&Math.random()<.5});if(big&&typeof BC!=='undefined')BC.hype=Math.min(1,BC.hype+.1)});
   onFx('brokenTackle',()=>{if(crowdOn())sfx('hit',{small:true})});onFx('truck',()=>{if(crowdOn())sfx('hit',{big:true});if(live())haptic('bigHit')});
   onFx('stiffArm',()=>{if(crowdOn()){knock(0,.04,1400,1.1,.12);drop(120,50,0,.15,.14)}});
   onFx('catch',e=>{if(!live())return;if(crowdOn())sfx('catch',{contested:e&&e.contested});haptic('catch')});
