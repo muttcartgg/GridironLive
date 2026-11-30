@@ -21,9 +21,9 @@ const T3K=[
   {s:.3, sky:['#3d65a6','#cbc4ad','#e8dabf'],h:['#d6d2c6','#3d5130',1.04],k:['#ffdcab',2.6,34,-.86,-.5], f:0,  ex:1.04,L:.03,D:0},
   {s:.55,sky:['#2f4a8a','#eaa86c','#f3c88e'],h:['#d2ad95','#34462a',.96], k:['#ffbb70',2.75,16,-.95,-.32],f:.1,ex:1.16,L:.32,D:.12},
   /* sunset: the banks have taken over the key (white with the sky's warmth), the sky and the bowl still glow orange */
-  {s:.66,sky:['#1d2a5a','#e27a46','#f2a866'],h:['#b39098','#2a3420',.7],  k:['#ffe2c4',3.1,42,-.62,.45], f:.32,ex:1,   L:.72,D:.36},
-  {s:.85,sky:['#040a20','#232b56','#3e3458'],h:['#34426e','#0e140c',.26], k:['#eef1ff',3.5,53,-.55,.62], f:.46,ex:.85, L:.98,D:.82},
-  {s:1,  sky:['#000003','#01040c','#081022'],h:['#141c30','#040604',.08], k:['#f7f8ff',3.7,55,-.55,.62], f:.55,ex:.76, L:1,  D:1}];
+  {s:.66,sky:['#1d2a5a','#e27a46','#f2a866'],h:['#a08088','#262e1c',.46], k:['#ffb878',2.35,40,-.62,.45],f:.3, ex:.92, L:.72,D:.44},
+  {s:.85,sky:['#040a20','#232b56','#3e3458'],h:['#2c3a64','#0c120a',.16], k:['#f0f2ff',3.5,53,-.55,.62], f:.46,ex:.82, L:.98,D:.84},
+  {s:1,  sky:['#000003','#01040c','#081022'],h:['#101828','#030403',.045],k:['#eef3ff',3.8,55,-.55,.62], f:.5, ex:.75, L:1,  D:1}];
 /* a dome: lit from the roof, no sky, nothing to wait for */
 const T3KIN={s:-1,sky:['#15181e','#262a31','#1d2126'],h:['#e2e7ef','#4a5640',.92],k:['#fff6ea',2.45,72,-.3,.3],f:.32,ex:.95,L:1,D:0,dome:1};
 const T3SUN=[[0,56],[.3,34],[.55,15],[.7,4],[.85,-5],[1,-16]];   // the sun itself (its glow in the sky): elevation by s
@@ -48,16 +48,24 @@ function t3Key(s){const T=G3T.T||(G3T.T={sky:[new THREE.Color(),new THREE.Color(
   return T}
 /* the light stage name for code that still wants one (helmet reflections, 08u: a new one at most twice a game) */
 const t3StageOf=s=>s<0?'day':s>=.8?'night':s>=.6?'sunset':'day';
-const T3POOL={value:0};   // turf pools of light (0 by day, 1 at night): one uniform shared by the turf and the ground round it
-/* turf / ground: at night the field sits in pools of light from the banks, the ground beyond it falls away to dark */
-function t3PoolMat(m){m.onBeforeCompile=sh=>{sh.uniforms.uPool=T3POOL;
+const T3POOL={value:0};   // turf pools of light (0 by day, 1 at night): one uniform shared by the turf, its paint and the ground round it
+/* the light banks' extra shadows (the key light casts the real one): up to 24 players as soft capsules on the turf, one
+   from each of three more banks (direction away from the bank × length); uMS 0 turns them off (by day, Performance) */
+const T3MS={uMS:{value:0},uPl:{value:Array.from({length:24},()=>new THREE.Vector4())},uLs:{value:[[.68,.73,1.5],[-.68,.73,1.6],[-.7,-.71,1.45]].map(v=>new THREE.Vector3(...v))}};
+/* turf, its paint and the ground round it: at night the field sits in pools of light, brightest between the hashes and
+   falling away toward the sidelines and the end zones, the ground beyond going dark; every player throws a shadow from
+   each bank */
+function t3PoolMat(m){m.onBeforeCompile=sh=>{sh.uniforms.uPool=T3POOL;Object.assign(sh.uniforms,T3MS);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vPw;').replace('#include <project_vertex>','#include <project_vertex>\n\tvPw=(modelMatrix*vec4(transformed,1.)).xz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec2 vPw;uniform float uPool;
-float t3Pool(vec2 p){if(uPool<.004)return 1.;vec2 q=max(vec2(-p.x,-p.y),vec2(p.x-120.,p.y-${FW.toFixed(2)}));float d=length(max(q,0.));
-  vec2 c=(p-vec2(60.,${(FW/2).toFixed(2)}))/vec2(68.,36.);float lump=0.;
-  for(int i=0;i<4;i++){float x=15.+30.*float(i);vec2 a=p-vec2(x,-6.),b=p-vec2(x,${(FW+6).toFixed(2)});lump+=exp(-dot(a,a)/420.)+exp(-dot(b,b)/420.);}
-  return mix(1.,max(.22,(1.-.28*dot(c,c))*(1.-.72*smoothstep(2.,22.,d)))*(.9+.17*min(lump,1.2)),uPool);}`).replace('#include <opaque_fragment>','outgoingLight*=t3Pool(vPw);\n\t#include <opaque_fragment>')};
+varying vec2 vPw;uniform float uPool,uMS;uniform vec4 uPl[24];uniform vec3 uLs[3];
+float t3Pool(vec2 p){if(uPool<.004)return 1.;float zc=abs(p.y-${(FW/2).toFixed(2)}),xc=abs(p.x-60.);
+  float b=(1.-.5*smoothstep(6.,${(FW/2).toFixed(2)},zc))*(1.-.72*smoothstep(${(FW/2).toFixed(2)},${(FW/2+18).toFixed(2)},zc));   // the hashes 1, the sidelines .5, beyond them dark
+  b*=(1.-.38*smoothstep(38.,62.,xc))*(1.-.65*smoothstep(60.,76.,xc));   // the end zones dimmer, past the end lines dark
+  float pl=0.;for(int i=0;i<4;i++){vec2 a=(p-vec2(22.+25.33*float(i),${(FW/2).toFixed(2)}))/vec2(14.,10.);pl+=exp(-dot(a,a));}b*=.9+.14*min(pl,1.);
+  float sh=1.;if(uMS>.5){for(int i=0;i<24;i++){vec4 q=uPl[i];vec2 d=p-q.xy;if(q.w<.5||dot(d,d)>5.)continue;
+      for(int j=0;j<3;j++){vec2 s=uLs[j].xy*uLs[j].z;float t=clamp(dot(d,s)/dot(s,s),0.,1.),r=length(d-s*t);sh*=1.-.34*(1.-smoothstep(.13-.05*t,.3-.1*t,r));}}}
+  return mix(1.,b*sh,uPool);}`).replace('#include <opaque_fragment>','outgoingLight*=t3Pool(vPw);\n\t#include <opaque_fragment>')};
   m.customProgramCacheKey=()=>'t3pool';return m}
 /* ---------- every frame: ease s toward the game state, then set everything from its keyframe ---------- */
 function t3Tod(dt){const env=G3.env;if(!env)return null;t3TodColors();
@@ -80,11 +88,14 @@ function t3Tod(dt){const env=G3.env;if(!env)return null;t3TodColors();
   if(T.dome)fg.color.copy(T3C.dfog);fg.near=(wet?150:260)+((wet?90:90)-(wet?150:260))*nf;fg.far=(wet?700:1500)+(520-(wet?700:1500))*nf;
   /* the sky dome and the sun's glow in it */
   const sk=env.sky&&env.sky.material.uniforms;if(sk){sk.cT.value.copy(T.sky[0]);sk.cH.value.copy(T.sky[1]);sk.cG.value.copy(T.sky[2]);if(sk.uSun){sk.uSun.value.copy(T.sun);sk.uSunC.value.copy(T3C.sunc).lerp(T3C.sunl,clamp((T.s-.3)/.4,0,1)).multiplyScalar(T.sunA*(wet?.25:1))}}
-  T3POOL.value=T.dome?.35:clamp((D-.45)/.45,0,1);
+  T3POOL.value=T.dome?.3:clamp((D-.2)/.6,0,1);
+  /* at night the key is one bank of several: its shadow is lighter and the others' shadows join it (turf only) */
+  G3.sun.shadow.intensity=1-.4*nb;const ms=T3MS.uMS.value=!T.dome&&T3POOL.value>.3&&!(typeof GQ!=='undefined'&&GQ.id==='perf')?1:0;
+  if(ms){const pl=T3MS.uPl.value,ps=typeof P!=='undefined'&&Array.isArray(P)?P:[];for(let i=0;i<24;i++){const q=ps[i];if(q&&isFinite(q.x)&&isFinite(q.y))pl[i].set(q.x,q.y,0,1);else pl[i].w=0}}
   /* the turf's sheen and the ground beyond it */
-  if(env.field)env.field.material.roughness=env.o&&env.o.wet?.58:.92-.22*D;
+  if(env.field)env.field.material.roughness=env.o&&env.o.wet?.58:.92-.34*D;
   const tl=env.tl;if(tl){const k=1-.8*D;tl.conc.color.copy(tl.c0).multiplyScalar(k);tl.dark.color.copy(tl.c1).multiplyScalar(k);tl.seat.color.setScalar(k);
-    tl.rib.emissiveIntensity=.45+.8*D;tl.sui.emissiveIntensity=.15+.6*D;if(tl.ws)tl.ws.emissiveIntensity=.45+.8*D;tl.pbm.emissiveIntensity=.12+.68*D;tl.lpm.emissiveIntensity=.05+2.75*T.L;tl.glowM.opacity=Math.min(.95,T.L);
+    tl.rib.emissiveIntensity=.45+1.15*D;tl.sui.emissiveIntensity=.15+.6*D;if(tl.ws)tl.ws.emissiveIntensity=.45+.8*D;tl.pbm.emissiveIntensity=.12+.68*D;tl.lpm.emissiveIntensity=.05+2.75*T.L;tl.glowM.opacity=Math.min(.95,T.L);
     /* the near upper deck shows in every shot but the TV ones; its fans go with it (the crowd's cut, as 08t-stadium3d's) */
     const cut=t3NearCut(),cu=env.crowd&&env.crowd.material.uniforms.uCut;tl.nearUp.visible=!cut;tl.nearLow.visible=cut;
     if(cu){const z0=BOWL.cz+BOWL.hz+.2,c=G3.cam.position,dz=Math.max(5,c.z-z0),dh=c.y-7;cu.value.set(cut?1:0,z0,dh/dz)}}

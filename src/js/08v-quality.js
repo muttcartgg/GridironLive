@@ -37,10 +37,10 @@ const GQ={P:null,id:'',auto:true,tier:'',L:[],i:0,cur:null,hold:false,ad:null,fa
 const GQGR={day:{wb:[1.012,1,.986],con:.16,sat:1.08,lift:.004,vig:.1,th:.93,bs:.06},   // white jerseys and lines sit at .86-.92: only clipped highlights bloom
   late:{wb:[1.026,1,.968],con:.16,sat:1.09,lift:.004,vig:.12,th:.92,bs:.07},
   sunset:{wb:[1.035,.996,.955],con:.17,sat:1.1,lift:.006,vig:.06,th:.89,bs:.1},
-  night:{wb:[.985,1,1.03],con:.24,sat:1.12,lift:0,vig:.04,th:.84,bs:.2},
+  night:{wb:[.975,1,1.035],con:.3,sat:1.12,lift:0,vig:.06,th:.84,bs:.22},
   dome:{wb:[1.004,1,.99],con:.15,sat:1.05,lift:.004,vig:.08,th:.9,bs:.09}};
 /* the grade for the time of day s (08t-light's G3T.s; -1 a dome): the stages blended where they sit on that scale */
-const GQGS=[[0,'day'],[.3,'late'],[.68,'sunset'],[.92,'night']];
+const GQGS=[[0,'day'],[.3,'late'],[.72,'sunset'],[.95,'night']];
 function g3qGrade(s){if(s<0)return GQGR.dome;const o=GQ.gb||(GQ.gb={wb:[1,1,1]});let i=1;while(i<GQGS.length-1&&s>GQGS[i][0])i++;
   const A=GQGR[GQGS[i-1][1]],B=GQGR[GQGS[i][1]],f=clamp((s-GQGS[i-1][0])/(GQGS[i][0]-GQGS[i-1][0]),0,1);
   for(const k of ['con','sat','lift','vig','th','bs'])o[k]=A[k]+(B[k]-A[k])*f;for(let j=0;j<3;j++)o.wb[j]=A.wb[j]+(B.wb[j]-A.wb[j])*f;return o}

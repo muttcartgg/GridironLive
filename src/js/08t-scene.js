@@ -322,13 +322,13 @@ function t3Build(){
   /* outer ground (beyond the turf, under the stands) */
   const og=new THREE.PlaneGeometry(700,600);og.rotateX(-Math.PI/2);og.translate(60,-.05,CEN);const ogM=keep(t3PoolMat(new THREE.MeshStandardMaterial({color:o.night?'#15171b':'#2a2e33',roughness:1})));E.add(new THREE.Mesh(og,ogM));
   /* paint */
-  const lm=keep(new THREE.MeshStandardMaterial({color:o.snow?'#ffffff':'#F4F4EE',roughness:.85,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  const lm=keep(t3PoolMat(new THREE.MeshStandardMaterial({color:o.snow?'#ffffff':'#F4F4EE',roughness:.85,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));
   const lines=new THREE.Mesh(t3Lines(),lm);lines.receiveShadow=true;E.add(lines);
-  const at=t3Atlas(o),atx=keep(t3Tex(at.cv));const dec=new THREE.Mesh(t3FieldDecals(at),keep(new THREE.MeshStandardMaterial({map:atx,transparent:true,depthWrite:false,roughness:.85,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})));
+  const at=t3Atlas(o),atx=keep(t3Tex(at.cv));const dec=new THREE.Mesh(t3FieldDecals(at),keep(t3PoolMat(new THREE.MeshStandardMaterial({map:atx,transparent:true,depthWrite:false,roughness:.85,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}))));
   dec.receiveShadow=true;dec.renderOrder=1;E.add(dec);
   /* imported logos on the turf: blank canvases until a logo arrives (t3Logos) */
   const lgo={cur:[undefined,undefined,undefined,undefined,undefined],ezDark:lum(h.c1)<.45,ribDark:lum(shade(h.c1,-.25))<.45},mid=!(typeof stadOf==='function'&&stadOf(h).mid===0),ld=t3LogoDecals(at,mid);
-  const decM=tx=>keep(new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:.85,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
+  const decM=tx=>keep(t3PoolMat(new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:.85,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})));
   for(const [k,gm,n] of [['mf',ld.mid,512],['ez',ld.ez,256]]){if(!gm)continue;const cv=document.createElement('canvas');cv.width=cv.height=n;const tx=keep(t3Tex(cv));tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;
     const m=new THREE.Mesh(gm,decM(tx));m.receiveShadow=true;m.renderOrder=1;E.add(m);lgo[k]={cv,tex:tx,mesh:m}}
   /* props */

@@ -336,7 +336,7 @@ function s3Light(st,o,tx){const M=st.mats;
    (warm round sunset, dark at night) and swaps to its night painting (lit windows) once it is fully dark */
 const S3W={};
 function s3Tod(st,T){const M=st.mats,D=T.D,L=T.L,k=Math.round(D*400)*1e4+Math.round(L*400)+Math.round(T.s*400)*1e7;if(st.todK===k)return;st.todK=k;
-  M.rib.emissiveIntensity=.45+.8*D;M.st.color.setScalar(1-.72*D);M.seat.color.setScalar(1-.76*D);M.glass.emissiveIntensity=.15+.7*D;M.lp.emissiveIntensity=.05+2.75*L;
+  M.rib.emissiveIntensity=.45+1.15*D;M.st.color.setScalar(1-.72*D);M.seat.color.setScalar(1-.76*D);M.glass.emissiveIntensity=.15+.7*D;M.lp.emissiveIntensity=.05+2.75*L;
   if(M.fac)M.fac.color.setScalar(1-.7*D);if(M.seatL)M.seatL.color.setScalar(1-.76*D);if(M.ws)M.ws.emissiveIntensity=.45+.8*D;if(M.dome)M.dome.emissiveIntensity=.32-.2*D;
   if(M.water){if(!S3W.d)Object.assign(S3W,{d:t3Col('#2c5872'),s:t3Col('#4a5a70'),n:t3Col('#08121c')});M.water.color.copy(S3W.d).lerp(S3W.s,clamp((T.s-.45)/.3,0,1)).lerp(S3W.n,D)}
   if(st.glow){const op=st.n.rf?.6:Math.min(.97,L);st.glow.material.uniforms.uOp.value=op;st.glow.visible=op>.01}
