@@ -238,7 +238,7 @@ const BC={
   /* ---------- custom stadium audio ---------- */
   sound(ev){
     const m=(LG.settings.audioMap||{})[ev]||'default';if(muted||!AC)return;
-    if(m==='none')return;if(m==='custom'){const u=KV.get('gl.aud.'+ev);if(u){try{const a=new Audio(u);a.volume=.8;a.play()}catch(e){}}return}
+    if(m==='none')return;if(m==='custom'){const u=KV.get('gl.aud.'+ev);if(u){try{const a=new Audio(u);a.volume=typeof aVol==='function'?aVol('fx',.8):.8;a.play()}catch(e){}}return}
     const t=m==='default'?({td:'horn',third:'drum',sack:'cannon',int:'horn',fg:'horn',first:'none',flag:'none'}[ev]||'none'):m;synthSound(t);
   },
   /* ---------- studio shows (TV package: matchup slab, tale of the tape, keys, top performers) ---------- */
@@ -274,8 +274,7 @@ const BC={
   }
 };
 /* listeners: the engine announces, the broadcast reacts (sound, chips, win-probability samples) */
-onFx('tackle',e=>{if(e.big)sfx('hit')});
-onFx('sack',()=>sfx('hit'));
+/* tackle and sack sounds: 07e (layered by size, with the crowd's reaction) */
 onFx('td',e=>{if(e.team&&(e.team===hostT()||e.team===S.home))BC.sound('td')});
 onFx('firstDown',e=>BC.firstDown(e));
 ['dead','punt','kickoff'].forEach(n=>onFx(n,()=>{BC.wpPend=true}));

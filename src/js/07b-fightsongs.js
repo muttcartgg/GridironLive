@@ -50,11 +50,11 @@ function fsSongName(t){const e=fsFor(t);if(fsHasAudio(t))return (e&&e.title)||'F
 const FS_LEN={intro:8,td:20,win:25,preview:25};
 function fsStop(fade){const c=FS.cur;FS.cur=null;if(!c)return;clearInterval(c.timer);try{const t=AC.currentTime;c.bus.gain.cancelScheduledValues(t);c.bus.gain.setValueAtTime(Math.max(.0001,c.bus.gain.value),t);c.bus.gain.exponentialRampToValueAtTime(.0001,t+(fade||.4))}catch(e){}
   setTimeout(()=>{try{c.src.forEach(s=>{try{s.stop()}catch(_){}});c.bus.disconnect()}catch(e){}},((fade||.4)+.1)*1000)}
-function fsBus(level){const g=AC.createGain(),cp=AC.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;g.gain.value=level;g.connect(cp).connect(AC.destination);return g}
+function fsBus(level){const g=AC.createGain(),cp=AC.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;g.gain.value=level;g.connect(cp).connect(MIX?MIX.mu:AC.destination);return g}   // the Music bus (07 mixer)
 /* t: team; mode intro|td|win|preview; opts {visitor} → true when something started */
 function fsPlay(t,mode,opts){
   if(!t||!AC||muted||(!fsOn()&&mode!=='preview'))return false;opts=opts||{};
-  const vol=(+((LG&&LG.settings.fsVol)||1)||1)*(opts.visitor?.55:1),bus=fsBus(.0001),c={bus,src:[],timer:0,team:t,mode,id:++FS.seq,t0:AC.currentTime+.06,len:FS_LEN[mode]||20};
+  const vol=opts.visitor?.55:1   /* level: Settings → Music volume (07 mixer; an old Band volume setting carries over, 07 volOf) */,bus=fsBus(.0001),c={bus,src:[],timer:0,team:t,mode,id:++FS.seq,t0:AC.currentTime+.06,len:FS_LEN[mode]||20};
   fsStop(.25);FS.cur=c;bus.gain.setValueAtTime(.0001,AC.currentTime);bus.gain.exponentialRampToValueAtTime(Math.min(1.6,.9*vol),AC.currentTime+.08);
   if(fsHasAudio(t)){c.kind='custom';fsCustom(c,t);return true}
   const e=fsFor(t);c.kind=e&&e.melody?'synth':'generic';c.song=e&&e.melody?e.melody.song:(e&&e.title)||'Fight song';
@@ -151,5 +151,4 @@ function fsOpenManager(){
 if(typeof SETTINGS_EXTRA!=='undefined')SETTINGS_EXTRA.unshift(
   {card:'Fight songs',key:'fightSongs',label:'Fight songs',opts:[[1,'On'],[0,'Off']],def:1,bool:true,after:v=>{if(!v)fsStop(.3)},
     note:'The band plays the scoring team’s fight song after touchdowns, the host’s at the opening kickoff and the winner’s at the final whistle. Melodies come from an imported fight-songs file (public-domain songs only); add your own recording for any other team.'},
-  {card:'Fight songs',key:'fsVol',label:'Band volume',opts:[[.6,'Soft'],[1,'Normal'],[1.5,'Loud']],def:1},
   {card:'Fight songs',label:'Team songs',button:'Play & upload…',id:'fsManage',onClick:()=>fsOpenManager()});
