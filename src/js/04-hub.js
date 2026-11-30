@@ -720,7 +720,7 @@ function openPregame(g){
     <div class="btns cta"><button class="btn" id="kickoff">${ICO.play}Kick off</button><button class="btn ghost" id="pgX">Back</button></div>`,true);
   bindPregameUni(g);
   /* 08w: the stadium, athletes and shaders for this game build in the background while this sheet is up */
-  if(typeof g3Prewarm==='function')g3Prewarm(g3GameS(g),()=>S.phase==='hub'&&!$('#modal').hidden||S.game===g&&g3StudioUp());
+  if(typeof g3Prewarm==='function')g3Prewarm(g3GameS(g),()=>S.phase==='hub'||S.game===g&&g3StudioUp());
   on('pgX',closeModal);on('kickoff',()=>{closeModal();startUserGame(g)});
 }
 function simUserGame(g){

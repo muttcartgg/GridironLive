@@ -9,8 +9,9 @@
                 crossfades in (#hub::before, 97-broadcast.css). No WebGL, a failed step or the 2D QA mode: the painted
                 backdrop simply stays.
    g3Prewarm    the next game's stadium, athlete materials, shader programs and texture uploads, built in idle slices
-                while the pregame screens are up (the hub's pregame sheet with S staged for that game, then the studio
-                show: draw3D calls g3PrewarmCovered while a screen covers the field), so kickoff has nothing left to build.
+                before kickoff: from Home once its backdrop has settled (hbgNext) and from the hub's pregame sheet, with S
+                staged for that game, then on through the studio show, which draw3D holds (g3Hold) until it is done
+                (g3PrewarmCovered starts one if none ran), so kickoff has nothing left to build.
    g3Stage      S set up for a game that has not started, for one synchronous call, then put back.
    hbIdle       runs work when no finger is down and nothing scrolls (Safari has no requestIdleCallback).
    ========================================================= */
@@ -69,7 +70,9 @@ async function g3PwRun(job){const ok=()=>!job.dead&&G3PW.job===job&&job.valid(),
 const g3StudioUp=()=>{const s=document.getElementById('studio');return !!(s&&!s.hidden)};
 /* the studio show (08b) is a see-through sheet over the field: until this game's world is built and warmed, draw3D (08t)
    treats it as covered, so the show appears at once and the stadium comes up behind it when ready */
-function g3Hold(){if(!g3StudioUp()||S.ff||!S.home||!S.away)return false;let k='';try{k=t3EnvKey()}catch(e){return false}
+function g3Hold(){if(!g3StudioUp()||S.ff||!S.home||!S.away){G3PW.up=0;return false}
+  const now=performance.now();if(!G3PW.up)G3PW.up=now;if(now-G3PW.up<300)return true;   // the show paints first, the field after
+  let k='';try{k=t3EnvKey()}catch(e){return false}
   const J=G3PW.job;return G3.key!==k||!!(J&&!J.dead&&J.ek===k)}
 /* draw3D while a screen covers the field (or g3Hold): build what the first uncovered frame would */
 function g3PrewarmCovered(){if(G3PW.job||G3.fr%12!==1||!S.home||!S.away||S.ff)return;let k='';try{k=t3EnvKey()}catch(e){return}if(G3.key===k&&G3.pw===k)return;
@@ -120,7 +123,7 @@ function hubBg(u){const h=$('#hub');if(!h||!u||!LG)return;const z=hbgSize(),k=hb
   if(h._k3===k&&(h._bg3===k||HBG.job&&HBG.job.k===k&&!HBG.job.dead))return;
   if(h._k3!==k){h._k3=k;h._bg3='';h.classList.remove('bg3')}
   const take=v=>{if(typeof v!=='string'||!v.startsWith(k+'\n'))return false;hbgShow(h,k,v.slice(k.length+1));return true};
-  if(KV.ready(slot)&&take(KV.get(slot))){if(h._bg){h._bg='';h.style.setProperty('--hub-bg','none')}return}   // cached: nothing to paint
+  if(KV.ready(slot)&&take(KV.get(slot))){if(h._bg){h._bg='';h.style.setProperty('--hub-bg','none')}hbIdle(hbgNext,1500);return}   // cached: nothing to paint
   {const bg=hubBackdrop(u);if(h._bg!==bg){h._bg=bg;h.style.setProperty('--hub-bg',bg?`url(${bg})`:'none')}}   // the painted backdrop, at once
   if(!hbgOn())return;
   if(!KV.ready(slot)){KV.need([slot]).then(()=>{if(h._k3===k&&!take(KV.get(slot)))hbgQueue(u,k,z,slot)});return}
@@ -137,7 +140,11 @@ async function hbgRun(job){const ok=()=>!job.dead&&HBG.job===job&&S.phase==='hub
     const cv=g3Stage(o,()=>G3.key===job.ek?hbgRender(job.z):null);if(!cv)return;log('render');
     await hbWait();if(!ok())return;
     const url=await hbgGrade(cv,job.u);if(!url||!url.startsWith('data:image/'))return;log('graded '+(url.length>>10)+'KB');
-    KV.set(job.slot,job.k+'\n'+url);const h=$('#hub');if(h._k3===job.k)hbgShow(h,job.k,url);
+    KV.set(job.slot,job.k+'\n'+url);const h=$('#hub');if(h._k3===job.k)hbgShow(h,job.k,url);hbIdle(hbgNext,1200);
   }catch(e){console.warn('Home backdrop',e);log('error '+(e&&e.message))}
   finally{if(HBG.job===job)HBG.job=null}}
+/* with Home settled, this week's game builds next in idle time (stadium, athletes, shaders, uploads), so Play game and
+   the pregame screens find it ready; the pregame sheet and the studio show keep the same job going */
+function hbgNext(){if(!hbgOn()||!LG||S.phase!=='hub'||typeof userGameThisWeek!=='function'||HBG.job)return;const g=userGameThisWeek();if(!g)return;
+  g3Prewarm(g3GameS(g),()=>S.phase==='hub'&&!!LG&&userGameThisWeek()===g||S.game===g&&g3StudioUp())}
 addEventListener('resize',()=>{clearTimeout(HBG.rz);HBG.rz=setTimeout(()=>{if(S.phase==='hub'&&LG&&!$('#hub').hidden)hubBg(T(LG.user))},400)});
