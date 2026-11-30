@@ -383,7 +383,7 @@ function a3TkE(p,a,dt,tk){const ph=S.phase;if(ph==='live'||ph==='dead')return tk
   const c=tk.role==='c'?p:tk.with;if(c===p){const rp=typeof RP!=='undefined'&&RP?(RP.slow?.4:1)*(RP.auto?.55:1):1;if((p.fallP||0)>.04)a.tkR+=dt*rp;else a.tkR=0;return a.tkR>0?a.tkR:-1}
   const cf=A3.figs.get(c.pl||c);return cf&&cf.a.tkR>0?cf.a.tkR:-1}
 function a3Tk(p,a,now,dt,T){
-  a.tkOn=0;if(p.ref||S.celebrate===p)return;const tk=p.tk||a3TkST(p,a,dt);a.tkX=tk;if(!tk)return;const e0=a3TkE(p,a,dt,tk);if(e0<0)return;
+  a.tkOn=0;if(p.ref||S.celebrate===p)return;let tk=p.tk;if(!tk||tk.type==='brk'){const L=a3TkST(p,a,dt);if(L)tk=L}a.tkX=tk;if(!tk)return;const e0=a3TkE(p,a,dt,tk);if(e0<0)return;
   if(tk.role==='a'&&!(play&&play.ended))return;   // a fumble out of the tackle: the play goes on, nobody piles on
   const ty=tk.type,role=tk.role,fp=(play&&play.fp)||0,c=role==='c'?p:tk.with;
   if(a.tkRec!==tk){a.tkRec=tk;a.tkSw=Math.cos(a.yaw)<0;a.tkAp=tk.dir;a.tkCar=role==='c'&&ATH.car===p?(a.car||(p.y>CEN?1:2)):0;

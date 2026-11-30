@@ -265,8 +265,8 @@ function brokenTackle(c,d,arm){
    role c|d|a. Picked from the contact angle, speed and size; reads positions only (no random draws), so odds,
    outcomes and stats are untouched. Returns the pile joiners (the tackle fx's assists). */
 function tkPair(c,d,big,brk){
-  const dx=c.x-d.x,dy=c.y-d.y,dist=hyp(dx,dy)||.01,vc=hyp(c.vx,c.vy),cs=vc>1?-(c.vx*dx+c.vy*dy)/(vc*dist):.2,mr=(c.mass||210)/(d.mass||230),low=d.lunge>0&&dist>.95;
-  const type=brk?'brk':big?'hit':cs<-.35?(low?'dive':'drag'):low||cs<.45&&vc>5&&mr>1.1?'dive':'wrap',dir=Math.atan2(dy,dx),hc=vc>.5?Math.atan2(c.vy,c.vx):dir;
+  const dx=c.x-d.x,dy=c.y-d.y,dist=hyp(dx,dy)||.01,vc=hyp(c.vx,c.vy),cs=vc>1?-(c.vx*dx+c.vy*dy)/(vc*dist):.2,mr=(c.mass||210)/(d.mass||230),low=d.lunge>0&&dist>1.12;
+  const type=brk?'brk':big?'hit':cs<-.35?(low?'dive':'drag'):low||cs<.45&&vc>5.5&&mr>1.15?'dive':'wrap',dir=Math.atan2(dy,dx),hc=vc>.5?Math.atan2(c.vy,c.vx):dir;
   c.tk={with:d,type,dir,hc,t:0,role:'c',k:0,how:brk||''};d.tk={with:c,type,dir,hc,t:0,role:'d',k:0,how:brk||''};
   const as=[];if(brk)return as;
   for(const o of P){if(o===d||o===c||o.side!==d.side||o.stun>0||o.fallen)continue;const r=hyp(o.x-c.x,o.y-c.y);if(r<(o.engaged?1.8:2.9))as.push([r,o])}
