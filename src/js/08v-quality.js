@@ -37,7 +37,13 @@ const GQ={P:null,id:'',auto:true,tier:'',L:[],i:0,cur:null,hold:false,ad:null,fa
 const GQGR={day:{wb:[1.012,1,.986],con:.16,sat:1.08,lift:.004,vig:.1,th:.93,bs:.06},   // white jerseys and lines sit at .86-.92: only clipped highlights bloom
   late:{wb:[1.026,1,.968],con:.16,sat:1.09,lift:.004,vig:.12,th:.92,bs:.07},
   sunset:{wb:[1.035,.996,.955],con:.17,sat:1.1,lift:.006,vig:.06,th:.89,bs:.1},
-  night:{wb:[.99,1,1.022],con:.2,sat:1.07,lift:0,vig:0,th:.84,bs:.15}};
+  night:{wb:[.99,1,1.022],con:.2,sat:1.07,lift:0,vig:0,th:.84,bs:.15},
+  dome:{wb:[1.004,1,.99],con:.15,sat:1.05,lift:.004,vig:.08,th:.9,bs:.09}};
+/* the grade for the time of day s (08t-light's G3T.s; -1 a dome): the stages blended where they sit on that scale */
+const GQGS=[[0,'day'],[.3,'late'],[.68,'sunset'],[.92,'night']];
+function g3qGrade(s){if(s<0)return GQGR.dome;const o=GQ.gb||(GQ.gb={wb:[1,1,1]});let i=1;while(i<GQGS.length-1&&s>GQGS[i][0])i++;
+  const A=GQGR[GQGS[i-1][1]],B=GQGR[GQGS[i][1]],f=clamp((s-GQGS[i-1][0])/(GQGS[i][0]-GQGS[i-1][0]),0,1);
+  for(const k of ['con','sat','lift','vig','th','bs'])o[k]=A[k]+(B[k]-A[k])*f;for(let j=0;j<3;j++)o.wb[j]=A.wb[j]+(B.wb[j]-A.wb[j])*f;return o}
 
 /* ---------- presets ---------- */
 function g3qTier(){
@@ -148,8 +154,8 @@ function g3pRung(e){
   P.ao.enabled=!!e.ao;P.u.tAO.value=e.ao?P.ao.pdRenderTarget.texture:P.wht;
   P.bf.enabled=e.bloom>0;if(e.bloom>0&&P.bf.k!==e.bloom){P.bf.k=e.bloom;P.bf.setSize(P.bf.w,P.bf.h)}P.u.tBloom.value=e.bloom>0?P.bl.renderTargetsHorizontal[0].texture:P.blk;GQ.stage=''}
 function g3pUniforms(){
-  const env=G3.env,st=env?env.stage:'day',wk=env?env.wk:'dry',k=st+wk+(GQ.cur?GQ.i:'');if(GQ.stage===k)return;GQ.stage=k;
-  const g=GQGR[st]||GQGR.day,u=GQPP.u,wet=wk!=='dry',e=GQ.cur||{};
+  const env=G3.env,T=typeof G3T!=='undefined'?G3T.T:null,ts=T?(T.dome?-1:T.s):env&&env.stage==='night'?1:0,wk=env?env.wk:'dry',k=Math.round(ts*500)+wk+(GQ.cur?GQ.i:'');if(GQ.stage===k)return;GQ.stage=k;
+  const g=g3qGrade(ts),u=GQPP.u,wet=wk!=='dry',e=GQ.cur||{};
   u.uWB.value.set(g.wb[0],g.wb[1],g.wb[2]);u.uCon.value=g.con*(wet?.75:1);u.uSat.value=1+(g.sat-1)*(wet?.4:1)-(wet?.04:0);u.uLift.value=g.lift;u.uVig.value=g.vig;
   u.uBloom.value=e.bloom>0?g.bs*(wet?.8:1):0;u.uAO.value=e.ao?.6:0;GQPP.bl.threshold=g.th+(wet?.04:0)}
 

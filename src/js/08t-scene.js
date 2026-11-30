@@ -168,36 +168,71 @@ function t3Fan(){const cv=document.createElement('canvas');cv.width=32;cv.height
   g.fillStyle='rgb(255,0,0)';g.fillRect(9,36,8,28);
   g.fillStyle='rgb(230,255,0)';g.beginPath();g.ellipse(16,20,7,8.5,0,0,7);g.fill();return cv}
 function t3Crowd(o){
-  const r=t3Rng(31),inst=[],c1=t3Col(o.host.c1),c2=t3Col(o.host.c2||'#ffffff'),wh=t3Col('#f2f2f2'),a1=t3Col(o.away.c1),a2=t3Col(o.away.c2||'#ffffff');
+  const r=t3Rng(31),inst=[],c1=t3Col(o.host.c1),c2=t3Col(o.host.c2||'#ffffff'),c2s=c2,wh=t3Col('#f2f2f2'),a1=t3Col(o.away.c1),a2=t3Col(o.away.c2||'#ffffff');
   const misc=['#2b2f36','#6b7280','#9aa3ad','#1f3b70','#5a3a22','#c9c2b0'].map(t3Col),skins=TONES.map(t3Col);
   const tier=(segs,p0,p1,rowD,kind)=>{const rows=Math.floor((p1[0]-p0[0])/rowD);for(let i=0;i<rows;i++){const d=p0[0]+(i+.5)*rowD,h=p0[1]+(p1[1]-p0[1])*(i+.5)/rows,S=bowlSegs(d);
     for(const k of segs){const s=S[k],L=segLen(s),n=Math.floor(L/.82);for(let j=0;j<n;j++){if(r()<.07)continue;const a=segAt(s,(j+.5+(r()-.5)*.3)/n);
       let stud=0,away=0;if(kind==='low'&&(k===6||k===7&&j<n*.55||k===0&&j<n*.12))stud=1;if(kind==='up'&&(k===2&&j<n*.4||k===1&&j>n*.5))away=1;
       const q=r();const col=stud?(q<.82?c1:wh):away?(q<.7?a1:q<.85?a2:misc[r()*6|0]):(q<.5?c1:q<.64?c2:q<.74?wh:misc[r()*6|0]);
-      inst.push(a[0],h,a[1],Math.atan2(a[5],a[4]),col.r,col.g,col.b,skins[r()*4|0].r,skins[r()*4|0].g,skins[r()*4|0].b,r(),stud?1:away?2:0)}}}};
-  tier(SEG_ALL,T3P.low[0],T3P.low[1],1.05,'low');tier(SEG_UP,T3P.up[0],T3P.up[1],1.12,'up');
+      const sk=skins[r()*4|0];inst.push(a[0],h,a[1],Math.atan2(a[5],a[4]),col.r,col.g,col.b,sk.r,sk.g,sk.b,r(),stud?1:away?2:0);
+      if(stud){const c2=r()<.8?c1:r()<.5?c2s:wh,s2=skins[r()*4|0],o=.41;inst.push(a[0]+a[4]*o,h+.05,a[1]+a[5]*o,Math.atan2(a[5],a[4]),c2.r,c2.g,c2.b,s2.r,s2.g,s2.b,r(),1)}}}}};
+  tier(SEG_ALL,T3P.low[0],T3P.low[1],1.05,'low');tier(SEG_ALL,T3P.up[0],T3P.up[1],1.12,'up');
   return t3CrowdMesh(inst,t3Fan(),.62,1)}
-/* inst: 12 floats per fan, or (08t-stadium3d) {n, pos, ang, col, skin, ph, kind} typed arrays used as they are */
+/* inst: 12 floats per fan, or (08t-stadium3d) {n, pos, ang, col, skin, ph, kind} typed arrays used as they are.
+   kind 0 home, 1 students (always standing, always bouncing, packed in), 2 visitors (their own jump / stand, t3Mood).
+   Seated fans stand up as uSt (uSta for the visitors) rises, each at its own threshold; uSw sways the rows in a wave.
+   Card stunts: every home fan inside the world-space box uCard (x0, x1, y0, y1; z below uCardZ) holds up a card, its
+   colour read from the two-frame mask uCardTex at its spot in the box (letters, so mirroring never reverses them); the
+   section flips between the frames with a ripple every ten seconds (t3CardSetup). */
 function t3CrowdMesh(inst,tex,sx,sy){const T=inst.pos?inst:null,n=T?T.n:inst.length/12,G=new THREE.InstancedBufferGeometry(),q=new Float32Array([-.5,0,0,.5,0,0,.5,1,0,-.5,0,0,.5,1,0,-.5,1,0]);
   G.setAttribute('position',new THREE.BufferAttribute(q,3));G.instanceCount=n;
   const f=(off,sz,key)=>{if(T)return new THREE.InstancedBufferAttribute(T[key],sz);const a=new Float32Array(n*sz);for(let i=0;i<n;i++)for(let k=0;k<sz;k++)a[i*sz+k]=inst[i*12+off+k];return new THREE.InstancedBufferAttribute(a,sz)};
   G.setAttribute('iPos',f(0,3,'pos'));G.setAttribute('iAng',f(3,1,'ang'));G.setAttribute('iCol',f(4,3,'col'));G.setAttribute('iSkin',f(7,3,'skin'));G.setAttribute('iPh',f(10,1,'ph'));G.setAttribute('iKind',f(11,1,'kind'));
   G.boundingSphere=new THREE.Sphere(new THREE.Vector3(60,20,CEN),220);
-  const M=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uJ:{value:0},uL:{value:1},uN:{value:0},uTex:{value:t3Tex(tex,false)},uSz:{value:new THREE.Vector2(sx,sy)},uCut:{value:new THREE.Vector3()}},side:THREE.DoubleSide,
-    vertexShader:`attribute vec3 iPos;attribute float iAng,iPh,iKind;attribute vec3 iCol,iSkin;uniform float uT,uJ;uniform vec2 uSz;uniform vec3 uCut;varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF;
-      void main(){float j=iKind>.5&&iKind<1.5?max(uJ,.22):uJ*(iKind>1.5?.25:1.);float hop=j*max(0.,sin(uT*(7.+iPh*2.)+iPh*6.283))*.42+sin(uT*1.1+iPh*40.)*.025;
-        vec2 t=vec2(cos(iAng),sin(iAng));vec3 p=iPos+vec3(t.x*position.x*uSz.x,position.y*uSz.y*(.92+iPh*.16)+hop,t.y*position.x*uSz.x);
-        vUv=vec2(position.x+.5,position.y);vC=iCol;vS=iSkin;vH=iPos.y;vF=fract(sin(iPh*913.7+floor(uT*2.3+iPh*7.))*4375.5);gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);
-        vec4 wb=modelMatrix*vec4(iPos,1.);if(uCut.x>.5&&wb.z>uCut.y&&wb.y>4.+uCut.z*(wb.z-uCut.y))gl_Position=vec4(0.,0.,2.,1.);}`,
-    fragmentShader:`uniform sampler2D uTex;uniform float uL,uN;varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF;
-      void main(){vec4 t=texture2D(uTex,vUv);if(t.a<.5)discard;vec3 c=mix(vC*(.55+.45*t.r),vS,step(.5,t.g))*uL;
-        /* under the lights the lower bowl catches the spill and the upper deck falls into shadow; phones flash at night */
-        c*=1.-uN*smoothstep(6.,30.,vH)*.82;c=mix(c,vec3(2.4),uN*step(.9965,vF)*step(.55,vUv.y));gl_FragColor=vec4(c,1.);
+  const M=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uJ:{value:0},uJa:{value:0},uSt:{value:0},uSta:{value:0},uSw:{value:0},uL:{value:1},uN:{value:0},uTex:{value:t3Tex(tex,false)},uSz:{value:new THREE.Vector2(sx,sy)},uCut:{value:new THREE.Vector3()},
+      uCard:{value:new THREE.Vector4(0,1,0,1)},uCardZ:{value:-1e4},uCardOn:{value:0},uCardTex:{value:t3CardBlank()},uCardA:{value:new THREE.Color(1,1,1)},uCardB:{value:new THREE.Color(0,0,0)}},side:THREE.DoubleSide,
+    vertexShader:`attribute vec3 iPos;attribute float iAng,iPh,iKind;attribute vec3 iCol,iSkin;uniform float uT,uJ,uJa,uSt,uSta,uSw,uCardZ,uCardOn;uniform vec2 uSz;uniform vec3 uCut,uCardA,uCardB;uniform vec4 uCard;uniform sampler2D uCardTex;
+      varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF,vK;
+      void main(){vec4 wb=modelMatrix*vec4(iPos,1.);float stu=step(.5,iKind)*step(iKind,1.5),aw=step(1.5,iKind);
+        vec2 cq=vec2((wb.x-uCard.x)/(uCard.y-uCard.x),(wb.y-uCard.z)/(uCard.w-uCard.z));
+        float card=uCardOn*(1.-aw)*step(0.,cq.x)*step(cq.x,1.)*step(0.,cq.y)*step(cq.y,1.)*step(wb.z,uCardZ);
+        float th=fract(iPh*7.31),up=max(max(stu,card),smoothstep(th-.07,th+.07,mix(uSt,uSta,aw)));
+        float j=max(mix(uJ,uJa,aw),.22*stu)*(1.-card*.75);
+        float hop=j*up*max(0.,sin(uT*(7.+iPh*2.)+iPh*6.283))*.42+sin(uT*1.1+iPh*40.)*.025;
+        float sw=uSw*(1.+stu)*.16*sin(uT*1.9+wb.x*.045+wb.z*.03)*(1.-card);
+        vec2 t=vec2(cos(iAng),sin(iAng));float w=uSz.x*(1.+card*.55),hh=uSz.y*(.92+iPh*.16)*mix(.72,1.,up);
+        float lx=position.x*w+sw*position.y;vec3 p=iPos+vec3(t.x*lx,position.y*hh+hop,t.y*lx);
+        vec3 col=iCol,sk=iSkin;
+        if(card>.5){float cyc=fract(uT*.1-cq.x*.05),fr=step(.6,cyc),m=texture2D(uCardTex,vec2(cq.x,(cq.y+1.-fr)*.5)).r;col=mix(uCardB,uCardA,step(.5,m));
+          col=mix(col,vec3(.92),1.-step(.012,abs(cyc-.6))*step(.012,min(cyc,1.-cyc)));sk=col;}
+        vUv=vec2(position.x+.5,position.y);vC=col;vS=sk;vH=iPos.y;vK=card;vF=fract(sin(iPh*913.7+floor(uT*2.3+iPh*7.))*4375.5);gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);
+        if(uCut.x>.5&&wb.z>uCut.y&&wb.y>4.+uCut.z*(wb.z-uCut.y))gl_Position=vec4(0.,0.,2.,1.);}`,
+    fragmentShader:`uniform sampler2D uTex;uniform float uL,uN;varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF,vK;
+      void main(){vec4 t=texture2D(uTex,vUv);float a=vK>.5?step(.34,vUv.y)*step(vUv.y,.98):t.a;if(a<.5)discard;
+        vec3 c=vK>.5?vC*(.88+.12*vUv.y):mix(vC*(.55+.45*t.r),vS,step(.5,t.g));c*=uL;
+        /* under the lights the lower bowl catches the spill and the upper deck falls back; phones flash at night */
+        c*=1.-uN*smoothstep(6.,30.,vH)*.6;c=mix(c,vec3(2.4),uN*step(.9965,vF)*step(.55,vUv.y)*(1.-vK));gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`});
   const mesh=new THREE.Mesh(G,M);mesh.frustumCulled=false;mesh.userData.count=n;return mesh;
 }
+/* ---------- card stunts: the text (the school's letters, then GO + the nickname), the box, the colours ---------- */
+let T3CB=null;
+function t3CardBlank(){if(!T3CB){T3CB=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);T3CB.needsUpdate=true}return T3CB}
+function t3CardWords(h){const nm=String(h.name||'').trim().split(/\s+/).pop().toUpperCase().replace(/[^A-Z0-9&'.!-]/g,''),ab=String(h.abbr||h.city||'').toUpperCase().replace(/[^A-Z0-9&]/g,'').slice(0,5)||'GO';
+  return [ab,nm&&('GO '+nm).length<=8?'GO '+nm:nm&&nm.length<=7?nm:'GO '+ab]}
+/* two frames (top: the letters, bottom: the cheer), white on black: the mask the fans read their card colour from */
+function t3CardCv(h){const cv=document.createElement('canvas');cv.width=128;cv.height=64;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,64);g.fillStyle='#fff';
+  const W=t3CardWords(h);g.textAlign='center';g.textBaseline='middle';
+  W.forEach((tx,i)=>{g.save();g.font='400 31px "League Gothic",Impact,sans-serif';const tw=g.measureText(tx).width||1;g.translate(64,i*32+17);g.scale(Math.min(118/tw,2.6),1);g.fillText(tx,0,0);g.restore()});return cv}
+/* box: [x0, x1, y0, y1, zMax] in world yards (symmetric about midfield, so the mirror keeps it in place); on: shown */
+function t3CardSetup(mesh,h,box,on){const u=mesh.material.uniforms;if(!box){u.uCardOn.value=0;return null}
+  const tx=new THREE.CanvasTexture(t3CardCv(h));tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.generateMipmaps=false;
+  u.uCardTex.value=tx;u.uCard.value.set(box[0],box[1],box[2],box[3]);u.uCardZ.value=box[4];u.uCardOn.value=on?1:0;
+  const c1=h.c1,c2=h.c2&&contrasty(h.c1,h.c2)?h.c2:lum(h.c1)>.5?'#1b1d22':'#f4f4f2';u.uCardB.value.set(c1);u.uCardA.value.set(c2);return tx}
+/* card stunts run where the stadium has them (its data's cards feature), and in the big games (rivalries, primetime) */
+function t3CardsOn(sd){return !!(sd&&sd.has&&sd.has('cards'))||(typeof stadStunt==='function'&&stadStunt())}
 /* ---------- the teams on the sidelines (home far, visitors near): standing players in jerseys and helmets, a few
    coaches in front; the crowd shader's billboards at standing size, hopping with the crowd on big plays ---------- */
 function t3Player(){const cv=document.createElement('canvas');cv.width=32;cv.height=64;const g=cv.getContext('2d');g.clearRect(0,0,32,64);
@@ -263,17 +298,19 @@ function t3LogoDecals(at,mid){const full={u0:0,v0:0,u1:1,v1:1},ez=[];
   return {mid:mid?t3Decals([{x:60,z:CEN,rx:1,rz:0,ux:0,uz:-1,w:12,h:12,c:full}]):null,ez:ez.length?t3Decals(ez):null}}
 /* ---------- sky dome by time slot ---------- */
 const SKY3={day:['#2f63b4','#a9c8ea','#d8e6f3'],late:['#4a6fa9','#d9c39e','#efd9b5'],sunset:['#1a2550','#e6814a','#f4b06d'],night:['#000003','#01040c','#081022']};
-function t3Sky(st){const c=SKY3[st]||SKY3.day,M=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{cT:{value:t3Col(c[0])},cH:{value:t3Col(c[1])},cG:{value:t3Col(c[2])}},
+function t3Sky(st){const c=SKY3[st]||SKY3.day,M=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{cT:{value:t3Col(c[0])},cH:{value:t3Col(c[1])},cG:{value:t3Col(c[2])},uSun:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(0,0,0)}},
     vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`uniform vec3 cT,cH,cG;varying vec3 vD;void main(){float y=vD.y;vec3 c=y>0.?mix(cG,mix(cH,cT,smoothstep(.02,.55,y)),smoothstep(0.,.05,y)):cG*.6;gl_FragColor=vec4(c,1.);
+    /* the gradient by time of day (08t-light sets the colours), the sun's glow and disc round its direction */
+    fragmentShader:`uniform vec3 cT,cH,cG,uSun,uSunC;varying vec3 vD;void main(){vec3 d=normalize(vD);float y=d.y;vec3 c=y>0.?mix(cG,mix(cH,cT,smoothstep(.02,.55,y)),smoothstep(0.,.05,y)):cG*.6;
+      float m=max(dot(d,uSun),0.);c+=uSunC*(pow(m,5.)*.5+pow(m,60.)*.7+smoothstep(.99935,.9997,m)*5.)*smoothstep(-.05,.03,y);gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`});
   const m=new THREE.Mesh(new THREE.SphereGeometry(1800,32,16),M);m.renderOrder=-10;m.frustumCulled=false;return m}
 /* ---------- build the whole environment ---------- */
-function t3EnvKey(){const h=hostT();return [h.id,h.c1,h.c2,h.city,h.name,S.home.id,S.away.id,S.home.c1,S.away.c1,lightStage(),wxKind(),G3.fontOk?1:0,S.neutral?1:0,t3Venue(),typeof stadOf==='function'&&stadOf(h).mid===0?0:1,typeof stdOf==='function'&&!S.neutral?JSON.stringify(stdOf(h)||0):0].join('|')}
+function t3EnvKey(){const h=hostT();return [h.id,h.c1,h.c2,h.city,h.name,S.home.id,S.away.id,S.home.c1,S.away.c1,t3LightKind(),wxKind(),G3.fontOk?1:0,S.neutral?1:0,t3Venue(),typeof stadOf==='function'&&stadOf(h).mid===0?0:1,typeof stdOf==='function'&&!S.neutral?JSON.stringify(stdOf(h)||0):0].join('|')}
 function t3Build(){
-  const h=hostT(),st=lightStage(),wk=wxKind(),o={host:h,away:h===S.home?S.away:S.home,snow:wk==='snow',wet:wk==='wet',night:st==='night',dusk:st==='sunset',neutral:!!S.neutral},E=new THREE.Group(),own=[];
+  const h=hostT(),lk=t3LightKind(),st=lk==='pm'?'night':'day',wk=wxKind(),o={host:h,away:h===S.home?S.away:S.home,snow:wk==='snow',wet:wk==='wet',night:st==='night',dusk:false,kind:lk,neutral:!!S.neutral},E=new THREE.Group(),own=[];
   /* a real stadium design (08t-stadium3d) replaces the generic bowl below; its turf colour and end zones go into the turf */
   let sd=null;try{sd=typeof s3Design==='function'?s3Design(h,o):null}catch(e){console.warn('stadium3d',e);sd=null}o.sd=sd;
   const keep=x=>{own.push(x);return x};
@@ -281,9 +318,9 @@ function t3Build(){
   const turf=keep(t3Tex(t3Turf(o)));turf.generateMipmaps=true;turf.minFilter=THREE.LinearMipmapLinearFilter;
   const grain=keep(t3Tex(t3Grain(),false,true));grain.repeat.set((T3F.x1-T3F.x0)/2.4,(T3F.y1-T3F.y0)/2.4);
   const tg=new THREE.PlaneGeometry(T3F.x1-T3F.x0,T3F.y1-T3F.y0);tg.rotateX(-Math.PI/2);tg.translate((T3F.x0+T3F.x1)/2,0,(T3F.y0+T3F.y1)/2);
-  const field=new THREE.Mesh(tg,keep(new THREE.MeshStandardMaterial({map:turf,color:'#ffffff',bumpMap:grain,bumpScale:o.snow?.6:1.1,roughness:o.wet?.58:o.night?.7:.92,metalness:0})));field.receiveShadow=true;E.add(field);
+  const field=new THREE.Mesh(tg,keep(t3PoolMat(new THREE.MeshStandardMaterial({map:turf,color:'#ffffff',bumpMap:grain,bumpScale:o.snow?.6:1.1,roughness:o.wet?.58:o.night?.7:.92,metalness:0}))));field.receiveShadow=true;E.add(field);
   /* outer ground (beyond the turf, under the stands) */
-  const og=new THREE.PlaneGeometry(700,600);og.rotateX(-Math.PI/2);og.translate(60,-.05,CEN);E.add(new THREE.Mesh(og,keep(new THREE.MeshStandardMaterial({color:o.night?'#15171b':'#2a2e33',roughness:1}))));
+  const og=new THREE.PlaneGeometry(700,600);og.rotateX(-Math.PI/2);og.translate(60,-.05,CEN);const ogM=keep(t3PoolMat(new THREE.MeshStandardMaterial({color:o.night?'#15171b':'#2a2e33',roughness:1})));E.add(new THREE.Mesh(og,ogM));
   /* paint */
   const lm=keep(new THREE.MeshStandardMaterial({color:o.snow?'#ffffff':'#F4F4EE',roughness:.85,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   const lines=new THREE.Mesh(t3Lines(),lm);lines.receiveShadow=true;E.add(lines);
@@ -299,7 +336,7 @@ function t3Build(){
   /* the ribbon boards' canvas and the live video board: shared by the generic bowl and a real design */
   const ribT=keep(t3Tex(t3Ribbon(o),true,true));lgo.rib=ribT;
   const bcv=t3Board();t3BoardDraw(bcv,null);const bt=keep(t3Tex(bcv));
-  let crowd=null;
+  let crowd=null,tl=null,wsM=null;
   if(!sd){
   /* the bowl */
   const nk=o.night?.2:1,conc=keep(new THREE.MeshStandardMaterial({color:t3Col('#5b616a').multiplyScalar(nk),roughness:.95,side:THREE.DoubleSide})),dark=keep(new THREE.MeshStandardMaterial({color:t3Col('#2b3038').multiplyScalar(nk),roughness:.95,side:THREE.DoubleSide}));
@@ -312,12 +349,17 @@ function t3Build(){
   const add=(g,m)=>{const x=new THREE.Mesh(g,m);E.add(x);return x};
   add(t3Band(SEG_ALL,...T3P.wall,22,1),rib);add(t3Band(SEG_ALL,...T3P.walk,30,1),conc);
   add(t3Band(SEG_ALL,...T3P.low,2,Math.round((T3P.low[1][0]-T3P.low[0][0])/1.05)),seat);
-  add(t3Band(SEG_NEAR,...T3P.lowBack,30,1),dark);add(t3Band(SEG_NEAR,...T3P.lowTop,30,1),conc);
+  /* the near side: in the TV shots only its low back wall (the camera sits where its upper deck would be); every other
+     shot (replays, celebrations, the kick view, the flyovers) gets the whole stand, its fans culled in TV (08t-light) */
+  const nearLow=new THREE.Group(),nearUp=new THREE.Group(),addTo=(G,g,m)=>{G.add(new THREE.Mesh(g,m))};E.add(nearLow,nearUp);nearUp.visible=false;
+  addTo(nearLow,t3Band(SEG_NEAR,...T3P.lowBack,30,1),dark);addTo(nearLow,t3Band(SEG_NEAR,...T3P.lowTop,30,1),conc);
+  addTo(nearUp,t3Band(SEG_NEAR,...T3P.suites,8,1),sui);addTo(nearUp,t3Band(SEG_NEAR,...T3P.ledge,30,1),conc);addTo(nearUp,t3Band(SEG_NEAR,...T3P.up,2,Math.round((T3P.up[1][0]-T3P.up[0][0])/1.12)),seat);
+  addTo(nearUp,t3Band(SEG_NEAR,...T3P.back,30,1),dark);addTo(nearUp,t3Band(SEG_NEAR,...T3P.rim,30,1),conc);
   add(t3Band(SEG_UP,...T3P.suites,8,1),sui);add(t3Band(SEG_UP,...T3P.ledge,30,1),conc);
   add(t3Band(SEG_UP,...T3P.up,2,Math.round((T3P.up[1][0]-T3P.up[0][0])/1.12)),seat);add(t3Band(SEG_UP,...T3P.back,30,1),dark);add(t3Band(SEG_UP,...T3P.rim,30,1),conc);
   /* the venue's name on a wall board at midfield, far side (just in front of the ribbon) */
   const vn=t3Venue();if(vn){const wsT=keep(t3Tex(t3WallSign(vn,h.c1)));const ws=new THREE.Mesh(new THREE.PlaneGeometry(24,24*96/1024),keep(new THREE.MeshStandardMaterial({map:wsT,emissiveMap:wsT,emissive:'#ffffff',emissiveIntensity:o.night?1.25:.45,roughness:.6})));
-    ws.position.set(60,1.2,BOWL.cz-BOWL.hz+.06);E.add(ws)}
+    ws.position.set(60,1.2,BOWL.cz-BOWL.hz+.06);E.add(ws);wsM=ws.material}
   /* press box above the far upper deck; a camera deck behind the near lower bowl */
   const pbT=keep(t3Tex(t3Suites(),true,true));pbT.repeat.set(10,1);
   const pbm=keep(new THREE.MeshStandardMaterial({map:pbT,emissiveMap:pbT,emissive:'#ffffff',emissiveIntensity:o.night?.8:.12,roughness:.35}));
@@ -336,9 +378,12 @@ function t3Build(){
   for(const [tx,tz] of [[-53,-53],[173,-53],[-53,FW+53],[173,FW+53]]){
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.6,72,8),conc);pole.position.set(tx,36,tz);E.add(pole);
     const bank=new THREE.Mesh(new THREE.BoxGeometry(16,9,1.2),[dark,dark,dark,dark,lpm,dark]);bank.position.set(tx,76,tz);bank.lookAt(60,0,CEN);E.add(bank);
-    if(glowM.opacity>0){const sp=new THREE.Sprite(glowM);sp.scale.set(70,70,1);sp.position.copy(bank.position);E.add(sp)}}
+    const sp=new THREE.Sprite(glowM);sp.scale.set(70,70,1);sp.position.copy(bank.position);E.add(sp)}
   /* the crowd */
   crowd=t3Crowd(o);E.add(crowd);own.push(crowd.material,crowd.geometry,crowd.material.uniforms.uTex.value);
+  /* card stunts in the far lower deck between the 30s (big games) */
+  own.push(t3CardSetup(crowd,h,[34,86,T3P.low[0][1]+.6,T3P.low[1][1]+.01,BOWL.cz-BOWL.hz+1],t3CardsOn(null)));
+  tl={conc,dark,seat,rib,sui,ws:wsM,pbm,lpm,glowM,nearLow,nearUp,c0:t3Col('#5b616a'),c1:t3Col('#2b3038')};
   }
   const side=t3Sideline(o);E.add(side);own.push(side.material,side.geometry,side.material.uniforms.uTex.value);
   /* sky */
@@ -347,7 +392,7 @@ function t3Build(){
   /* the real stadium: cached per session (08t-stadium3d owns and disposes it), attached after the traverse above */
   let std3=null;if(sd){try{std3=s3Attach(sd,o,E,{rib:ribT,board:bt});crowd=std3.crowd}catch(e){console.warn('stadium3d build',e);std3=null}}
   if(!crowd){crowd=t3Crowd(o);E.add(crowd);own.push(crowd.material,crowd.geometry,crowd.material.uniforms.uTex.value)}
-  const env={group:E,own,crowd,side,std3,board:{cv:bcv,tex:bt,key:''},night:o.night,stage:st,wk,field,o,logo:lgo,lk:null,ln:0};
+  const env={group:E,own,crowd,side,std3,board:{cv:bcv,tex:bt,key:''},night:o.night,stage:st,wk,field,o,logo:lgo,lk:null,ln:0,sky,og:ogM,tl};
   t3Logos(env);return env;
 }
 function t3Dispose(env){if(!env)return;env.dead=true;env.group.parent&&env.group.parent.remove(env.group);const seen=new Set();for(const x of env.own){if(!x||seen.has(x))continue;seen.add(x);if(x.dispose)x.dispose()}}

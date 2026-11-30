@@ -173,15 +173,16 @@ function s3Build(n,o,tx){
   const lpT=keep(t3Tex(t3LightPanel()));M.lp=mat(new THREE.MeshStandardMaterial({map:lpT,emissiveMap:lpT,emissive:'#ffffff',emissiveIntensity:.05,roughness:.5,side:THREE.DoubleSide}));
   const segF=s3Segs(true,cl),segO=s3Segs(false,cl);
   /* the crowd, written straight into the instance arrays: home colours, students in the left end (or the left of the far
-     side), visitors high in the right corner, card stunts on the far side */
+     side; packed in, two to a seat), visitors high in the right corner; card stunts on the far side are the crowd
+     shader's (a box over the lower deck, t3CardSetup) */
   const c1=t3Col(h.c1),c2=t3Col(h.c2||'#ffffff'),wh=t3Col('#f2f2f2'),awt=o.away,a1=t3Col(awt.c1),a2=t3Col(awt.c2||'#ffffff'),misc=['#2b2f36','#6b7280','#9aa3ad','#1f3b70','#5a3a22','#c9c2b0'].map(t3Col),skins=TONES.map(t3Col);
-  const studL=(S3RK[n.L]||0)>=1,lastF=n.dF-1,cards=n.has('cards'),FP=[],FA=[],FC=[],FS=[],FH=[],FK=[];
+  const studL=(S3RK[n.L]||0)>=1,lastF=n.dF-1,FP=[],FA=[],FC=[],FS=[],FH=[],FK=[];
   let LT=null;const fan=(x,y,z,ang,k,id,row,nr,u)=>{let kind=0;
     if(k===0&&(studL?(id==='L'||id==='FL'):(id==='F'&&x<30)))kind=1;else if((k===lastF&&k>0&&(id==='FR'||id==='F'&&x>92))||(lastF===0&&(id==='R'||id==='FR'||id==='F'&&x>98)&&row>nr*.5))kind=2;
     const q=r();let col=kind===1?(q<.82?c1:wh):kind===2?(q<.7?a1:q<.85?a2:misc[r()*6|0]):(q<.5?c1:q<.64?c2:q<.74?wh:misc[r()*6|0]);
-    if(cards&&id==='F'&&k===0&&row>1&&Math.abs(x-60)<26){const v=(Math.floor(Math.abs(x-60)/4.5)+Math.floor(row/3))%3;col=v===0?c1:v===1?c2:wh;kind=0}
     if(LT&&id===LT.id&&k===LT.k){col=LT.at(u,row,nr)?LT.c1:LT.c0;kind=0;LT.rec.push(FA.length,u,row,nr)}
-    const sk=skins[r()*4|0];FP.push(x,y,z);FA.push(ang);FC.push(col.r,col.g,col.b);FS.push(sk.r,sk.g,sk.b);FH.push(r());FK.push(kind)};
+    const sk=skins[r()*4|0];FP.push(x,y,z);FA.push(ang);FC.push(col.r,col.g,col.b);FS.push(sk.r,sk.g,sk.b);FH.push(r());FK.push(kind);
+    if(kind===1){const c=r()<.78?c1:r()<.5?c2:wh,s2=skins[r()*4|0];FP.push(x+Math.cos(ang)*.41,y+.05,z+Math.sin(ang)*.41);FA.push(ang);FC.push(c.r,c.g,c.b);FS.push(s2.r,s2.g,s2.b);FH.push(r());FK.push(1)}};
   /* ---- pieces ---- */
   const {aL,aR,zF,zN,r:rc,hz}=P,cz=CEN,PI=Math.PI,rk=c=>S3RK[c]||0;
   const pcs=[];const add=(id,pc,prof,segs,ca,cb,deckProf)=>{if(pc.L(0)<.4&&!(pc.N>1))return;pcs.push({id,pc,prof,segs,ca,cb});s3Loft(B,pc,prof,segs,ca,cb,cl.fac)};
@@ -224,6 +225,8 @@ function s3Build(n,o,tx){
         for(let i=0;i<Rm;i+=stride){if(i>=nr-.3)break;if(r()<.08)continue;const t=(i+.5)/R1,d=a[0]+(b[0]-a[0])*t,hh=a[1]+(b[1]-a[1])*t,jt=(r()-.5)*js;
           fan(q[0]+nx*d-nz*jt,hh,q[1]+nz*d+nx*jt,ang,k,p.id,i,nr,u0)}}}}
   tm.crowd=performance.now();
+  let card=null;{const pF=pcs.find(p=>p.id==='F');if(pF&&!(LT&&LT.id==='F'&&LT.k===0)){const pr=pF.prof(.5),a=pr.P[2],b=pr.P[3],R0=pr.R[0];
+    if(R0>=8&&b[1]-a[1]>2){const rise=(b[1]-a[1])/R0,hw=Math.min(26,(P.fx[1]-P.fx[0])/2-3);if(hw>12)card=[60-hw,60+hw,a[1]+rise*1.2,a[1]+rise*Math.min(R0,32)+.01,zF-a[0]+.5]}}}
   /* ---- press box with suites on the far side ---- */
   const noPB=V3&&!M3.sd.F.press;const pw=clamp(n.cap/1500+22,34,86),ph=n.rf?5:n.cap<30000?6:n.cap<60000?8.5:n.cap<90000?11:14,pbF=zF-(cF.D-(n.rf?9:5.5)),pbB=zF-(cF.D+(n.rf?-1:3.5)),pbz=(pbF+pbB)/2,pby=n.rf?cF.H-ph-3:cF.H-1;
   if(!noPB){s3Geo(V3?B.fac:B.st,new THREE.BoxGeometry(pw,ph+1,pbF-pbB),t3M(60,pby+(ph+1)/2,pbz),V3?B.white:t3Col('#3a3f47'),pw/S3FT.w,(ph+1)/S3FT.h);s3Geo(B.st,new THREE.BoxGeometry(pw+3,1,pbF-pbB+3),t3M(60,pby+ph+1.5,pbz+.5),V3?cl.trim:cl.roof);
@@ -313,9 +316,9 @@ function s3Build(n,o,tx){
   const glowT=keep(t3Tex(t3Glow(),false));let glow=null,fire=null;
   if(glows.length){glow=s3Billboards(glows,glowT,false);keep(glow.geometry);keep(glow.material);grp.add(glow)}
   if(pyro.length){fire=s3Billboards(pyro,glowT,true);keep(fire.geometry);keep(fire.material);fire.visible=false;grp.add(fire)}
-  const nF=FA.length,fw=.62*Math.max(1,sp/.82)*(stride===2?1.12:1),cm=t3CrowdMesh({n:nF,pos:new Float32Array(FP),ang:new Float32Array(FA),col:new Float32Array(FC),skin:new Float32Array(FS),ph:new Float32Array(FH),kind:new Float32Array(FK)},t3Fan(),Math.min(.95,fw),stride===2?1.22:1);keep(cm.geometry);keep(cm.material);keep(cm.material.uniforms.uTex.value);grp.add(cm);
+  const nF=FA.length,fw=.62*Math.max(1,sp/.82)*(stride===2?1.12:1),cm=t3CrowdMesh({n:nF,pos:new Float32Array(FP),ang:new Float32Array(FA),col:new Float32Array(FC),skin:new Float32Array(FS),ph:new Float32Array(FH),kind:new Float32Array(FK)},t3Fan(),Math.min(.95,fw),stride===2?1.22:1);keep(cm.geometry);keep(cm.material);keep(cm.material.uniforms.uTex.value);grp.add(cm);if(card)keep(t3CardSetup(cm,h,card,false));
   tm.end=performance.now();
-  return {group:grp,own,mats:M,crowd:cm,glow,fire,board,bk,bkCv,bkT,near,tm:{pre:+(tm.pre-tm.t0).toFixed(1),pcs:+(tm.pcs-tm.pre).toFixed(1),fans:+(tm.crowd-tm.pcs).toFixed(1),lt:+(tm.lt-tm.crowd).toFixed(1),gr:+(tm.gr-tm.lt).toFixed(1),bk:+(tm.geo-tm.gr).toFixed(1),crowd:+(tm.crowd-tm.t0).toFixed(1),geo:+(tm.geo-tm.crowd).toFixed(1),mesh:+(tm.end-tm.geo).toFixed(1)},bkStage:o.night?'night':o.dusk?'sunset':'day',signs,n,P,ext,towers,z0:zN,mir:null,fans:nF,lt:LT,pcs:pcs.map(p=>p.id)}}
+  return {group:grp,own,mats:M,crowd:cm,glow,fire,board,bk,bkCv,bkT,near,tm:{pre:+(tm.pre-tm.t0).toFixed(1),pcs:+(tm.pcs-tm.pre).toFixed(1),fans:+(tm.crowd-tm.pcs).toFixed(1),lt:+(tm.lt-tm.crowd).toFixed(1),gr:+(tm.gr-tm.lt).toFixed(1),bk:+(tm.geo-tm.gr).toFixed(1),crowd:+(tm.crowd-tm.t0).toFixed(1),geo:+(tm.geo-tm.crowd).toFixed(1),mesh:+(tm.end-tm.geo).toFixed(1)},bkStage:o.night?'night':o.dusk?'sunset':'day',signs,n,P,ext,towers,z0:zN,mir:null,fans:nF,lt:LT,card,pcs:pcs.map(p=>p.id)}}
 function s3Free(st){if(!st)return;st.group.parent&&st.group.parent.remove(st.group);const seen=new Set();for(const x of st.own){if(!x||seen.has(x))continue;seen.add(x);if(x.dispose)x.dispose()}st.own.length=0}
 /* ---------- the cache: get or build, attach to the env's group, set the light-stage look ---------- */
 function s3Attach(n,o,E,tx){if(G3.R&&!G3.R.localClippingEnabled)G3.R.localClippingEnabled=true;
@@ -325,13 +328,20 @@ function s3Attach(n,o,E,tx){if(G3.R&&!G3.R.localClippingEnabled)G3.R.localClippi
   else{const t0=performance.now();st=s3Build(n,o,tx);st.ms=+(performance.now()-t0).toFixed(1);S3.ms=st.ms;S3.cache.set(key,st);
     while(S3.cache.size>S3.max){const [k,v]=S3.cache.entries().next().value;S3.cache.delete(k);if(v!==st)s3Free(v)}}
   E.add(st.group);s3Light(st,o,tx);st.mir=null;return st}
-function s3Light(st,o,tx){const M=st.mats,N=o.night,D=o.dusk,stg=N?'night':D?'sunset':'day';
+function s3Light(st,o,tx){const M=st.mats;
   if(M.rib.map!==tx.rib){M.rib.map=M.rib.emissiveMap=tx.rib;M.rib.needsUpdate=true}if(M.board&&M.board.map!==tx.board){M.board.map=tx.board;M.board.needsUpdate=true}
-  M.rib.emissiveIntensity=N?1.25:.45;M.st.color.setScalar(N?.28:1);M.seat.color.setScalar(N?.24:1);M.glass.emissiveIntensity=N?.85:.15;M.lp.emissiveIntensity=N||D?2.2:.05;
-  if(M.fac)M.fac.color.setScalar(N?.3:1);if(M.seatL)M.seatL.color.setScalar(N?.24:1);
-  if(M.ws)M.ws.emissiveIntensity=N?1.25:.45;if(M.water)M.water.color.set(N?'#08121c':D?'#4a5a70':'#2c5872');if(M.dome)M.dome.emissiveIntensity=N?.12:.32;
-  if(st.glow){const op=st.n.rf?.6:N?.95:D?.45:0;st.glow.material.uniforms.uOp.value=op;st.glow.visible=op>0}
-  if(st.bkStage!==stg){s3Backdrop(st.bkCv,st.n,stg,st.P);st.bkT.needsUpdate=true;st.bkStage=stg}st.flip=[tx.rib,tx.board,...st.signs,st.lt&&st.lt.tex]}
+  const stg=o.kind==='pm'?'night':'day';if(st.bkStage!==stg){s3Backdrop(st.bkCv,st.n,stg,st.P);st.bkT.needsUpdate=true;st.bkStage=stg}st.flip=[tx.rib,tx.board,...st.signs,st.lt&&st.lt.tex];
+  st.crowd.material.uniforms.uCardOn.value=st.card&&t3CardsOn(st.n)?1:0;st.todK=null;s3Tod(st,t3Key(o.kind==='pm'?1:o.kind==='in'?-1:o.kind==='aft'?.2:0))}
+/* every frame (08t-light): the stands, glass, ribbons and light banks follow the time of day; the backdrop is tinted
+   (warm round sunset, dark at night) and swaps to its night painting (lit windows) once it is fully dark */
+const S3W={};
+function s3Tod(st,T){const M=st.mats,D=T.D,L=T.L,k=Math.round(D*400)*1e4+Math.round(L*400)+Math.round(T.s*400)*1e7;if(st.todK===k)return;st.todK=k;
+  M.rib.emissiveIntensity=.45+.8*D;M.st.color.setScalar(1-.72*D);M.seat.color.setScalar(1-.76*D);M.glass.emissiveIntensity=.15+.7*D;M.lp.emissiveIntensity=.05+2.75*L;
+  if(M.fac)M.fac.color.setScalar(1-.7*D);if(M.seatL)M.seatL.color.setScalar(1-.76*D);if(M.ws)M.ws.emissiveIntensity=.45+.8*D;if(M.dome)M.dome.emissiveIntensity=.32-.2*D;
+  if(M.water){if(!S3W.d)Object.assign(S3W,{d:t3Col('#2c5872'),s:t3Col('#4a5a70'),n:t3Col('#08121c')});M.water.color.copy(S3W.d).lerp(S3W.s,clamp((T.s-.45)/.3,0,1)).lerp(S3W.n,D)}
+  if(st.glow){const op=st.n.rf?.6:Math.min(.97,L);st.glow.material.uniforms.uOp.value=op;st.glow.visible=op>.01}
+  if(st.bkStage!=='night'&&D>.97&&!T.dome){s3Backdrop(st.bkCv,st.n,'night',st.P);st.bkT.needsUpdate=true;st.bkStage='night'}
+  const warm=T.dome?0:clamp(1-Math.abs(T.s-.66)/.2,0,1);M.bk.color.setRGB(1,1-.22*warm,1-.4*warm).multiplyScalar(st.bkStage==='night'?1:1-.9*D)}
 /* every frame: mirror with possession (the ends stay with their teams' goals, as in 2D), cut the near stands away in the TV
    shots, burn the pyro */
 function s3Frame(env){const st=env&&env.std3;if(!st)return;const now=performance.now();
