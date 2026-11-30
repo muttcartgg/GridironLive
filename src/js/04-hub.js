@@ -514,6 +514,7 @@ function hubLeague(){
 /* v7 settings registry: any module can add a setting or a button to the Settings tab without editing hubSettings.
    SETTINGS_EXTRA.push({card:'Realism',key:'penalties',label:'Penalties',opts:[['normal','Normal'],['low','Fewer'],['off','Off']],def:'normal'})
      → stored in LG.settings[key]; numbers and the strings '1'/'0' are converted back (opts values 1/0 become true/false when bool:true)
+     range:[min,max,step] (instead of opts) draws a slider, stored as a number as it moves; fmt(v) labels its value
    SETTINGS_EXTRA.push({card:'Rosters & data',button:'Import rosters (JSON)',id:'impRosters',note:'optional help text',onClick:()=>openRosterImport(LG)})
    Entries render in the order pushed, in the Settings section their card maps to (SET_CARD); `when` hides an entry. */
 const SETTINGS_EXTRA=[];
@@ -523,6 +524,7 @@ SETTINGS_EXTRA.push({card:'Graphics',key:'gq3d',label:'Quality',opts:[['auto','A
 function bindSettingsExtra(seg){
   for(const e of SETTINGS_EXTRA){
     if(e.button){on('sx-'+e.id,()=>{try{e.onClick()}catch(err){console.error(err);toast('Something went wrong')}});continue}
+    if(e.range){const r=document.getElementById('sx-'+e.key);if(r){r.oninput=()=>{const v=+r.value;LG.settings[e.key]=v;r.nextElementSibling.textContent=e.fmt?e.fmt(v):v;if(e.after)e.after(v)};r.onchange=()=>saveNow()}continue}
     seg('sx-'+e.key,v=>{const o=e.opts.find(([x])=>String(x)===v);let val=o?o[0]:v;if(e.bool)val=String(val)==='1';LG.settings[e.key]=val;if(e.after)e.after(val)});
   }
 }
@@ -547,6 +549,7 @@ function hubSettings(){
     if(e.button)return row(esc(e.label||e.button),`<button class="btn sm ghost" id="sx-${e.id}">${esc(e.button)}</button>`,note);
     const v=s[e.key]==null?e.def:s[e.key];
     if(e.bool)return row(esc(e.label),tg('sx-'+e.key,!!v),note);
+    if(e.range)return row(esc(e.label),`<span class="sx-rng"><input type="range" id="sx-${e.key}" min="${e.range[0]}" max="${e.range[1]}" step="${e.range[2]}" value="${v}" aria-label="${esc(e.label)}"><output>${e.fmt?e.fmt(v):v}</output></span>`,note);
     return row(esc(e.label),seg('sx-'+e.key,e.opts,v),note)};
   const regs=(k,w)=>((reg[k]||{})[w]||[]).map(regRow).join('');
   const sec=(k,title,main,more)=>`<section class="card set" id="set-${k}"><div class="h2">${title}</div>${main}${more?`<details class="more" data-k="${k}"${SET_OPEN.has(k)?' open':''}><summary>More</summary><div class="more-b">${more}</div></details>`:''}</section>`;

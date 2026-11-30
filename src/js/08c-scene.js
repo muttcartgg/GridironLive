@@ -87,7 +87,7 @@ function drawSideline(c,s,now,front){
 function drawStick(c){
   padDraw(c);
   if(!stick||stick.key||stick.ox==null||LG.settings.stickUI===false)return;
-  c.save();c.globalAlpha=.32;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(stick.ox,stick.oy,70,0,7);c.stroke();c.globalAlpha=.55;c.fillStyle='#fff';c.beginPath();c.arc(stick.x,stick.y,22,0,7);c.fill();c.restore();
+  c.save();c.globalAlpha=.32;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(stick.ox,stick.oy,stick.R||70,0,7);c.stroke();c.globalAlpha=.55;c.fillStyle='#fff';c.beginPath();c.arc(stick.x,stick.y,22,0,7);c.fill();c.restore();
 }
 /* fireworks over the stands, flashbulbs, field storming (the dusk/night grade lives in 08f drawGrade) */
 function drawSky(c,now){
