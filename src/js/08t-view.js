@@ -213,7 +213,7 @@ function g3Camera(dt){
     else{w=port?34:60;wMax=port?46:70;fx=lerp(ball.x,ball.tx==null?ball.x:ball.tx,.35);far=Math.min(ball.y,ball.ty==null?ball.y:ball.ty)-4;near=Math.max(ball.y,ball.ty==null?ball.y:ball.ty)+4;st=.42}}
   else if(live){const h=play.carrier||Q;
     const ps=ball.state==='air'&&!ball.pitch?'air':h&&Q&&h===Q&&play.type==='pass'&&!play.thrown&&!play.scramble?'drop':'';
-    if(ps){const f=g3PassShot(ps,port,pitch*Math.PI/180);fx=f[0];w=f[1];wMax=f[2];far=f[3];near=f[4];st=ps==='air'?.34:.4;wst=ps==='air'?.7:.8;bias=.7}
+    if(ps){const f=g3PassShot(ps,port,pitch*Math.PI/180,dist);fx=f[0];w=f[1];wMax=f[2];far=f[3];near=f[4];st=ps==='air'?.34:.4;wst=ps==='air'?.7:.8;bias=.7}
     else if(h){g3Lead(cs,h,dt);const open=Math.abs(h.x-S.los)>12&&Math.hypot(h.vx||0,h.vy||0)>6;
       w=port?(open?23:21):(open?35:31);wMax=port?28:44;fx=h.x+clamp(cs.lvx*(port?.32:.5),port?-3.5:-5,port?4:7.5);far=h.y-5;near=h.y+4;st=.2;wst=.7}
     if(S.phase==='dead'){fx=cs.x;far=null;w=cs.w}}
@@ -233,39 +233,59 @@ function g3Camera(dt){
   g3Rig(cs.x,cs.z,cs.w,pitch,dist,0);
 }
 /* ---------- the pass shot ----------
-   Drop-back (and the sling aim): the QB plus the DEEPEST receiver, both where he is and where a ball thrown now would meet
-   him (his route walked ahead by the flight time, held inside the QB's range), and the aim spot while you pull. The span
+   Drop-back (and the sling aim): the QB plus the DEEPEST receiver, both where he is and where a ball thrown would meet
+   him (his route walked ahead by the time left to a typical release, G3PS.rel s after the snap, plus the flight time;
+   held inside the QB's range), and the aim spot while you pull. Counting the time to the release, a deep call opens
+   from the snap; and when the call will open up anyway (its routes walked G3PS.hold s ahead) the shot keeps the
+   presnap width at the snap instead of tightening first and then pumping back out. Deep balls hang a little longer
+   (lofted), so their lead is stretched (x1.15 past 22 yd). The span
    from a few yards behind the QB to the deepest of those sets the width: a curl or a flat stays at the tight run-size
    shot, four verticals open up as the routes get deep. Per play the far edge and the rows only ever grow (a ratchet), so
    the shot never pumps as men cut or the projection wobbles; the springs ease it. Ball in the air: the ball (its height
    read as depth, so a lob's apex stays in) and where it comes down plus the intended man; that span shrinks as the ball
    travels, a smooth push-in to the catch. Returns [fx, w, wMax, far, near] for g3Camera's fit (bug clearance unchanged).
    lift: [width where the climb starts, width where it is full, + pitch°, + distance] for landscape, portrait. */
-const G3PS={min:[36,24],max:[66,52],cap:[70,56],back:[4.5,3.5],front:[4,3],lift:[[40,64,5.5,12],[27,50,5,9]]};
+const G3PS={rel:1.5,hold:2.4,min:[36,24],max:[66,52],cap:[70,56],back:[4.5,3.5],front:[4,3],lift:[[40,64,5.5,12],[27,50,8,10]]};
 /* where receiver p will be T seconds on: along what is left of his route, then his release line (stop routes stop) */
 function g3RouteAhead(p,T){let x=p.x,y=p.y,left=Math.max(0,(p.spd||7)*T);
   const pts=p.route?p.route.slice(p.wi||0):[];if(p.cont&&!p.stop)pts.push(p.cont);
   for(const q of pts){if(left<=0)break;const d=hyp(q[0]-x,q[1]-y);if(d>left){x+=(q[0]-x)/d*left;y+=(q[1]-y)/d*left;left=0;break}x=q[0];y=q[1];left-=d}
   return [x,y]}
-function g3PassShot(kind,port,Pr){const cs=G3.cs,o=port?1:0,mr=typeof maxRange==='function'?maxRange():55;let x0,x1,y0,y1;
+/* the deepest receiver and his spot `lead` s + a throw's flight from now: [man, [x, y]] */
+function g3Deepest(lead,mr){const cs=G3.cs;let best=null,bx=-1e9;
+  for(const p of OFF){if(p===Q||p.blocker||!eligible(p))continue;let a=[p.x,p.y];
+    for(let i=0;i<2;i++){const d=hyp(a[0]-Q.x,a[1]-Q.y);a=g3RouteAhead(p,Math.min(3.6,lead+flightT(d,false,false,Q.pl.thr)*(d>22?1.15:1)))}
+    const dq=hyp(a[0]-Q.x,a[1]-Q.y);if(dq>mr)a=[Q.x+(a[0]-Q.x)*mr/dq,Q.y+(a[1]-Q.y)*mr/dq];
+    const deep=Math.max(p.x,a[0])+(p===cs.pr?2.5:0);if(deep>bx){bx=deep;best=[p,a]}}   // the man already framed keeps it unless another is clearly deeper
+  return best}
+/* the shot that keeps (xL,yL) and (xR,yR) in: rows nearer the camera than the target row tz see a narrower span
+   (depth D − (y − tz)·cos P), so each edge is weighted by k = D / depth → [centre x, width at the target row, k left] */
+function g3Span(xL,yL,xR,yR,D,Pr,tz){const cp=Math.cos(Pr),k=y=>D/Math.max(D*.5,D-(y-tz)*cp),a=k(yL),b=k(yR);return [(xL*a+xR*b)/(a+b),2*Math.max(0,xR-xL)*a*b/(a+b),a]}
+function g3PassShot(kind,port,Pr,D){const cs=G3.cs,o=port?1:0,mr=typeof maxRange==='function'?maxRange():55,tz=cs.z==null?CEN:cs.z,
+    fit=v=>clamp(v*1.04+2,G3PS.min[o],G3PS.max[o]);let xL,yL,xR,yR,y0,y1,w,fx;
   if(kind==='drop'){
-    let best=null,bx=-1e9;
-    for(const p of OFF){if(p===Q||p.blocker||!eligible(p))continue;let a=[p.x,p.y];
-      for(let i=0;i<2;i++)a=g3RouteAhead(p,Math.min(2.6,flightT(hyp(a[0]-Q.x,a[1]-Q.y),false,false,Q.pl.thr)));
-      const dq=hyp(a[0]-Q.x,a[1]-Q.y);if(dq>mr)a=[Q.x+(a[0]-Q.x)*mr/dq,Q.y+(a[1]-Q.y)*mr/dq];
-      const deep=Math.max(p.x,a[0])+(p===cs.pr?2.5:0);if(deep>bx){bx=deep;best=[p,a]}}   // the man already framed keeps it unless another is clearly deeper
-    x0=Q.x-G3PS.back[o];x1=Q.x+(port?8:11);y0=y1=Q.y;
-    if(best){const [p,a]=best;cs.pr=p;x1=Math.max(x1,p.x,a[0]);y0=Math.min(y0,p.y,a[1]);y1=Math.max(y1,p.y,a[1])}
-    if(aim){x1=Math.max(x1,aim.x);y0=Math.min(y0,aim.y);y1=Math.max(y1,aim.y)}
-    x1+=G3PS.front[o];
-    let R=cs.pass;if(!R||R.pl!==play||R.k!=='drop')R=cs.pass={pl:play,k:'drop',x1,y0,y1};else{R.x1=Math.max(R.x1,x1);R.y0=Math.min(R.y0,y0);R.y1=Math.max(R.y1,y1)}
-    x1=R.x1;y0=R.y0;y1=R.y1}
+    /* left: a few yards behind the QB; right: the deepest of the deep man, his projected spot and the aim spot */
+    const best=g3Deepest(Math.max(0,G3PS.rel-(play.t||0)),mr);
+    xL=Q.x-G3PS.back[o];yL=Q.y;xR=Q.x+(port?8:11);yR=Q.y;y0=y1=Q.y;
+    const pts=[];if(best){const [p,a]=best;cs.pr=p;pts.push([p.x,p.y],a)}if(aim)pts.push([aim.x,aim.y]);
+    for(const q of pts){if(q[0]>xR){xR=q[0];yR=q[1]}y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+    xR+=G3PS.front[o];
+    /* per play the far edge, the rows and the width only grow (no pumping); a call that will open up anyway (its
+       routes walked G3PS.hold s ahead need about the presnap width or more) keeps that width instead of tightening first */
+    let R=cs.pass;
+    if(!R||R.pl!==play||R.k!=='drop'){R=cs.pass={pl:play,k:'drop',xR,yR,y0,y1,w:0};
+      const L=g3Deepest(Math.max(0,G3PS.hold-(play.t||0)),mr);
+      if(L&&cs.w>0&&fit(g3Span(xL,yL,Math.max(L[0].x,L[1][0])+G3PS.front[o],L[1][1],D,Pr,tz)[1])>=cs.w-3)R.w=Math.min(cs.w,G3PS.max[o])}
+    else{if(xR>R.xR){R.xR=xR;R.yR=yR}R.y0=Math.min(R.y0,y0);R.y1=Math.max(R.y1,y1)}
+    const f=g3Span(xL,yL,R.xR,R.yR,D,Pr,tz);w=R.w=Math.max(R.w,fit(f[1]));y0=R.y0;y1=R.y1;fx=g3Anchor(f,xL,w)}
   else{const tx=ball.tx==null?ball.x:ball.tx,ty=ball.ty==null?ball.y:ball.ty,r=play.intended,up=Math.max(0,(ball.z||0)-2.15)/Math.tan(Pr);
-    x0=Math.min(ball.x,tx);x1=Math.max(ball.x,tx);y0=Math.min(ball.y-up,ty);y1=Math.max(ball.y,ty);
-    if(r&&r.side==='o'){x0=Math.min(x0,r.x);x1=Math.max(x1,r.x);y0=Math.min(y0,r.y);y1=Math.max(y1,r.y)}
-    x0-=G3PS.back[o];x1+=G3PS.front[o];cs.pass=null}
-  const w=clamp((x1-x0)*1.06+2,G3PS.min[o],G3PS.max[o]),fx=kind==='drop'?Math.max((x0+x1)/2,x0+w*.45):(x0+x1)/2;
+    const pts=[[ball.x,ball.y],[tx,ty]];if(r&&r.side==='o')pts.push([r.x,r.y]);
+    xL=1e9;xR=-1e9;y0=ball.y-up;y1=ball.y;for(const q of pts){if(q[0]<xL){xL=q[0];yL=q[1]}if(q[0]>xR){xR=q[0];yR=q[1]}y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+    xL-=G3PS.back[o];xR+=G3PS.front[o];cs.pass=null;const f=g3Span(xL,yL,xR,yR,D,Pr,tz);w=fit(f[1]);fx=g3Anchor(f,xL,w)}
   return [fx,w,G3PS.cap[o],y0-1,y1+(kind==='air'?2:1.5)]}
+/* the left edge (the QB, or the ball as it leaves) is the one that must stay in: when the width is capped, or the zoom
+   spring still lags the target (its current width cs.w), the centre slides toward the left anchor, never away */
+function g3Anchor(f,xL,w){const cw=G3.cs.w>0?Math.min(w,G3.cs.w):w;return Math.min(f[0],xL+cw/2/f[2])}
 /* the carrier's velocity, smoothed (the lead must not twitch on every cut) */
 function g3Lead(cs,h,dt){if(cs.lp!==h){cs.lp=h;cs.lvx=h.vx||0;return}cs.lvx+=((h.vx||0)-cs.lvx)*Math.min(1,dt*4.5)}
 /* ---------- light, shadows, sky, crowd, video board, weather ---------- */
