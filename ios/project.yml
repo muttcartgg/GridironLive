@@ -23,7 +23,11 @@ targets:
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"
         LSRequiresIPhoneOS: true
-        UILaunchScreen: {}
+        # launch screen: the web splash's navy (the web view's background too) and its wordmark (Assets.xcassets)
+        UILaunchScreen:
+          UIColorName: LaunchBG
+          UIImageName: LaunchLogo
+          UIImageRespectsSafeAreaInsets: true
         UIRequiresFullScreen: true
         GCSupportsControllerUserInteraction: true
         UIStatusBarHidden: true

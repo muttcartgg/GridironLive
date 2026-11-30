@@ -350,7 +350,7 @@ function draw3D(now){
   g3ToastSweep();
   if(S.game!==G3.gref){if(G3.gref!==undefined)g3ResetAth();G3.gref=S.game}   // a game ended / a new one began
   if(G3.cv.style.display!=='block')g3Show(true);
-  if(++G3.fr%12===1||G3.cph!==S.phase){G3.cph=S.phase;G3.cover=!!document.querySelector('#app>.screen:not([hidden])')||typeof g3Hold==='function'&&g3Hold()}   // a menu covers the field (or 08w holds it): no render;
+  if(++G3.fr%12===1||G3.cph!==S.phase||G3.cover){G3.cph=S.phase;G3.cover=!!document.querySelector('#app>.screen:not([hidden])')||typeof g3Hold==='function'&&g3Hold()}   // a menu covers the field (or 08w holds it): no render;
   if(G3.cover){if(typeof g3PrewarmCovered==='function')g3PrewarmCovered();return}   // 08w builds what the first uncovered frame needs
   /* the score bug's footprint (top, or bottom when Settings put it there): the TV fit keeps the far row clear of it */
   if(G3.fr%30===1){const sb=$('#sb'),bb=document.documentElement.dataset.bug==='bottom';let t=Math.max(14,SAFE.t||0)+6,bt=0;

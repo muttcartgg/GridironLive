@@ -90,8 +90,9 @@ function hbgS(u){const g=typeof userGameThisWeek==='function'?userGameThisWeek()
 function hbgCam(w,h){const st=G3.env&&G3.env.std3,X=st?st.ext:{x:118,z:88,h:86},R=Math.max(X.x,X.z*1.3)*1.25+38,c=G3.cam,port=h>w*1.05,PI=Math.PI;
   const tw=st&&st.towers?st.towers:[[-53,-53],[173,-53],[-53,FW+53],[173,FW+53]],az=tw.map(([x,z])=>Math.atan2(z-CEN,x-60)),b0=st&&st.lt&&st.lt.id==='N'?-PI/2:PI/2;let a=b0+.36,bs=-1;
   for(const cand of [b0+.36,b0-.36,b0+.2,b0-.2,b0+.55,b0-.55,b0]){let m=9;for(const t of az)m=Math.min(m,Math.abs(Math.atan2(Math.sin(t-cand),Math.cos(t-cand)))-.22);if(m>.12){a=cand;break}if(m>bs){bs=m;a=cand}}
-  const rr=R*(port?1.3:1.04),hh=Math.max(R*(port?.52:.4),X.h*1.25+20);
-  c.position.set(60+Math.cos(a)*rr,hh,CEN+Math.sin(a)*rr);c.lookAt(60,X.h*(port?.34:.2),CEN);c.fov=port?60:34;c.aspect=w/Math.max(1,h);c.updateProjectionMatrix();c.updateMatrixWorld();
+  /* high enough that the sight line clears the near stands and looks down into the bowl at the far side and press box */
+  const rr=R*(port?1.02:.96),hh=Math.max(R*(port?.98:.7),X.h*2.2+30);
+  c.position.set(60+Math.cos(a)*rr,hh,CEN+Math.sin(a)*rr);c.lookAt(60,X.h*(port?.25:.1),CEN-(port?4:10));c.fov=port?56:36;c.aspect=w/Math.max(1,h);c.updateProjectionMatrix();c.updateMatrixWorld();
   G3.cs.x=60;G3.cs.z=CEN}
 /* one offscreen frame at the bucket's size (the 08v pipeline: MSAA, AO, bloom, grade), read back into a 2D canvas */
 function hbgRender(z){const R=G3.R,pr=R.getPixelRatio(),w0=G3.w,h0=G3.h,cs=[G3.cs.x,G3.cs.z],md=G3.mode,hid=[],comp=typeof GQPP!=='undefined'&&GQPP.ok?GQPP.comp:null;
