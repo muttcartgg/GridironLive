@@ -4,13 +4,17 @@
    buttons). Camera: Auto (follows the scheme) | Steady | Broadcast (08 updateCam's auto-framing).
    PASS    touch anywhere and pull back like a slingshot: the ball goes the other way, a longer pull throws deeper and
            faster. The dotted arc lands exactly where the ball will come down: pointing near a receiver locks it onto
-           his lead spot (arcLead, the same flight time the throw uses). Release to throw; a pull under ARC.pull px
-           cancels. Tap a receiver (his badge or his body) for a quick bullet on his lead. Badges over the receivers
+           his lead spot (arcLead, the same flight time the throw uses). Release to throw; a pull under arcPull() (.06 of
+           the screen's short side) cancels; Aim sensitivity shortens the pull for a given depth. Tap a receiver (his badge or his body) for a quick bullet on his lead. Badges over the receivers
            show how open each one is; RUN scrambles. Accuracy stays the QB's (aimError), a little more forgiving.
    RUN     the carrier runs upfield on his own; drag up / down anywhere to steer between lanes (drag back to reverse
            field). A quick flick up / down = juke that way, flick back = spin, flick toward the goal line or a
            two-finger tap = dive; a tap = the move the moment needs (hurdle a diving tackler, truck / stiff-arm a man in
            reach, otherwise a short burst). The user's runner turns with little momentum (ARC.f); the AI keeps it all.
+           Tap / flick / drag are told apart by 06-input's gstRead (speed and length as shares of the screen): a steer
+           never fires a juke, a fingertip that rolls on a tap does not steer (GST.slop), dragging back only reverses
+           field after GST.rev ms (a flick back spins without turning round first), and a second finger's dive is the
+           only move that touch makes.
    DEFENSE the highlighted defender plays his assignment until you drag (then the stick drives him, snapping to the
            pursuit angle when you point roughly at the carrier); tap = the defender nearest the ball, a swipe toward
            the carrier = dive tackle (near a thrown ball: go for the ball), two-finger tap = dive.
@@ -18,7 +22,8 @@
    ========================================================= */
 const arcade=()=>!(LG&&LG.settings&&LG.settings.ctl==='sim');
 const camSteady=()=>{const m=LG&&LG.settings&&LG.settings.camMode;return m==='steady'||m!=='broadcast'&&arcade()};
-const ARC={f:2.6,R:58,flickT:260,flickD:28,tapT:240,tapD:14,pull:20,acc:.9,mag:3.2};
+const ARC={f:2.6,R:.15,pull:.06,acc:.9,mag:3.2,last:null};   // R, pull: shares of the screen's short side (gU)
+const arcPull=()=>Math.max(16,ARC.pull*gU());
 const arcPS=()=>typeof PLAYER_SCALE==='number'&&PLAYER_SCALE>0?PLAYER_SCALE:1;
 /* the user's QB is in the pocket with the ball (career mode: only when the QB is your player) */
 function arcQB(){if(!play||!uOff()||play.st||play.type!=='pass'||play.thrown||play.scramble||play.carrier!==Q)return false;const ex=S.auto?autoSprite():null;return S.auto?ex===Q:true}
@@ -30,8 +35,8 @@ function arcBadge(o){if(is3D()){const p=fieldToScreen(o.x,o.y,2.15);return [p[0]
 function arcRcvAt(sx,sy){let b=null,bd=34;for(const o of arcRcvs()){const [bx,by]=arcBadge(o),s=scE(),bp=is3D()?fieldToScreen(o.x,o.y,1):[X(o.x),Y(o.y)-s*1.3*arcPS()];const d=Math.min(hyp(bx-sx,by-sy),hyp(bp[0]-sx,bp[1]-sy)*1.1);if(d<bd){bd=d;b=o}}return b}
 /* slingshot aim from the pull (start - finger) */
 function arcAim(t){
-  const px=t.sx-t.x,py=t.sy-t.y,pull=hyp(px,py),span=Math.min(W,H)*.5;
-  if(pull<ARC.pull){aim=null;return}
+  const px=t.sx-t.x,py=t.sy-t.y,pull=hyp(px,py),span=Math.min(W,H)*.5/ctlSens('aim');
+  if(pull<arcPull()){aim=null;return}
   const mr=maxRange(),k=mr/span;let [ax,ay]=is3D()?g3Aim(px,py,k,Q):[px*k,py*k/VY],d=hyp(ax,ay);if(d>mr){ax*=mr/d;ay*=mr/d;d=mr}
   const pr=clamp(pull/span,0,1),tm=lerp(1.08,.9,pr);let tx=Q.x+ax,ty=Q.y+ay,r=null,bd=ARC.mag+d*.1;
   for(const o of arcRcvs()){const L=arcLead(o,false,tm),e=hyp(L[0]-tx,L[1]-ty);if(e<bd){bd=e;r=o;t.lx=L[0];t.ly=L[1]}}
@@ -41,13 +46,13 @@ function arcAim(t){
 }
 function arcThrow(){if(!aim||!play||play.thrown)return;const a=aim;aim=null;play.tMul=a.tm;throwBall(a.x,a.y,false,a.r||null,false);play.tMul=null;ctlTip('passed')}
 function arcBullet(r){if(!play||play.thrown)return;const L=arcLead(r,true,1);aim=null;throwBall(L[0],L[1],true,r,false)}
-/* runner: vertical lane steering from a floating origin */
+/* runner: vertical lane steering from a floating origin; its radius is .15·U over Steering sensitivity */
 function arcSteer(t){
-  let dx=t.x-t.ox,dy=t.y-t.oy;const R=ARC.R,m=hyp(dx,dy);if(m>R){t.ox=t.x-dx/m*R;t.oy=t.y-dy/m*R;dx=t.x-t.ox;dy=t.y-t.oy}
+  let dx=t.x-t.ox,dy=t.y-t.oy;const R=ARC.R*gU()/ctlSens('steer'),m=hyp(dx,dy);if(m>R){t.ox=t.x-dx/m*R;t.oy=t.y-dy/m*R;dx=t.x-t.ox;dy=t.y-t.oy}
   const ux=dx/R,uy=dy/R;let hx,hy;
-  if(ux<-.6){const n=hyp(ux,uy)||1;hx=ux/n;hy=uy/n}   // dragged back: reverse field
+  if(ux<-.6&&t.age>=GST.rev){const n=hyp(ux,uy)||1;hx=ux/n;hy=uy/n}   // dragged back (and held, not a flick): reverse field
   else{hy=Math.abs(uy)<.1?0:clamp((uy-Math.sign(uy)*.1)*1.25,-.94,.94);hx=Math.sqrt(1-hy*hy)}
-  stick={dx:hx,dy:hy,m:60,ox:t.ox,oy:t.oy,x:t.x,y:t.y,arc:1};
+  stick={dx:hx,dy:hy,m:60,R,ox:t.ox,oy:t.oy,x:t.x,y:t.y,arc:1};
 }
 function arcBurst(){const pl=play,c=pl&&pl.carrier;if(!c||pl.dive>0||(pl.burstCD||0)>0)return;pl.burstT=.6;pl.burstCD=2;c.fat=(c.fat||0)+.03;haptic('light');sfx('cut');toast('Burst!')}
 /* one tap: the move the moment needs */
@@ -75,8 +80,8 @@ function arcAssist(d,gx,gy){
 }
 /* ---------- pointer handling (06-input hands every live-play touch here while arcade() is on) ---------- */
 function arcDown(e){
-  const now=performance.now();
-  if(touch&&touch.arc){   // a second finger
+  if(touch&&touch.arc){   // a second finger: the dive, and the first finger's lift fires nothing more
+    if(touch.arc==='sling'||touch.multi)return true;touch.multi=1;stick=null;
     if(touch.arc==='run'&&isRunner())doDive();else if(touch.arc==='def')arcDive(-1,0);return true}
   if(touch)return false;
   const ex=S.auto?autoSprite():null;let mode=null;
@@ -85,29 +90,29 @@ function arcDown(e){
   else if(isRunner()&&userCtl(play.carrier))mode='run';
   if(!mode)return false;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  touch={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX,oy:e.clientY,t0:now,moved:0,arc:mode,mode:'arc',rcv:mode==='sling'?arcRcvAt(e.clientX,e.clientY):null};
+  touch=gstStart({id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX,oy:e.clientY,moved:0,arc:mode,mode:'arc',rcv:mode==='sling'?arcRcvAt(e.clientX,e.clientY):null},e);
   return true;
 }
 function arcMove(e){
-  const t=touch;t.x=e.clientX;t.y=e.clientY;t.moved=Math.max(t.moved,hyp(t.x-t.sx,t.y-t.sy));
-  if(t.arc==='sling'){if(!arcQB()){aim=null;return}if(t.moved>10)arcAim(t)}
-  else if(t.arc==='run'){if(isRunner())arcSteer(t)}
-  else if(t.arc==='def'&&t.moved>10)updateStick(t);
+  const t=touch;if(t.multi)return;t.x=e.clientX;t.y=e.clientY;gstMove(t,e);const slop=GST.slop*gU();
+  if(t.arc==='sling'){if(!arcQB()){aim=null;return}if(t.moved>slop)arcAim(t)}
+  else if(t.arc==='run'){if(isRunner()&&t.moved>slop)arcSteer(t)}
+  else if(t.arc==='def'&&t.moved>slop)updateStick(t);
 }
-function arcUp(t){
-  stick=null;const dtm=performance.now()-t.t0,ddx=t.x-t.sx,ddy=t.y-t.sy,tap=dtm<ARC.tapT&&t.moved<ARC.tapD,flick=dtm<ARC.flickT&&t.moved>ARC.flickD;
+function arcUp(t,e){
+  stick=null;const g=gstRead(t,e),ddx=g.dx,ddy=g.dy,tap=g.k==='tap',flick=g.k==='flick';g.act='';
   if(S.phase!=='live'||!play){aim=null;return}
   if(t.arc==='sling'){
     if(!arcQB()){aim=null;return}
-    if(tap&&t.rcv){arcBullet(t.rcv);return}
-    if(aim&&t.moved>=ARC.pull){arcThrow();return}
+    if(tap&&t.rcv){g.act='bullet';arcBullet(t.rcv);return}
+    if(aim&&hyp(t.sx-t.x,t.sy-t.y)>=arcPull()){g.act='throw';arcThrow();return}
     aim=null;if(tap)hint('Pull back to throw · tap a receiver for a bullet · RUN to scramble');return}
-  if(t.arc==='run'){if(!isRunner())return;
-    if(flick){if(Math.abs(ddy)>=Math.abs(ddx)*.8)doJuke(Math.sign(ddy)||1);else if(ddx>0)doDive();else doSpin();return}
-    if(tap)arcTap();return}
-  if(t.arc==='def'){
-    if(tap){const d=defenderAt(t.x,t.y);if(d&&d!==S.ctrl)switchDefender(d);else arcSwitch();return}
-    if(flick){if(is3D()){const u=g3ScreenVec(ddx,ddy,t.sx,t.sy);arcDive(u[0],u[1]);return}const wx=ddx,wy=ddy/VY,n=hyp(wx,wy)||1;arcDive(wx/n,wy/n)}}
+  if(t.arc==='run'){if(!isRunner()||g.k==='multi')return;
+    if(flick){if(Math.abs(ddy)>=Math.abs(ddx)*.8){g.act='juke';doJuke(Math.sign(ddy)||1)}else if(ddx>0){g.act='dive';doDive()}else{g.act='spin';doSpin()}return}
+    if(tap){g.act='tap';arcTap()}return}
+  if(t.arc==='def'){if(g.k==='multi')return;
+    if(tap){g.act='switch';const d=defenderAt(t.x,t.y);if(d&&d!==S.ctrl)switchDefender(d);else arcSwitch();return}
+    if(flick){g.act='dive';if(is3D()){const u=g3ScreenVec(ddx,ddy,t.sx,t.sy);arcDive(u[0],u[1]);return}const wx=ddx,wy=ddy/VY,n=hyp(wx,wy)||1;arcDive(wx/n,wy/n)}}
 }
 /* ---------- snap / carry hooks: the right one-line tip, once ---------- */
 const TIPS={pass:'Pull back anywhere to aim · let go to throw · tap a receiver for a bullet',
@@ -189,3 +194,11 @@ SETTINGS_EXTRA.push({card:'Controls & camera',key:'camMode',label:'Camera',opts:
   note:'Auto: the steady side view with Arcade controls, the auto-framing broadcast camera with Simulation.'});
 SETTINGS_EXTRA.push({card:'Controls & camera',key:'ctlTips',label:'Control tips',opts:[[1,'On'],[0,'Off']],def:1,bool:true,
   note:'A one-line tip the first time each control comes up.',after:v=>{if(v&&LG)LG.settings.tipsSeen={}}});
+/* sensitivity sliders (04 hubSettings draws `range` entries as sliders): 1 = as tuned, read live by ctlSens (06) */
+const sensPct=v=>Math.round(v*100)+'%';
+SETTINGS_EXTRA.push({card:'Controls & camera',key:'sensSteer',label:'Steering sensitivity',range:[.5,1.5,.05],def:1,fmt:sensPct,
+  note:'How far you drag to change lanes, or to move the joystick in Simulation. Higher: less finger travel.'});
+SETTINGS_EXTRA.push({card:'Controls & camera',key:'sensAim',label:'Aim sensitivity',range:[.5,1.5,.05],def:1,fmt:sensPct,
+  note:'How far you pull back for a deep throw (slingshot, or drag-to-aim in Simulation). Higher: a shorter pull throws deeper.'});
+SETTINGS_EXTRA.push({card:'Controls & camera',key:'sensFlick',label:'Flick sensitivity',range:[.5,1.5,.05],def:1,fmt:sensPct,
+  note:'How quick and long a flick must be to juke, spin or dive. Lower: fewer surprise moves while you steer.'});
