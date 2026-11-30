@@ -24,8 +24,12 @@
      heading, roots anchored on the carrier, hands IK'd onto the partner's bones), see a3Tk.
    SHOULDERS  sleeves and deltoids ride the upper arm, the pad cap barely does; a raised hand moves the shoulder pivot up,
      out and back and keeps the hand outside the shoulder line, so raised and throwing arms clear the pads.
-   HELMETS  stripes from the uniform (hs count, hc colour, edged in a uniform colour that reads on both), number-decal
-     styles (d N) get the player's number on both sides and low on the back (a3HNum); never a logo.
+   HELMETS  stripes from the uniform (hs count, hc colour, edged in a uniform colour that reads on both). Side decal
+     (a3HDec): t.uni.helmDecal logo | number | letter | none per team; unset → the team's imported logo when it has one
+     (02c logoTexImage, dark variant on a dark shell, padding trimmed, ~40% of the shell height on each side, laid on
+     the curvature by arc length, a3HLogo; the helmet atlas keeps the letter / star / bolt until the image arrives and
+     whenever it fails, then both are repainted in place), else the set's decal. Number style: the player's number on
+     both sides and low on the back (a3HNum).
    ========================================================= */
 const A3_H0=2.056,A3_TAU=Math.PI*2,A3_AT=512;
 const A3_PEL=0,A3_WST=1,A3_CHE=2,A3_NCK=3,A3_HED=4,A3_UAL=5,A3_FAL=6,A3_UAR=7,A3_FAR=8,A3_THL=9,A3_SHL=10,A3_FTL=11,A3_THR=12,A3_SHR=13,A3_FTR=14,A3_NB=15;
@@ -216,6 +220,18 @@ function a3HNum(num){
       for(let st=0;st<60;st++){const q=a3HR(h),cy=c[1]+q[3],r=Math.hypot((y-cy)/q[1],z/q[2]);if(r<=1)break;h+=.0015}
       put(c[0]+h,y,z,(c[0]+h)/.0088,(y-.93)/.0064,z/.0056,dg,ci,ri)}quad(b0)}
   return a3Geo(B,false)}
+/* helmet logo decal: one square patch per side, centred on the side, ~40% of the shell height, laid on the shell by arc
+   length (rows down the side use the ellipse's local arc length, columns run along the shell) so the image keeps its
+   aspect; uv 0..1 reads left to right from either side (never mirrored) */
+function a3HLogo(){const B=a3Buf(),c=A3_HC,C=10,Rr=10,sz=.062,h0=-.012,t0=1.36;
+  for(let s=-1;s<=1;s+=2){const b0=B.p.length/3,q0=a3HR(h0),L0=Math.hypot(q0[1]*Math.sin(t0),q0[2]*Math.cos(t0));
+    for(let ri=0;ri<=Rr;ri++)for(let ci=0;ci<=C;ci++){const h=h0+s*sz*(ci/C-.5),q=a3HR(h),th=t0+(ri/Rr-.5)*sz/L0,ct=Math.cos(th),st=Math.sin(th);
+      let nx=0,ny=ct/q[1],nz=s*st/q[2];const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+      B.p.push(c[0]+h+nx*.0032,c[1]+q[3]+q[1]*ct+ny*.0032,s*q[2]*st+nz*.0032);B.n.push(nx,ny,nz);B.u.push(ci/C,1-ri/Rr)}
+    for(let ri=0;ri<Rr;ri++)for(let ci=0;ci<C;ci++){const a=b0+ri*(C+1)+ci,b=a+1,cc=a+C+1,e=cc+1;
+      const pa=a*3,pb=b*3,pc=cc*3,e1x=B.p[pb]-B.p[pa],e1y=B.p[pb+1]-B.p[pa+1],e1z=B.p[pb+2]-B.p[pa+2],e2x=B.p[pc]-B.p[pa],e2y=B.p[pc+1]-B.p[pa+1],e2z=B.p[pc+2]-B.p[pa+2];
+      if((e1y*e2z-e1z*e2y)*B.n[pa]+(e1z*e2x-e1x*e2z)*B.n[pa+1]+(e1x*e2y-e1y*e2x)*B.n[pa+2]>0)B.ix.push(a,b,cc,b,e,cc);else B.ix.push(a,cc,b,b,cc,e)}}
+  return a3Geo(B,false)}
 function a3BallGeo(){const B=a3Buf(),L=.153*1.12,R=.097*1.12,rs=[];for(let i=0;i<=14;i++){const x=-L+2*L*i/14,t=x/L,r=R*Math.pow(Math.max(0,1-t*t),.72)+.003;rs.push([x,r,r])}
   a3Loft(B,{ax:'x',r:rs,n:18,a0:-Math.PI,uv:[0,0,256,128],at:256,ah:128,w:()=>a3w(0,0,0)});return a3Geo(B,false)}
 function a3FlagGeo(){const B=a3Buf(),W=()=>a3w(0,0,0);
@@ -265,20 +281,29 @@ function a3TeamTex(team,U){
   const [dc,dg]=a3Cv(512,128,tk),ol=U.no||(lum(N)>.55?shade(J,-.45):'rgba(255,255,255,.75)');dg.textAlign='center';dg.textBaseline='middle';dg.lineJoin='round';
   for(let i=0;i<10;i++){dg.save();dg.translate(i*51+25.5,66);dg.scale(.62,1);dg.font='900 118px "Futura-CondensedExtraBold","Arial Black","Helvetica Neue",Arial,sans-serif';
     dg.lineWidth=12;dg.strokeStyle=ol;dg.strokeText(String(i),0,0);dg.fillStyle=N;dg.fillText(String(i),0,0);dg.restore()}
-  /* helmet: shell + stripes + side decals, facemask, visor, chin strap */
-  const [hc,hg]=a3Cv(256,256,tk),Hh=athHex(U.h),hs=U.hs|0,hcol=athHex(U.hc||'#ffffff');a3Fill(hg,Hh,RG.SHL);
+  /* helmet: shell + stripes + side decal (a3HelmPaint, repainted without the decal once an imported logo arrives) */
+  const [hc,hg]=a3Cv(256,256,tk),dk=a3HDec(team,U),Hh=athHex(U.h);a3HelmPaint(hg,team,U,dk);let hdig=null;
+  /* style N: the player's number on the sides and the back, a per-player mesh (a3HNum) with its own digit atlas */
+  if(dk==='N'){const [hc2,hg2]=a3Cv(512,128,tk),dcol=athHex(U.dc||U.hc||'#ffffff');hg2.textAlign='center';hg2.textBaseline='middle';hg2.lineJoin='round';
+    for(let i=0;i<10;i++){hg2.save();hg2.translate(i*51+25.5,66);hg2.scale(.66,1);hg2.font='900 116px "Futura-CondensedExtraBold","Arial Black","Helvetica Neue",Arial,sans-serif';
+      hg2.lineWidth=13;hg2.strokeStyle=shade(Hh,lum(Hh)>.5?-.55:-.45);hg2.strokeText(String(i),0,0);hg2.fillStyle=dcol;hg2.fillText(String(i),0,0);hg2.restore()}hdig=a3Tex(hc2)}
+  return {body:a3Tex(cv),dig:a3Tex(dc),helm:a3Tex(hc),hg,hdig,dk}}
+/* the helmet side decal: t.uni.helmDecal (logo | number | letter | none, per team) wins; unset -> the team's imported logo
+   when it has one (unless this set's decal was picked by hand in the editor), else the set's decal (10c d). 'G' = logo:
+   until the image arrives (or when it fails) the set's own decal or the team letter is painted */
+function a3HDec(team,U){const o=team&&team.uni&&team.uni.helmDecal,lg=typeof teamLogoURL==='function'&&!!teamLogoURL(team);
+  if(o==='logo')return lg?'G':U.d&&U.d!=='G'&&U.d!=='N'&&U.d!=='X'?U.d:'L';if(o==='number')return 'N';if(o==='letter')return 'L';if(o==='none')return 'X';
+  const ed=!!(team&&team.uni&&U.set&&team.uni[U.set]&&team.uni[U.set].d!=null);if(lg&&!ed)return 'G';return U.d==='G'&&!lg?'L':U.d||'L'}
+/* paint the helmet atlas: shell, stripes, side decal (dk; 'G' paints the letter fallback, 'GX' nothing: the logo mesh
+   shows), facemask, visor, chin strap */
+function a3HelmPaint(hg,team,U,dk){const RG=A3_RG,Hh=athHex(U.h),hs=U.hs|0,hcol=athHex(U.hc||'#ffffff');hg.clearRect(0,0,256,256);a3Fill(hg,Hh,RG.SHL);
   /* stripes (uniform hs / hc): 1 a wide centre stripe, 2 twin stripes, 3 a centre stripe flanked by pinstripes; edged in
      the first uniform colour that reads on both the stripe and the shell (decal, numbers, jersey, team colours) */
   if(hs){const ac=[U.dc,U.n,U.j,team.c2,team.c1].map(athHex).find(q=>q!==hcol&&q!==Hh&&contrasty(q,hcol)&&contrasty(q,Hh))||null,bar=(x,w,q)=>{hg.fillStyle=q;hg.fillRect(x-w/2,0,w,192)};
     if(hs===1){if(ac)bar(128,22,ac);bar(128,16,hcol)}
     else if(hs===2){for(const d of [-9,9]){if(ac)bar(128+d,10,ac);bar(128+d,6,hcol)}}
     else{if(ac)bar(128,15,ac);bar(128,10,hcol);for(const d of [-14,14]){if(ac)bar(128+d,7,ac);bar(128+d,4,hcol)}}}
-  /* side decal (style N: the player's number, a per-player mesh with its own digit atlas, a3HNum) */
-  const dk=U.d||'L';let hdig=null;
-  if(dk==='N'){const [hc2,hg2]=a3Cv(512,128,tk),dcol=athHex(U.dc||hcol);hg2.textAlign='center';hg2.textBaseline='middle';hg2.lineJoin='round';
-    for(let i=0;i<10;i++){hg2.save();hg2.translate(i*51+25.5,66);hg2.scale(.66,1);hg2.font='900 116px "Futura-CondensedExtraBold","Arial Black","Helvetica Neue",Arial,sans-serif';
-      hg2.lineWidth=13;hg2.strokeStyle=shade(Hh,lum(Hh)>.5?-.55:-.45);hg2.strokeText(String(i),0,0);hg2.fillStyle=dcol;hg2.fillText(String(i),0,0);hg2.restore()}hdig=a3Tex(hc2)}
-  else if(dk!=='X'){const dcol=athHex(U.dc||hcol);let bd=null;if(dk==='M'&&typeof bdgCanvas==='function'){try{bd=bdgCanvas(team,64*tk,true)}catch(e){bd=null}}
+  if(dk!=='N'&&dk!=='X'&&dk!=='GX'){const dcol=athHex(U.dc||hcol);let bd=null;if(dk==='M'&&typeof bdgCanvas==='function'){try{bd=bdgCanvas(team,64*a3TK(),true)}catch(e){bd=null}}
     for(const side of [1,-1]){hg.save();hg.translate((side>0?.2:.8)*256,.47*192);hg.rotate(side*Math.PI/2);
       if(bd)hg.drawImage(bd,-24,-27,48,54);
       else{hg.fillStyle=dcol;hg.strokeStyle=shade(Hh,-.45);hg.lineWidth=4;hg.lineJoin='round';
@@ -287,23 +312,40 @@ function a3TeamTex(team,U){
         else{hg.font='900 46px -apple-system,"Helvetica Neue",Arial,sans-serif';hg.textAlign='center';hg.textBaseline='middle';const t=String(team.abbr||'U')[0];hg.strokeText(t,0,2);hg.fillText(t,0,2)}}
       hg.restore()}}
   a3Fill(hg,athHex(U.m||'#888888'),RG.FM);const vg=hg.createLinearGradient(0,192,0,256);vg.addColorStop(0,'#3a4452');vg.addColorStop(1,'#101318');hg.fillStyle=vg;hg.fillRect(64,192,64,64);
-  a3Fill(hg,lum(Hh)>.7?'#2a2b2f':'#ececec',RG.CS);
-  return {body:a3Tex(cv),dig:a3Tex(dc),helm:a3Tex(hc),hdig}}
+  a3Fill(hg,lum(Hh)>.7?'#2a2b2f':'#ececec',RG.CS)}
 /* roughness for the shared body atlas layout (G channel): matte jersey mesh, a sheen on the pants, sweat-glossy skin */
 function a3Rough(){if(A3.rough)return A3.rough;const [cv,g]=a3Cv(128,128),RG=A3_RG,q=r=>[r[0]/4,r[1]/4,r[2]/4,r[3]/4];g.fillStyle='rgb(200,200,200)';g.fillRect(0,0,128,128);
   for(const r of [RG.SHO,RG.PAN])a3Fill(g,'rgb(140,140,140)',q(r));a3Fill(g,'rgb(170,170,170)',q(RG.CLT));a3Fill(g,'rgb(160,160,160)',q(RG.GLV));
   for(let i=0;i<4;i++){a3Fill(g,'rgb(118,118,118)',q(a3SKA(i)));a3Fill(g,'rgb(112,112,112)',q(a3SKF(i)))}
   const t=new THREE.CanvasTexture(cv);t.anisotropy=A3.an||4;A3.rough=t;A3.res.add(t);return t}
 function a3Team(team){
-  const U=uniColorsC(team);let e=A3.teams.get(team);if(e&&e.U===U)return e;if(e)for(const k of ['mb','mn','mh','mhn'])if(e[k])e[k].dispose();
+  const U=uniColorsC(team),hd=a3HDec(team,U),lk=hd==='G'?a3LogoKey(team,U):'';let e=A3.teams.get(team);if(e&&e.U===U&&e.hd===hd&&e.lk===lk)return e;
+  if(e){e.dead=true;for(const k of ['mb','mn','mh','mhn','mhl'])if(e[k])e[k].dispose()}
   const T=a3TeamTex(team,U),hf=U.hf||'g',hi=A3.det>=2;
   /* detail 2: a soft cloth sheen on jersey mesh and pants (skin keeps its own roughness from the atlas), crisper helmet clearcoat */
-  e={U,mb:hi?new THREE.MeshPhysicalMaterial({map:T.body,roughness:.74,metalness:0,sheen:.3,sheenRoughness:.6,sheenColor:new THREE.Color(.75,.75,.75)}):new THREE.MeshStandardMaterial({map:T.body,roughness:.74,metalness:0}),
+  e={U,hd,lk,lgOK:false,dead:false,mb:hi?new THREE.MeshPhysicalMaterial({map:T.body,roughness:.74,metalness:0,sheen:.3,sheenRoughness:.6,sheenColor:new THREE.Color(.75,.75,.75)}):new THREE.MeshStandardMaterial({map:T.body,roughness:.74,metalness:0}),
     mn:new THREE.MeshStandardMaterial({map:T.dig,alphaTest:.5,alphaToCoverage:A3.aa,roughness:.6,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),
     mh:new THREE.MeshPhysicalMaterial({map:T.helm,roughness:hf==='m'?.52:hf==='c'?.18:.26,metalness:hf==='c'?.75:.04,clearcoat:hf==='m'?0:1,clearcoatRoughness:hi?.03:.05,side:THREE.DoubleSide,envMap:typeof g3EnvTex==='function'?g3EnvTex():null,envMapIntensity:(hf==='m'?.5:1.1)*(hi?1.12:1)})};
   e.mb.roughnessMap=a3Rough();e.mb.roughness=1;
   e.mhn=T.hdig?new THREE.MeshPhysicalMaterial({map:T.hdig,alphaTest:.5,roughness:hf==='m'?.5:.3,metalness:0,clearcoat:hf==='m'?0:.8,clearcoatRoughness:.08,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}):null;
-  for(const k of ['mb','mn','mh','mhn'])if(e[k])A3.res.add(e[k]);A3.teams.set(team,e);return e}
+  if(hd==='G')a3LogoLoad(team,U,e,T,hf);
+  for(const k of ['mb','mn','mh','mhn','mhl'])if(e[k])A3.res.add(e[k]);A3.teams.set(team,e);return e}
+/* helmet logo (decal 'G'): the dark variant on a dark shell; one square canvas per team (fitted, aspect kept) on a
+   clearcoated decal material; the patches stay hidden until the image arrives, then the canvas and the helmet atlas
+   (without its fallback decal) are repainted in place. A failure keeps the fallback decal. */
+const a3LogoDark=U=>lum(athHex(U.h))<.45;
+/* the logo's visible box [x,y,w,h] in image pixels (transparent padding trimmed, so every logo fills the decal the same) */
+function a3LogoBox(img){const W=img.naturalWidth||img.width||1,H=img.naturalHeight||img.height||1,full=[0,0,W,H];
+  try{const s=Math.min(1,256/Math.max(W,H)),w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0,w,h);
+    const d=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(x1<x0||y1<y0)return full;return [x0/s,y0/s,Math.min(W,(x1+1)/s)-x0/s,Math.min(H,(y1+1)/s)-y0/s]}catch(e){return full}}
+const a3LogoKey=(team,U)=>(typeof teamLogoURL==='function'?teamLogoURL(team,a3LogoDark(U)):'')+(a3LogoDark(U)?'|d':'|l');
+function a3LogoLoad(team,U,e,T,hf){const n=256*a3TK(),cv=document.createElement('canvas');cv.width=cv.height=n;const tex=a3Tex(cv);
+  e.mhl=new THREE.MeshPhysicalMaterial({map:tex,alphaTest:.5,alphaToCoverage:A3.aa,roughness:hf==='m'?.48:.3,metalness:0,clearcoat:hf==='m'?0:.9,clearcoatRoughness:.06,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
+  const pr=typeof logoTexImage==='function'?logoTexImage(team,a3LogoDark(U)):Promise.resolve(null);
+  pr.then(img=>{if(!img||e.dead||A3.teams.get(team)!==e)return;const g=cv.getContext('2d'),r=a3LogoBox(img),k=n*.94/Math.max(r[2],r[3]);
+    g.clearRect(0,0,n,n);try{g.drawImage(img,r[0],r[1],r[2],r[3],(n-r[2]*k)/2,(n-r[3]*k)/2,r[2]*k,r[3]*k)}catch(err){return}tex.needsUpdate=true;
+    a3HelmPaint(T.hg,team,U,'GX');e.mh.map.needsUpdate=true;e.lgOK=true}).catch(()=>{})}
 function a3RefMat(){if(A3.ref)return A3.ref;const [cv,g]=a3Cv(512,512,a3TK()),RG=A3_RG;
   const stripe=(r,w)=>{a3Fill(g,'#f4f4f2',r);g.fillStyle='#121214';for(let x=0;x<r[2];x+=w*2)g.fillRect(r[0]+x,r[1],w,r[3])};
   stripe(RG.JER,8);g.fillStyle='#121214';g.fillRect(0,0,256,10);stripe(RG.SLV,8);g.fillStyle='#121214';g.fillRect(256,56,128,8);
@@ -324,14 +366,15 @@ function a3Fig(p,team){
   const bones=[];for(let i=0;i<A3_NB;i++)bones.push(new THREE.Bone());const sk=new THREE.Skeleton(bones);sk.update=function(){if(this.boneTexture)this.boneTexture.needsUpdate=true};
   const mk=(geo,mat)=>{const m=new THREE.SkinnedMesh(geo,mat);m.bindMode=THREE.DetachedBindMode;m.bind(sk,new THREE.Matrix4());m.castShadow=true;m.receiveShadow=true;m.frustumCulled=true;A3.g.add(m);return m};
   const tm=ref?null:a3Team(team),body=mk(bg.geo,ref?a3RefMat():tm.mb),bs=new THREE.Sphere(new THREE.Vector3(p.x,1,p.y),1.6*clamp(ht/74,.9,1.12));body.boundingSphere=bs;
-  const f={p,ref,team,tm,sk,body,num:null,helm:null,hnum:null,H:A3_H0*clamp(ht/74,.88,1.12),d:bg.d,a:a3An(),bs,seen:0,n:null};
+  const f={p,ref,team,tm,sk,body,num:null,helm:null,hnum:null,hlogo:null,H:A3_H0*clamp(ht/74,.88,1.12),d:bg.d,a:a3An(),bs,seen:0,n:null};
   if(!ref){const nk='n'+g+'_'+p.num;let ng=A3.geo.get(nk);if(ng===undefined){ng=a3Num(bg.d,p.num);A3.geo.set(nk,ng)}
     if(ng){f.num=mk(ng,tm.mn);f.num.castShadow=false;f.num.receiveShadow=true;f.num.boundingSphere=bs}
     const big=p.role==='OL'||p.role==='DL',vis=!!((p._acc||((pl.id|0)*2654435761>>>0))&4)&&!big,hk='h'+(big?1:0)+(vis?1:0);let hg=A3.geo.get(hk);if(!hg){hg=a3Helm(big,vis);A3.geo.set(hk,hg)}
     f.helm=new THREE.Mesh(hg,tm.mh);f.helm.matrixAutoUpdate=false;f.helm.castShadow=true;f.helm.receiveShadow=true;A3.g.add(f.helm);
+    if(tm.mhl){let g3=A3.geo.get('hlg');if(!g3){g3=a3HLogo();A3.geo.set('hlg',g3)}f.hlogo=new THREE.Mesh(g3,tm.mhl);f.hlogo.matrixAutoUpdate=false;f.hlogo.receiveShadow=true;f.hlogo.visible=false;A3.g.add(f.hlogo)}
     if(tm.mhn){const nk2='hn'+p.num;let g2=A3.geo.get(nk2);if(g2===undefined){g2=a3HNum(p.num);A3.geo.set(nk2,g2)}if(g2){f.hnum=new THREE.Mesh(g2,tm.mhn);f.hnum.matrixAutoUpdate=false;f.hnum.receiveShadow=true;A3.g.add(f.hnum)}}}
   return f}
-function a3Drop(f){for(const m of [f.body,f.num,f.helm,f.hnum])if(m){if(m.parent)m.parent.remove(m)}if(f.sk.boneTexture)f.sk.boneTexture.dispose()}
+function a3Drop(f){for(const m of [f.body,f.num,f.helm,f.hnum,f.hlogo])if(m){if(m.parent)m.parent.remove(m)}if(f.sk.boneTexture)f.sk.boneTexture.dispose()}
 const A3T=new Float32Array(17),A3O=new Float32Array(17);
 function a3Eval(p,a,now,dt){
   const T=A3T;let dd=Math.hypot(p.x-a.px,p.y-a.py);a.px=p.x;a.py=p.y;if(dd>1.6)dd=0;
@@ -539,6 +582,7 @@ function a3Solve(f,now,dt){
   if(f.sk.boneTexture)f.sk.boneTexture.needsUpdate=true;
   if(f.helm){f.helm.matrix.fromArray(bm,A3_HED*16);f.helm.matrixWorldNeedsUpdate=true}
   if(f.hnum){f.hnum.matrix.fromArray(bm,A3_HED*16);f.hnum.matrixWorldNeedsUpdate=true}
+  if(f.hlogo){f.hlogo.matrix.fromArray(bm,A3_HED*16);f.hlogo.matrixWorldNeedsUpdate=true}
   const pk=A3_PEL*12;f.bs.center.set(Tx+H*(Rr[0]*A3F[pk+9]+Rr[3]*A3F[pk+10]+Rr[6]*A3F[pk+11]),Ty+H*(Rr[1]*A3F[pk+9]+Rr[4]*A3F[pk+10]+Rr[7]*A3F[pk+11]),Tz+H*(Rr[2]*A3F[pk+9]+Rr[5]*A3F[pk+10]+Rr[8]*A3F[pk+11]));
   /* ball in hand (world): carry arm, both hands, cocked to throw, dive */
   if(car){const toW=(i,x,y,z,out)=>{a3Pt(i,x,y,z,Q,0);out[0]=Tx+H*(Rr[0]*Q[0]+Rr[3]*Q[1]+Rr[6]*Q[2]);out[1]=Ty+H*(Rr[1]*Q[0]+Rr[4]*Q[1]+Rr[7]*Q[2]);out[2]=Tz+H*(Rr[2]*Q[0]+Rr[5]*Q[1]+Rr[8]*Q[2])};
@@ -594,12 +638,12 @@ function ath3dFrame(group,now,dt){
     if(!f){f=a3Fig(p,team);A3.figs.set(k,f)}
     if(f.p!==p){f.p=p;f.a.px=p.x;f.a.py=p.y;f.a.kL=-1;f.a.kU=-1;f.a.yi=false;f.a.fall=0}
     if(f.seen!==A3.fr-1&&f.seen!==A3.fr){f.a.px=p.x;f.a.py=p.y;f.a.yi=false}
-    f.seen=A3.fr;a3Eval(p,f.a,now,dt);a3Solve(f,now,dt);f.body.visible=true;if(f.num)f.num.visible=true;if(f.helm)f.helm.visible=true;if(f.hnum)f.hnum.visible=true};
+    f.seen=A3.fr;a3Eval(p,f.a,now,dt);a3Solve(f,now,dt);f.body.visible=true;if(f.num)f.num.visible=true;if(f.helm)f.helm.visible=true;if(f.hnum)f.hnum.visible=true;if(f.hlogo)f.hlogo.visible=!!f.tm.lgOK};
   try{
     if(S.home)for(const p of P)run(p,p.team||(p.side==='o'?offT():defT()));
     if(S.home&&P.length&&typeof offiFrame==='function'&&LG.settings.officials!==false){const L=offiFrame(now);if(L)for(const o of L)run(o,null)}
   }finally{ATH.car=c0;ATH.dt=d0;ATH.deadAt=a0;ATH.deadPlay=p0}
-  for(const [k,f] of A3.figs){if(f.seen===A3.fr)continue;f.body.visible=false;if(f.num)f.num.visible=false;if(f.helm)f.helm.visible=false;if(f.hnum)f.hnum.visible=false;if(A3.fr-f.seen>900){a3Drop(f);A3.figs.delete(k)}}
+  for(const [k,f] of A3.figs){if(f.seen===A3.fr)continue;f.body.visible=false;if(f.num)f.num.visible=false;if(f.helm)f.helm.visible=false;if(f.hnum)f.hnum.visible=false;if(f.hlogo)f.hlogo.visible=false;if(A3.fr-f.seen>900){a3Drop(f);A3.figs.delete(k)}}
   a3BallFrame(dt);a3FlagFrame();
 }
 function ath3dReset(){
