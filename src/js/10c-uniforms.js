@@ -216,7 +216,7 @@ function uePlanGames(){const u=LG.user,out=[];LG.weeks.forEach((w,wi)=>{for(cons
 function uePlanHTML(){const gs=uePlanGames();if(!gs.length)return '';const u=UE.t;
   return `<div class="ue-plan"><div class="eyebrow">Season plan</div>${gs.map(([g,wi],i)=>{const o=T(g.h===u.id?g.a:g.h);if(!o)return '';const occ=uniOcc(u,g),pv=UE.plan[i]!=null?UE.plan[i]:g.uni&&UNI_IDS.includes(g.uni)?g.uni:g.uniAsk?'ask':'auto';
     let auto='';try{auto=uniSetName(uniStyle(u,{...uniGameCtx(g),g:{...g,uni:null}}))}catch(e){auto=''}
-    return `<div class="ue-pg"><span class="w">${g.post||g.bowl||g.cfp?'Post':'W'+(wi+1)}</span><span class="o">${g.h===u.id||g.neutral?'vs':'at'} <b>${esc(o.abbr)}</b>${occ.length?`<small>${occ.join(' · ')}</small>`:''}</span>
+    return `<div class="ue-pg"><span class="w">${g.post||g.bowl||g.cfp?'Post':'W'+(wi+1)}</span><span class="o"><span>${g.h===u.id||g.neutral?'vs':'at'} <b>${esc(o.abbr)}</b></span>${occ.length?`<small>${occ.join(' · ')}</small>`:''}</span>
       <select data-pg="${i}" aria-label="Uniform against ${esc(o.abbr)}"><option value="auto"${pv==='auto'?' selected':''}>Auto${auto?' · '+auto:''}</option><option value="ask"${pv==='ask'?' selected':''}>Ask at pregame</option>${UNI_SETS.map(([k,l])=>`<option value="${k}"${pv===k?' selected':''}>${l}</option>`).join('')}</select></div>`}).join('')}</div>`}
 function uePlanApply(){if(!ueMine()||!UE.plan.length)return;const gs=uePlanGames();UE.plan.forEach((v,i)=>{const g=gs[i]&&gs[i][0];if(!g||v==null)return;delete g.uni;delete g.uniAsk;if(v==='ask')g.uniAsk=1;else if(UNI_IDS.includes(v))g.uni=v});UNI_VER++}
 /* the roster player the preview wears the set on (his build, number, skin tone and gear) */
