@@ -386,7 +386,8 @@ const UNI_HC=new WeakMap();
 function uniHCGame(L,t){if(!L||!L.weeks||!t)return null;let m=UNI_HC.get(L.weeks);if(!m)UNI_HC.set(L.weeks,m=new Map());if(m.has(t.id))return m.get(t.id);
   const hs=[];for(const w of L.weeks)for(const g of w.games)if(g.h===t.id&&!g.neutral&&!g.post&&!g.bowl&&!g.cfp&&!g.ccg&&!g.fcsp)hs.push(g);
   const pool=hs.filter(g=>!g.rival),q=pool.length?pool:hs,g=q.length?q[Math.min(q.length-1,Math.floor(q.length/2))]:null;m.set(t.id,g);return g}
-const uniIsHC=(t,g)=>!!(t&&g&&typeof LG!=='undefined'&&LG&&g.h===t.id&&uniHCGame(LG,t)===g);
+/* by content too: the planner and the pregame card pass copies of the game ({...g,uni:null}) */
+const uniIsHC=(t,g)=>{if(!(t&&g&&typeof LG!=='undefined'&&LG&&g.h===t.id)||g.post||g.bowl||g.cfp||g.ccg||g.fcsp)return false;const h=uniHCGame(LG,t);return !!h&&(h===g||h.a===g.a&&!!h.neutral===!!g.neutral)};
 function uniOcc(t,g){const o=[];if(!g)return o;if(g.bowl||g.cfp||g.fcsp||g.ccg)o.push(g.cfp||g.fcsp?'Playoff':g.ccg?'Title game':'Bowl');if(g.rival)o.push('Rivalry');if(uniIsHC(t,g))o.push('Homecoming');if(g.slot==='Primetime')o.push('Night');return o}
 /* the rotation (10-features uniStyle) learns homecoming: after bowls and rivalry, before night games and home / road */
 if(typeof uniStyle==='function'){const base=uniStyle;uniStyle=function(team,x){x=x||uniCtxS();const g=x&&x.g;
