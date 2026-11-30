@@ -19,6 +19,13 @@
      the ball, reach toward an arriving pass), the carrier's ball in the sideline-side arm, falls in the direction
      of the hit (prone or supine) lying on the turf. Per-figure state lives on p._a3-style records keyed by the
      roster player, so the 2D renderer's own animation state is untouched.
+   SYNCED TACKLES  05c tkPair records the pairing on p.tk (wrap / dive / hit / drag picked from the contact angle, speed
+     and size, pile joiners in order, broken / arm tackles); paired clips per role keep the bodies aligned (shared fall
+     heading, roots anchored on the carrier, hands IK'd onto the partner's bones), see a3Tk.
+   SHOULDERS  sleeves and deltoids ride the upper arm, the pad cap barely does; a raised hand moves the shoulder pivot up,
+     out and back and keeps the hand outside the shoulder line, so raised and throwing arms clear the pads.
+   HELMETS  stripes from the uniform (hs count, hc colour, edged in a uniform colour that reads on both), number-decal
+     styles (d N) get the player's number on both sides and low on the back (a3HNum); never a logo.
    ========================================================= */
 const A3_H0=2.056,A3_TAU=Math.PI*2,A3_AT=512;
 const A3_PEL=0,A3_WST=1,A3_CHE=2,A3_NCK=3,A3_HED=4,A3_UAL=5,A3_FAL=6,A3_UAR=7,A3_FAR=8,A3_THL=9,A3_SHL=10,A3_FTL=11,A3_THR=12,A3_SHR=13,A3_FTR=14,A3_NB=15;
@@ -308,7 +315,7 @@ function a3RefMat(){if(A3.ref)return A3.ref;const [cv,g]=a3Cv(512,512,a3TK()),RG
 /* ---------- figures ---------- */
 function a3An(){return {o:new Float32Array(17),s:new Float32Array(17),kL:-1,kU:-1,bL:1,bU:1,ph:Math.random(),px:0,py:0,f:-1,kf:1,tv:1,sp:0,acc:0,car:0,ball:0,fq:0,kL2:1,kU2:1,kxs:0,back:false,pl:0,
   S:null,Se:null,SR:0,Sg:0,fx:new Float32Array(4),yaw:0,yi:false,ax:0,ay:0,vx0:0,vy0:0,roll:0,fall:0,fy:0,fs:1,look:0,zs:.09,
-  tkOn:0,tkRec:null,tkR:0,tkE:0,tkE0:0,tkF:0,tkFs:1,tkTy:'',tkRole:'',tkRl:0,tkSw:false,tkAp:0,tkCar:0,tkK:0,tox:0,toz:0}}
+  tkOn:0,tkRec:null,tkR:0,tkE:0,tkE0:0,tkF:0,tkFs:1,tkTy:'',tkRole:'',tkRl:0,tkSw:false,tkAp:0,tkCar:0,tkK:0,tkL:null,tkX:null,tox:0,toz:0}}
 function a3Fig(p,team){
   const ref=!!p.ref,pl=p.pl||{},sz=(typeof SIZE!=='undefined'&&SIZE[pl.pos])||null,Bd=(typeof BUILD!=='undefined'&&BUILD[p.role])||[1,1];
   const ht=pl.ht||(sz?sz[0]:73),wt=pl.wt||(sz?sz[2]:205),aw=sz?sz[2]:wt,g=ref?.98:Math.round(Bd[0]*clamp(1+(wt-aw)/aw*.85,.9,1.14)*25)/25,tone=((ref?p.tone:pl.tone)|0)&3;
@@ -363,11 +370,21 @@ const A3TKG=new Float32Array(17),A3HT=new Float64Array(6);
 /* the carrier's fall heading for his record (a strong runner falls forward over a form tackler) */
 const a3TkFC=(t,fp)=>t.type==='wrap'?(fp>.35?t.hc:t.dir):t.type==='hit'?t.dir:t.hc;
 /* seconds since contact for p's record, -1 when it does not drive the pose (replays: the carrier's restored fall starts the clock) */
-function a3TkE(p,a,dt){const tk=p.tk,ph=S.phase;if(ph==='live'||ph==='dead')return tk.t;if(ph!=='replay'||tk.type==='brk')return -1;
+/* special-teams tackles (05e) carry no engine record: pair the tackled man and play.tackler here, on the figure (the
+   engine state is only read), with this renderer's clock */
+function a3TkST(p,a,dt){const pl=play;
+  if(!pl||!pl.st||!pl.tackler||S.phase==='replay'||!(p.anim==='tackled'||p===pl.tackler&&p.anim==='tackle'))return a.tkL&&a.tkL.pl===pl?a3TkTick(a.tkL,dt):null;
+  let L=a.tkL;if(L&&L.pl===pl)return a3TkTick(L,dt);
+  const d=pl.tackler;let c=p===d?null:p;if(!c){let bd=4;for(const o of P){if(o.anim!=='tackled'||o===d)continue;const q=Math.hypot(o.x-d.x,o.y-d.y);if(q<bd){bd=q;c=o}}}if(!c)return null;
+  const dx=c.x-d.x,dy=c.y-d.y,dist=Math.hypot(dx,dy)||.01,vc=Math.hypot(c.vx||0,c.vy||0),cs=vc>1?-((c.vx||0)*dx+(c.vy||0)*dy)/(vc*dist):.2,cl=Math.hypot((d.vx||0)-(c.vx||0),(d.vy||0)-(c.vy||0));
+  a.tkL=L={with:p===c?d:c,type:cl>10?'hit':cs<-.35?'drag':'wrap',dir:Math.atan2(dy,dx),hc:vc>.5?Math.atan2(c.vy,c.vx):Math.atan2(dy,dx),t:0,role:p===c?'c':'d',k:0,how:'',pl};return L}
+const a3TkTick=(L,dt)=>{if(S.phase==='live'||S.phase==='dead')L.t+=dt;return L};
+function a3TkE(p,a,dt,tk){const ph=S.phase;if(ph==='live'||ph==='dead')return tk.t;if(ph!=='replay'||tk.type==='brk')return -1;
   const c=tk.role==='c'?p:tk.with;if(c===p){const rp=typeof RP!=='undefined'&&RP?(RP.slow?.4:1)*(RP.auto?.55:1):1;if((p.fallP||0)>.04)a.tkR+=dt*rp;else a.tkR=0;return a.tkR>0?a.tkR:-1}
   const cf=A3.figs.get(c.pl||c);return cf&&cf.a.tkR>0?cf.a.tkR:-1}
 function a3Tk(p,a,now,dt,T){
-  a.tkOn=0;const tk=p.tk;if(!tk||p.ref)return;const e0=a3TkE(p,a,dt);if(e0<0)return;
+  a.tkOn=0;if(p.ref||S.celebrate===p)return;const tk=p.tk||a3TkST(p,a,dt);a.tkX=tk;if(!tk)return;const e0=a3TkE(p,a,dt,tk);if(e0<0)return;
+  if(tk.role==='a'&&!(play&&play.ended))return;   // a fumble out of the tackle: the play goes on, nobody piles on
   const ty=tk.type,role=tk.role,fp=(play&&play.fp)||0,c=role==='c'?p:tk.with;
   if(a.tkRec!==tk){a.tkRec=tk;a.tkSw=Math.cos(a.yaw)<0;a.tkAp=tk.dir;a.tkCar=role==='c'&&ATH.car===p?(a.car||(p.y>CEN?1:2)):0;
     if(role==='a'&&c.tk){const Fc=a3TkFC(c.tk,fp),px=c.x+Math.cos(Fc)*.95,py=c.y+Math.sin(Fc)*.95;if(Math.hypot(px-p.x,py-p.y)>.3)a.tkAp=Math.atan2(py-p.y,px-p.x)}}
@@ -390,7 +407,7 @@ function a3Tk(p,a,now,dt,T){
   a.tkOn=1;a.tkE=e;a.tkE0=e0;a.tkF=F;a.tkFs=fs;a.tkTy=ty;a.tkRole=role;a.tkRl=0;a.kL2=a.kU2=A3TKID[ty]+(role==='c'?1:0)}
 /* root offset (world yd) that puts this actor where the paired clip wants him relative to the carrier */
 function a3TkRoot(f,p,a){
-  const tk=p.tk,ty=a.tkTy,role=a.tkRole,e=a.tkE,sc=f.H/A3_H0,c=role==='c'?p:tk.with,ct=c.tk||tk,fp=(play&&play.fp)||0;let cx=c.x,cy=c.y,w=1;
+  const tk=a.tkX,ty=a.tkTy,role=a.tkRole,e=a.tkE,sc=f.H/A3_H0,c=role==='c'?p:tk.with,ct=c.tk||tk,fp=(play&&play.fp)||0;let cx=c.x,cy=c.y,w=1;
   if(ct.type==='hit'){const kb=1.15*a3S(.02,.5,a.tkE0);cx+=Math.cos(ct.dir)*kb;cy+=Math.sin(ct.dir)*kb}
   let tx=cx,tz=cy;
   if(role==='d'){const D=(ty==='wrap'?.62:ty==='hit'?.78:ty==='dive'?1.45:.55)*sc,L=ty==='drag'?tk.hc:tk.dir;tx=cx-Math.cos(L)*D;tz=cy-Math.sin(L)*D;w=a3S(0,ty==='dive'?.25:.12,e)}
@@ -479,7 +496,7 @@ function a3Solve(f,now,dt){
   const lift=o[15]+.085*Math.abs(Math.sin(rot)),rxo=o[16],ox=rxo,oy=lift*ca,oz=lift*sa,Tx=p.x+H*(ox*cy+oz*sy)+a.tox,Ty=(p.z||0)+H*oy,Tz=p.y+H*(-ox*sy+oz*cy)+a.toz;
   let blx=0,bly=0,blz=0;if(bl){const wx=(bl[0]-Tx)/H,wy=(bl[1]-Ty)/H,wz=(bl[2]-Tz)/H;blx=Rr[0]*wx+Rr[1]*wy+Rr[2]*wz;bly=Rr[3]*wx+Rr[4]*wy+Rr[5]*wz;blz=Rr[6]*wx+Rr[7]*wy+Rr[8]*wz}
   /* synced tackle: hands onto the partner's bones (local targets in A3HT: left hand 0..2, right 3..5) */
-  let hw=0;if(a.tkOn&&a.tkRole!=='c'){const hc=A3TKH[a.tkTy==='brk'?'wrap':a.tkTy],q=p.tk.with,pf=q&&A3.figs.get(q.pl||q);
+  let hw=0;if(a.tkOn&&a.tkRole!=='c'){const hc=A3TKH[a.tkTy==='brk'?'wrap':a.tkTy],q=a.tkX.with,pf=q&&A3.figs.get(q.pl||q);
     if(hc&&pf&&pf.seen>=A3.fr-1){const e=a.tkE,H6=A3HT;hw=hc[5](e);a3BW(pf,hc[0],hc[2],hc[3],hc[4],H6,0);a3BW(pf,hc[1],hc[2],hc[3],hc[1]===hc[0]?-hc[4]:hc[4],H6,3);
       if(a.tkTy==='brk'){const sl=a3S(.08,.3,e);hw=1-a3S(.2,.42,e);if(sl>0){a3BW(pf,A3_THL,.03,-.08-.1*sl,0,Q,3);a3BW(pf,A3_THR,.03,-.08-.1*sl,0,Q,6);
         const za=Math.hypot(Q[3]-H6[0],Q[5]-H6[2])+Math.hypot(Q[6]-H6[3],Q[8]-H6[5]),zb=Math.hypot(Q[6]-H6[0],Q[8]-H6[2])+Math.hypot(Q[3]-H6[3],Q[5]-H6[5]),i0=za<=zb?3:6,i1=za<=zb?6:3;
