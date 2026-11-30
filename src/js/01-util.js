@@ -176,7 +176,12 @@ const Saves={
   writeMeta(m){KV.set('gl3.meta',JSON.stringify(m))},
   keys(slot){return ['gl3.slot'+slot,'gl3.live'+slot]},
   loadAsync(slot){return KV.need(this.keys(slot).concat([...KV.lazy].filter(k=>k.startsWith('gl.aud.')))).then(()=>this.load(slot))},
+  /* the title screen unpacks the last-played slot in an idle moment (04 showSlots); load() hands it over once, and only
+     while the stored text is unchanged */
+  pre(slot){if(!slot||this._pre&&this._pre.n===slot||this.keys(slot).some(k=>!KV.ready(k)))return;const raw=KV.get('gl3.slot'+slot),live=KV.get('gl3.live'+slot)||'';if(!raw)return;
+    const L=this.load(slot);if(L)this._pre={n:slot,raw,live,L}},
   load(slot){
+    const p=this._pre;if(p){this._pre=null;if(p.n===slot&&KV.get('gl3.slot'+slot)===p.raw&&(KV.get('gl3.live'+slot)||'')===p.live)return p.L}
     try{const L=migrate(unpack(KV.get('gl3.slot'+slot)));if(!L)return null;if(typeof stdRefresh==='function')stdRefresh(L);let live=null;try{live=JSON.parse(KV.get('gl3.live'+slot)||'null')}catch(e){}L.live=live&&live.wk===L.week&&L.phase==='regular'?live:null;return L}
     catch(e){console.error(e);return null}
   },
