@@ -411,7 +411,7 @@ function bindPregameUni(g){const u=T(LG.user),ask=uniAsk(u,g);
 /* ---------- pregame uniform reveal (08b BC.pregame) ----------
    a short, skippable turntable of both teams' sets for this game (visitor left, host right) with a lower third that says
    what each team wears ("Georgia wears red helmets · black jerseys"); ~4 s, tap to skip, Settings › Uniform reveal */
-const UNI_CN=[['#FFFFFF','white'],['#F1F2F4','white'],['#17191F','black'],['#2B2D33','black'],['#6B7280','gray'],['#A2AAAD','silver'],['#C7CCD4','silver'],['#C9A227','gold'],['#B3995D','old gold'],['#FFC72C','gold'],
+const UNI_CN=[['#FFFFFF','white'],['#F1F2F4','white'],['#17191F','black'],['#2B2D33','black'],['#6B7280','gray'],['#A2AAAD','silver'],['#C7CCD4','silver'],['#E3E4E6','silver'],['#C9A227','gold'],['#B3995D','old gold'],['#FFC72C','gold'],
   ['#EDE6D6','cream'],['#9E1B32','crimson'],['#BA0C2F','red'],['#E31837','red'],['#7A0019','maroon'],['#500000','maroon'],['#E35205','orange'],['#FF8200','orange'],['#F2C230','yellow'],['#154733','green'],['#00843D','green'],
   ['#002855','navy'],['#0C2340','navy'],['#0033A0','royal blue'],['#4B9CD3','light blue'],['#4F2683','purple'],['#6A1B9A','purple'],['#5B2C14','brown'],['#0B6E8A','teal']];
 function uniCName(h){let b='',d=9;for(const [c,n] of UNI_CN){const q=uniDist(h,c);if(q<d){d=q;b=n}}return b}
@@ -432,7 +432,7 @@ function uniReveal(){
   el.onclick=end;
   const frame=now=>{if(done)return;if(!el.isConnected||box.hidden){end();return}const k=(now-t0)/D;if(k>=1){end();return}
     const w=cv.clientWidth|0,h=cv.clientHeight|0,sp=-1.1+k*A3_TAU*.75;
-    if(st&&w&&h){st.size(w,h);st.draw([sp+.5,-sp-.5],[0,1.12,8.7-k*.9,1.04])}
+    if(st&&w&&h){st.size(w,h);st.draw([sp+.5,-sp-.5],[0,1.1,6.9-k*.6,1.04])}
     else if(w&&h){const dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}const g=cv.getContext('2d');
       if(g){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);two.forEach((t,i)=>uniFig(g,UU[i],t,w*(i?.66:.34),h*.95,h*.86,(i?-sp:sp)+.4,pls[i].num))}}
     raf=requestAnimationFrame(frame)};
