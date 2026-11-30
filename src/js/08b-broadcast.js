@@ -242,7 +242,7 @@ const BC={
     const t=m==='default'?({td:'horn',third:'drum',sack:'cannon',int:'horn',fg:'horn',first:'none',flag:'none'}[ev]||'none'):m;synthSound(t);
   },
   /* ---------- studio shows (TV package: matchup slab, tale of the tape, keys, top performers) ---------- */
-  pregame(next){this.studio('pre',next)},
+  pregame(next){this.studio('pre',next);if(typeof uniReveal==='function')try{uniReveal()}catch(e){console.warn('uniform reveal',e)}},   /* 10c: the uniform reveal opens the show */
   halftime(next){this.studio('half',next)},
   studio(kind,next){
     const u=S.home,o=S.away,w=winProbLive(),half=kind==='half',[[A,ai],[Hm,hi]]=this.sides(),wA=ai===0?w:1-w;
