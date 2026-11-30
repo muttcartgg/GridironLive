@@ -274,7 +274,8 @@ function a3RefMat(){if(A3.ref)return A3.ref;const [cv,g]=a3Cv(512,512,a3TK()),RG
 
 /* ---------- figures ---------- */
 function a3An(){return {o:new Float32Array(17),s:new Float32Array(17),kL:-1,kU:-1,bL:1,bU:1,ph:Math.random(),px:0,py:0,f:-1,kf:1,tv:1,sp:0,acc:0,car:0,ball:0,fq:0,kL2:1,kU2:1,kxs:0,back:false,pl:0,
-  S:null,Se:null,SR:0,Sg:0,fx:new Float32Array(4),yaw:0,yi:false,ax:0,ay:0,vx0:0,vy0:0,roll:0,fall:0,fy:0,fs:1,look:0,zs:.09}}
+  S:null,Se:null,SR:0,Sg:0,fx:new Float32Array(4),yaw:0,yi:false,ax:0,ay:0,vx0:0,vy0:0,roll:0,fall:0,fy:0,fs:1,look:0,zs:.09,
+  tkOn:0,tkRec:null,tkR:0,tkE:0,tkE0:0,tkF:0,tkFs:1,tkTy:'',tkRole:'',tkRl:0,tkSw:false,tkAp:0,tkCar:0,tkK:0,tox:0,toz:0}}
 function a3Fig(p,team){
   const ref=!!p.ref,pl=p.pl||{},sz=(typeof SIZE!=='undefined'&&SIZE[pl.pos])||null,Bd=(typeof BUILD!=='undefined'&&BUILD[p.role])||[1,1];
   const ht=pl.ht||(sz?sz[0]:73),wt=pl.wt||(sz?sz[2]:205),aw=sz?sz[2]:wt,g=ref?.98:Math.round(Bd[0]*clamp(1+(wt-aw)/aw*.85,.9,1.14)*25)/25,tone=((ref?p.tone:pl.tone)|0)&3;
@@ -294,13 +295,76 @@ const A3T=new Float32Array(17),A3O=new Float32Array(17);
 function a3Eval(p,a,now,dt){
   const T=A3T;let dd=Math.hypot(p.x-a.px,p.y-a.py);a.px=p.x;a.py=p.y;if(dd>1.6)dd=0;
   const sp=Math.hypot(p.vx||0,p.vy||0),cad=2.3+.27*sp,D=sp>.25?2*sp/cad:1.2;a.ph=(a.ph+dd/D)%1;
-  ATH.gu=0;if(p.ref)athPoseRef(p,a,now,T);else athPose(p,a,now,T);
+  ATH.gu=0;if(p.ref)athPoseRef(p,a,now,T);else{athPose(p,a,now,T);a3Tk(p,a,now,dt,T)}
   const first=a.kL<0,o=a.o,s=a.s,dL=.15,dU=.13;
   if(a.kL2!==a.kL){if(!first)for(const i of ATH_LO)s[i]=o[i];a.kL=a.kL2;a.bL=first?1:0}
   if(a.kU2!==a.kU){if(!first)for(const i of ATH_UP)s[i]=o[i];a.kU=a.kU2;a.bU=first?1:0}
   a.bL=Math.min(1,a.bL+(dt||(first?1:0))/dL);a.bU=Math.min(1,a.bU+(dt||(first?1:0))/dU);const wL=athE(a.bL),wU=athE(a.bU);
   for(const i of ATH_LO)o[i]=wL>=1?T[i]:s[i]+(T[i]-s[i])*wL;
   for(const i of ATH_UP){if(wU>=1){o[i]=T[i];continue}let d=T[i]-s[i];if(i>=10){while(d>Math.PI)d-=A3_TAU;while(d<-Math.PI)d+=A3_TAU}o[i]=s[i]+d*wU}}
+
+/* ---------- synced tackles (05c tkPair → p.tk) ----------
+   Paired clips per type and role, keyed in seconds since contact (17-float sagittal poses as in 08d). Each actor falls
+   prone or supine along a shared heading F (a.fs/a.fy); the carrier's root is the anchor (a big hit knocks it back along
+   F), the tackler's root sits a fixed distance back on his line into the carrier, pile joiners converge on the carrier's
+   mid-body in turn and land on top; whoever ends up on top lies on an incline with a little lift. Hands are IK'd onto
+   the partner's bones (waist, chest, shins, hips) read back from the partner's skinning matrices, so the pair stays
+   aligned whatever the engine's dead-ball drift does. A broken / arm tackle is additive: the carrier staggers and
+   recovers inside his run cycle while the tackler's hands slide off the waist and down the thigh. */
+const A3TK={
+  wrap:{d:[[0,[.02,.41,.7,.2,-.26,.04,.07,.04,.3,0,1.35,.9,1.45,.85,.12,0,0]],[.18,[.04,.42,.78,.25,-.24,.06,.02,.05,.5,.2,1.4,1,1.5,.9,.42,0,0]],[.42,[.03,.44,.55,.25,-.16,.06,-.04,.06,.5,.4,1.55,1.1,1.6,1,.95,.02,0]],[.7,[0,.44,.35,.2,-.2,.12,-.1,.12,.5,.4,1.7,1.2,1.75,1.1,1.22,.04,0]]],
+    c:[[0,[0,.46,.15,0,-.1,.04,.12,.05,.2,0,-.2,.7,1.2,.6,.05,0,0]],[.16,[-.02,.44,-.1,-.2,-.14,.06,.14,.06,.3,.2,.8,.5,1.9,.4,.3,0,0]],[.42,[0,.42,-.05,-.1,-.12,.1,.1,.14,.4,.4,1.6,.4,2.4,.3,.9,0,0]],[.7,KP_LIE]]},
+  hit:{d:[[0,[.04,.45,.62,.15,-.3,.06,.08,.04,.5,0,1.2,.9,1.3,.8,.25,0,0]],[.12,[.06,.5,.5,.15,-.34,.15,.02,.07,.7,.3,1.5,.5,1.6,.45,.55,.05,0]],[.38,[.02,.48,.35,.2,-.2,.1,-.06,.1,.5,.4,2.1,.3,2.2,.3,1.05,.05,0]],[.62,[0,.46,.25,.2,-.18,.1,-.08,.1,.4,.4,2.4,.4,2.5,.35,1.25,.03,0]]],
+    c:[[0,[0,.47,-.1,-.25,-.06,.05,.1,.05,.2,.2,1.1,.5,1.3,.4,.05,0,0]],[.1,[-.04,.47,-.35,-.4,.08,.14,.18,.1,.4,.4,2.2,.3,2.5,.2,.32,.05,0]],[.3,[-.02,.47,-.25,-.25,.12,.18,.2,.14,.5,.5,2.7,.3,2.8,.2,.9,.07,0]],[.52,[0,.5,0,.15,.02,.08,.08,.1,.5,.5,2.7,.4,2.8,.3,1.5,0,0]],[.75,KP_LIE]]},
+  dive:{d:[[0,[.06,.4,.9,.3,-.32,.06,0,.04,.6,0,1.6,.4,1.7,.35,.45,0,0]],[.12,[.04,.48,.4,0,-.3,.2,-.2,.14,.8,.6,2.4,.15,2.5,.1,1.1,.12,0]],[.3,[0,.5,.12,-.1,-.16,.1,-.1,.1,.6,.6,2.7,.1,2.8,.1,1.42,.04,0]],[.5,[0,.5,.1,.1,-.06,.06,-.02,.06,.5,.5,2.75,.2,2.8,.15,1.5,0,0]]],
+    c:[[0,[0,.46,.3,.1,-.14,.05,.12,.06,.3,0,.9,.6,1.1,.5,.02,0,0]],[.18,[.02,.45,.55,.1,-.2,.12,-.04,.12,.5,.6,1.5,.4,1.8,.3,.45,0,0]],[.4,[0,.46,.4,0,-.12,.1,-.06,.1,.5,.6,2.2,.3,2.4,.2,1.05,0,0]],[.62,[0,.5,.1,.15,-.04,.05,.05,.06,.5,.5,2.6,.4,2.75,.3,1.5,0,0]]]},
+  drag:{d:[[0,[.06,.44,.6,.2,-.3,.05,.08,.04,.4,0,1.5,.7,1.55,.65,.12,0,0]],[.25,[.02,.4,.75,.25,-.14,.05,.02,.05,.4,.3,1.45,.8,1.5,.75,.42,0,0]],[.55,[0,.42,.5,.2,-.08,.05,.02,.05,.4,.5,1.9,.5,1.95,.45,1,.02,0]],[.85,[0,.44,.3,.2,-.2,.12,-.1,.12,.4,.4,2.3,.4,2.4,.35,1.25,.03,0]]],
+    c:[[0,[0,.45,.35,.1,-.2,.06,.14,.05,.4,0,-.2,.8,1.3,.6,.04,0,0]],[.25,[.02,.42,.6,.15,-.28,.1,.18,.06,.6,.1,1.2,.6,1.7,.4,.3,0,0]],[.52,[0,.42,.6,.1,-.22,.1,.06,.08,.5,.5,2,.4,2.2,.3,.85,0,0]],[.82,[0,.5,.1,.15,-.04,.05,.05,.06,.5,.5,2.6,.4,2.75,.3,1.5,0,0]]]},
+  pile:{a:[[0,[.04,.42,.75,.2,-.28,.06,.1,.04,.5,0,1.5,.9,1.6,.85,.3,0,0]],[.2,[.03,.46,.5,.1,-.28,.16,-.1,.1,.7,.5,2.1,.4,2.2,.35,.9,.1,0]],[.45,[0,.48,.3,.1,-.16,.12,-.08,.12,.5,.5,2.3,.6,2.4,.5,1.2,.12,0]]]}};
+const A3TKID={wrap:60,hit:62,dive:64,drag:66,pile:68};
+/* hands on the partner: [bone a, bone b, x, y, z (b side: -z), weight(e)] in the partner's bind space */
+const A3TKH={wrap:[A3_WST,A3_WST,-.05,0,.11,e=>a3S(0,.08,e)],hit:[A3_CHE,A3_CHE,.08,.02,.08,e=>1-.6*a3S(.15,.4,e)],dive:[A3_SHL,A3_SHR,0,-.12,0,e=>a3S(.03,.15,e)],
+  drag:[A3_PEL,A3_PEL,.05,.02,.1,e=>a3S(0,.1,e)],pile:[A3_CHE,A3_CHE,-.02,.04,.12,e=>.85*a3S(.1,.35,e)]};
+const A3TKG=new Float32Array(17),A3HT=new Float64Array(6);
+/* the carrier's fall heading for his record (a strong runner falls forward over a form tackler) */
+const a3TkFC=(t,fp)=>t.type==='wrap'?(fp>.35?t.hc:t.dir):t.type==='hit'?t.dir:t.hc;
+/* seconds since contact for p's record, -1 when it does not drive the pose (replays: the carrier's restored fall starts the clock) */
+function a3TkE(p,a,dt){const tk=p.tk,ph=S.phase;if(ph==='live'||ph==='dead')return tk.t;if(ph!=='replay'||tk.type==='brk')return -1;
+  const c=tk.role==='c'?p:tk.with;if(c===p){const rp=typeof RP!=='undefined'&&RP?(RP.slow?.4:1)*(RP.auto?.55:1):1;if((p.fallP||0)>.04)a.tkR+=dt*rp;else a.tkR=0;return a.tkR>0?a.tkR:-1}
+  const cf=A3.figs.get(c.pl||c);return cf&&cf.a.tkR>0?cf.a.tkR:-1}
+function a3Tk(p,a,now,dt,T){
+  a.tkOn=0;const tk=p.tk;if(!tk||p.ref)return;const e0=a3TkE(p,a,dt);if(e0<0)return;
+  const ty=tk.type,role=tk.role,fp=(play&&play.fp)||0,c=role==='c'?p:tk.with;
+  if(a.tkRec!==tk){a.tkRec=tk;a.tkSw=Math.cos(a.yaw)<0;a.tkAp=tk.dir;a.tkCar=role==='c'&&ATH.car===p?(a.car||(p.y>CEN?1:2)):0;
+    if(role==='a'&&c.tk){const Fc=a3TkFC(c.tk,fp),px=c.x+Math.cos(Fc)*.95,py=c.y+Math.sin(Fc)*.95;if(Math.hypot(px-p.x,py-p.y)>.3)a.tkAp=Math.atan2(py-p.y,px-p.x)}}
+  if(ty==='brk'){if(e0>.6)return;a.tkOn=2;a.tkE=e0;a.tkTy=ty;a.tkRole=role;
+    if(role==='c'){const k=Math.sin(Math.PI*clamp(e0/.5,0,1)),fi=a.car===1?10:12,d=tk.with,sd=Math.sign(Math.cos(tk.hc)*(d.y-p.y)-Math.sin(tk.hc)*(d.x-p.x))||1;
+      T[1]-=.035*k;T[2]+=.3*k;T[3]+=.12*k;T[fi]+=(1.25-T[fi])*k;T[fi+1]+=(.55-T[fi+1])*k;a.tkRl=-sd*.22*k;a.tkK=k}
+    else{a.tkRl=0;if(!(p.fallP>.3)){const k=1-a3S(.25,.55,e0);T[2]=Math.max(T[2],.62*k);T[10]+=(1.45-T[10])*k;T[12]+=(1.5-T[12])*k}}
+    return}
+  const K=A3TK[ty]&&A3TK[ty][role];if(!K)return;
+  const e=e0-(role==='a'?.1+.12*tk.k:0);if(e<0)return;
+  athClip(T,K,e,false);
+  const ct=c.tk||tk,fwd=ct.type==='wrap'&&fp>.35,F=role==='a'?a.tkAp:role==='c'?a3TkFC(tk,fp):ty==='wrap'?a3TkFC(tk,fp):ty==='drag'?tk.hc:tk.dir;
+  const face=role==='c'?tk.hc:role==='d'?tk.dir:a.tkAp,fs=Math.cos(face-F)<-.3?-1:1,top=role==='a'||role==='d'&&ty!=='dive'&&!fwd||role==='c'&&fwd;
+  if(role==='a')T[15]+=.04*tk.k*a3S(.1,.45,e);
+  if(top&&role==='c'){T[14]=Math.min(T[14],1.25);T[15]+=.05*a3S(.4,.7,e)}
+  /* the get-up after the whistle (as 08d athFall): whoever is on top rolls off first, the last man on the pile before the rest */
+  let g=0;if(S.phase==='dead'&&ATH.deadAt>0)g=clamp((now-ATH.deadAt-(top?(role==='a'?560-tk.k*90:700):900))/700,0,1);
+  if(g>0){athClip(A3TKG,CL_GETUP,g,false);const w=athE(clamp(g*1.6,0,1));for(let j=0;j<17;j++)T[j]+=(A3TKG[j]-T[j])*w}
+  if(a.tkCar&&ATH.car===p){a.car=a.tkCar;a.ball=0;const i=a.tkCar===1?12:10;T[i]=-.12;T[i+1]=2}
+  a.tkOn=1;a.tkE=e;a.tkE0=e0;a.tkF=F;a.tkFs=fs;a.tkTy=ty;a.tkRole=role;a.tkRl=0;a.kL2=a.kU2=A3TKID[ty]+(role==='c'?1:0)}
+/* root offset (world yd) that puts this actor where the paired clip wants him relative to the carrier */
+function a3TkRoot(f,p,a){
+  const tk=p.tk,ty=a.tkTy,role=a.tkRole,e=a.tkE,sc=f.H/A3_H0,c=role==='c'?p:tk.with,ct=c.tk||tk,fp=(play&&play.fp)||0;let cx=c.x,cy=c.y,w=1;
+  if(ct.type==='hit'){const kb=1.15*a3S(.02,.5,a.tkE0);cx+=Math.cos(ct.dir)*kb;cy+=Math.sin(ct.dir)*kb}
+  let tx=cx,tz=cy;
+  if(role==='d'){const D=(ty==='wrap'?.62:ty==='hit'?.78:ty==='dive'?1.45:.55)*sc,L=ty==='drag'?tk.hc:tk.dir;tx=cx-Math.cos(L)*D;tz=cy-Math.sin(L)*D;w=a3S(0,ty==='dive'?.25:.12,e)}
+  else if(role==='a'){const Fc=a3TkFC(ct,fp),px=cx+Math.cos(Fc)*.95*sc,pz=cy+Math.sin(Fc)*.95*sc,D=1.3*sc;tx=px-Math.cos(a.tkAp)*D;tz=pz-Math.sin(a.tkAp)*D;w=a3S(0,.4,e)}
+  let ox=(tx-p.x)*w,oz=(tz-p.y)*w;const m=Math.hypot(ox,oz);if(m>3){ox*=3/m;oz*=3/m}a.tox=ox;a.toz=oz}
+/* world point of figure g's bone i at a bind-space offset from its joint → out[k..k+2] */
+function a3BW(g,i,x,y,z,out,k){const m=g.sk.boneMatrices,o=i*16,J=g.d.J,bx=J[i*3]+x,by=J[i*3+1]+y,bz=J[i*3+2]+z;
+  out[k]=m[o]*bx+m[o+4]*by+m[o+8]*bz+m[o+12];out[k+1]=m[o+1]*bx+m[o+5]*by+m[o+9]*bz+m[o+13];out[k+2]=m[o+2]*bx+m[o+6]*by+m[o+10]*bz+m[o+14]}
 
 /* ---------- 3D solve: sagittal pose → bone matrices (group space) ---------- */
 const A3IKB=new Float64Array(12),A3M1=new Float64Array(9),A3F=new Float64Array(A3_NB*12),A3M=new Float64Array(9),A3R=new Float64Array(9),A3K=new Float64Array(9),A3Q=new Float64Array(12);
@@ -322,12 +386,14 @@ function a3Solve(f,now,dt){
   if(dt>0){const k=Math.min(1,dt*8);a.ax+=(clamp((vx-a.vx0)/dt,-40,40)-a.ax)*k;a.ay+=(clamp((vy-a.vy0)/dt,-40,40)-a.ay)*k}a.vx0=vx;a.vy0=vy;
   /* fall direction: own momentum plus the tackler's; supine when driven backwards */
   const fe=ref?0:(p.fallP||0);
-  if(fe>.05&&!a.fall){a.fall=1;let fx=vx,fy=vy;const q=a3Near(p,2.6);if(q){fx+=(q.vx||0)*.8;fy+=(q.vy||0)*.8}
+  if(a.tkOn===1){a.fall=1;a.fs=a.tkFs;a.fy=a.tkFs<0?a3W(a.tkF+Math.PI):a.tkF}
+  else if(fe>.05&&!a.fall){a.fall=1;let fx=vx,fy=vy;const q=a3Near(p,2.6);if(q){fx+=(q.vx||0)*.8;fy+=(q.vy||0)*.8}
     const fa=Math.hypot(fx,fy)>.8?Math.atan2(fy,fx):a.yaw,bk=Math.cos(fa-a.yaw)<-.3;a.fs=bk?-1:1;a.fy=bk?a3W(fa+Math.PI):fa}else if(fe<.02&&a.fall&&!(p.anim==='tackled'&&p.animT>0))a.fall=0;
   /* heading */
   let tg=a.yaw,rate=9;
   if(ref){if(p.sig==='fwd'&&now<p.sigEnd)tg=0;else if(sp>1.4)tg=Math.atan2(vy,vx);else tg=Math.atan2(ball.y-p.y,ball.x-p.x);rate=sp>1.4?8:4}
   else if(pre){tg=face>0?0:Math.PI;rate=sp>.6?8:0}
+  else if(a.tkOn===1){tg=a.fy;rate=12}
   else if(a.fall){tg=a.fy;rate=7}
   else if(a.fq){let tx=p.x+face*10,ty=p.y;if(ball.state==='air'&&ball.tx!=null){tx=ball.tx;ty=ball.ty}else if(aim&&aim.x!=null){tx=aim.x;ty=aim.y}else if(pl&&pl.intended){tx=pl.intended.x;ty=pl.intended.y}tg=Math.atan2(ty-p.y,tx-p.x);rate=12}
   else if(a.kL2===2&&sp>.5)tg=Math.atan2(-vy,-vx);
@@ -340,10 +406,10 @@ function a3Solve(f,now,dt){
   const yaw=a.yaw+yo;
   /* pose copy (carrier's ball arm on the sideline side: swap arms when the 2D near arm is the wrong one) */
   const o=A3O;for(let i=0;i<17;i++)o[i]=a.o[i];let carry=a.car,bh=a.ball,swp=false;
-  if(!ref&&(carry||bh)&&carry&&Math.cos(yaw)<0){swp=true;let t=o[10];o[10]=o[12];o[12]=t;t=o[11];o[11]=o[13];o[13]=t;carry=carry===1?2:1}
+  if(!ref&&carry&&(a.tkOn===1?a.tkSw:Math.cos(yaw)<0)){swp=true;let t=o[10];o[10]=o[12];o[12]=t;t=o[11];o[11]=o[13];o[13]=t;carry=carry===1?2:1}
   const lie=Math.abs(o[14])>.6,rot=o[14]*(a.fall?a.fs:1);
   /* lean into cuts (lateral acceleration) */
-  let rl=0;if(!pre&&!a.fall&&sp>1.5&&!lie){const lat=(vx*a.ay-vy*a.ax)/sp;rl=clamp(Math.atan(lat/10.7)*.85,-.38,.38)*Math.min(1,sp/4)}if(dt>0)a.roll+=(rl-a.roll)*Math.min(1,dt*10);
+  let rl=0;if(!pre&&!a.fall&&sp>1.5&&!lie){const lat=(vx*a.ay-vy*a.ax)/sp;rl=clamp(Math.atan(lat/10.7)*.85,-.38,.38)*Math.min(1,sp/4)}if(a.tkOn===2)rl+=a.tkRl;if(dt>0)a.roll+=(rl-a.roll)*Math.min(1,dt*10);
   /* head look */
   let lk=0;if(!lie&&!car&&ball){let bx=ball.x,by=ball.y;if(ball.state==='held'&&ATH.car&&ATH.car!==p){bx=ATH.car.x;by=ATH.car.y}if(ref||pre||sp<5||ball.state==='air')lk=clamp(a3W(Math.atan2(by-p.y,bx-p.x)-yaw),-1.15,1.15)*(sp>5?.5:1)}
   if(dt>0)a.look+=(lk-a.look)*Math.min(1,dt*6);else a.look=lk;
@@ -355,8 +421,8 @@ function a3Solve(f,now,dt){
   const an=hd*.6+spn*.4,Q=A3Q;a3Pt(A3_CHE,0,.105,0,Q,0);a3RYZ(M,twC+a.look*.4,an*.85);a3Set(A3_NCK,M,Q[0],Q[1],Q[2]);
   a3Pt(A3_NCK,0,.07,0,Q,0);a3RYZ(M,twC+a.look,an*.4);a3Set(A3_HED,M,Q[0],Q[1],Q[2]);
   /* legs: stride restored to 3D length along the motion direction relative to the body (shuffles, backpedal) */
-  const wl=athE(clamp(sp/1.4,0,1)),kx=sp>.25?Math.max(.3,Math.abs(vx*face)/sp):1,fS=1+((PL_H*(p._bh||1))/(H)/kx-1)*wl*(lie?0:1);
-  let phi=0;if(sp>.8&&!lie)phi=a3W((a.kL2===2?Math.atan2(-vy,-vx):Math.atan2(vy,vx))-a.yaw);const cph=Math.cos(phi),sph=Math.sin(phi);
+  const wl=athE(clamp(sp/1.4,0,1)),kx=sp>.25?Math.max(.3,Math.abs(vx*face)/sp):1,fS=1+((PL_H*(p._bh||1))/(H)/kx-1)*wl*(lie||a.tkOn===1?0:1);
+  let phi=0;if(sp>.8&&!lie&&a.tkOn!==1)phi=a3W((a.kL2===2?Math.atan2(-vy,-vx):Math.atan2(vy,vx))-a.yaw);const cph=Math.cos(phi),sph=Math.sin(phi);
   const kl=a.kL2;let zs=.1-.055*wl;if(kl===10||kl===11)zs=.13+.02*(g-1);else if(kl>=12&&kl<=17)zs=kl===15?.075:.112;else if(kl===7)zs=.13;else if(lie)zs=.1;else if(ref)zs=.09-.045*wl;
   if(dt>0)a.zs+=(zs-a.zs)*Math.min(1,dt*8);else a.zs=zs;
   const K=A3K,IK=A3IKB;
@@ -375,13 +441,23 @@ function a3Solve(f,now,dt){
   /* root: yaw · roll · (offset) · fall/dive pitch, scaled by height */
   const th=-yaw,cy=Math.cos(th),sy=Math.sin(th),ca=Math.cos(a.roll),sa=Math.sin(a.roll),cr=Math.cos(rot),sr=Math.sin(rot),Rr=A3R;
   {const m1=A3M1;m1[0]=cr;m1[1]=-sr*ca;m1[2]=-sr*sa;m1[3]=sr;m1[4]=cr*ca;m1[5]=cr*sa;m1[6]=0;m1[7]=-sa;m1[8]=ca;for(let c=0;c<3;c++){const x=m1[c*3],y=m1[c*3+1],z=m1[c*3+2];Rr[c*3]=x*cy+z*sy;Rr[c*3+1]=y;Rr[c*3+2]=-x*sy+z*cy}}
-  const lift=o[15]+.085*Math.abs(Math.sin(rot)),rxo=o[16],ox=rxo,oy=lift*ca,oz=lift*sa,Tx=p.x+H*(ox*cy+oz*sy),Ty=(p.z||0)+H*oy,Tz=p.y+H*(-ox*sy+oz*cy);
+  if(a.tkOn===1)a3TkRoot(f,p,a);else{a.tox=0;a.toz=0}
+  const lift=o[15]+.085*Math.abs(Math.sin(rot)),rxo=o[16],ox=rxo,oy=lift*ca,oz=lift*sa,Tx=p.x+H*(ox*cy+oz*sy)+a.tox,Ty=(p.z||0)+H*oy,Tz=p.y+H*(-ox*sy+oz*cy)+a.toz;
   let blx=0,bly=0,blz=0;if(bl){const wx=(bl[0]-Tx)/H,wy=(bl[1]-Ty)/H,wz=(bl[2]-Tz)/H;blx=Rr[0]*wx+Rr[1]*wy+Rr[2]*wz;bly=Rr[3]*wx+Rr[4]*wy+Rr[5]*wz;blz=Rr[6]*wx+Rr[7]*wy+Rr[8]*wz}
+  /* synced tackle: hands onto the partner's bones (local targets in A3HT: left hand 0..2, right 3..5) */
+  let hw=0;if(a.tkOn&&a.tkRole!=='c'){const hc=A3TKH[a.tkTy==='brk'?'wrap':a.tkTy],q=p.tk.with,pf=q&&A3.figs.get(q.pl||q);
+    if(hc&&pf&&pf.seen>=A3.fr-1){const e=a.tkE,H6=A3HT;hw=hc[5](e);a3BW(pf,hc[0],hc[2],hc[3],hc[4],H6,0);a3BW(pf,hc[1],hc[2],hc[3],hc[1]===hc[0]?-hc[4]:hc[4],H6,3);
+      if(a.tkTy==='brk'){const sl=a3S(.08,.3,e);hw=1-a3S(.2,.42,e);if(sl>0){a3BW(pf,A3_THL,.03,-.08-.1*sl,0,Q,3);a3BW(pf,A3_THR,.03,-.08-.1*sl,0,Q,6);
+        const za=Math.hypot(Q[3]-H6[0],Q[5]-H6[2])+Math.hypot(Q[6]-H6[3],Q[8]-H6[5]),zb=Math.hypot(Q[6]-H6[0],Q[8]-H6[2])+Math.hypot(Q[3]-H6[3],Q[5]-H6[5]),i0=za<=zb?3:6,i1=za<=zb?6:3;
+        for(let k=0;k<3;k++){H6[k]+=(Q[i0+k]-H6[k])*sl;H6[k+3]+=(Q[i1+k]-H6[k+3])*sl}}}
+      for(let k=0;k<6;k+=3){const wx=(H6[k]-Tx)/H,wy=(H6[k+1]-Ty)/H,wz=(H6[k+2]-Tz)/H;H6[k]=Rr[0]*wx+Rr[1]*wy+Rr[2]*wz;H6[k+1]=Rr[3]*wx+Rr[4]*wy+Rr[5]*wz;H6[k+2]=Rr[6]*wx+Rr[7]*wy+Rr[8]*wz}
+      if(H6[2]>H6[5])for(let k=0;k<3;k++){const t=H6[k];H6[k]=H6[k+3];H6[k+3]=t}}}
   const wave=ref&&p.sig==='wave'&&now<p.sigEnd,ctw=Math.cos(twC),stw=Math.sin(twC),cel=!ref&&S.celebrate===p&&!lie?S.celebPose:null;
   for(let s=-1;s<=1;s+=2){const L=s<0,UA=L?A3_UAL:A3_UAR,FA=L?A3_FAL:A3_FAR,u=o[L?10:12],e=o[L?11:13];a3Pt(A3_CHE,0,.095,s*SW,Q,0);
     const ex=Math.sin(u)*.172,ey=-Math.cos(u)*.172,fa=u+e,wx0=ex+Math.sin(fa)*.148,wy0=ey-Math.cos(fa)*.148;
     let lat=s*(.032+.03*g),cv=two?.86:push?.4:0;if(carry===(L?2:1))cv=.25;
-    let lz=lat+(s*.045-Q[2]-lat)*cv,wx=wx0*ctw+lz*stw,wy=wy0,wz=-wx0*stw+lz*ctw;
+    let lz=lat+(s*.045-Q[2]-lat)*cv;if(a.tkOn===2&&a.tkRole==='c'&&carry&&(L?carry===1:carry===2))lz+=s*.2*a.tkK;
+    let wx=wx0*ctw+lz*stw,wy=wy0,wz=-wx0*stw+lz*ctw;
     /* incomplete pass: both arms straight out at shoulder height, scissoring across in front of the chest, palms down */
     let pbx=null,pby=0,pbz=0;
     if(wave){const q=((now-(p.sigT0||0))/300)%2,w=athE(q<1?q:2-q);wx=.04+.24*w;wy=-.035+(s>0?.035:0)*w;wz=s*(.33-.45*w);pbx=-.2;pby=-.6;pbz=s*.4}
@@ -391,6 +467,7 @@ function a3Solve(f,now,dt){
       else if(cel==='point'&&R2){wx=.2;wy=.22;wz=s*.07;pbx=0;pby=-.4;pbz=s}
       else if(cel==='salute'&&R2){a3Pt(A3_HED,.075,.07,.025,Q,3);wx=Q[3]-Q[0];wy=Q[4]-Q[1];wz=Q[5]-Q[2];pbx=.15;pby=-.1;pbz=1}}
     let tx=Q[0]+wx,ty=Q[1]+wy,tz=Q[2]+wz;
+    if(hw>0){const k=L?0:3;tx+=(A3HT[k]-tx)*hw;ty+=(A3HT[k+1]-ty)*hw;tz+=(A3HT[k+2]-tz)*hw}
     if(reach>0){tx+=(blx-tx-.05)*reach;ty+=(bly-ty)*reach;tz+=(blz+s*.045-tz)*reach}
     /* shrug: a hand above the shoulder lifts the joint up and out so the arm clears the pad */
     const rise=clamp((ty-Q[1]+.05)/.2,0,1);if(rise>0){const c=A3_CHE*12,k2=rise*(ref?.6:1);Q[0]+=A3F[c+3]*.022*k2+A3F[c+6]*s*.022*k2;Q[1]+=A3F[c+4]*.022*k2+A3F[c+7]*s*.022*k2;Q[2]+=A3F[c+5]*.022*k2+A3F[c+8]*s*.022*k2}

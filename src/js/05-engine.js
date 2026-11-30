@@ -516,7 +516,7 @@ function logPass(res){if(S.conv)return null;const r={depth:ball.tx-S.los,y:ball.
 
 /* ---------- main simulation step ---------- */
 function simulate(dt){
-  for(const p of P){p.fallP=lerp(p.fallP,p.fallen?1:0,Math.min(1,dt*9));const sp=hyp(p.vx,p.vy);p.phase+=sp*dt*1.85;p.throwT=Math.max(0,p.throwT-dt);if(p.animT>0)p.animT-=dt}
+  for(const p of P){p.fallP=lerp(p.fallP,p.fallen?1:0,Math.min(1,dt*9));const sp=hyp(p.vx,p.vy);p.phase+=sp*dt*1.85;p.throwT=Math.max(0,p.throwT-dt);if(p.animT>0)p.animT-=dt;if(p.tk)p.tk.t+=dt}   /* tk: 05c tkPair, the 3D synced tackle clock */
   if(S.phase==='dead'){for(const p of P){if(p===S.celebrate)continue;steer(p,p.x,p.y,0,dt,8.5);   /* ease up within a stride of the whistle (no sliding) */p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.pile>0){p.pile-=dt;p.x+=p.pileV*dt}if(p.z>0)p.z=Math.max(0,p.z-dt*3)}if(S.celebrate&&typeof animCelebrate==='function')animCelebrate(dt);return}
   const pl=play;pl.t+=dt;pl.jukeT=Math.max(0,pl.jukeT-dt);pl.spinT=Math.max(0,pl.spinT-dt);pl.truckT=Math.max(0,pl.truckT-dt);pl.stiffT=Math.max(0,pl.stiffT-dt);pl.burstT=Math.max(0,(pl.burstT||0)-dt);pl.burstCD=(pl.burstCD||0)-dt;pl.jukeCD-=dt;if(pl.buf){pl.buf.t-=dt;if(pl.buf.t<=0)pl.buf=null;else if(pl.jukeCD<=0){const b=pl.buf;pl.buf=null;b.k==='juke'?doJuke(b.d):b.k==='spin'?doSpin():doTruck()}}for(const p of P)fatTick(p,dt);pl.slowT-=dt;pl.swat=Math.max(0,pl.swat-dt);
   rulesTick(pl);
@@ -554,7 +554,7 @@ function simulate(dt){
     }else if(c===Q&&pl.type==='pass'&&!pl.thrown){
       for(const d of DEF){if(d.stun>0||d.engaged)continue;if(hyp(d.x-Q.x,d.y-Q.y)<(d.lunge>0?1.3:.95)){
         if(Math.random()<.04+Q.pl.spd*.012-(d.userLunge?.04:0)){d.stun=.7;d.fallen=true;toast('Escaped!')}
-        else{Q.fallen=true;d.fallen=true;setAnim(Q,'tackled');setAnim(d,'tackle');S.shake=.35;spawnTurf(Q.x,Q.y,10);credit(d,'sck',1,15);credit(d,'tkl',1,0);dirty(Q);
+        else{Q.fallen=true;d.fallen=true;setAnim(Q,'tackled');setAnim(d,'tackle');tkPair(Q,d,false);S.shake=.35;spawnTurf(Q.x,Q.y,10);credit(d,'sck',1,15);credit(d,'tkl',1,0);dirty(Q);
           if(Math.random()<.06&&!S.conv){tstat().sacks++;return stFumble(Q,d,'Strip sack')}return endPlay('sack')}}}
     }
   }

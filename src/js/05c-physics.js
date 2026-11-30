@@ -255,13 +255,27 @@ function brokenTackle(c,d,arm){
   const keep=clamp((TK.head?.5:TK.behind?.82:.66)+.05*(a.agi-3)+.04*(a.str-3)+(how==='truck'?.08:how==='stiff'?.1:0),.35,.92);
   c.vx*=keep;c.vy*=keep;pl.slowT=clamp(.42-.06*(a.agi-3),.2,.6);c.stiff=.45;
   if(!S.conv){const st=tstat();st.brk=(st.brk||0)+1}
-  fx('brokenTackle',{c,d});if(how==='truck')fx('truck',{p:c,d});else if(how==='stiff')fx('stiffArm',{p:c,d});
+  tkPair(c,d,false,how||(arm?'arm':'brk'));fx('brokenTackle',{c,d});if(how==='truck')fx('truck',{p:c,d});else if(how==='stiff')fx('stiffArm',{p:c,d});
   toast(how==='truck'?'Trucked him!':how==='stiff'?'Stiff arm!':'Broken tackle!');S.shake=.22;spawnTurf(d.x,d.y,6);if(typeof BC!=='undefined')BC.say('broken',{p:c});
 }
+/* synced tackles (08u): records who brought whom down, how, and the pile on p.tk={with,type,dir,hc,t,role,k,how}.
+   type: wrap (form tackle) · dive (low, at the legs) · hit (big hit, the carrier knocked back) · drag (from behind) ·
+   pile (a gang tackler, k = order) · brk (broken or arm tackle, how = arm|brk|truck|stiff); dir = the tackler's line
+   into the carrier, hc = the carrier's heading (field radians), t = seconds since contact (simulate advances it),
+   role c|d|a. Picked from the contact angle, speed and size; reads positions only (no random draws), so odds,
+   outcomes and stats are untouched. Returns the pile joiners (the tackle fx's assists). */
+function tkPair(c,d,big,brk){
+  const dx=c.x-d.x,dy=c.y-d.y,dist=hyp(dx,dy)||.01,vc=hyp(c.vx,c.vy),cs=vc>1?-(c.vx*dx+c.vy*dy)/(vc*dist):.2,mr=(c.mass||210)/(d.mass||230),low=d.lunge>0&&dist>.95;
+  const type=brk?'brk':big?'hit':cs<-.35?(low?'dive':'drag'):low||cs<.45&&vc>5&&mr>1.1?'dive':'wrap',dir=Math.atan2(dy,dx),hc=vc>.5?Math.atan2(c.vy,c.vx):dir;
+  c.tk={with:d,type,dir,hc,t:0,role:'c',k:0,how:brk||''};d.tk={with:c,type,dir,hc,t:0,role:'d',k:0,how:brk||''};
+  const as=[];if(brk)return as;
+  for(const o of P){if(o===d||o===c||o.side!==d.side||o.stun>0||o.fallen)continue;const r=hyp(o.x-c.x,o.y-c.y);if(r<(o.engaged?1.8:2.9))as.push([r,o])}
+  as.sort((a,b)=>a[0]-b[0]);if(as.length>3)as.length=3;
+  return as.map((q,k)=>{q[1].tk={with:c,type:'pile',dir,hc,t:0,role:'a',k,how:''};return q[1]})}
 function tackled(c,d){
   const pl=play;c.fallen=true;d.fallen=true;dirty(c);dirty(d);setAnim(c,'tackled');setAnim(d,'tackle');pl.tackler=d;
   const closing=hyp(d.vx-c.vx,d.vy-c.vy);const big=closing>9&&Math.random()<(d.pl.tkl>=4||d.pl.str>=4?.6:.25);
-  fx('tackle',{c,d,big});
+  fx('tackle',{c,d,big,assists:tkPair(c,d,big)});
   S.shake=.12+d.pl.str*.05+(big?.25:0);spawnTurf(c.x,c.y,big?16:10);credit(d,'tkl',1,big?6:3);haptic(big?'heavy':'medium');injuryCheck(c,d,big);
   /* forward progress: the carrier's forward momentum vs the tacklers' (a big back falls forward, a small one is stopped cold) */
   let help=0;for(const o of DEF){if(o!==d&&o.stun<=0&&hyp(o.x-c.x,o.y-c.y)<1.7)help+=o.mass||230}
