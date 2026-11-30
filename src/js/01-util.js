@@ -176,7 +176,12 @@ const Saves={
   writeMeta(m){KV.set('gl3.meta',JSON.stringify(m))},
   keys(slot){return ['gl3.slot'+slot,'gl3.live'+slot]},
   loadAsync(slot){return KV.need(this.keys(slot).concat([...KV.lazy].filter(k=>k.startsWith('gl.aud.')))).then(()=>this.load(slot))},
+  /* the title screen unpacks the last-played slot in an idle moment (04 showSlots); load() hands it over once, and only
+     while the stored text is unchanged */
+  pre(slot){if(!slot||this._pre&&this._pre.n===slot||this.keys(slot).some(k=>!KV.ready(k)))return;const raw=KV.get('gl3.slot'+slot),live=KV.get('gl3.live'+slot)||'';if(!raw)return;
+    const L=this.load(slot);if(L)this._pre={n:slot,raw,live,L}},
   load(slot){
+    const p=this._pre;if(p){this._pre=null;if(p.n===slot&&KV.get('gl3.slot'+slot)===p.raw&&(KV.get('gl3.live'+slot)||'')===p.live)return p.L}
     try{const L=migrate(unpack(KV.get('gl3.slot'+slot)));if(!L)return null;if(typeof stdRefresh==='function')stdRefresh(L);let live=null;try{live=JSON.parse(KV.get('gl3.live'+slot)||'null')}catch(e){}L.live=live&&live.wk===L.week&&L.phase==='regular'?live:null;return L}
     catch(e){console.error(e);return null}
   },
@@ -189,7 +194,7 @@ const Saves={
   touch(slot,L){const m=this.meta(),u=L.teams[L.user];
     m.slots[slot]={name:L.name,coach:L.coach.name,team:teamName(u),abbr:u.abbr,c1:u.c1,c2:u.c2,season:L.season,label:weekLabel(L),rec:`${u.rec.w}–${u.rec.l}`,updated:Date.now(),live:!!L.live,titles:L.coach.natties,div:u.div};
     m.last=slot;this.writeMeta(m)},
-  del(slot){KV.set('gl3.bak'+slot,null);KV.set('gl3.bakt'+slot,null);KV.set('gl3.slot'+slot,null);KV.set('gl3.live'+slot,null);const m=this.meta();delete m.slots[slot];if(m.last==slot)m.last=null;this.writeMeta(m)},
+  del(slot){if(this._pre&&this._pre.n==slot)this._pre=null;KV.set('gl3.bak'+slot,null);KV.set('gl3.bakt'+slot,null);KV.set('gl3.slot'+slot,null);KV.set('gl3.live'+slot,null);const m=this.meta();delete m.slots[slot];if(m.last==slot)m.last=null;this.writeMeta(m)},
   exportCode(L){return 'GL3'+pack(L)},
   importCode(code){code=String(code).trim().replace(/\s+/g,'');let L;if(code.startsWith('GL3Y:'))L=unpack(code.slice(3));else if(code.startsWith('GL3Z:'))L=JSON.parse(LZString.decompressFromBase64(code.slice(5)));else{if(code.startsWith('GL3:'))code=code.slice(4);L=JSON.parse(decodeURIComponent(escape(atob(code))))}return migrate(L)}
 };

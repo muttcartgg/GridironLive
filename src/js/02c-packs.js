@@ -341,7 +341,9 @@ function packFillMeta(L,pk){
 function packMetaOnLoad(L){
   if(!L||L.kind!=='ncaa'||!L.settings||L.settings.packMeta)return;
   const run=()=>{if(typeof LG==='undefined'||LG!==L||L.settings.packMeta||!packSavedOn())return 0;const pk=packLoadSaved();if(!pk)return 0;const n=packFillMeta(L,pk);if(n){try{saveNow()}catch(e){}}return n};
-  if(KV.ready(PACK_KEY)){run();return}
+  /* unpacking the whole roster pack is a long task: after the hub is up, in an idle moment (08w hbIdle). A dynasty that
+     gains nothing keeps the flag in memory and saves it with its next save */
+  if(KV.ready(PACK_KEY)){if(typeof hbIdle==='function')hbIdle(run,1500);else run();return}
   KV.need([PACK_KEY]).then(()=>{if(run()&&S.phase==='hub'&&typeof showHub==='function'&&!document.querySelector('#modal:not([hidden])'))showHub(TAB)}).catch(e=>console.error(e));
 }
 

@@ -296,9 +296,6 @@ input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-rad
 #photoBar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:rgba(11,11,12,.9);border:1px solid var(--line);border-radius:4px;padding:8px 12px;max-width:calc(100% - 24px)}
 #photoBar label{font:700 12px var(--body)}#photoBar input{width:140px}#photoBar select{width:auto!important;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:2px;padding:6px}
 :root.photo #sb,:root.photo #pauseBtn,:root.photo #wpG,:root.photo #dbm,:root.photo #ticker,:root.photo #hint,:root.photo #actBar,:root.photo #rcard,:root.photo #lower,:root.photo #wm,:root.photo #toBtn,:root.photo #snapBar,:root.photo #call{display:none!important}
-#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 45%,#222223,#070708 70%);display:grid;place-items:center;animation:splashOut .6s ease 1.3s forwards;pointer-events:none}
-#splash .logo{font:900 clamp(40px,11vw,86px)/.9 var(--disp);text-align:center;letter-spacing:-.01em;color:#fff;animation:logoIn .9s cubic-bezier(.2,.8,.2,1)}#splash .logo span{color:var(--gold)}
-@keyframes splashOut{to{opacity:0;visibility:hidden}}@keyframes logoIn{from{transform:scale(.8);opacity:0}}
 #pauseInfo{max-height:46vh;overflow:auto;border-top:1px solid var(--line);padding-top:10px}
 table.box{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px;table-layout:fixed}table.box th.n{width:28%}table.box tr.sub td{font-size:12px;padding-top:4px;padding-bottom:4px}table.box tr.sub td:first-child{color:var(--mute);padding-left:14px}table.box td.n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}table.box td,table.box th{padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}table.box th{color:var(--mute);font-size:11px;text-align:right}table.box td.n{text-align:right;font-weight:700}
 .pbp{display:flex;flex-direction:column;gap:2px}.pe{display:grid;grid-template-columns:70px 44px 1fr;gap:8px;font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line)}.pe .q{color:var(--mute);font-variant-numeric:tabular-nums}.pe .tm{font-weight:800}.pe.big span:last-child{color:var(--gold);font-weight:700}.pe.sim{opacity:.7}
@@ -341,6 +338,8 @@ table.box{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 </style>
 </head>
 <body>
+<div id="launch" role="status" aria-label="Loading Gridiron Live"><div class="sp-in"><div class="ttl-word sp-word" aria-hidden="true"><span class="g">Gridiron</span><span class="l"><i></i>Live</span></div><div class="sp-bar"><i></i></div><p class="sp-note">Loading</p></div></div>
+<script>window.__splashT=performance.now();setTimeout(function(){var s=document.getElementById("launch");if(s)s.remove()},20000)</script>
 <div id="app">
   <canvas id="field" aria-label="Football field"></canvas>
 
@@ -379,7 +378,6 @@ table.box{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
   <div id="hotBar" hidden></div>
   <div id="photoBar" hidden><label for="phZoom">Zoom</label><input type="range" id="phZoom" min="0.5" max="2.2" step="0.05" value="1"><select id="phFilter" aria-label="Filter"><option value="none">No filter</option><option value="film">Film</option><option value="bw">Black &amp; white</option><option value="vivid">Vivid</option><option value="night">Night</option></select><button class="btn sm" id="phDone">Done</button><span class="note">Drag to move the camera</span></div>
   <div id="wm" hidden>GLN<b>LIVE</b></div>
-  <div id="splash"><div class="logo">GRIDIRON<br><span>LIVE</span></div></div>
   <button id="celebBtn" hidden>Celebrate</button>
   <section id="celebSheet" class="sheet" hidden><h3>Pick a celebration</h3><div class="chips" id="celebRow"></div></section>
   <button id="replayBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Replay</button>

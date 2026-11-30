@@ -98,7 +98,7 @@ function showSlots(){
   const m=Saves.meta();$('#setup').classList.add('title');
   const card=n=>{const s=m.slots[n];
     if(!s)return `<button class="slot empty" id="slotNew-${n}"><span class="sl-plus" aria-hidden="true">+</span><span class="sl-et"><span class="h2">New dynasty</span><span class="note">Slot ${n} is empty</span></span></button>`;
-    const t={abbr:s.abbr,c1:s.c1,c2:s.c2,logo:s.logo},wk=/^Week (\d+)$/.exec(s.label||''),bak=KV.has('gl3.bak'+n);
+    const t={abbr:s.abbr,c1:s.c1,c2:s.c2,logo:s.logo},wk=/^Week (\d+)$/.exec(s.label||''),bak=KV.lazy.has('gl3.bak'+n)||!!KV.get('gl3.bakt'+n);   // the small timestamp key, not the whole backup
     return `<div class="slot full" style="--c1:${s.c1};--c2:${s.c2};--d:${deepC(t)}">
       <div class="sl-head"><span class="sl-wm" aria-hidden="true">${esc(s.abbr)}</span>${badge(t,'lg')}<div class="sl-id"><small>Slot ${n}${s.live?' · <i class="sl-live">Game in progress</i>':''}</small><b>${esc(s.team)}</b><span>${esc(s.coach)} · ${esc(s.name)}</span></div></div>
       <div class="sl-stats"><div><em>Record</em><b>${esc(s.rec)}</b></div><div><em>Season</em><b>${s.season}</b></div><div><em>Week</em><b class="${wk?'':'sm'}">${esc(wk?wk[1]:s.label||'—')}</b></div><div><em>Titles</em><b>${s.titles||0}</b></div></div>
@@ -117,6 +117,8 @@ function showSlots(){
   on('restoreFile',()=>openRestoreFile(showSlots));
   on('quickPlay',()=>{ac();openQuickPlay()});
   on('whatsNew',openWhatsNew);
+  /* Continue opens at once: the last-played slot is unpacked in an idle moment on this screen (01 Saves.pre) */
+  if(typeof hbIdle==='function'&&m.last&&m.slots[m.last])hbIdle(()=>{if(S.phase==='menu'&&!LG)Saves.pre(m.last)},900);
   for(const n of SLOTS){
     on('slotNew-'+n,async()=>{await KV.need(typeof PACK_KEY!=='undefined'?[PACK_KEY]:[]);if(S.phase==='menu'&&!LG)showSetup(n)});
     on('slotBak-'+n,()=>{openModal(`<div class="h2">Restore the backup?</div><p class="note">Slot ${n} goes back to the version saved ${timeAgo(+KV.get('gl3.bakt'+n))}. Anything after that is lost.</p><div class="btns"><button class="btn" id="bakYes">Restore</button><button class="btn ghost" id="bakNo">Cancel</button></div>`);on('bakNo',closeModal);on('bakYes',async()=>{closeModal();await KV.need(['gl3.bak'+n,'gl3.slot'+n]);toast(restoreBackup(n)?'Backup restored':'Backup could not be read');showSlots()})});
@@ -258,7 +260,8 @@ function showHub(tab){
     <div class="ht-stats"><div><em>Record</em><b>${recStr(u)}</b></div><div><em>Conf</em><b>${u.rec.cw}–${u.rec.cl}</b></div><div class="${ap?'g':''}"><em>${u.div==='FCS'?'FCS':'AP'}</em><b>${ap?'#'+ap:'NR'}</b></div>${cfp?`<div class="g"><em>CFP</em><b>#${cfp}</b></div>`:''}</div></div>
     <div class="ht-sub"><span class="ht-coach">${me?`<em>${esc(me.pos)} #${me.num}</em><b>${esc(fullName(me))}</b>`:`<em>Head coach</em>${cn?`<b>${esc(cn)}</b>`:'<button class="ht-name" id="htName">Add your name</button>'}`}</span>${res.map(([l,v])=>`<span class="ht-res"><em>${l}</em><b>${v}</b></span>`).join('')}</div>`;
   on('htName',renameCoach);
-  {const bg=hubBackdrop(u),h=$('#hub');if(h._bg!==bg){h._bg=bg;h.style.setProperty('--hub-bg',bg?`url(${bg})`:'none')}}
+  if(typeof hubBg==='function')hubBg(u);   // 08w: the user's own 3D stadium (the painted one until its snapshot is ready)
+  else{const bg=hubBackdrop(u),h=$('#hub');if(h._bg!==bg){h._bg=bg;h.style.setProperty('--hub-bg',bg?`url(${bg})`:'none')}}
   hubTicker();
   const nav=LG.rtg?NAV.filter(([k])=>k!=='recruit'&&k!=='program'):NAV,cur=navOf(TAB);NAV_LAST[cur[0]]=TAB;   /* Road to Glory: the coach-only screens are the CPU coach's */
   $('#tabs').innerHTML=nav.map(([k,l,vs])=>`<button role="tab" id="tab-${k}" aria-selected="${cur[0]===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICO[k]}</svg><span>${k==='home'&&LG.rtg?'Career':l}</span>${k==='home'&&LG.event?'<span class="dot" aria-label="Decision waiting"></span>':''}</button>`).join('');
@@ -716,6 +719,8 @@ function openPregame(g){
     ${uniPregameHTML(g)}
     <div class="btns cta"><button class="btn" id="kickoff">${ICO.play}Kick off</button><button class="btn ghost" id="pgX">Back</button></div>`,true);
   bindPregameUni(g);
+  /* 08w: the stadium, athletes and shaders for this game build in the background while this sheet is up */
+  if(typeof g3Prewarm==='function')g3Prewarm(g3GameS(g),()=>S.phase==='hub'||S.game===g&&g3StudioUp());
   on('pgX',closeModal);on('kickoff',()=>{closeModal();startUserGame(g)});
 }
 function simUserGame(g){

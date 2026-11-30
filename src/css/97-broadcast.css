@@ -24,6 +24,11 @@
   repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 72px),
   linear-gradient(180deg,#16181D 0%,#0E0F12 60%,#0A0B0D 100%)}
 #hub{background:linear-gradient(180deg,rgba(8,9,12,.15),rgba(8,9,12,.55) 46%,rgba(8,9,12,.9) 100%),var(--hub-bg,none) center 18%/cover no-repeat,#0B0C0F}
+/* the snapshot of the user's own 3D stadium (08w hubBg) crossfades in over the painted backdrop */
+#hub::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s ease;
+  background:linear-gradient(180deg,rgba(8,9,12,.08),rgba(8,9,12,.46) 46%,rgba(8,9,12,.88) 100%),var(--hub-bg3,none) center 30%/cover no-repeat,#0B0C0F}
+#hub.bg3::before{opacity:1}
+@media (prefers-reduced-motion:reduce){#hub::before{transition:none}}
 
 /* ---------- hub header: a lower third over the stadium ---------- */
 #hub .hub-top{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));background:none;box-shadow:none;overflow:visible;border:0}
