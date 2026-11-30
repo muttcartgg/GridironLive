@@ -49,3 +49,36 @@
 .pg-unis canvas{width:132px;height:104px;display:block}
 .pg-unis figcaption{font:600 13px/1 var(--tv,var(--body));letter-spacing:0;color:var(--mute)}
 .pg-unis .vs{font:800 14px/1 var(--tv,var(--disp));color:var(--mute)}
+/* step 3A: seven sets (scrolling tabs), section tabs, 3D preview controls, season plan, pregame uniform reveal */
+#modal .ue-tabs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
+#modal .ue-tabs::-webkit-scrollbar{display:none}
+#modal .ue-tabs button{flex:1 0 auto;padding:0 12px;white-space:nowrap}
+#modal .ue-stabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:2px}
+#modal .ue-stabs button{padding:0 4px;white-space:nowrap;font-size:12px}
+.ue-pvc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ue-prev canvas{touch-action:pan-y;cursor:grab}
+.ue-sec[hidden]{display:none}
+.ue-plan{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.ue-pg{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,150px);gap:8px;align-items:center;min-height:36px}
+.ue-pg .w{font:800 12px/1 var(--tv,var(--disp));color:var(--mute)}
+.ue-pg .o{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13px}
+.ue-pg .o small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ue-pg select{min-height:34px;font-size:12px;max-width:100%}
+.urv{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:radial-gradient(70% 60% at 50% 62%,#2a3140,#0d1016 75%);animation:urvIn .28s ease-out both;cursor:pointer;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.urv.out{animation:urvOut .3s ease-in both}
+.urv canvas{flex:1;min-height:0;width:100%;display:block}
+.urv-tag{align-self:flex-start;font:800 13px/1 var(--tv,var(--disp));letter-spacing:.12em;text-transform:uppercase;color:#fff;background:#c8102e;padding:6px 10px;border-radius:2px}
+.urv-lt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.urv-row{display:flex;align-items:center;gap:8px;min-width:0;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 30%,#0d1016));border-left:4px solid #fff;padding:8px 10px;color:#fff;animation:urvLt .45s .25s ease-out both}
+.urv-row+.urv-row{animation-delay:.45s}
+.urv-row span{display:flex;flex-direction:column;gap:2px;min-width:0;font:700 14px/1.2 var(--tv,var(--body))}
+.urv-row em{font:800 11px/1 var(--tv,var(--disp));font-style:normal;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.urv-skip{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+@media (orientation:portrait){.urv-lt{grid-template-columns:minmax(0,1fr)}.urv-row span{font-size:13px}}
+@keyframes urvIn{from{opacity:0}to{opacity:1}}
+@keyframes urvOut{to{opacity:0}}
+@keyframes urvLt{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.urv,.urv-row{animation:none}}
+#modal .ue-tabs{flex-wrap:nowrap}
+.ue-pvc{flex-wrap:nowrap}
+#modal .ue-pvc .seg button{min-height:30px;padding:0 10px;font-size:11.5px}
