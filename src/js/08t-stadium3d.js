@@ -226,7 +226,7 @@ function s3Build(n,o,tx){
           fan(q[0]+nx*d-nz*jt,hh,q[1]+nz*d+nx*jt,ang,k,p.id,i,nr,u0)}}}}
   tm.crowd=performance.now();
   let card=null;{const pF=pcs.find(p=>p.id==='F');if(pF&&!(LT&&LT.id==='F'&&LT.k===0)){const pr=pF.prof(.5),a=pr.P[2],b=pr.P[3],R0=pr.R[0];
-    if(R0>=8&&b[1]-a[1]>2){const rise=(b[1]-a[1])/R0,hw=Math.min(26,(P.fx[1]-P.fx[0])/2-3);if(hw>12)card=[60-hw,60+hw,a[1]+rise*1.2,a[1]+rise*Math.min(R0,32)+.01,zF-a[0]+.5]}}}
+    if(R0>=8&&b[1]-a[1]>2){const rise=(b[1]-a[1])/R0,hw=Math.min(26,(P.fx[1]-P.fx[0])/2-3);if(hw>12)card=[60-hw,60+hw,a[1]+rise*1.2,a[1]+rise*Math.min(R0,40)+.01,zF-a[0]+.5]}}}
   /* ---- press box with suites on the far side ---- */
   const noPB=V3&&!M3.sd.F.press;const pw=clamp(n.cap/1500+22,34,86),ph=n.rf?5:n.cap<30000?6:n.cap<60000?8.5:n.cap<90000?11:14,pbF=zF-(cF.D-(n.rf?9:5.5)),pbB=zF-(cF.D+(n.rf?-1:3.5)),pbz=(pbF+pbB)/2,pby=n.rf?cF.H-ph-3:cF.H-1;
   if(!noPB){s3Geo(V3?B.fac:B.st,new THREE.BoxGeometry(pw,ph+1,pbF-pbB),t3M(60,pby+(ph+1)/2,pbz),V3?B.white:t3Col('#3a3f47'),pw/S3FT.w,(ph+1)/S3FT.h);s3Geo(B.st,new THREE.BoxGeometry(pw+3,1,pbF-pbB+3),t3M(60,pby+ph+1.5,pbz+.5),V3?cl.trim:cl.roof);

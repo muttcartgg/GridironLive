@@ -200,7 +200,7 @@ function t3CrowdMesh(inst,tex,sx,sy){const T=inst.pos?inst:null,n=T?T.n:inst.len
         float j=max(mix(uJ,uJa,aw),.22*stu)*(1.-card*.75);
         float hop=j*up*max(0.,sin(uT*(7.+iPh*2.)+iPh*6.283))*.42+sin(uT*1.1+iPh*40.)*.025;
         float sw=uSw*(1.+stu)*.16*sin(uT*1.9+wb.x*.045+wb.z*.03)*(1.-card);
-        vec2 t=vec2(cos(iAng),sin(iAng));float w=uSz.x*(1.+card*.55),hh=uSz.y*(.92+iPh*.16)*mix(.72,1.,up);
+        vec2 t=vec2(cos(iAng),sin(iAng));float w=uSz.x*(1.+card*.55),hh=uSz.y*(.92+iPh*.16)*mix(.72,1.,up)*(1.+card*.4);
         float lx=position.x*w+sw*position.y;vec3 p=iPos+vec3(t.x*lx,position.y*hh+hop,t.y*lx);
         vec3 col=iCol,sk=iSkin;
         if(card>.5){float cyc=fract(uT*.1-cq.x*.05),fr=step(.6,cyc),m=texture2D(uCardTex,vec2(cq.x,(cq.y+1.-fr)*.5)).r;col=mix(uCardB,uCardA,step(.5,m));
@@ -208,7 +208,7 @@ function t3CrowdMesh(inst,tex,sx,sy){const T=inst.pos?inst:null,n=T?T.n:inst.len
         vUv=vec2(position.x+.5,position.y);vC=col;vS=sk;vH=iPos.y;vK=card;vF=fract(sin(iPh*913.7+floor(uT*2.3+iPh*7.))*4375.5);gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);
         if(uCut.x>.5&&wb.z>uCut.y&&wb.y>4.+uCut.z*(wb.z-uCut.y))gl_Position=vec4(0.,0.,2.,1.);}`,
     fragmentShader:`uniform sampler2D uTex;uniform float uL,uN;varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF,vK;
-      void main(){vec4 t=texture2D(uTex,vUv);float a=vK>.5?step(.34,vUv.y)*step(vUv.y,.98):t.a;if(a<.5)discard;
+      void main(){vec4 t=texture2D(uTex,vUv);float a=vK>.5?step(.1,vUv.y)*step(vUv.y,.98):t.a;if(a<.5)discard;
         vec3 c=vK>.5?vC*(.88+.12*vUv.y):mix(vC*(.55+.45*t.r),vS,step(.5,t.g));c*=uL;
         /* under the lights the lower bowl catches the spill and the upper deck falls back; phones flash at night */
         c*=1.-uN*smoothstep(6.,30.,vH)*.6;c=mix(c,vec3(2.4),uN*step(.9965,vF)*step(.55,vUv.y)*(1.-vK));gl_FragColor=vec4(c,1.);
@@ -223,9 +223,9 @@ function t3CardBlank(){if(!T3CB){T3CB=new THREE.DataTexture(new Uint8Array([0,0,
 function t3CardWords(h){const nm=String(h.name||'').trim().split(/\s+/).pop().toUpperCase().replace(/[^A-Z0-9&'.!-]/g,''),ab=String(h.abbr||h.city||'').toUpperCase().replace(/[^A-Z0-9&]/g,'').slice(0,5)||'GO';
   return [ab,nm&&('GO '+nm).length<=8?'GO '+nm:nm&&nm.length<=7?nm:'GO '+ab]}
 /* two frames (top: the letters, bottom: the cheer), white on black: the mask the fans read their card colour from */
-function t3CardCv(h){const cv=document.createElement('canvas');cv.width=128;cv.height=64;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,64);g.fillStyle='#fff';
+function t3CardCv(h){const cv=document.createElement('canvas');cv.width=128;cv.height=128;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,128);g.fillStyle='#fff';
   const W=t3CardWords(h);g.textAlign='center';g.textBaseline='middle';
-  W.forEach((tx,i)=>{g.save();g.font='400 31px "League Gothic",Impact,sans-serif';const tw=g.measureText(tx).width||1;g.translate(64,i*32+17);g.scale(Math.min(118/tw,2.6),1);g.fillText(tx,0,0);g.restore()});return cv}
+  W.forEach((tx,i)=>{g.save();g.font='400 56px "League Gothic",Impact,sans-serif';const tw=g.measureText(tx).width||1;g.translate(64,i*64+33);g.scale(Math.min(116/tw,2.2),1);g.fillText(tx,0,0);g.restore()});return cv}
 /* box: [x0, x1, y0, y1, zMax] in world yards (symmetric about midfield, so the mirror keeps it in place); on: shown */
 function t3CardSetup(mesh,h,box,on){const u=mesh.material.uniforms;if(!box){u.uCardOn.value=0;return null}
   const tx=new THREE.CanvasTexture(t3CardCv(h));tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.generateMipmaps=false;

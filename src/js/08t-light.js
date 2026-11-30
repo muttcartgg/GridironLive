@@ -18,11 +18,12 @@ const G3T={s:null,snap:0,env:null,rate:.05,k:'',T:null};
    fill; exposure; L the stadium lights (0 off .. 1 blazing); D how dark it is (stands, crowd, fog, pools) */
 const T3K=[
   {s:0,  sky:['#2f63b4','#a9c8ea','#d8e6f3'],h:['#c4dbff','#3f5d2c',1.12],k:['#fff4e2',2.75,56,-.55,-.83],f:0,  ex:1,   L:0,  D:0},
-  {s:.3, sky:['#3d65a6','#cbc4ad','#e8dabf'],h:['#d6d2c6','#3d5130',1.02],k:['#ffdcab',2.5,34,-.86,-.5], f:0,  ex:1,   L:.03,D:0},
-  {s:.55,sky:['#2f4a8a','#eaa86c','#f3c88e'],h:['#d2ad95','#34462a',.92], k:['#ffbb70',2.6,15,-.95,-.32],f:.1, ex:1,   L:.32,D:.12},
-  {s:.7, sky:['#18234e','#df7442','#f0a462'],h:['#a98a8a','#2a3420',.74], k:['#ff9450',1.9,8,-.98,-.22], f:.3, ex:1.02,L:.72,D:.4},
-  {s:.85,sky:['#040a20','#232b56','#3e3458'],h:['#34426e','#0e140c',.26], k:['#eef1ff',3.8,53,-.55,.62], f:.46,ex:.86, L:.98,D:.82},
-  {s:1,  sky:['#000003','#01040c','#081022'],h:['#141c30','#040604',.08], k:['#f7f8ff',4.3,55,-.55,.62], f:.5, ex:.82, L:1,  D:1}];
+  {s:.3, sky:['#3d65a6','#cbc4ad','#e8dabf'],h:['#d6d2c6','#3d5130',1.04],k:['#ffdcab',2.6,34,-.86,-.5], f:0,  ex:1.04,L:.03,D:0},
+  {s:.55,sky:['#2f4a8a','#eaa86c','#f3c88e'],h:['#d2ad95','#34462a',.96], k:['#ffbb70',2.75,16,-.95,-.32],f:.1,ex:1.16,L:.32,D:.12},
+  /* sunset: the banks have taken over the key (white with the sky's warmth), the sky and the bowl still glow orange */
+  {s:.66,sky:['#1d2a5a','#e27a46','#f2a866'],h:['#b39098','#2a3420',.7],  k:['#ffe2c4',3.1,42,-.62,.45], f:.32,ex:1,   L:.72,D:.36},
+  {s:.85,sky:['#040a20','#232b56','#3e3458'],h:['#34426e','#0e140c',.26], k:['#eef1ff',3.5,53,-.55,.62], f:.46,ex:.85, L:.98,D:.82},
+  {s:1,  sky:['#000003','#01040c','#081022'],h:['#141c30','#040604',.08], k:['#f7f8ff',3.7,55,-.55,.62], f:.55,ex:.76, L:1,  D:1}];
 /* a dome: lit from the roof, no sky, nothing to wait for */
 const T3KIN={s:-1,sky:['#15181e','#262a31','#1d2126'],h:['#e2e7ef','#4a5640',.92],k:['#fff6ea',2.45,72,-.3,.3],f:.32,ex:.95,L:1,D:0,dome:1};
 const T3SUN=[[0,56],[.3,34],[.55,15],[.7,4],[.85,-5],[1,-16]];   // the sun itself (its glow in the sky): elevation by s
@@ -54,8 +55,9 @@ function t3PoolMat(m){m.onBeforeCompile=sh=>{sh.uniforms.uPool=T3POOL;
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 varying vec2 vPw;uniform float uPool;
 float t3Pool(vec2 p){if(uPool<.004)return 1.;vec2 q=max(vec2(-p.x,-p.y),vec2(p.x-120.,p.y-${FW.toFixed(2)}));float d=length(max(q,0.));
-  float lump=0.;for(int i=0;i<3;i++){float x=10.+50.*float(i);vec2 a=p-vec2(x,-8.),b=p-vec2(x,${(FW+8).toFixed(2)});lump+=exp(-dot(a,a)/900.)+exp(-dot(b,b)/900.);}
-  return mix(1.,(1.-.62*smoothstep(3.,26.,d))*(.93+.11*min(lump,1.4)),uPool);}`).replace('#include <opaque_fragment>','outgoingLight*=t3Pool(vPw);\n\t#include <opaque_fragment>')};
+  vec2 c=(p-vec2(60.,${(FW/2).toFixed(2)}))/vec2(68.,36.);float lump=0.;
+  for(int i=0;i<4;i++){float x=15.+30.*float(i);vec2 a=p-vec2(x,-6.),b=p-vec2(x,${(FW+6).toFixed(2)});lump+=exp(-dot(a,a)/420.)+exp(-dot(b,b)/420.);}
+  return mix(1.,max(.22,(1.-.28*dot(c,c))*(1.-.72*smoothstep(2.,22.,d)))*(.9+.17*min(lump,1.2)),uPool);}`).replace('#include <opaque_fragment>','outgoingLight*=t3Pool(vPw);\n\t#include <opaque_fragment>')};
   m.customProgramCacheKey=()=>'t3pool';return m}
 /* ---------- every frame: ease s toward the game state, then set everything from its keyframe ---------- */
 function t3Tod(dt){const env=G3.env;if(!env)return null;t3TodColors();
@@ -109,11 +111,15 @@ function t3Mood(dt,now){const env=G3.env;if(!env)return;
     if(rz){if(on)st=Math.max(st,.72);else sa=Math.max(sa,.72)}
     if(ph==='live'&&typeof ball!=='undefined'&&ball.state==='air'&&ball.z>5){st=Math.max(st,.75);sa=Math.max(sa,.6)}
     if(late&&Math.abs(mar)<=8){st=Math.min(1,st+.25);sa=Math.min(1,sa+.2)}
-    /* the score: a big lead relaxes, a big deficit in the second half empties the voice */
-    let q=1;if(half2&&mar<=-17)q=mar<=-24?.25:.45;else if(mar<=-21)q=.6;
+    /* momentum: the host's win probability against its own slow average (a drive, a stop, a takeaway lift it) */
+    const wp=typeof winProbState==='function'?winProbState():.5,wh=h===S.home?wp:1-wp;G3MD.wf=G3MD.wf==null||G3MD.g!==S.game?wh:G3MD.wf+(wh-G3MD.wf)*.04;G3MD.g=S.game;
+    const mom=clamp((wh-G3MD.wf)*5,-1,1);G3MD.mom=mom;
+    /* the score: a big lead relaxes, a big deficit in the second half (or a lost cause) empties the voice */
+    let q=1;if(half2&&mar<=-17)q=mar<=-24?.25:.45;else if(mar<=-21)q=.6;if(half2&&wh<.06)q=Math.min(q,.35);
     let qa=1;if(half2&&mar>=17)qa=mar>=24?.3:.5;
+    st=clamp(st+.18*mom,0,1);sa=clamp(sa-.15*mom,0,1);
     G3MD.tst=st*(q<1?q*.6:1);G3MD.tsta=sa*qa;G3MD.q=q;G3MD.qa=qa;
-    G3MD.tsw=(ph==='presnap'||ph==='wait'||ph==='dead'||ph==='pat')&&!d3?(mar>=0?.55:.25)*q:.08}
+    G3MD.tsw=((ph==='presnap'||ph==='wait'||ph==='dead'||ph==='pat')&&!d3?(mar>=0?.55:.25):.08)*q+Math.max(0,mom)*.35}
   const k=Math.min(1,dt*1.6);G3MD.st+=((G3MD.tst||0)-G3MD.st)*k;G3MD.sta+=((G3MD.tsta||0)-G3MD.sta)*k;G3MD.sw+=((G3MD.tsw||0)-G3MD.sw)*Math.min(1,dt*.8);
   /* an eruption stands everybody up on that side */
   const eh=G3.ex*(G3MD.q||1),ea=G3.exA;
