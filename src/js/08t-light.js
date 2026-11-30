@@ -46,8 +46,8 @@ function t3Key(s){const T=G3T.T||(G3T.T={sky:[new THREE.Color(),new THREE.Color(
   const se=(s<0?-20:t3Pw(s,T3SUN.map(x=>x[0]),T3SUN.map(x=>x[1])))*Math.PI/180,sa=s<0?0:t3Pw(s,[0,.3,.55,.7],[.55,.86,.95,.98]);
   T.sun.set(-sa*Math.cos(se),Math.sin(se),-Math.sqrt(Math.max(0,1-sa*sa))*Math.cos(se)).normalize();T.sunA=s<0?0:t3Pw(s,[0,.3,.55,.7,.8,.9,1],[.12,.2,.5,.95,.55,.12,0]);
   return T}
-/* the light stage name for code that wants one (helmet reflections 08u, the 2D vignette): day, late, sunset or night */
-const t3StageOf=s=>s<0?'day':s>=.8?'night':s>=.6?'sunset':s>=.25?'late':'day';
+/* the light stage name for code that still wants one (helmet reflections, 08u: a new one at most twice a game) */
+const t3StageOf=s=>s<0?'day':s>=.8?'night':s>=.6?'sunset':'day';
 const T3POOL={value:0};   // turf pools of light (0 by day, 1 at night): one uniform shared by the turf and the ground round it
 /* turf / ground: at night the field sits in pools of light from the banks, the ground beyond it falls away to dark */
 function t3PoolMat(m){m.onBeforeCompile=sh=>{sh.uniforms.uPool=T3POOL;
