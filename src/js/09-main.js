@@ -6,6 +6,7 @@ function frame(now){
   const real=Math.min(.05,(now-last)/1000);last=now;
   try{padPoll()}catch(e){console.error(e)}
   if(S.photo){draw(now);requestAnimationFrame(frame);return}
+  if(S.phase==='hl'){if(typeof hlFrame==='function')hlFrame(real,now);requestAnimationFrame(frame);return}   // 08x: a highlight playing in the 3D view
   if(lastSbHidden!==$('#sb').hidden){lastSbHidden=$('#sb').hidden;resize()}
   if(S.slowT>0){S.slowT-=real;S.ts=.32}else S.ts=Math.min(1,S.ts+real*2.5);
   let dt=real*S.ts;if(S.hitStop>0){S.hitStop-=real;if(S.phase==='live'||S.phase==='dead')dt=0}   // hit-stop (05 hitStop)
