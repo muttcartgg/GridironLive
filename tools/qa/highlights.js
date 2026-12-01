@@ -84,25 +84,34 @@ console.log('AFTER PLAYBACK',JSON.stringify(back));if(back.phase==='hl')fail('pl
 await p.evaluate(()=>ssClose(true));
 /* ---------- 5. the season to the Heisman ceremony ---------- */
 const se=await p.evaluate(async()=>{LG.settings.ssShow=false;const u=T(LG.user),qb=starters(u,'QB')[0],s0=LG.season,out={weeks:0,errs:[]};
-  qb.ss.py+=3600;qb.ss.ptd+=42;qb.ss.ry+=500;qb.ss.rtd+=6;out.qb=fullName(qb);out.qbId=qb.id;
+  out.qb=fullName(qb);out.qbId=qb.id;
+  /* QA harness, not the game: the user's simulated games are forced to wins and, before the last regular-season week,
+     his QB gets the smallest stat bump that makes him the clear Heisman leader (printed), so the winner's-reel path runs */
+  const sc0=simScore;simScore=function(h,a){const r=sc0.apply(this,arguments);if(h!==LG.user&&a!==LG.user)return r;const uh=h===LG.user,us=uh?r[0]:r[1],th=uh?r[1]:r[0];return us>th?r:uh?[th+3,us]:[us,th+3]};
+  const boost=()=>{const lead=()=>Math.max(0,...heismanTop(LG,6).filter(x=>x.p!==qb).map(x=>x.s));let k=0;while(heismanScore(LG,u,qb)<lead()*1.15&&k<80){qb.ss.py+=40;if(k%3===0)qb.ss.ptd++;k++}out.boost={py:k*40,ptd:Math.ceil(k/3)}};
   const modal=()=>{const m=document.querySelector('#modal');if(m&&!m.hidden){const o=document.querySelector('#evo-0');if(o)o.click();const x=document.querySelector('#evX');if(x)x.click();else closeModal();return true}return false};
   for(let n=0;n<80;n++){if(modal())continue;if(LG.heisman&&LG.heisman.season===s0)break;if(LG.phase==='offseason'){out.errs.push('offseason before Heisman');break}
-    ssClose(true);const bt=document.querySelector('#simGame')||document.querySelector('#advWeek');if(!bt){out.errs.push('stuck at week '+LG.week);break}bt.click();out.weeks++;await new Promise(r=>setTimeout(r,5))}
-  const d=hlStore();return {...out,heis:LG.heisman&&{name:LG.heisman.name,team:T(LG.heisman.team).abbr,fin:(LG.heisman.finalists||[]).map(f=>f.name+' '+T(f.team).abbr+' '+f.pts)},fin:LG.heisFin&&LG.heisFin.list.map(f=>f.name),hist:(LG.heisHist||[]).length,
+    ssClose(true);if(LG.week===LG.R-1&&!out.boost)boost();const bt=document.querySelector('#simGame')||document.querySelector('#advWeek');if(!bt){out.errs.push('stuck at week '+LG.week);break}bt.click();out.weeks++;await new Promise(r=>setTimeout(r,5))}
+  simScore=sc0;out.line=statLine(qb);out.rec=recStr(u);const d=hlStore();return {...out,heis:LG.heisman&&{name:LG.heisman.name,team:T(LG.heisman.team).abbr,fin:(LG.heisman.finalists||[]).map(f=>f.name+' '+T(f.team).abbr+' '+f.pts)},fin:LG.heisFin&&LG.heisFin.list.map(f=>f.name),hist:(LG.heisHist||[]).length,
     reel:d.heis?d.heis.ids.length:0,reelPid:d.heis&&d.heis.pid,stored:(KV.get('gl3.hl'+SLOT)||'').length}});
 console.log('SEASON',JSON.stringify(se));if(se.errs.length)fail(se.errs.join('; '));if(!se.heis)fail('no Heisman awarded');if(!se.fin||se.fin.length!==4)fail('no four finalists');
 if(se.heis&&se.fin&&!se.fin.includes(se.heis.name))fail('winner is not a finalist');if(se.hist<5)fail('race history too short');
 /* the tracker */
 for(const [vp,tag] of [[LAND,'land'],[PORT,'port']]){await p.evaluate(()=>{const e=document.querySelector('#hsTrk');if(e)e.remove();ssTracker()});await p.waitForTimeout(1900);await shot(`heisman-tracker-${tag}`,vp)}
-const trk=await p.evaluate(()=>({rows:document.querySelectorAll('#hsTrk .hs-row').length,spark:document.querySelectorAll('#hsTrk .hs-sp').length,bump:!!document.querySelector('#hsTrk .hs-bump'),odds:[...document.querySelectorAll('#hsTrk .hs-od b')].slice(0,4).map(b=>b.textContent)}));
-console.log('TRACKER',JSON.stringify(trk));if(trk.rows<10)fail('tracker has fewer than 10 rows');
+const trk=await p.evaluate(()=>{const rows=[...document.querySelectorAll('#hsTrk .hs-row')].map(r=>({n:r.querySelector('.hs-who b').textContent,lab:(r.querySelector('.hs-od em')||{}).textContent||'',v:(r.querySelector('.hs-od b')||{}).textContent||''}));
+  return {rows,vote:heisVoteOrder(LG.heisman).map(f=>f.name+' '+f.pts),spark:document.querySelectorAll('#hsTrk .hs-sp').length,bump:!!document.querySelector('#hsTrk .hs-bump')}});
+console.log('TRACKER',JSON.stringify({vote:trk.vote,rows:trk.rows.slice(0,6).map(r=>r.n+' | '+r.lab+' | '+r.v),spark:trk.spark,bump:trk.bump}));
+if(trk.rows.length<10)fail('tracker has fewer than 10 rows');
+const vn=trk.vote.map(v=>v.replace(/ \d+$/,''));if(trk.rows.slice(0,vn.length).map(r=>r.n).join('|')!==vn.join('|'))fail('tracker does not lead with the finalists in vote order');
+if(trk.rows.slice(vn.length).some(r=>/finalist|winner/i.test(r.lab)))fail('a non-finalist is labelled as a finalist');
 await p.evaluate(()=>document.querySelector('#hsTrk').remove());
 /* the ceremony: finalists, then the reveal (3D turntable), then the reel */
 for(const [vp,tag] of [[LAND,'land'],[PORT,'port']]){await p.setViewportSize({width:vp[0],height:vp[1]});
   await p.evaluate(()=>ssCeremony());await p.waitForTimeout(3700);await shot(`ceremony-finalists-${tag}`);
   await p.waitForTimeout(3600);const st=await p.evaluate(()=>HC.stage);if(st!=='won')await p.evaluate(()=>{const e=document.querySelector('#hcer');ssCerReveal(e,LG.heisman,T(LG.heisman.team),T(LG.heisman.team).roster.find(x=>x.id===LG.heisman.pid))});
   await p.waitForTimeout(1500);await shot(`ceremony-reveal-${tag}`);
-  const cer=await p.evaluate(()=>({stage:HC.stage,fig:!!HC.st,btn:document.querySelector('#hcReel').textContent,name:document.querySelector('.hc-wt>b').textContent}));console.log('CEREMONY',tag,JSON.stringify(cer));if(cer.stage!=='won')fail('no reveal')}
+  const cer=await p.evaluate(()=>({stage:HC.stage,fig:!!HC.st,btn:document.querySelector('#hcReel').textContent,name:document.querySelector('.hc-wt>b').textContent,table:[...document.querySelectorAll('.hc-votes>div')].map(d=>d.querySelector('span').textContent+' '+d.querySelector('b').textContent.replace(/,/g,''))}));console.log('CEREMONY',tag,JSON.stringify(cer));if(cer.stage!=='won')fail('no reveal');
+  if(cer.table.join('|')!==trk.vote.join('|'))fail('ceremony table and tracker disagree')}
 const reel=await p.evaluate(async()=>{document.querySelector('#hcReel').click();await new Promise(r=>setTimeout(r,2500));const o={phase:S.phase,statReel:!!document.querySelector('.hc-reel:not([hidden])'),title:document.querySelector('.hl-tag')&&document.querySelector('.hl-tag').textContent};return o});
 console.log('WINNER REEL',JSON.stringify(reel));await shot('ceremony-reel-port');if(reel.phase!=='hl'&&!reel.statReel)fail('no reel after the ceremony');
 await p.evaluate(()=>{if(HLP.on)hlStop();ssCerClose(true)});

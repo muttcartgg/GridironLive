@@ -32,10 +32,18 @@ function heisFinTop(L){const F=L.heisFin;if(!F||F.season!==L.season)return null;
 function heisOdds(L,list){if(!list.length)return [];const R=L.R||13,wl=Math.max(0,R-L.week),tau=6+2.2*wl,m=list[0].s,e=list.map(x=>Math.exp((x.s-m)/tau)),field=L.heisman&&L.heisman.season===L.season?0:.32*wl/R,sum=e.reduce((a,b)=>a+b,0)/(1-field);
   return e.map(v=>v/sum)}
 const heisML=p=>{if(p>=.995)return 'LOCK';if(p>=.5){const v=Math.round(100*p/(1-p)/5)*5;return v===100?'EVEN':'−'+v}return '+'+Math.min(25000,Math.round(100*(1-p)/p/(p<.04?50:5))*(p<.04?50:5))};
-function heisRace(L){const top=heismanTop(L,10),pr=heisOdds(L,top),H=(L.heisHist||[]).filter(h=>h.season===L.season),prev=H.length>=2?H[H.length-2]:null;
-  const aw=L.heisman&&L.heisman.season===L.season?L.heisman:null,fv=aw?(aw.finalists||[]).slice().sort((a,b)=>(b.pts||0)-(a.pts||0)):[];
-  return top.map((x,i)=>{const was=prev?prev.r.indexOf(x.p.id):-2,fi=fv.findIndex(f=>f.pid===x.p.id);
-    return {p:x.p,t:x.t,s:x.s,i,pr:pr[i],tr:was===-2?null:was<0?'new':was-i,hist:H.map(h=>{const k=h.r.indexOf(x.p.id);return k<0?null:k+1}),won:aw?x.p.id===aw.pid:null,fin:fi>0?ordinal(fi+1):''}})}
+/* the vote finish (winner first, then points): the ceremony's table and the tracker use the same order */
+const heisVoteOrder=h=>(h&&h.finalists||[]).slice().sort((a,b)=>(b.pid===h.pid)-(a.pid===h.pid)||(b.pts||0)-(a.pts||0));
+/* the race: before the award the live top 10 with odds and trend; once the trophy is awarded the finalists lead in
+   their vote finish (1st–4th, points as in the ceremony), then the rest of the top 10 by the formula, unlabelled */
+function heisRace(L){const H=(L.heisHist||[]).filter(h=>h.season===L.season),prev=H.length>=2?H[H.length-2]:null,aw=L.heisman&&L.heisman.season===L.season?L.heisman:null;
+  const hist=id=>H.map(h=>{const k=h.r.indexOf(id);return k<0?null:k+1});
+  if(aw){const fv=heisVoteOrder(aw),out=[];
+    for(const f of fv){const t=L.teams[f.team],p=t&&t.roster.find(q=>q.id===f.pid);if(p)out.push({p,t,s:heismanScore(L,t,p),pr:0,tr:null,hist:hist(p.id),vote:{n:out.length+1,pts:f.pts||0,won:f.pid===aw.pid}})}
+    for(const x of heismanTop(L,14)){if(out.length>=10)break;if(!out.some(o=>o.p.id===x.p.id))out.push({p:x.p,t:x.t,s:x.s,pr:0,tr:null,hist:hist(x.p.id),vote:null,after:1})}
+    return out.map((x,i)=>Object.assign(x,{i}))}
+  const top=heismanTop(L,10),pr=heisOdds(L,top);
+  return top.map((x,i)=>{const was=prev?prev.r.indexOf(x.p.id):-2;return {p:x.p,t:x.t,s:x.s,i,pr:pr[i],tr:was===-2?null:was<0?'new':was-i,hist:hist(x.p.id)}})}
 function heisSpark(h,w,ht){w=w||76;ht=ht||22;const n=h.length;if(n<2)return '';const X=i=>(i/(n-1))*(w-6)+3,Y=r=>3+((Math.min(r||11,11)-1)/10)*(ht-6);let d='',up=false;
   h.forEach((r,i)=>{if(r==null){up=false;return}d+=(up?'L':'M')+X(i).toFixed(1)+' '+Y(r).toFixed(1);up=true});const last=h[n-1];
   return `<svg class="hs-sp" viewBox="0 0 ${w} ${ht}" width="${w}" height="${ht}" aria-hidden="true"><line x1="3" x2="${w-3}" y1="${Y(1)}" y2="${Y(1)}" class="g"/><path d="${d}"/>${last?`<circle cx="${X(n-1)}" cy="${Y(last)}" r="2.6"/>`:''}</svg>`}
@@ -43,10 +51,10 @@ function heisBump(race,L){const H=(L.heisHist||[]).filter(h=>h.season===L.season
   const lines=race.slice(0,5).map((x,k)=>{let d='',up=false;H.forEach((h,i)=>{const j=h.r.indexOf(x.p.id);if(j<0){up=false;return}d+=(up?'L':'M')+X(i).toFixed(1)+' '+Y(j+1).toFixed(1);up=true});
     return `<path d="${d}" style="--c:${tvCol(x.t)}" class="b${k}"/><text x="${W-48}" y="${Y(k+1)+4}" style="fill:${tvCol(x.t)}">${k+1} ${esc(x.t.abbr)}</text>`}).join('');
   return `<svg class="hs-bump" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Rank of the top five over the season">${[1,5,10].map(r=>`<line x1="14" x2="${W-52}" y1="${Y(r)}" y2="${Y(r)}"/><text x="2" y="${Y(r)+4}">${r}</text>`).join('')}${lines}</svg>`}
-function heisRow(x,full){const tr=x.tr==null?'<i class="tr">–</i>':x.tr==='new'?'<i class="tr nw">New</i>':x.tr>0?`<i class="tr up">▲${x.tr}</i>`:x.tr<0?`<i class="tr dn">▼${-x.tr}</i>`:'<i class="tr">–</i>';
+function heisRow(x,full){const tr=x.vote?`<i class="tr ${x.vote.won?'gd':''}">${x.vote.won?'★':ordinal(x.vote.n)}</i>`:x.tr==null?'<i class="tr">–</i>':x.tr==='new'?'<i class="tr nw">New</i>':x.tr>0?`<i class="tr up">▲${x.tr}</i>`:x.tr<0?`<i class="tr dn">▼${-x.tr}</i>`:'<i class="tr">–</i>';
   return `<div class="hs-row${x.t.id===LG.user?' me':''}" style="--c:${tvCol(x.t)}"><b class="hs-n">${x.i+1}</b>${tr}<span class="hs-ph">${typeof photoHTML==='function'?photoHTML(x.p,34,'xs',x.t):''}</span>
     <span class="hs-who"><b>${esc(fullName(x.p))}</b><small>${ssMark(x.t,'xs')}${esc(x.t.abbr)} · ${x.p.pos} · ${recStr(x.t)}</small>${full?`<small class="hs-ln">${esc(statLine(x.p))}</small>`:''}</span>
-    ${full?heisSpark(x.hist):''}<span class="hs-od">${x.won!=null?(x.won||x.fin?`<em>${x.won?'Trophy':'Finalist'}</em><b>${x.won?'Winner':x.fin}</b>`:''):`<em>Odds</em><b>${heisML(x.pr)}</b>`}</span></div>`}
+    ${full?heisSpark(x.hist):''}<span class="hs-od">${x.vote?`<em>${x.vote.won?'Winner':ordinal(x.vote.n)+' · finalist'}</em><b>${x.vote.pts?x.vote.pts.toLocaleString()+' pts':'—'}</b>`:x.after?'':`<em>Odds</em><b>${heisML(x.pr)}</b>`}</span></div>`}
 /* ---------- segments ---------- */
 function ssGames(){const lw=LG.lastWeek,me=T(LG.user);if(!lw)return [];const rk=id=>rankOf(id);
   const pri=g=>(g.h===LG.user||g.a===LG.user?500:0)+(g.upset?60:0)+(g.rh?30-g.rh:0)+(g.ra?30-g.ra:0)+(rk(g.h)?10:0)+(rk(g.a)?10:0)+(g.tag?25:0)+(T(g.h).conf===me.conf||T(g.a).conf===me.conf?8:0)+(T(g.h).div==='FBS'?4:0);
@@ -127,7 +135,7 @@ function ssClose(quiet){clearTimeout(SS.t);const el=$('#ssShow');if(el)el.remove
 function ssTracker(){const old=$('#hsTrk');if(old)old.remove();const race=heisRace(LG),H=(LG.heisHist||[]).filter(h=>h.season===LG.season);
   const el=document.createElement('section');el.id='hsTrk';el.className='ssw hs';el.setAttribute('role','dialog');el.setAttribute('aria-label','Heisman race tracker');
   el.innerHTML=`<header class="ss-hd"><div class="ss-brand">${typeof netWM==='function'?netWM('gln','ss'):''}<b>Heisman Watch</b></div><span class="ss-live">${esc(LG.season)} · ${esc(H.length?'After '+H[H.length-1].l:weekLabel(LG))}</span><button class="btn ghost sm" id="hsX" type="button">Close</button></header>
-    <main class="ss-stage"><div class="ss-seg"><div class="hs-top">${heisBump(race,LG)}<p class="ss-cap">Odds from the Heisman formula: production, team record and ranking, talent. ${LG.heisFin&&LG.heisFin.season===LG.season?'Finalists: '+LG.heisFin.list.map(f=>esc(f.name)).join(', ')+'.':''}</p></div>
+    <main class="ss-stage"><div class="ss-seg"><div class="hs-top">${heisBump(race,LG)}<p class="ss-cap">${LG.heisman&&LG.heisman.season===LG.season?`Final vote: ${heisVoteOrder(LG.heisman).map((f,i)=>`${ordinal(i+1)} ${esc(f.name)} (${(f.pts||0).toLocaleString()})`).join(' · ')}.`:`Odds from the Heisman formula: production, team record and ranking, talent.${LG.heisFin&&LG.heisFin.season===LG.season?' Finalists: '+LG.heisFin.list.map(f=>esc(f.name)).join(', ')+'.':''}`}</p></div>
     <div class="hs-list">${race.map(x=>heisRow(x,true)).join('')||'<p class="note">The race starts after week 1.</p>'}</div></div></main>`;
   $('#app').appendChild(el);el.querySelector('#hsX').onclick=()=>{el.remove();if($('#ssShow')&&SS.auto)SS.t=setTimeout(()=>ssGo(SS.i+1),2500)};return el}
 /* ---------- the ceremony ---------- */
@@ -142,7 +150,7 @@ function ssCeremony(o){o=o||{};const h=LG&&LG.heisman;if(!h)return false;ssCerCl
     <div class="hc-fins">${order.map(card).join('')}</div>
     <div class="hc-say"><span>And the ${esc(String(h.season))} Heisman Trophy goes to…</span></div>
     <div class="hc-win"><canvas aria-hidden="true"></canvas><div class="hc-wt"><em>Heisman Trophy winner</em><b>${esc(h.name)}</b><small>${ssMark(wt,'sm')}${esc(h.pos)} · ${esc(wt.city)} ${esc(wt.name)}</small><span>${esc(wp?statLine(wp):h.line||'')}</span>
-      <div class="hc-votes">${F.slice().sort((a,b)=>(b.pid===h.pid)-(a.pid===h.pid)||(b.pts||0)-(a.pts||0)).map((f,i)=>`<div class="${f.pid===h.pid?'w':''}"><i>${i+1}</i><span>${esc(f.name)}</span><b>${f.pts?f.pts.toLocaleString():'—'}</b></div>`).join('')}</div></div></div>
+      <div class="hc-votes">${heisVoteOrder(Object.assign({},h,{finalists:F})).map((f,i)=>`<div class="${f.pid===h.pid?'w':''}"><i>${i+1}</i><span>${esc(f.name)}</span><b>${f.pts?f.pts.toLocaleString():'—'}</b></div>`).join('')}</div></div></div>
     <div class="hc-reel" hidden></div>
     <div class="hc-act"><button class="btn" id="hcReel" type="button" hidden></button><button class="btn ghost" id="hcDone" type="button">Done</button></div>
     <div class="hc-cf" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%9)*.13}s;--r:${(i*53)%360}deg;--k:${i%3}"></i>`).join('')}</div>`;
