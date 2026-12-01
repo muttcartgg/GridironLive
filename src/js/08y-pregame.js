@@ -80,9 +80,9 @@ function pgWatch(t){const ros=(t.roster||[]).filter(p=>!(p.inj>0)),s=p=>p.ss||{}
   const bo=ros.filter(p=>['QB','RB','WR','TE'].includes(p.pos)).sort((a,b)=>off(b)-off(a)||ovr99(b)-ovr99(a))[0],bd=ros.filter(p=>['DL','LB','CB','S'].includes(p.pos)).sort((a,b)=>def(b)-def(a)||ovr99(b)-ovr99(a))[0];
   return [bo,bd].filter(Boolean).map(p=>({p,line:pgLine(p)}))}
 /* ---------- weather report ---------- */
-function pgWeather(){const g=S.game||{},ind=!S.neutral&&typeof stdIndoor==='function'&&stdIndoor(),kt={Noon:'12:00 PM',Afternoon:'3:30 PM',Primetime:'7:30 PM'}[S.slot]||'3:30 PM',wx=S.wx||'Clear',tp=S.temp!=null?S.temp:60,w=S.wind||{mph:0,ang:0};
+function pgWeather(){const g=S.game||{},ind=g.in||!S.neutral&&typeof stdIndoor==='function'&&stdIndoor(),kt=g.ko!=null&&typeof koStr==='function'?koStr(g,true):({Noon:'12:00 PM',Afternoon:'3:30 PM',Primetime:'7:30 PM'}[S.slot]||'3:30 PM'),wx=S.wx||'Clear',tp=S.temp!=null?S.temp:60,w=S.wind||{mph:0,ang:0};
   if(ind)return {kt,wx:'Clear',cond:'Indoors, roof closed',temp:72,feels:72,wind:'None',prec:'0%',fx:['No weather in play: a fast track for both offenses and the kickers.']};
-  const r=cerRng(((g.h|0)*7+(LG.week|0)*3+tp)>>>0),prec=wx==='Rain'?62+Math.round(r()*33):wx==='Snow'?70+Math.round(r()*25):wx==='Wind'?Math.round(r()*15):Math.round(r()*10);
+  const r=cerRng(((g.h|0)*7+(LG.week|0)*3+tp)>>>0),prec=g.pp!=null&&(wx==='Rain'||wx==='Snow')===(g.pp>=50)?g.pp:wx==='Rain'?62+Math.round(r()*33):wx==='Snow'?70+Math.round(r()*25):wx==='Wind'?Math.round(r()*15):Math.round(r()*10);
   const cond=wx==='Rain'?(prec>80?'Steady rain':'Showers'):wx==='Snow'?(tp<26?'Snow, sticking':'Snow showers'):wx==='Wind'?'Breezy, partly cloudy':S.slot==='Primetime'?'Clear skies under the lights':tp>=80?'Sunny and warm':'Partly cloudy';
   const mph=w.mph|0,along=Math.abs(Math.cos(w.ang||0))>.7,dir=['N','NE','E','SE','S','SW','W','NW'][(Math.round((w.ang||0)/(Math.PI/4))%8+8)%8];
   const feels=tp<50&&mph>3?Math.round(35.74+.6215*tp-35.75*Math.pow(mph,.16)+.4275*tp*Math.pow(mph,.16)):tp;

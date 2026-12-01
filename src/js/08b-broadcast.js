@@ -42,7 +42,7 @@ const BC={
     if(g.hs!=null&&!g.pre)return [g.hs,g.as,'FINAL'];
     const fg=this.gameF(g,f);let h=0,a=0;for(const e of g.pre.ev){if(e.t>fg)break;if(e.h)h+=e.p;else a+=e.p}
     if(fg>=1)return [g.pre.hs,g.pre.as,'FINAL'];
-    if(fg<=0){const mins=Math.round(-fg*210/5)*5;const base={Noon:12*60,Afternoon:15*60+30,Primetime:19*60+30}[S.slot]||15*60+30;const t=base+mins;return [0,0,`${((Math.floor(t/60)+11)%12)+1}:${String(t%60).padStart(2,'0')} ${Math.floor(t/60)>=12?'PM':'AM'}`]}
+    if(fg<=0){const mins=Math.round(-fg*210/5)*5;const base=S.game&&S.game.ko>=0?S.game.ko%1440:{Noon:12*60,Afternoon:15*60+30,Primetime:19*60+30}[S.slot]||15*60+30;const t=base+mins;return [0,0,`${((Math.floor(t/60)+11)%12)+1}:${String(t%60).padStart(2,'0')} ${Math.floor(t/60)>=12?'PM':'AM'}`]}
     if(fg>.485&&fg<.515)return [h,a,'HALF'];
     const q=Math.min(4,Math.floor(fg*4)+1),rem=(1-((fg*4)%1))*15;return [h,a,`${ordQ(q)} ${Math.floor(rem)}:${String(Math.floor((rem%1)*60)).padStart(2,'0')}`];
   },
@@ -223,6 +223,7 @@ const BC={
   conditions(){
     const wk=LG.week||0,base=84-wk*3.2-(S.slot==='Primetime'?7:S.slot==='Noon'?-3:0)+R(-6,6);
     S.temp=Math.round(S.wx==='Snow'?R(18,31):S.wx==='Rain'?Math.max(38,base-6):base);
+    const gg=S.game||{};if(gg.in)S.temp=72;else if(gg.tf!=null)S.temp=S.wx==='Snow'?Math.min(gg.tf,33):gg.tf;   /* 03c: the climate at this stadium on this date */
     const host=hostT(),cap=host.div==='FCS'?R(9000,24000):Math.round(30000+host.prestige*15000+R(-4000,6000));
     S.att=Math.round(cap*(S.game.rival?1.03:1)*(1-crowdEmpty()*.4)*(S.neutral?.9:1));
   },

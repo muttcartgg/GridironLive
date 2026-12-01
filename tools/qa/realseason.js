@@ -56,5 +56,5 @@ console.log('RECORDS',chk.bad.length?`${chk.bad.length} FBS records differ from 
 console.log('POINTS',chk.points);console.log('AP',chk.ap);console.log('USER',chk.user);console.log('GAMES/WEEK',chk.weekGames,JSON.stringify(chk.games),'late:',chk.late);
 console.log('HEISMAN WATCH',JSON.stringify(chk.heismanWatch));console.log('NEWS',chk.news);
 console.log('POST',JSON.stringify(r.post,null,1));console.log('END',JSON.stringify({weeks:r.weeks,final:r.final,champ:r.champ,phase:r.phase,user:r.user,saveKB:r.saveKB,errs:r.errs}));
-const fail=chk.bad.length||r.errs.length||!opt||chk.week!==S.through||r.phase!=='offseason';
+const fail=chk.bad.length||r.errs.length||!opt||chk.week!==((S.fmt|0)>=2?S.through+1:S.through)||r.phase!=='offseason';   /* fmt 2: week index = week number (Week 0 first) */
 console.log('ERRORS',errs.length?errs.slice(0,15):'none');await b.close();process.exit(fail||errs.length?1:0)})();

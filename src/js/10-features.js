@@ -33,7 +33,7 @@ function haptic(k){
 }
 
 /* wind: speed and direction for the whole game; pushes passes and kicks */
-function initWind(){S.wind={mph:S.wx==='Wind'?Math.round(R(12,24)):Math.round(R(0,8)),ang:R(0,Math.PI*2)}}
+function initWind(){const g=S.game||{};S.wind={mph:g.in?0:g.wm!=null?(S.wx==='Wind'?Math.max(12,g.wm):Math.min(g.wm,S.wx==='Clear'?11:16)):S.wx==='Wind'?Math.round(R(12,24)):Math.round(R(0,8)),ang:R(0,Math.PI*2)}}   /* 03c: the game's forecast wind */
 const windX=()=>S.wind?Math.cos(S.wind.ang)*(uOff()?1:-1):0,windY=()=>S.wind?Math.sin(S.wind.ang):0;
 function windHTML(){
   const w=S.wind;if(!w||w.mph<4)return `${WX_ICON[S.wx]} ${S.wx}`;

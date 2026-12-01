@@ -149,7 +149,7 @@ function cerTrophy(sh,b,win){const G=new THREE.Group(),env=typeof g3EnvTex==='fu
   return G}
 function cerStage(sh,win,b){const G=new THREE.Group(),c1=win.c1,c2=cerOn(win.c1,win.c2),Wd=12,Dp=6,Ht=.8;
   const [cv,g]=cerCv(1024,128);g.fillStyle=c1;g.fillRect(0,0,1024,128);g.fillStyle=c2;g.fillRect(0,0,1024,10);g.fillRect(0,118,1024,10);
-  cerText(g,`${b.kind==='title'?'NATIONAL CHAMPIONS':b.name.toUpperCase()+' CHAMPIONS'} · ${String(win.city||'').toUpperCase()}`,512,66,92,960,c2);
+  cerText(g,b.banner||`${b.kind==='title'?'NATIONAL CHAMPIONS':b.name.toUpperCase()+' CHAMPIONS'} · ${String(win.city||'').toUpperCase()}`,512,66,92,960,c2);   /* b.banner: a rivalry trophy (08y-rivalry) */
   const front=cerMat(sh,{map:cerTex(sh,cv),roughness:.7}),top=cerMat(sh,{color:shade(c1,-.15),roughness:.55}),side=cerMat(sh,{color:shade(c1,-.35),roughness:.7});
   const box=new THREE.Mesh(new THREE.BoxGeometry(Wd,Ht,Dp),[side,side,top,side,front,side]);box.position.y=Ht/2;box.castShadow=box.receiveShadow=true;G.add(box);
   const tm=cerMat(sh,{color:c2,roughness:.4});for(const [w,d,x,z] of [[Wd+.2,.16,0,Dp/2],[Wd+.2,.16,0,-Dp/2],[.16,Dp,Wd/2,0],[.16,Dp,-Wd/2,0]]){const e=new THREE.Mesh(new THREE.BoxGeometry(w,.1,d),tm);e.position.set(x,Ht+.03,z);G.add(e)}
@@ -178,7 +178,7 @@ function cerTrophyGo(g,done){
   const lose=win===S.home?S.away:S.home,lr=cerRng((lose.id|0)*7+3),walk=(lose.roster||[]).slice().sort((a,c)=>ovr99(c)-ovr99(a)).slice(0,9).map((pl,i)=>{const sd=i%2?1:-1,x=sx+sd*(15+lr()*16),y=sz-1-lr()*8;
     return {side:'o',role:pl.pos==='OL'||pl.pos==='DL'?pl.pos:'WR',key:'L'+i,team:lose,user:lose===S.home,x,y,vx:0,vy:0,z:0,pl,num:pl.num,face:1,phase:i,fallen:false,fallP:0,stun:0,_x0:x,_y0:y,_v:1.15+lr()*.4,_lose:1}});
   const sh={kind:'trophy',dur:title?12.5:11,cb:done,P:ring.concat(walk),noChains:true,
-    html:`<div class="cer-tro" style="--c1:${win.c1};--c2:${c2};--k:${inkOn(win.c1)}"><em>${esc(b.kind==='title'?String(b.year)+' '+b.name:b.kind==='cfp'?b.name+' · playoff '+b.round.toLowerCase():b.name)}</em><b>${title?'National champions':'Champions'}</b><span>${tvLogo(win,'sm')}${esc(win.city)} ${esc(win.name)}</span></div>
+    html:`<div class="cer-tro" style="--c1:${win.c1};--c2:${c2};--k:${inkOn(win.c1)}"><em>${esc(b.kind==='title'?String(b.year)+' '+b.name:b.kind==='cfp'?b.name+' · playoff '+b.round.toLowerCase():b.name)}</em><b>${esc(b.head||(title?'National champions':'Champions'))}</b><span>${tvLogo(win,'sm')}${esc(win.city)} ${esc(win.name)}</span></div>
       ${mvp?`<div class="cer-mvp" style="--c1:${win.c1};--c2:${c2}">${photoHTML(mvp.p,54,'',win,true)}<div><em>${title?'Championship':esc(b.kind==='bowl'?b.name:'Game')} MVP</em><b>${esc(fullName(mvp.p))}</b><small>${esc(mvp.p.pos)} · ${esc(win.abbr)}${mvp.line?' · '+esc(mvp.line):''}</small></div></div>`:''}`,
     build(sh){const st=cerStage(sh,win,b);st.G.position.set(sx,0,sz);sh.grp.add(st.G);const tr=cerTrophy(sh,b,win);tr.position.set(sx,st.top,sz);tr.scale.setScalar(title?1.15:1.25);sh.grp.add(tr);sh.tr=tr;
       const cols=[win.c1,c2,'#FFFFFF',win.c1];if(title)cols.push('#E8C25A','#E8C25A');sh.cf=cerConfetti(sh,cols,title?1500:900,sx,sz,46,30,26);

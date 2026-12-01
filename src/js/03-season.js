@@ -48,8 +48,25 @@ function buildSchedule(L){
   const drop=g=>{g.dead=true;cnt.set(key(g.h,g.a),met(g.h,g.a)-1);deg[g.h]--;deg[g.a]--};
   const cf=t=>C[t.conf]||{},ind=t=>!!cf(t).ind,fcs=t=>t.div==='FCS',P=p4Set(L);
   const maxG=t=>fcs(t)?cf(t).games||12:12,minG=t=>fcs(t)?cf(t).games||11:12,tier=t=>fcs(t)?0:P.has(t.conf)||isND(L,t)?2:1;
+  /* the pack's rules (03c, L.rivalries): Week 0, rivalries on their traditional weeks, protected opponents, last season's
+     home/away flipped, home-and-home series returning, neutral-site kickoff classics */
+  const PK=Array.isArray(L.rivalries)&&L.kind==='ncaa'&&typeof calMake==='function',cal=typeof calMake==='function'?calMake(L.season||2026,PK):null;
+  const R=PK?clamp(cal.n,14,15):13,prev=new Map();
+  if(PK&&Array.isArray(L.weeks))for(const w of L.weeks)if(w&&(w.kind==='reg'||w.kind==='post0'))for(const g of w.games)if(!g.post&&TT[g.h]&&TT[g.a])prev.set(key(g.h,g.a),{h:g.h,n:!!g.neutral,nc:TT[g.h].conf!==TT[g.a].conf||ind(TT[g.h])});
+  const lgPair=(a,b)=>TT[a].conf===TT[b].conf&&!ind(TT[a])&&!NC_RIVAL.has(TT[a].abbr+'|'+TT[b].abbr);
+  if(!PK){
   /* Rivalry Week: protected rivalries (a same-conference rivalry is a league game unless it's Army–Navy) */
-  for(const t of TT){const r=TT[t.rival];if(r&&t.id<r.id&&r.rival===t.id)add(t.id,r.id,{rival:true,tag:t.trophy,fix:true,lg:t.conf===r.conf&&!ind(t)&&!NC_RIVAL.has(t.abbr+'|'+r.abbr)})}
+  for(const t of TT){const r=TT[t.rival];if(r&&t.id<r.id&&r.rival===t.id)add(t.id,r.id,{rival:true,tag:t.trophy,fix:true,fw:R-1,lg:t.conf===r.conf&&!ind(t)&&!NC_RIVAL.has(t.abbr+'|'+r.abbr)})}
+  }else{
+    /* annual rivalries on their weeks (Thanksgiving weekend, a fixed Saturday, or Army–Navy's own after championship weekend),
+       a team's fixed weeks never collide (the later-listed one floats); then the protected conference opponents */
+    const fixed=new Map(),busy=(id,w)=>fixed.has(id+':'+w);
+    L.rivalries.forEach((r,k)=>{if(!r.ann||met(r.a,r.b)||!TT[r.a]||!TT[r.b])return;if(fcs(TT[r.a])!==fcs(TT[r.b])&&r.when!=='w')return;
+      let fw=r.when==='last'||r.when==='any'?R-1:r.when==='late'?-2:clamp(r.wk|0,0,R-2);if(fw>=0&&(busy(r.a,fw)||busy(r.b,fw)))fw=null;
+      const g=add(r.a,r.b,{rv:k,rival:TT[r.a].rival===r.b&&TT[r.b].rival===r.a,tag:r.n,fix:fw!=null,fw:fw!=null&&fw>=0?fw:null,late:fw===-2,lg:lgPair(r.a,r.b)});
+      if(r.sl){g.neutral=true;g.site=r.site;g.sl=r.sl}if(fw!=null&&fw>=0){fixed.set(r.a+':'+fw,1);fixed.set(r.b+':'+fw,1)}});
+    for(const [a,b] of (L.protect||[]))if(TT[a]&&TT[b]&&!met(a,b)&&lgPair(a,b))add(a,b,{lg:true,prot:true});
+  }
   /* league schedules */
   C.forEach((c,ci)=>{if(c.ind)return;const ids=TT.filter(t=>t.conf===ci).map(t=>t.id),m=ids.length;if(m<2)return;
     const lg={};for(const id of ids)lg[id]=0;for(const g of games)if(g.lg&&lg[g.h]!=null){lg[g.h]++;lg[g.a]++}
@@ -62,6 +79,15 @@ function buildSchedule(L){
     /* flex week: a rematch, so the league meeting goes early in the season and the flex game is at the other stadium */
     if(c.flex){const fl=shuffle(ids.filter(id=>!games.some(g=>g.fix&&!g.dead&&(g.h===id||g.a===id))));
       for(let k=0;k+1<fl.length;k+=2){const [a,b]=[fl[k],fl[k+1]],x=games.find(g=>g.lg&&!g.dead&&(g.h===a||g.a===a)&&(g.h===b||g.a===b));if(x)x.early=true;add(a,b,{fix:true,tag:c.name+' Flex Week',rm:x})}}});
+  if(PK){
+    /* home-and-home series: last season's non-conference game between peers comes back at the other stadium (most of them) */
+    for(const [k,p] of prev){if(!p.nc||p.n)continue;const a=p.h,b=Math.floor(k/8192)===a?k%8192:Math.floor(k/8192),x=TT[a],y=TT[b];
+      if(!x||!y||fcs(x)||fcs(y)||met(a,b)||deg[a]>=12||deg[b]>=12||lgPair(a,b)||tier(x)!==tier(y)||Math.random()>.7)continue;add(b,a,{ret:true})}
+    /* neutral-site kickoff classics at the pack's big stadiums: Power 4 / Notre Dame pairs from different leagues, Week 1 (one in Week 0) */
+    const sites=(L.sites||[]).filter(s=>s[6]!=='retractable'),big=shuffle(TT.filter(t=>tier(t)===2&&deg[t.id]<11));
+    for(let i=0,made=0;i<sites.length&&made<5;i++){const s=sites[i],a=big.find(t=>deg[t.id]<11),b=a&&big.find(t=>t!==a&&deg[t.id]<11&&t.conf!==a.conf&&!met(a.id,t.id));if(!a||!b)break;
+      const fw=made===0&&/Ireland|England/.test(s[1])?0:1;add(a.id,b.id,{neutral:true,site:`${s[0]}, ${s[1]}`,sl:[s[2],s[3],s[4],s[5],s[6]],tag:`${String(s[1]).split(',')[0]} Kickoff Classic`,fix:true,fw});made++;big.splice(big.indexOf(a),1);big.splice(big.indexOf(b),1)}
+  }
   /* an FCS opponent for most FBS teams (an FCS team plays at most two FBS teams; the Ivy League doesn't) */
   const pool=TT.filter(t=>fcs(t)&&maxG(t)>=11),fbsG={};
   for(const t of shuffle(TT.filter(t=>!fcs(t)))){if(deg[t.id]>=12||isND(L,t)||Math.random()>=(FCS_OPP[cf(t).name]||.7))continue;
@@ -81,26 +107,40 @@ function buildSchedule(L){
   /* home and away */
   const gs=games.filter(g=>!g.dead),home=new Array(n).fill(0);
   for(const g of shuffle(gs.slice())){const x=TT[g.h],y=TT[g.a],tx=tier(x),ty=tier(y);let h;
-    if(tx!==ty&&!g.fix&&Math.random()<(Math.min(tx,ty)===0?1:.85))h=tx>ty?g.h:g.a;
+    const pv=PK&&!g.neutral?prev.get(key(g.h,g.a)):null;   /* alternation: last season's visitor hosts (league games, rivalries, series) */
+    if(g.ret)h=g.h;
+    else if(pv&&!pv.n&&(tx===ty||lgPair(g.h,g.a)||g.rv!=null))h=pv.h===g.h?g.a:g.h;
+    else if(tx!==ty&&!g.fix&&Math.random()<(Math.min(tx,ty)===0?1:.85))h=tx>ty?g.h:g.a;
     else h=home[g.h]!==home[g.a]?(home[g.h]<home[g.a]?g.h:g.a):pick([g.h,g.a]);
     if(h!==g.h){g.a=g.h;g.h=h}home[h]++}
   for(const g of gs)if(g.rm&&g.rm.h===g.h){g.h=g.a;g.a=g.rm.h}
-  /* weeks: Rivalry Week fixed, non-conference games take the earliest open week, league games the latest */
-  const R=13,up=[...Array(R).keys()],down=up.slice().reverse();let left=[];
+  /* a few early openers join the kickoff classics in Week 0 (non-conference games of Group of 6 teams, Hawaii at home) */
+  if(PK){let k0=gs.filter(g=>g.fw===0).length;for(const g of shuffle(gs.filter(g=>!g.fix&&!g.lg&&!g.late&&!fcs(TT[g.h])&&(tier(TT[g.h])===1||TT[g.h].abbr==='HAW')))){if(k0>=7)break;
+    if(gs.some(x=>x.fw===0&&(x.h===g.h||x.a===g.h||x.h===g.a||x.a===g.a)))continue;g.fix=true;g.fw=0;k0++}}
+  /* weeks: fixed games on their weeks (Rivalry Week, traditional Saturdays, Week 0), non-conference games take the earliest
+     open week, league games the latest; Week 0 is closed to everyone without a game there; Army–Navy waits for its own Saturday */
+  const late=gs.filter(g=>g.late),gw=gs.filter(g=>!g.late);
+  const up=[...Array(R).keys()],down=up.slice().reverse();let left=[];
+  const w0=PK?new Set(gw.filter(g=>g.fw===0).flatMap(g=>[g.h,g.a])):null;
   for(let at=0;at<12;at++){
     const S=Array.from({length:n},()=>new Array(R).fill(null)),put=(g,w)=>{g.w=w;S[g.h][w]=S[g.a][w]=g},lift=g=>{S[g.h][g.w]=S[g.a][g.w]=null;g.w=-1};
-    for(const g of gs){g.w=-1;if(g.fix)put(g,R-1)}
-    const q=shuffle(gs.filter(g=>!g.fix&&!g.lg)).concat(shuffle(gs.filter(g=>!g.fix&&g.lg)));
+    if(w0)for(let id=0;id<n;id++)if(!w0.has(id))S[id][0]={fix:true,w:0,h:id,a:id};
+    for(const g of gw){g.w=-1;if(g.fix)put(g,g.fw!=null?g.fw:R-1)}
+    const q=shuffle(gw.filter(g=>!g.fix&&!g.lg)).concat(shuffle(gw.filter(g=>!g.fix&&g.lg)));
     for(let step=0;q.length&&step<30000;step++){const g=q.shift(),wk=g.lg&&!g.early?down:up;
       const w=wk.find(k=>!S[g.h][k]&&!S[g.a][k]);if(w!=null){put(g,w);continue}
       if(kempe(S,g,g.h,g.a,R,put,lift)||kempe(S,g,g.a,g.h,R,put,lift))continue;
       const fv=up.filter(k=>!S[g.a][k]&&S[g.h][k]&&!S[g.h][k].fix);if(!fv.length){q.push(g);continue}
       const e=S[g.h][pick(fv)],k=e.w;lift(e);put(g,k);q.push(e)}
     left=q;if(!q.length)break}
-  L.R=R;
-  L.weeks=Array.from({length:R},(_,i)=>({label:i===R-1?'Rivalry Week':'Week '+(i+1),kind:'reg',games:[]}));
-  for(const g of gs)if(g.w>=0&&!left.includes(g)){const nc=TT[g.h].conf===TT[g.a].conf&&!ind(TT[g.h])&&!g.lg;
-    L.weeks[g.w].games.push(Object.assign({h:g.h,a:g.a,hs:null,as:null,wx:weatherFor(g.w),slot:pick(['Noon','Afternoon','Afternoon','Primetime']),tag:g.tag||null,rival:!!g.rival},nc?{nc:true}:null))}
+  L.R=R;if(cal)L.cal=cal;
+  const wn=i=>i+(cal&&cal.w0?0:1);
+  L.weeks=Array.from({length:R},(_,i)=>({label:i===R-1?'Rivalry Week':'Week '+wn(i),kind:'reg',games:[]}));
+  const mk=g=>{const nc=TT[g.h].conf===TT[g.a].conf&&!ind(TT[g.h])&&!g.lg,o=Object.assign({h:g.h,a:g.a,hs:null,as:null,wx:weatherFor(Math.max(0,g.w)),slot:pick(['Noon','Afternoon','Afternoon','Primetime']),tag:g.tag||null,rival:!!g.rival},nc?{nc:true}:null);
+    if(g.neutral){o.neutral=true;if(g.site)o.site=g.site;if(g.sl)o.sl=g.sl}if(g.rv!=null)o.rv=g.rv;return o};
+  for(const g of gw)if(g.w>=0&&!left.includes(g))L.weeks[g.w].games.push(mk(g));
+  if(PK){for(const w of L.weeks)for(const g of w.games)rivTag(L,g);L.lateGames=late.length?calLate(L,late.map(g=>{g.w=R+1;return mk(g)})):null}
+  if(cal)calSeason(L);
   L.cfp=null;L.fcsp=null;L.champ=null;L.champF=null;
   if(L.user!=null)setHomecoming(L);
 }
@@ -108,9 +148,11 @@ function setHomecoming(L){const ws=[];L.weeks.forEach((w,i)=>{if(i>=1&&i<L.R-3&&
 function seniorDayWeek(L){let last=null;L.weeks.forEach((w,i)=>{if(w.kind==='reg'&&w.games.some(g=>g.h===L.user))last=i});return last}
 const isConfGame=g=>{const a=T(g.h),b=T(g.a);return a.conf===b.conf&&!g.post&&!g.nc&&!isInd(LG,a)};
 function gameFlags(L,g,wi){
-  const f=[];const u=L.user;const home=g.h===u&&!g.neutral;
-  if(g.rival)f.push(['gold','Rivalry · '+g.tag]);
+  const f=[];const u=L.user;const home=g.h===u&&!g.neutral,rv=typeof rivOf==='function'?rivOf(L,g):null;
+  if(rv){f.push(['gold','Rivalry · '+rv.n]);if(rv.tr)f.push(['gold','Trophy game · '+rv.tr])}
+  else if(g.rival)f.push(['gold','Rivalry · '+g.tag]);
   else if(g.tag)f.push(['gold',g.tag]);
+  if(!g.post&&L.weeks[wi]&&L.weeks[wi].kind==='reg'&&wi===(L.R||13)-1)f.push(['gold','Rivalry Week']);
   if(home&&wi===L.hcWeek)f.push(['blue','Homecoming']);
   if(home&&wi===seniorDayWeek(L)&&L.weeks[wi].kind==='reg')f.push(['blue','Senior Day']);
   if(!g.post&&isConfGame(g))f.push(['','Conference game']);
