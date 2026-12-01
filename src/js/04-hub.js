@@ -795,7 +795,7 @@ function bindOffseason(){
     else if(o.stage==='portal'){rcEnsure(LG);o.stage='recruit'}
     else if(o.stage==='recruit'){if(o.recruits){signingDay(LG);LG.recruit=null}else rcSigningDay(LG);o.stage='signing'}
     else if(o.stage==='signing'){portalStart(LG,'s');o.stage='spring'}   /* 04j: the spring transfer window */
-    else if(o.stage==='spring'){const camp=startNewSeason(LG);saveNow();showHub('home');$('#hubScroll').scrollTop=0;banner(LG.season+' season','var(--team)');toast(`Camp: ${camp.length} rating upgrades`);if(LG.devRep&&LG.devRep.s===LG.season)setTimeout(()=>{if($('#modal').hidden&&!$('#hub').hidden)openDevReport()},900);return}
+    else if(o.stage==='spring'){const camp=startNewSeason(LG);saveNow();showHub('home');$('#hubScroll').scrollTop=0;banner(LG.season+' season','var(--team)');if(LG.devRep&&LG.devRep.s===LG.season)setTimeout(()=>{if($('#modal').hidden&&!$('#hub').hidden)openDevReport()},900);else toast(`Camp: ${camp.length} rating upgrades`);return}   /* the report lists the camp upgrades (no toast over its header) */
     saveNow();showHub('home');$('#hubScroll').scrollTop=0;
   });
   if(o.stage==='carousel')bindCarousel();

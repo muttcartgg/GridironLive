@@ -100,8 +100,8 @@ function portalDay(L){
   }
   /* bidding wars: when you lead, a CPU bidder may counter (up to three times per player) */
   for(const e of tp.e){if(e.k!==0||!(e.u>0)||e.d>=day||e.x>=3)continue;const p=P.get(e.id);if(!p)continue;const of=ptOffers(L,e,p,ctx);if(!of.length||of[0][0]!==L.user)continue;
-    const mine=of[0][1];for(const [id,U] of of.slice(1)){const t=L.teams[id],pw=ctx.pw[id],bi=ptBi(e,id);if(bi<0)continue;const fit=U-ptMoney(e,e.b[bi+1]),max=e.a*(1.3+.9*pw);
-      const need=ptR5(e.a*(1+(mine+R(1,5)-fit)/(38*(e.y===2?1.6:1))));if(need>max||need>e.a*2.4||Math.random()>.45+.3*pw-(e.s<=2?.2:0))continue;
+    const mine=of[0][1];for(const [id,U] of of.slice(1)){const t=L.teams[id],pw=ctx.pw[id],bi=ptBi(e,id);if(bi<0)continue;const fit=U-ptMoney(e,e.b[bi+1]),max=e.a*(1.4+1.1*pw);
+      const need=ptR5(e.a*(1+(mine+R(1,5)-fit)/(38*(e.y===2?1.6:1))));if(need>max||need>e.a*2.5||Math.random()>.55+.3*pw-(e.s<=2?.2:0))continue;
       e.b[bi+1]=need;e.x++;ptWire(tp,`Bidding war: ${t.city} counters for ${nm(e)} at ${money(need)} (your offer: ${money(e.u)}).`,{p:e.id,m:1});break}}
   /* commitments (a player waits for a booked visit) and withdrawals */
   for(const e of tp.e){if(e.k!==0||e.d>=day)continue;const p=P.get(e.id);if(!p)continue;if(e.hold>=day&&!last)continue;
@@ -186,7 +186,7 @@ function ptStatus(L,e,p,ctx){
 function ptRow(L,e,p,ctx,nm){
   const i=clamp(Math.round(ptFit(L,e,p,L.teams[L.user],ctx)),2,98),st=ptStatus(L,e,p,ctx),bids=e.b.length/2,top=bids?Math.max(...e.b.filter((x,j)=>j%2)):0,open=e.k===0,tp=L.off.tp;
   const btn=!open||e.f===L.user&&!e.u?'':e.u>0?(st&&st[0]==='Outbid'?`<button class="btn sm" data-pt="counter" data-id="${e.id}">Counter · ${money(ptBeat(L,e,p,ctx))}</button>`:`<button class="btn sm ghost" data-pt="wd" data-id="${e.id}">Withdraw</button>`):`<button class="btn sm" data-pt="offer" data-id="${e.id}" ${L.nil<e.a?'disabled':''}>Offer · ${money(e.a)}</button>`;
-  return `<div class="rrow pt-row ${e.u>0?'sel':''}"><span class="num">${p.pos}</span><span class="meta"><b><button class="ptname" data-pt="view" data-id="${e.id}">${esc(fullName(p))}</button> ${starStr(e.s)} <small>${yrStr(p)} · ${nm(e.f)} · ${PT_WHY[e.y]}</small></b>
+  return `<div class="rrow pt-row ${e.u>0?'sel':''}"><span class="num">${p.pos}</span><span class="meta"><b><button class="ptname" data-pt="view" data-id="${e.id}">${esc(fullName(p))}</button></b><small><span class="st-chip">${e.s}★</span> ${yrStr(p)} · ${nm(e.f)} · ${PT_WHY[e.y]}</small>
     <span class="attrs">${PATTR[p.pos].slice(0,4).map(k=>`<span>${attrShort(p.pos,k)} <span class="ovr">${a99(p[k])}</span></span>`).join('')}</span><small>${esc(p.ss&&p.ss.gp?statLine(p):'Did not play last season')}${p.ss&&p.ss.gp?` · ${p.ss.gp} games`:''}</small>
     <span class="pt-int"><span>Interest</span>${meterHTML(i)}<b>${i}</b></span><small class="note">${bids?`${bids} school${bids>1?'s':''} bidding · top ${money(top)}`:'No bids yet'}${st?` · <span class="tag ${st[1]}">${st[0]}</span>`:''}</small></span>
     <span class="btns pt-btns">${ovrTag(p)}<small class="pt-ask">Asks ${money(e.a)}</small>${btn}${open&&!e.v&&tp.vis<tp.vmax&&e.f!==L.user?`<button class="btn sm ghost" data-pt="visit" data-id="${e.id}">Visit</button>`:''}</span></div>`;
@@ -215,7 +215,7 @@ function portalHTML(prog){
       <div class="list" id="ptBoard">${list.map(e=>ptRow(L,e,P.get(e.id),ctx,nm)).join('')||'<p class="note">Nobody matches.</p>'}</div>
       ${total>list.length?`<button class="btn sm ghost wide" id="ptMore">Show more (${total-list.length})</button>`:''}</div>
       <div class="grid2"><div class="card"><div class="h2">Portal wire</div><div class="list pt-wire">${tp.wire.slice(0,14).map(w=>`<div class="lrow"><span><small class="note">Day ${w.d}</small> ${w.m?'<b>':''}${esc(w.t)}${w.m?'</b>':''}</span></div>`).join('')||'<p class="note">Quiet so far.</p>'}</div></div>
-      <div class="card"><div class="h2">Left your program · ${gone.length}</div><div class="list">${gone.map(e=>{const p=P.get(e.id),st=ptStatus(L,e,p,ctx);return `<div class="lrow"><span class="l"><span class="num">${p.pos}</span><span><button class="ptname" data-pt="view" data-id="${e.id}">${esc(fullName(p))}</button> ${starStr(e.s)} <small class="note">${PT_WHY[e.y]}</small></span></span>${st?`<span class="tag ${st[1]}">${st[0]}</span>`:e.k===0?`<button class="btn sm ghost" data-pt="offer" data-id="${e.id}">Bring back · ${money(e.a)}</button>`:''}</div>`}).join('')||'<p class="note">Nobody left.</p>'}</div></div></div>
+      <div class="card"><div class="h2">Left your program · ${gone.length}</div><div class="list">${gone.map(e=>{const p=P.get(e.id),st=ptStatus(L,e,p,ctx);return `<div class="lrow"><span class="l"><span class="num">${p.pos}</span><span><button class="ptname" data-pt="view" data-id="${e.id}">${esc(fullName(p))}</button> <span class="st-chip">${e.s}★</span> <small class="note">${PT_WHY[e.y]}</small></span></span>${st?`<span class="tag ${st[1]}">${st[0]}</span>`:e.k===0?`<button class="btn sm ghost" data-pt="offer" data-id="${e.id}">Bring back · ${money(e.a)}</button>`:''}</div>`}).join('')||'<p class="note">Nobody left.</p>'}</div></div></div>
       <button class="btn wide" id="offNext">Sim to the close (day ${tp.len})</button>`;
   }
   const r=(tp&&tp.res)||o.pres||{n:0,moved:0,un:0,back:0,mine:[],lost:[],top:[]};
@@ -255,7 +255,7 @@ function openPortalPlayer(id){
     <div class="pc-grid">${PATTR[p.pos].map(k=>`<span>${attrShort(p.pos,k)} <b>${a99(p[k])}</b></span>`).join('')}</div>
     <div class="kv"><span>Last season</span><b>${esc(p.ss&&p.ss.gp?statLine(p):'Did not play')}</b></div>
     <div class="kv"><span>Interest in ${esc(u.city)}</span><b>${clamp(fit,2,98)}</b></div>${meterHTML(clamp(fit,2,98))}<p class="note">${pt}${e.v===2?' · Official visit done':e.v===1?' · Visit tomorrow':''}.</p>
-    <div class="eyebrow">Bidding war</div><div class="list">${bidRows||'<p class="note">No offers yet.</p>'}</div>
+    <div class="eyebrow" id="ptBidHd">Bidding war</div><div class="list">${bidRows||'<p class="note">No offers yet.</p>'}</div>
     ${open?`<p class="note">${lead?`Leaning: <b>${esc(T(lead[0]).city)}</b>.`:'Waiting for offers.'}${odds!=null?` Your odds: ${odds}%.`:''} Utility = fit + money (his asking price is the baseline${e.y===2?'; NIL is why he entered, so money counts more':''}).</p>`:''}
     <div class="btns">${open?(e.u>0?(lead&&lead[0]!==L.user?`<button class="btn" data-pt="counter" data-id="${id}">Counter · ${money(beat)}</button>`:'')+`<button class="btn ghost" data-pt="wd" data-id="${id}">Withdraw offer</button>`:`<button class="btn" data-pt="offer" data-id="${id}" ${L.nil<e.a?'disabled':''}>Offer · ${money(e.a)}</button>${beat>e.a?`<button class="btn ghost" data-pt="counter" data-id="${id}">Offer to lead · ${money(beat)}</button>`:''}`):''}
       ${open&&!e.v&&e.f!==L.user?`<button class="btn ghost" data-pt="visit" data-id="${id}" ${tp.vis>=tp.vmax?'disabled':''}>Official visit (${tp.vmax-tp.vis} left)</button>`:''}</div>

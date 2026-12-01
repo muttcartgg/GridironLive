@@ -10,7 +10,7 @@ const OUT=process.argv[3]||null;if(OUT)fs.mkdirSync(OUT,{recursive:true});
 (async()=>{const b=await Q.launch();const errs=[],bad=[];const p=await Q.newPage(b,844,390,errs);
 await p.goto(Q.pageURL(process.argv[2]));await p.waitForTimeout(400);
 await Q.startDynasty(p,process.argv[4]||'UGA');
-const shot=async(name,prep)=>{if(!OUT)return;for(const [w,h,tag] of [[390,844,'portrait'],[844,390,'landscape']]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(250);if(prep)await p.evaluate(prep);await p.waitForTimeout(350);await p.screenshot({path:path.join(OUT,`${name}-${tag}.png`)})}await p.setViewportSize({width:844,height:390});await p.waitForTimeout(150)};
+const shot=async(name,prep)=>{if(!OUT)return;for(const [w,h,tag] of [[390,844,'portrait'],[844,390,'landscape']]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(250);if(prep)await p.evaluate(prep);await p.evaluate(()=>{const t=document.querySelector('#toast');if(t)t.classList.remove('show')});await p.waitForTimeout(450);await p.screenshot({path:path.join(OUT,`${name}-${tag}.png`)})}await p.setViewportSize({width:844,height:390});await p.waitForTimeout(150)};
 /* hooks: the year rollover (redshirt rule), season end (injury counts), team strength at the start of each season */
 await p.evaluate(()=>{window.__R={roll:[],inj:[],str:[],lead:[],bo:[],warn:[]};window.__BO={u:0,n:0};const pb=plBreakout;window.plBreakout=function(L,t,q,s,o){window.__BO.n++;if(t.id===L.user)window.__BO.u++;return pb(L,t,q,s,o)};
   const fbsOvr=()=>{const l=LG.teams.filter(t=>t.div!=='FCS').map(t=>tOvr99(teamOvr(t)));return Math.round(l.reduce((s,x)=>s+x,0)/l.length*10)/10};
@@ -51,9 +51,9 @@ for(let n=0;n<2400;n++){
       const same=L.teams.every((t,i)=>f(t)===f(B.teams[i]))&&JSON.stringify(L.tr)===JSON.stringify(B.tr)&&JSON.stringify(L.injS)===JSON.stringify(B.injS);
       return {same,kb:Math.round(raw.length/1024)}});
     if(!r.same)bad.push('in-season save round-trip changed players');inSave=r;
-    await shot('medical',()=>{showHub('medical');$('#hubScroll').scrollTop=0});
+    await shot('medical',()=>{showHub('medical');const c=document.querySelector('#hubBody .card');if(c)c.scrollIntoView({block:'start'})});
     await p.evaluate(()=>{const u=T(LG.user),q=u.roster.find(x=>typeof canPlayThrough==='function'&&canPlayThrough(x));if(q){const b=document.getElementById('ptr-'+q.id);if(b)b.click()}});
-    await shot('training',()=>{showHub('dev');$('#hubScroll').scrollTop=0});
+    await shot('training',()=>{showHub('dev');const c=document.querySelector('#hubBody .card');if(c)c.scrollIntoView({block:'start'})});
     /* position change: a receiver to cornerback */
     const pc=await p.evaluate(()=>{const L=LG,u=T(L.user),w=u.roster.filter(q=>q.pos==='WR').sort((a,b)=>ovr(b)-ovr(a))[2];if(!w)return null;
       const o0=ovr99(w),cov0=w.cov,cat0=w.cat,spd0=w.spd,err=posChange(L,u,w,'CB');const o1=ovr99(w),cov1=w.cov,cat1=w.cat;
@@ -69,7 +69,8 @@ for(let n=0;n<2400;n++){
     const war=await p.evaluate(()=>{const L=LG,tp=L.off.tp,P=ptPlayers(L),ctx=ptCtx(L);L.nil=Math.max(L.nil,40000);const nil0=L.nil;
       /* the most contested players: the best CPU bid's utility closest to yours at his asking price */
       const u=T(L.user),gap=e=>{const q=P.get(e.id),of=ptOffers(L,e,q,ctx);return of.length?Math.abs(of[0][1]-(ptFit(L,e,q,u,ctx)+ptMoney(e,e.a))):99};
-      const tgt=tp.e.filter(e=>e.k===0&&e.d<=tp.day&&e.f!==L.user&&e.s>=3&&e.b.length>=2&&P.get(e.id)).sort((a,b)=>gap(a)-gap(b)).slice(0,6);
+      const rich=e=>{for(let i=0;i<e.b.length;i+=2)if(ctx.pw[e.b[i]]>=.45)return true;return false};
+      const tgt=tp.e.filter(e=>e.k===0&&e.d<=tp.day&&e.f!==L.user&&e.s>=3&&e.b.length>=2&&rich(e)&&P.get(e.id)).sort((a,b)=>gap(a)-gap(b)).slice(0,6);
       let spent=0;for(const e of tgt){const m=portalOffer(L,e);if(!m)spent+=e.u}
       const v=tgt[0]&&portalVisit(L,tgt[0]);
       const ok1=Math.abs(nil0-spent-L.nil)<1;
@@ -81,15 +82,15 @@ for(let n=0;n<2400;n++){
       return {targets:tgt.length,spent,visit:v||'ok',ok1,wars,acct:Math.round(nil0-(L.nil+openU+paid)),same,kb:Math.round(raw.length/1024),day:tp.day,ids:tgt.map(e=>e.id)}});
     midSave=war;if(!war.ok1||Math.abs(war.acct)>1)bad.push('portal NIL accounting off '+JSON.stringify(war));if(!war.same)bad.push('mid-window save round-trip changed the portal');
     if(!war.targets)bad.push('no portal targets with CPU bids');
-    if(!shotPortal){shotPortal=true;await shot('portal-board',()=>{rerender();$('#hubScroll').scrollTop=0});
+    if(!shotPortal){shotPortal=true;await shot('portal-board',()=>{rerender();const c=document.getElementById('ptBoard');if(c)c.closest('.card').scrollIntoView({block:'start'})});
       /* the bidding war: a target that a CPU school countered, else the first one */
-      await shot('bidding-war',()=>{const tp=LG.off.tp,w=tp.wire.find(x=>/Bidding war/.test(x.t)),e=tp.e.find(x=>w?x.id===w.p&&x.k===0:false)||tp.e.find(x=>x.u>0&&x.k===0)||tp.e.find(x=>x.u>0);if(e)openPortalPlayer(e.id)});
+      await shot('bidding-war',()=>{const tp=LG.off.tp,w=tp.wire.find(x=>/Bidding war/.test(x.t)),e=tp.e.find(x=>w?x.id===w.p&&x.k===0:false)||tp.e.find(x=>x.u>0&&x.k===0)||tp.e.find(x=>x.u>0);if(e)openPortalPlayer(e.id);const h=document.getElementById('ptBidHd');if(h)h.scrollIntoView({block:'center'})});
       await p.evaluate(()=>{if(!$('#modal').hidden)closeModal()})}
     /* more days so a war plays out: you counter when outbid */
     const war2=await p.evaluate(()=>{const L=LG,tp=L.off.tp;let counters=0;for(let d=0;d<6&&LG.off.pw==='open';d++){const ctx=ptCtx(L),P=ptPlayers(L);
       for(const e of tp.e)if(e.k===0&&e.u>0){const p=P.get(e.id),of=ptOffers(L,e,p,ctx);if(of[0]&&of[0][0]!==L.user&&!portalOffer(L,e,ptBeat(L,e,p,ctx)))counters++}portalDay(L)}
       return {counters,wars:(tp.wire||[]).filter(w=>/Bidding war/.test(w.t)).length,signed:tp.e?tp.e.filter(e=>e.k===1&&e.c===L.user).length:null}});
-    midSave.war2=war2;if(!war2.wars)bad.push('no CPU counteroffers in a bidding war');
+    midSave.war2=war2;if(!war.wars&&!war2.wars)bad.push('no CPU counteroffers in a bidding war');
   }
   /* development report frames at the start of season two */
   if(!shotDev&&s.season===s0+1&&s.phase==='regular'){shotDev=true;await p.waitForTimeout(1000);

@@ -209,12 +209,12 @@ function plDevReport(L,camp){
    ========================================================= */
 const injTag=st=>st?`<span class="tag ${st[1]}">${st[0]}</span>`:'';
 function hubMedical(){
-  const L=LG,u=T(L.user),hurt=u.roster.filter(p=>p.inj>0||p.ptr||p.dtd).sort((a,b)=>(b.inj|0)-(a.inj|0));
+  const L=LG,u=T(L.user),ord=p=>{const s=injStatus(p,L);return s?['Questionable','Doubtful','Out','Out for season','Probable'].indexOf(s[0]):9},hurt=u.roster.filter(p=>p.inj>0||p.ptr||p.dtd).sort((a,b)=>ord(a)-ord(b)||(b.inj|0)-(a.inj|0));   /* actionable first */
   const cnt={};for(const p of hurt){const s=injStatus(p,L);if(s)cnt[s[0]]=(cnt[s[0]]||0)+1}
   const S0=injStats(L),lgRate=S0.g?(S0.n/S0.g).toFixed(2):'—',lgWk=S0.n?(S0.w/S0.n).toFixed(1):'—',ro=L.rtg;
   const rows=hurt.map(p=>{const st=injStatus(p,L),ty=injType(p),med=!nonMed(p);return `<div class="rrow med-row"><span class="num">${p.pos}</span><span class="meta"><b>${esc(fullName(p))} <small>${yrStr(p)}${p.mrs?' · medical redshirt':''}</small></b>
-      <small>${med?esc(p.injWhy||'Injury')+(ty?` · ${ty[1]} · ${INJ_SEV[ty[5]]}`:''):esc(p.injWhy)}</small><small class="note">${p.ptr?'Playing through it this week (2.5× injury risk; a re-injury lasts longer).':esc(injReturn(p,L))}${p.inj>0&&med&&injKind(p)<3&&p.inj<=seasonLeft(L)?` · ${p.inj} wk`:''}</small></span>
-      <span class="btns" style="flex-direction:column;gap:6px;align-items:flex-end">${injTag(st)}${!ro&&canPlayThrough(p)?`<button class="btn sm ghost" id="ptr-${p.id}">Play through it</button>`:''}${!ro&&p.ptr?`<button class="btn sm ghost" id="sit-${p.id}">Sit him</button>`:''}</span></div>`}).join('');
+      <small>${med?esc(p.injWhy||'Injury')+(ty?` · ${ty[1]} · ${INJ_SEV[ty[5]]}`:''):esc(p.injWhy)}</small><small class="note">${p.ptr?'Playing through it this week (2.5× injury risk; a re-injury lasts longer).':esc(injReturn(p,L))}${p.inj>0&&med&&injKind(p)<3&&p.inj<=seasonLeft(L)?` · ${p.inj} wk`:''}</small>${!ro&&canPlayThrough(p)?`<span class="med-act"><button class="btn sm ghost med-btn" id="ptr-${p.id}">Play through it</button><small class="note">2.5× injury risk</small></span>`:''}${!ro&&p.ptr?`<span class="med-act"><button class="btn sm ghost med-btn" id="sit-${p.id}">Sit him</button></span>`:''}</span>
+      <span class="med-side">${injTag(st)}</span></div>`}).join('');
   const log=(L.injLog||[]).filter(x=>x.s===L.season).slice(0,12);
   const mrs=u.roster.filter(p=>p.mrs),se=u.roster.filter(p=>p.inj>0&&!nonMed(p)&&(injKind(p)===3||p.inj>seasonLeft(L))&&!p.rs&&p.ss.gp<=4);
   const rot=L.rot||{};
@@ -298,7 +298,7 @@ function openDevReport(){
   const L=LG,r=L.devRep;if(!r)return;const up=r.rows.filter(x=>x[5]>x[4]),dn=r.rows.filter(x=>x[5]<x[4]);
   const row=x=>`<div class="lrow"><span class="l"><span class="num">${x[2]}</span><span>${esc(x[1])} <small class="note">${['FR','SO','JR','SR'][x[3]-1]||''} · potential ${x[6]}</small></span></span><span class="dev-d"><small class="note">${x[4]} →</small> <b>${x[5]}</b> <span class="tag ${x[5]>x[4]?'ok':x[5]<x[4]?'hot':''}">${x[5]>x[4]?'+':''}${x[5]-x[4]}</span></span></div>`;
   openModal(`<div class="eyebrow">${r.s} offseason</div><div class="h2">Development report</div>
-    <div class="kpis"><div><em>Team overall</em><b>${r.o0} → ${r.o1}</b></div><div><em>Improved</em><b>${up.length}</b></div><div><em>Declined</em><b>${dn.length}</b></div>${['FR','SO','JR','SR'].map((y,i)=>`<div><em>${y} avg</em><b>${r.yr[i]>0?'+':''}${r.yr[i]}</b></div>`).join('')}</div>
+    <div class="kpis dev-kpis"><div><em>Team OVR</em><b>${r.o0}→${r.o1}</b></div><div><em>Improved</em><b>${up.length}</b></div><div><em>Declined</em><b>${dn.length}</b></div>${['FR','SO','JR','SR'].map((y,i)=>`<div><em>${y} avg</em><b>${r.yr[i]>0?'+':''}${r.yr[i]}</b></div>`).join('')}<div><em>Camp upgrades</em><b>${r.camp}</b></div></div>
     <div class="eyebrow">Biggest jumps</div><div class="list">${up.slice(0,10).map(row).join('')||'<p class="note">Nobody improved.</p>'}</div>
     ${dn.length?`<div class="eyebrow" style="margin-top:8px">Slipped</div><div class="list">${dn.slice(-5).reverse().map(row).join('')}</div>`:''}
     <details class="more"><summary>Everyone (${r.rows.length})</summary><div class="list">${r.rows.map(row).join('')}</div></details>
