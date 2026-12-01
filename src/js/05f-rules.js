@@ -43,7 +43,7 @@ function playRun(r){
 function discOf(t){
   if(!t||!S.dc)return 1;const d=dcOf(t);let s=0,n=0;
   for(const pos of ['QB','OL','DL','LB','CB','S','WR','TE'])for(const p of (d[pos]||[]).slice(0,pos==='OL'?5:2))if(p){s+=p.awr||3;n++}
-  return clamp(1+.25*(3-(n?s/n:3)),.6,1.6)*(t===S.home?(hasTrait('dc','Disciplinarian')?.7:1)*(1.2-(LG.morale==null?50:LG.morale)/250):1);
+  return clamp(1+.25*(3-(n?s/n:3)),.6,1.6)*clamp(coachMod(t,'pen'),.5,1.3)*(t===S.home?(1.2-(LG.morale==null?50:LG.morale)/250):1);   /* Disciplinarian trait, Situational Master perk (04c coachMod 'pen') */
 }
 /* 0..1: crowd noise against the visiting offense (host prestige, rivalry, primetime, a close game late, 3rd down) */
 function crowdNoise(){
