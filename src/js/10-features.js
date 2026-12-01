@@ -63,7 +63,7 @@ function tryIce(){
 /* in-game injuries: the player leaves the game and the next man up plays */
 function injuryCheck(c,d,big){
   if(LG.settings.injuries===false)return;
-  const p=(.005+(big?.03:0))*SL('inj');if(Math.random()>p)return;
+  const p=(.005+(big?.03:0))*SL('inj')*(typeof plInjMul==='function'?Math.max(plInjMul(c.pl),plInjMul(d.pl)):1);if(Math.random()>p)return;   /* 04i: fatigue, condition, playing hurt */
   const v=Math.random()<.6?c:d;S.injured=S.injured||[];if(S.injured.includes(v.pl.id))return;
   S.injured.push(v.pl.id);applyInjuredDepth();
   const msg=`#${v.num} ${v.pl.last} (${v.team.abbr}) is hurt and leaves the game`;toast(msg);logPBP('Injury: '+msg,'big');
@@ -74,7 +74,7 @@ function applyInjuredDepth(){
   for(const side of ['u','a'])for(const pos in S.dc[side]){const l=S.dc[side][pos];S.dc[side][pos]=l.filter(p=>!bad.has(p.id)).concat(l.filter(p=>bad.has(p.id)))}
 }
 function settleInjuries(){
-  for(const id of S.injured||[]){for(const t of [S.home,S.away]){const p=t.roster.find(x=>x.id===id);if(p){p.inj=Math.max(p.inj||0,rint(1,3));p.injWhy='Injured in game';p.injNew=true}}}
+  for(const id of S.injured||[]){for(const t of [S.home,S.away]){const p=t.roster.find(x=>x.id===id);if(p){if(typeof plInjure==='function')plInjure(LG,t,p);else{p.inj=Math.max(p.inj||0,rint(1,3));p.injWhy='Injured in game';p.injNew=true}}}}
 }
 
 /* pre-snap motion: the slot (or flanker) runs across the formation before the snap */

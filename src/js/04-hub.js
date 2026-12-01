@@ -235,8 +235,8 @@ function startDynasty(id){
 
 /* ---------- hub ---------- */
 /* Six destinations (the tab bar), each with its own sub-tabs. Every screen keeps its old key, so showHub('rankings') still works. */
-const VIEWS={home:'Home',team:'Roster',stats:'Stats',schedule:'Schedule',rankings:'Rankings',playoff:'Playoff',feed:'News',league:'League',recruit:'Recruiting',program:'Program',settings:'Settings',help:'How to play'};
-const NAV=[['home','Home',['home']],['team','Team',['team','stats']],['season','Season',['schedule','rankings','playoff','feed','league']],['recruit','Recruiting',['recruit']],['program','Program',['program']],['more','More',['settings','help']]];
+const VIEWS={home:'Home',team:'Roster',stats:'Stats',medical:'Medical',dev:'Training',schedule:'Schedule',rankings:'Rankings',playoff:'Playoff',feed:'News',league:'League',recruit:'Recruiting',program:'Program',settings:'Settings',help:'How to play'};
+const NAV=[['home','Home',['home']],['team','Team',['team','stats','medical','dev']],['season','Season',['schedule','rankings','playoff','feed','league']],['recruit','Recruiting',['recruit']],['program','Program',['program']],['more','More',['settings','help']]];
 const TABS=NAV.flatMap(n=>n[2].map(v=>[v,VIEWS[v]]));
 const NAV_LAST={};
 const NAV_ICO={home:'<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
@@ -272,7 +272,7 @@ function showHub(tab){
   sub.innerHTML=cur[2].length<2?'':cur[2].map(v=>`<button role="tab" id="sub-${v}" aria-selected="${TAB===v}">${VIEWS[v]}</button>`).join('');
   sub.querySelectorAll('button').forEach(b=>b.onclick=()=>tabGo(b.id.slice(4)));
   const hb=$('#hubBody');
-  hb.innerHTML=({home:hubHome,schedule:hubSchedule,rankings:hubRankings,playoff:hubPlayoff,feed:hubFeed,team:hubTeam,recruit:hubRecruit,program:hubProgram,stats:hubStats,league:hubLeague,settings:hubSettings,help:hubHelp})[TAB]();
+  hb.innerHTML=({home:hubHome,schedule:hubSchedule,rankings:hubRankings,playoff:hubPlayoff,feed:hubFeed,team:hubTeam,medical:hubMedical,dev:hubDev,recruit:hubRecruit,program:hubProgram,stats:hubStats,league:hubLeague,settings:hubSettings,help:hubHelp})[TAB]();
   bindHub();$('#hub').hidden=false;applyAccess();
   const sb=$('#sub-'+TAB);if(sb)sub.scrollLeft=sb.offsetLeft-sub.offsetLeft-(sub.clientWidth-sb.offsetWidth)/2;
   /* tab changes slide in from the side they come from; same-tab refreshes (settings toggles, upgrades) don't animate */
@@ -469,7 +469,7 @@ function hubTeam(){
     <p class="note">Tap a player to upgrade him, move him up the depth chart, redshirt him or name him captain.${inj.length?` <b class="res-l">${inj.length} out this week.</b>`:''}</p>
     <div class="chips scrollx" id="rosChips">${['All',...POS_ORDER].map(p=>`<button class="chipbtn" data-v="${p}" aria-pressed="${ROSTER_FILTER===p}">${p}</button>`).join('')}</div>
     <div class="sr"><span class="sr-l">Auto-redshirt freshmen<small>Buried freshmen sit; four games or fewer keeps the year.</small></span><div class="seg tg" id="setARS"><button data-v="${LG.settings.autoRS!==false?0:1}" role="switch" aria-checked="${LG.settings.autoRS!==false}"><i></i><span class="vh">${LG.settings.autoRS!==false?'On':'Off'}</span></button></div></div></div>
-  ${pos.map(ps=>`<div class="card"><div class="eyebrow">${POS_NAME[ps]} · ${STARTERS[ps]} starting</div><div>${depth(u,ps).map((p,i)=>`<button class="rrow" id="pl-${p.id}">${photoHTML(p,40,'',u)}<span class="meta"><b>${esc(fullName(p))} <small>${yrStr(p)}${i<STARTERS[ps]&&p.inj<=0&&!p.redshirt?' · Starter':''}${LG.captains.includes(p.id)?' · C':''}</small> ${p.inj>0?`<span class="tag hot">${esc(p.injWhy||'Injured')} · ${p.inj} wk</span>`:''}${p.redshirt?'<span class="tag blue">Redshirt</span>':''}</b><span class="attrs">${PATTR[p.pos].map(k=>`<span>${attrShort(p.pos,k)} ${`<span class="ovr">${a99(p[k])}</span>`}</span>`).join('')}</span><span style="display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px;align-items:center;font-size:10.5px;color:var(--mute)"><span>COND</span>${meterHTML(p.cond)}<span>XP</span>${meterHTML(p.xp,'var(--los)')}</span></span>${ovrTag(p)}</button>`).join('')}</div></div>`).join('')}`;
+  ${pos.map(ps=>`<div class="card"><div class="eyebrow">${POS_NAME[ps]} · ${STARTERS[ps]} starting</div><div>${depth(u,ps).map((p,i)=>`<button class="rrow" id="pl-${p.id}">${photoHTML(p,40,'',u)}<span class="meta"><b>${esc(fullName(p))} <small>${yrStr(p)}${i<STARTERS[ps]&&p.inj<=0&&!p.redshirt?' · Starter':''}${LG.captains.includes(p.id)?' · C':''}</small> ${p.inj>0?`<span class="tag hot">${esc(p.injWhy||'Injured')} · ${typeof injStatus==='function'&&injStatus(p)?injStatus(p)[0]:p.inj+' wk'}</span>`:p.ptr||p.dtd?'<span class="tag ok">Probable</span>':''}${p.redshirt?`<span class="tag blue">Redshirt · ${Math.min(4,p.ss.gp)}/4</span>`:''}${typeof inPortal==='function'&&inPortal(p)?'<span class="tag hot">In portal</span>':''}${p.lrn>0?`<span class="tag">Learning ${p.pos}</span>`:''}</b><span class="attrs">${PATTR[p.pos].map(k=>`<span>${attrShort(p.pos,k)} ${`<span class="ovr">${a99(p[k])}</span>`}</span>`).join('')}</span><span style="display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px;align-items:center;font-size:10.5px;color:var(--mute)"><span>COND</span>${meterHTML(p.cond)}<span>XP</span>${meterHTML(p.xp,'var(--los)')}</span></span>${ovrTag(p)}</button>`).join('')}</div></div>`).join('')}`;
 }
 function hubProgram(){
   const c=LG.coach,u=T(LG.user),f=LG.fac;
@@ -639,6 +639,7 @@ function hubHelp(){
 }
 function bindHub(){
   if(TAB==='program'){bindCareer();bindUniCard()}
+  if(TAB==='medical')bindMedical();if(TAB==='dev')bindDev();   /* 04i */
   if(TAB==='rankings'&&RANK_MODE==='cfp'&&typeof cfpBind==='function')cfpBind();
   if(TAB==='home'&&!LG.rtg){bindDecision();bindTour();if(typeof cfpHomeBind==='function')cfpHomeBind();on('homeNews',()=>{showHub('feed');$('#hubScroll').scrollTop=0})}
   document.querySelectorAll('details.more').forEach(d=>d.ontoggle=()=>{d.open?SET_OPEN.add(d.dataset.k):SET_OPEN.delete(d.dataset.k)});
@@ -694,13 +695,14 @@ function openPlayer(id){
     <div class="btns">${startIdx>0?`<button class="btn sm ghost" id="mkStart">Move to top of depth chart</button>`:''}
       ${p.yr<4&&!p.rs&&s.gp<=4?`<button class="btn sm ghost" id="rsTog">${p.redshirt?'Remove redshirt':'Redshirt this season'}</button>`:''}
       <button class="btn sm ghost" id="capTog">${isCap?'Remove captain':'Name captain'}</button></div>
+    ${typeof plPlayerExtra==='function'?plPlayerExtra(p):''}
     <p class="note">A redshirt keeps a year of eligibility if he plays four games or fewer. Captains steady the locker room after losses.</p>
     <button class="btn light wide" id="closeP">Done</button>`);
     PATTR[p.pos].forEach(k=>on('up-'+k,()=>{const c=Math.ceil(p[k])+1;if(LG.credits>=c&&p[k]<4.95){LG.credits-=c;p[k]=r1(p[k]+.5);invalidate();saveNow();render()}}));
     on('mkStart',()=>{u.dco=u.dco||{};const ids=depth(u,p.pos).map(x=>x.id).filter(x=>x!==p.id);u.dco[p.pos]=[p.id,...ids];saveNow();render()});
     on('rsTog',()=>{p.redshirt=!p.redshirt;saveNow();render()});
     on('capTog',()=>{if(isCap)LG.captains=LG.captains.filter(x=>x!==p.id);else{LG.captains.push(p.id);if(LG.captains.length>2)LG.captains.shift()}saveNow();render()});
-    on('closeP',()=>{closeModal();rerender()});
+    on('closeP',()=>{closeModal();rerender()});if(typeof plPlayerBind==='function')plPlayerBind(p,render);
   };
   render();
 }
@@ -737,7 +739,7 @@ function simUserGame(g){
 /* ---------- offseason ---------- */
 function hubOffseason(){
   const o=LG.off,u=T(LG.user),h=LG.history[LG.history.length-1];
-  const steps=['recap','departures','carousel','portal','recruit','signing'];const names={recap:'Season recap',departures:'Departures & draft',carousel:'Coaching carousel',portal:'Transfer portal',recruit:'Class review',signing:'Signing Day'};
+  const steps=['recap','departures','carousel','portal','recruit','signing','spring'];const names={recap:'Season recap',departures:'Departures & draft',carousel:'Coaching carousel',portal:'Winter portal',recruit:'Class review',signing:'Signing Day',spring:'Spring portal'};
   const prog=`<div class="chips">${steps.map(s=>`<span class="chipbtn" aria-pressed="${o.stage===s}">${names[s]}</span>`).join('')}</div>`;
   if(o.stage==='recap'){
     const a=LG.awards[0];const mine=k=>a[k].filter(x=>x.team===LG.user);
@@ -758,7 +760,7 @@ function hubOffseason(){
     ${d.portalOut.length?`<div class="card"><div class="h2">Entered the transfer portal</div><div class="list">${li(d.portalOut,x=>`<div class="lrow"><span class="l"><span class="num">${x.pos}</span><span>${esc(x.name)}</span></span>${`<span class="ovr">${tOvr99(x.ovr)}</span>`}</div>`)}</div></div>`:`<div class="card"><div class="h2">Next: carousel and portal</div><p class="note">Coaching changes come first. Then the January transfer window: players who want more snaps, more NIL or a fresh start after a coaching change can enter, and you get a chance to keep your best ones. ${esc(PORTAL_RULE)}</p></div>`}</div>
     <button class="btn wide" id="offNext">Continue to the coaching carousel</button>`}
   if(o.stage==='carousel')return carouselHTML(prog);
-  if(o.stage==='portal'&&o.pw)return portalHTML(prog);
+  if((o.stage==='portal'||o.stage==='spring')&&o.pw)return portalHTML(prog);
   if(o.stage==='carousel-old'){
     return `${prog}<div class="card hero"><div class="eyebrow">Coaching carousel</div><div class="h2">${o.fired?'You have been fired. These programs want to talk.':'Other programs want to hire you.'}</div><div class="list">${o.offers.map(id=>{const t=T(id);return `<div class="lrow"><span class="l">${badge(t)}<span><b>${esc(teamName(t))}</b><br><small class="note">${confName(t.conf)} · ${`Prestige ${t.prestige}/5`} · OVR ${tOvr99(teamOvr(t))}</small></span></span><button class="btn sm" id="offer-${id}">Take the job</button></div>`}).join('')}</div>${o.fired?'':'<button class="btn ghost" id="stayPut">Stay at '+esc(u.city)+'</button>'}</div>`;
   }
@@ -780,7 +782,7 @@ function hubOffseason(){
   }
   if(o.stage==='signing'){const s=o.signing;
     return `${prog}<div class="card hero"><div class="eyebrow">National Signing Day</div><div class="h1">Class rank #${s.classRank}</div><div class="list">${s.res.map(r=>`<div class="lrow"><span class="l"><span class="num">${r.pos}</span><span>${esc(r.name)} ${starStr(r.stars)}</span></span><span class="tag ${r.ok?'ok':'hot'}">${r.ok?'Signed':'Chose another school'}</span></div>`).join('')||'<p class="note">You made no offers.</p>'}</div>
-    <p class="note">Top classes: ${s.top.map(id=>esc(T(id).city)).join(', ')}. Open roster spots will be filled with walk-ons.</p><button class="btn wide" id="offNext">Start the ${LG.season+1} season</button></div>`;
+    <p class="note">Top classes: ${s.top.map(id=>esc(T(id).city)).join(', ')}. Open roster spots will be filled with walk-ons.</p><button class="btn wide" id="offNext">Continue to the spring portal</button></div>`;
   }
   return '';
 }
@@ -790,15 +792,16 @@ function bindOffseason(){
     if(o.stage==='recap'){departures(LG);o.stage='departures'}
     else if(o.stage==='departures'){runCarousel(LG);o.stage='carousel'}
     else if(o.stage==='carousel')return;   /* bindCarousel */
-    else if(o.stage==='portal'&&o.pw==='ret')portalOpen(LG);
-    else if(o.stage==='portal'&&o.pw==='open')portalResolve(LG);
+    else if((o.stage==='portal'||o.stage==='spring')&&o.pw==='ret')portalOpen(LG);
+    else if((o.stage==='portal'||o.stage==='spring')&&o.pw==='open')portalResolve(LG);
     else if(o.stage==='portal'){rcEnsure(LG);o.stage='recruit'}
     else if(o.stage==='recruit'){if(o.recruits){signingDay(LG);LG.recruit=null}else rcSigningDay(LG);o.stage='signing'}
-    else if(o.stage==='signing'){const camp=startNewSeason(LG);saveNow();showHub('home');$('#hubScroll').scrollTop=0;banner(LG.season+' season','var(--team)');toast(`Camp: ${camp.length} rating upgrades`);return}
+    else if(o.stage==='signing'){portalStart(LG,'s');o.stage='spring'}   /* 04j: the spring transfer window */
+    else if(o.stage==='spring'){const camp=startNewSeason(LG);saveNow();showHub('home');$('#hubScroll').scrollTop=0;banner(LG.season+' season','var(--team)');if(LG.devRep&&LG.devRep.s===LG.season)setTimeout(()=>{if($('#modal').hidden&&!$('#hub').hidden)openDevReport()},900);else toast(`Camp: ${camp.length} rating upgrades`);return}   /* the report lists the camp upgrades (no toast over its header) */
     saveNow();showHub('home');$('#hubScroll').scrollTop=0;
   });
   if(o.stage==='carousel')bindCarousel();
-  if(o.stage==='portal'&&o.pw)bindPortal();
+  if((o.stage==='portal'||o.stage==='spring')&&o.pw)bindPortal();
   if(o.stage==='portal'&&!o.pw)o.portal.forEach((p,i)=>on('tp-'+i,()=>{const u=T(LG.user);const c=portalCost(p);
     if(p.signed){p.signed=false;LG.nil+=c;u.roster=u.roster.filter(x=>x.id!==p.id);const src=T(p.from);if(!src.roster.some(x=>x.id===p.id)&&p.from!==LG.user)src.roster.push(stripPortal(p))}
     else{if(LG.nil<c){toast('Not enough NIL');return}if(u.roster.length>=ROSTER_CAP){toast('Roster is full');return}p.signed=true;LG.nil-=c;const src=T(p.from);src.roster=src.roster.filter(x=>x.id!==p.id);u.roster.push(stripPortal(p));assignNumbers(u)}

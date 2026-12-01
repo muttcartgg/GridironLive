@@ -93,79 +93,7 @@ const tenureAt=L=>{let n=0;const h=L.history||[];for(let i=h.length-1;i>=0&&h[i]
 
 /* ---------- coaching carousel (reviews, firings, interims, hires, job offers): 04h-coaches.js ---------- */
 
-/* ---------- transfer portal ---------- */
-const PORTAL_RULE='One NCAA transfer window: Jan 2–16 (15 days). After a head-coaching change, players get their own 15-day window starting five days after the hire; the two title-game teams get Jan 20–24.';
-let PORTAL_POS='All';
-const pStars=p=>{const o=ovr99(p);return o>=86?5:o>=79?4:o>=70?3:o>=60?2:1};
-const PASK=[0,15,40,150,550,1600],PPOS={QB:1.9,RB:.8,WR:1,TE:.75,OL:1,DL:1.15,LB:.8,CB:.95,S:.75,K:.25};
-function portalAsk(p,st){const s=p.ss||{};const prod=clamp((s.py||0)/3000+(s.ry||0)/1000+(s.recy||0)/900+(s.tkl||0)/80+(s.sck||0)/8+(s.dint||0)/4,0,1)*.5;return Math.round(PASK[st]*(PPOS[p.pos]||1)*(1+prod)*R(.85,1.15)/5)*5}
-const startQ=(t,pos)=>{const s=starters(t,pos);return s.length>=STARTERS[pos]?ovr(s[s.length-1]):1};
-function pEntry(p,t,why){const st=pStars(p);return {...p,from:t.id,why,st,ask:portalAsk(p,st),line:p.ss&&p.ss.gp?statLine(p):'Did not play last season',gp:(p.ss&&p.ss.gp)||0,off:0,su:[]}}
-function pClean(e,L){const q={...e};for(const k of ['from','why','st','ask','line','gp','off','su','to','signed'])delete q[k];return Object.assign(q,{num:0,ss:newSS(),cond:100,inj:0,injWhy:'',redshirt:false,tr:L.season})}
-/* who enters: playing time, morale, NIL power, a coaching change (its own window), stars at programs that can't pay them */
-function portalStart(L){
-  const o=L.off;if(o.pool)return;ensureCareer(L);o.pool=[];o.risk=[];
-  const u=L.user;
-  for(const p of (o.portalPool||[]))if(L.teams[p.from])o.pool.push(pEntry(p,L.teams[p.from],'Fresh start'));delete o.portalPool;
-  for(const t of L.teams){
-    const pw=teamPow(L,t),ch=t.newHC===L.season,user=t.id===u,g=t.rec.w+t.rec.l;
-    const mor=user?(72-L.morale)/100*.3:g?(.5-t.rec.w/g)*.12:0,sq={},st=new Set();
-    for(const pos of POS_ORDER){sq[pos]=startQ(t,pos);for(const p of starters(t,pos))st.add(p.id)}
-    const keep=[];
-    for(const p of t.roster){
-      if(L.rtg&&p.id===L.rtg.pid){keep.push(p);continue}   /* Road to Glory: your player stays put */
-      const s=st.has(p.id),o9=ovr99(p),pt=!s&&ovr(p)>=sq[p.pos]-.25,star=o9>=80&&pw<.45;
-      let pe=(s?.025:.06)+(pt?.14:0)+(!s&&p.ss.gp<3?.04:0)+(star?.16:0)+mor;
-      pe*=(ch?1.9:1)*(1.15-.3*pw)*(p.redshirt?.5:1);
-      if(Math.random()<clamp(pe,0,.6)){
-        const why=ch?'Coaching change':star?'NIL':pt?'Playing time':mor>.06?'Morale':'Fresh start';
-        if(user&&(s||o9>=68)){o.risk.push({id:p.id,why,ask:Math.round(portalAsk(p,pStars(p))*.7/5)*5,keep:0});keep.push(p)}
-        else o.pool.push(pEntry(p,t,why));
-      }else keep.push(p);
-    }
-    if(keep.length!==t.roster.length){t.roster=keep;if(t.dco)for(const pos in t.dco)t.dco[pos]=t.dco[pos].filter(id=>keep.some(p=>p.id===id))}
-  }
-  L.captains=L.captains.filter(id=>L.teams[u].roster.some(p=>p.id===id));
-  o.pw='ret';if(!o.risk.length)portalOpen(L);
-}
-/* the window opens: players you didn't keep leave, every entry gets suitors */
-function portalOpen(L){
-  const o=L.off,u=L.teams[L.user];
-  for(const r of o.risk){if(r.keep)continue;const p=u.roster.find(x=>x.id===r.id);if(!p)continue;u.roster=u.roster.filter(x=>x!==p);o.pool.push(pEntry(p,u,r.why))}
-  L.captains=L.captains.filter(id=>u.roster.some(p=>p.id===id));
-  const pw={},cnt={},ids=L.teams.map(t=>t.id).filter(id=>id!==L.user);
-  for(const t of L.teams){pw[t.id]=teamPow(L,t);const c={};for(const p of t.roster)c[p.pos]=(c[p.pos]||0)+1;cnt[t.id]=c}
-  for(const e of o.pool){const lv=e.st/5,sc=[];
-    for(let k=0;k<45;k++){const id=pick(ids);if(id===e.from)continue;const p=pw[id];if(p<lv*.75-.2)continue;const need=Math.max(0,POS_COUNTS[e.pos]+1-(cnt[id][e.pos]||0));if(!need)continue;sc.push([id,p+need*.08+(coachMod(L.teams[id],'portal')-1)/50+R(0,.25)])}
-    e.su=[...new Map(sc.sort((a,b)=>b[1]-a[1])).keys()].slice(0,3)}
-  o.pw='open';
-}
-function pInt(L,e){const u=L.teams[L.user];if(e.from===L.user)return 0;const lv=e.st/5,sq=startQ(u,e.pos),pt=ovr(e)>=sq?18:ovr(e)>=sq-.3?6:-12;
-  return clamp(Math.round(52+(teamPow(L,u)-lv)*55+pt+(coachMod(u,'portal')-1)+((L.fan||60)-60)/5),2,97)}
-const pChance=(L,e)=>e.from===L.user?0:clamp(pInt(L,e)-e.su.length*4+(e.off?8:0),2,95);
-function portalOffer(L,e){if(e.off){L.nil+=e.off;if(L.budget)L.budget.portal-=e.off;e.off=0;return null}
-  if(L.nil<e.ask)return 'Not enough NIL budget';if(L.teams[L.user].roster.length+L.off.pool.filter(x=>x.off).length>=ROSTER_CAP)return 'No roster spots left';spendNIL(L,'portal',e.ask);e.off=e.ask;return null}
-/* the window closes: your offers first, then every other school by need and pull */
-function portalResolve(L){
-  const o=L.off,u=L.teams[L.user],res={n:o.pool.length,moved:0,un:0,mine:[],lost:[],top:[]},cnt={},touched=new Set([u]);
-  for(const t of L.teams){const c={};for(const p of t.roster)c[p.pos]=(c[p.pos]||0)+1;cnt[t.id]=c}
-  const put=(e,t)=>{t.roster.push(pClean(e,L));e.to=t.id;cnt[t.id][e.pos]=(cnt[t.id][e.pos]||0)+1;touched.add(t);res.moved++};
-  for(const e of o.pool){if(!e.off)continue;const ok=Math.random()*100<pChance(L,e)&&u.roster.length<ROSTER_CAP;
-    if(ok)put(e,u);else{L.nil+=e.off;if(L.budget)L.budget.portal-=e.off}res.mine.push({name:fullName(e),pos:e.pos,st:e.st,ok,ask:e.off,from:e.from})}
-  const fits=(t,e,lim)=>t.id!==L.user&&t.id!==e.from&&t.roster.length<ROSTER_CAP&&(cnt[t.id][e.pos]||0)<POS_COUNTS[e.pos]+lim;
-  for(const e of o.pool.filter(e=>e.to==null).sort((a,b)=>b.st-a.st||ovr(b)-ovr(a))){
-    if(Math.random()<[0,.55,.3,.1,.03,0][e.st]){res.un++;continue}   /* no scholarship offer: lower divisions or done with football */
-    let dest=null;for(const id of e.su){const t=L.teams[id];if(fits(t,e,1)){dest=t;break}}
-    for(let k=0;k<30&&!dest;k++){const t=pick(L.teams);if(fits(t,e,0)&&teamPow(L,t)<=e.st/5+.15)dest=t}   /* many find no school */
-    if(dest)put(e,dest);else res.un++}
-  for(const t of touched){assignNumbers(t);t.dco=t.id===L.user?t.dco:null}invalidate();
-  for(const e of o.pool)if(e.from===L.user)res.lost.push({name:fullName(e),pos:e.pos,st:e.st,to:e.to==null?null:e.to});
-  res.top=o.pool.filter(e=>e.to!=null&&e.st>=4).sort((a,b)=>b.st-a.st||ovr(b)-ovr(a)).slice(0,8).map(e=>({name:fullName(e),pos:e.pos,st:e.st,from:e.from,to:e.to}));
-  const got=res.mine.filter(x=>x.ok).length;
-  L.news.unshift({t:`Transfer portal closes: ${res.n} players entered, ${res.moved} found new schools. You signed ${got} and lost ${res.lost.length}.`,good:got>=res.lost.length});
-  if(res.top[0]){const x=res.top[0];L.news.unshift({t:`Portal splash: ${x.st}★ ${x.pos} ${x.name} moves from ${L.teams[x.from].city} to ${L.teams[x.to].city}.`})}
-  o.pres=res;delete o.pool;o.pw='done';
-}
+/* ---------- transfer portal: windows, entries, retention, bidding, the board and results live in 04j-portal.js ---------- */
 
 /* ---------- UI: Program tab cards (coach, tree, staff: 04h-coaches.js) ---------- */
 function careerBudgetHTML(){
@@ -177,35 +105,4 @@ function careerBudgetHTML(){
     <p class="note">Reset each offseason: revenue sharing plus a collective that grows with prestige, fans, results and facilities. 10% of what’s left carries over.</p></div>`;
 }
 /* ---------- UI: offseason carousel and portal ---------- */
-/* carouselHTML / bindCarousel: 04h-coaches.js */
-function portalHTML(prog){
-  const o=LG.off,u=T(LG.user),nm=id=>esc(T(id).city);
-  const head=`<div class="card"><div class="setrow"><div class="h2">Transfer portal</div><span class="pill gold">${money(LG.nil)} NIL left</span></div><p class="note">${PORTAL_RULE}</p></div>`;
-  if(o.pw==='ret')return prog+head+`<div class="card"><div class="h2">Retention · before the window opens</div><p class="note">These players are thinking about entering the portal. Pay a retention deal from your NIL budget to keep one; anyone you don't keep enters when the window opens. Roster ${u.roster.length}/${ROSTER_CAP}.</p>
-    <div class="list">${o.risk.map((r,i)=>{const p=u.roster.find(x=>x.id===r.id);if(!p)return '';return `<div class="rrow ${r.keep?'sel':''}"><span class="num">${p.pos}</span><span class="meta"><b>${esc(fullName(p))} ${starStr(pStars(p))} <small>${yrStr(p)}</small></b><small>${esc(statLine(p))}</small><span class="tags"><span class="tag ${r.why==='Coaching change'?'hot':''}">${r.why}</span></span></span><span class="btns" style="flex-direction:column;gap:6px">${ovrTag(p)}${r.keep?'<span class="tag ok">Kept</span>':`<button class="btn sm" id="ret-${i}" ${LG.nil<r.ask?'disabled':''}>Keep · ${money(r.ask)}</button>`}</span></div>`}).join('')}</div>
-    <button class="btn wide" id="offNext">Open the portal window</button></div>`;
-  if(o.pw==='open'){
-    const mine=o.pool.filter(e=>e.from===LG.user),list=o.pool.map((e,i)=>[e,i]).filter(([e])=>e.from!==LG.user&&(PORTAL_POS==='All'||e.pos===PORTAL_POS)).sort((a,b)=>b[0].st-a[0].st||ovr(b[0])-ovr(a[0])).slice(0,40);
-    const offers=o.pool.filter(e=>e.off);
-    return prog+head+`<div class="card"><div class="setrow"><div class="h2">Window open · ${o.pool.length} players</div><span class="pill">${offers.length} offer${offers.length===1?'':'s'} out</span></div>
-      <p class="note">Offer a player his asking NIL to make your pitch; the money comes back if he picks another school. Chance shows how he leans: interest in your program (level, playing time, fans, Portal King) against the schools courting him. Roster ${u.roster.length}/${ROSTER_CAP}.</p>
-      <div class="chips" id="poChips">${['All',...POS_ORDER].map(p=>`<button class="chipbtn" data-v="${p}" aria-pressed="${PORTAL_POS===p}">${p}</button>`).join('')}</div>
-      <div class="list">${list.map(([e,i])=>{const ch=pChance(LG,e);return `<div class="rrow ${e.off?'sel':''}"><span class="num">${e.pos}</span><span class="meta"><b>${esc(fullName(e))} ${starStr(e.st)} <small>${yrStr(e)} · ${nm(e.from)} · ${esc(e.why)}</small></b><small>${esc(e.line)}${e.gp?` · ${e.gp} games`:''}</small>
-        <span style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:11px;color:var(--mute)"><span>Chance</span>${meterHTML(ch)}<b>${ch}%</b></span><small class="note">${e.su.length?'Also courting: '+e.su.map(nm).join(', '):'No other offers yet'}</small></span>
-        <span class="btns" style="flex-direction:column;gap:6px">${ovrTag(e)}<button class="btn sm ${e.off?'ghost':''}" id="po-${i}" ${!e.off&&LG.nil<e.ask?'disabled':''}>${e.off?'Withdraw':'Offer · '+money(e.ask)}</button></span></div>`}).join('')||'<p class="note">Nobody at this position.</p>'}</div>
-      ${mine.length?`<div class="eyebrow">Left your program · ${mine.length}</div><div class="list">${mine.map(e=>`<div class="lrow"><span class="l"><span class="num">${e.pos}</span><span>${esc(fullName(e))} ${starStr(e.st)} <small class="note">${esc(e.why)}</small></span></span>${ovrTag(e)}</div>`).join('')}</div>`:''}
-      <button class="btn wide" id="offNext">Close the window</button></div>`;
-  }
-  const r=o.pres||{n:0,moved:0,un:0,mine:[],lost:[],top:[]};
-  return prog+head+`<div class="card hero"><div class="eyebrow">Portal results</div><div class="h2">${r.mine.filter(x=>x.ok).length} signed · ${r.lost.length} lost</div><p class="note">${r.n} players entered, ${r.moved} transferred, ${r.un} found no school.</p>
-    <div class="list">${r.mine.map(x=>`<div class="lrow"><span class="l"><span class="num">${x.pos}</span><span>${esc(x.name)} ${starStr(x.st)} <small class="note">from ${nm(x.from)}</small></span></span><span class="tag ${x.ok?'ok':'hot'}">${x.ok?'Signed · '+money(x.ask):'Went elsewhere'}</span></div>`).join('')||'<p class="note">You made no portal offers.</p>'}</div></div>
-    <div class="grid2"><div class="card"><div class="h2">Your departures</div><div class="list">${r.lost.map(x=>`<div class="lrow"><span class="l"><span class="num">${x.pos}</span><span>${esc(x.name)} ${starStr(x.st)}</span></span><small class="note">${x.to!=null?'→ '+nm(x.to):'unsigned'}</small></div>`).join('')||'<p class="note">Nobody left.</p>'}</div></div>
-    <div class="card"><div class="h2">Biggest moves</div><div class="list">${r.top.map(x=>`<div class="lrow"><span class="l"><span class="num">${x.pos}</span><span>${esc(x.name)} ${starStr(x.st)}<br><small class="note">${nm(x.from)} → ${nm(x.to)}</small></span></span></div>`).join('')||'<p class="note">No four- or five-star moves.</p>'}</div></div></div>
-    <button class="btn wide" id="offNext">Continue to class review</button>`;
-}
-function bindPortal(){
-  const o=LG.off;
-  if(o.pw==='ret')o.risk.forEach((r,i)=>on('ret-'+i,()=>{if(LG.nil<r.ask){toast('Not enough NIL');return}spendNIL(LG,'ret',r.ask);r.keep=1;const p=T(LG.user).roster.find(x=>x.id===r.id);if(p)p.nil=r.ask;LG.morale=clamp(LG.morale+1,0,100);saveNow();rerender()}));
-  if(o.pw==='open'){o.pool.forEach((e,i)=>on('po-'+i,()=>{const m=portalOffer(LG,e);if(m)toast(m);saveNow();rerender()}));
-    document.querySelectorAll('#poChips button').forEach(b=>b.onclick=()=>{PORTAL_POS=b.dataset.v;rerender()})}
-}
+/* carouselHTML / bindCarousel: 04h-coaches.js · portalHTML / bindPortal: 04j-portal.js */
