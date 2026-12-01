@@ -16,6 +16,7 @@ NODE_PATH=$(npm root -g) node tools/qa/audio.js web/index.html /tmp/gl-audio   #
 NODE_PATH=$(npm root -g) node tools/qa/rtg.js                                  # Road to Glory: 4-star WR recruit, visits, commit, one game as only him, season sim (depth-chart move), offseason into year two
 NODE_PATH=$(npm root -g) node tools/qa/rtg2.js                                 # Road to Glory: a game each as QB / RB / CB with scripted input, careers to the draft (declare after junior year; return → senior year)
 NODE_PATH=$(npm root -g) node tools/qa/stadiums.js [stadiums.json] [web/index.html] [outdir]  # real stadium designs: import, new-dynasty copy, setting, 6 stadiums landscape/portrait/kick view, layer timing
+NODE_PATH=$(npm root -g) node tools/qa/highlights.js web/index.html /tmp/gl-hl   # highlights (08x) + Saturday Studio (04g): bot game → clips captured, ranked, size-capped; studio show auto-play once per week; 3D playback (TV + slow-mo replay angle); season sim to the Heisman finalists, tracker and ceremony (harness: user's sims forced to wins + a printed minimal QB stat bump so the winner's reel runs); landscape + portrait frames
 ```
 
 Each takes an optional path to the built page (default `web/index.html`) and a team abbreviation (default UGA).
