@@ -1399,6 +1399,83 @@ body.ff #ctlTip{visibility:hidden}
 /* the stadium flyover / beauty shot (08t-view g3Establish): the score bug and the toast step aside for the lower third */
 :root[data-est] #sb,:root[data-est] #toast,:root[data-est] #ticker{opacity:0!important;visibility:hidden!important;transition:opacity .25s}
 
+/* 08y · ceremonies (entrance, halftime band, trophy presentation), the bowl lower third, pregame upgrades */
+#cerOv{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity .35s ease}
+#cerOv.on{opacity:1}
+#cerOv .cer-skip{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);pointer-events:auto;display:flex;align-items:center;gap:6px;
+  padding:8px 14px;border:0;border-radius:2px;background:rgba(10,12,16,.72);color:#F4F2EA;font:700 13px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+#cerOv .cer-skip i{font-style:normal;font-size:17px;line-height:0;margin-top:-1px}
+/* lower third (entrance, band) */
+.cer-l3{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;align-items:center;gap:12px;max-width:min(520px,calc(100% - 130px));
+  padding:10px 18px 10px 12px;background:rgba(8,10,14,.84);box-shadow:inset 5px 0 0 var(--c1),inset 7px 0 0 var(--c2);animation:cerIn .5s cubic-bezier(.2,.8,.2,1) both .15s}
+.cer-l3>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding-left:6px}
+.cer-l3 em{font:700 10px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:#FFD23F;font-style:normal}
+.cer-l3 b{font:400 30px/1 var(--tv);text-transform:uppercase;color:#F4F2EA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cer-l3 small{font:600 12px/1.2 var(--body);color:rgba(235,238,244,.82)}
+@keyframes cerIn{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+/* halftime report over the band */
+.cer-half{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 58px);width:min(300px,calc(100% - 32px));padding:12px 14px;background:rgba(8,10,14,.86);
+  box-shadow:inset 0 3px 0 #FFD23F;display:flex;flex-direction:column;gap:7px;animation:cerIn .5s cubic-bezier(.2,.8,.2,1) both .5s;font-variant-numeric:tabular-nums}
+.cer-half .hh em{display:block;font:700 10px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:#FFD23F;font-style:normal;margin-bottom:6px}
+.cer-half .sc{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:8px;color:#F4F2EA}
+.cer-half .sc span{display:flex;align-items:center;gap:6px;font:800 15px/1 var(--tv);text-transform:uppercase}.cer-half .sc span:last-child{justify-content:flex-end}
+.cer-half .sc b{font:400 34px/1 var(--tv)}.cer-half .sc i{opacity:.6;font-style:normal}
+.cer-half .hr{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;font:600 12px/1 var(--body);color:#DDDCD9;border-top:1px solid rgba(255,255,255,.08);padding-top:6px}
+.cer-half .hr b{font:800 16px/1 var(--tv);color:#fff}.cer-half .hr b:last-child{text-align:right}.cer-half .hr em{text-align:center;font-style:normal;text-transform:uppercase;letter-spacing:.06em;font-size:10.5px}
+.cer-half .hl{display:flex;flex-direction:column;gap:4px;font:600 11px/1.25 var(--body);color:rgba(235,238,244,.85)}
+.cer-half .hl i{display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:0}.cer-half .hl b{color:#fff}
+/* trophy presentation */
+.cer-tro{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 14px);display:flex;flex-direction:column;gap:4px;padding:12px 18px 14px;max-width:min(560px,calc(100% - 150px));
+  background:linear-gradient(90deg,rgba(8,10,14,.9),rgba(8,10,14,.72));box-shadow:inset 0 4px 0 var(--c1),inset 0 6px 0 var(--c2);animation:cerIn .6s cubic-bezier(.2,.8,.2,1) both .6s}
+.cer-tro em{font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:#FFD23F;font-style:normal}
+.cer-tro b{font:400 46px/1 var(--tv);text-transform:uppercase;color:#F4F2EA}
+.cer-tro span{display:flex;align-items:center;gap:8px;font:800 16px/1 var(--tv);text-transform:uppercase;color:#F4F2EA}
+.cer-mvp{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;max-width:min(520px,calc(100% - 32px));
+  background:rgba(8,10,14,.86);box-shadow:inset 5px 0 0 var(--c1),inset 7px 0 0 var(--c2);animation:cerIn .6s cubic-bezier(.2,.8,.2,1) both 3.2s}
+.cer-mvp>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cer-mvp em{font:700 10px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:#FFD23F;font-style:normal}
+.cer-mvp b{font:400 28px/1 var(--tv);text-transform:uppercase;color:#F4F2EA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cer-mvp small{font:600 12.5px/1.25 var(--body);color:rgba(235,238,244,.86)}
+@media (max-width:540px){.cer-l3 b{font-size:24px}.cer-tro{max-width:calc(100% - 32px);top:calc(env(safe-area-inset-top,0px) + 56px)}.cer-tro b{font-size:36px}
+  .cer-half{top:calc(env(safe-area-inset-top,0px) + 52px);left:max(16px,env(safe-area-inset-left,0px));right:auto;width:calc(100% - 32px)}.cer-half.mini{width:auto;right:auto}}
+@media (max-height:430px){.cer-half{top:calc(env(safe-area-inset-top,0px) + 52px);padding:9px 12px;gap:5px}.cer-half .sc b{font-size:28px}.cer-tro b{font-size:38px}}
+/* the bowl lower third (with the opening graphic of a bowl or playoff game) */
+#cerL3{position:absolute;left:50%;top:calc(var(--sbB,72px) + 12px);z-index:6;pointer-events:none;opacity:0;transform:translate(-50%,-10px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+#cerL3.on{opacity:1;transform:translate(-50%,0)}
+#cerL3 .bl3{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 26px 12px;background:var(--bz);box-shadow:inset 0 3px 0 var(--be),inset 0 -3px 0 var(--be),0 10px 26px rgba(0,0,0,.45);text-align:center;white-space:nowrap}
+#cerL3 em{font:700 10px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--be);font-style:normal}
+#cerL3 b{font:400 34px/1 var(--tv);text-transform:uppercase;color:#fff}
+#cerL3 small{font:600 12px/1.2 var(--body);color:rgba(255,255,255,.84)}
+/* pregame: season so far, weather, players to watch, series, bowl week */
+.pg-l3s{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.pg-l3{display:grid;grid-template-columns:auto 44px 1fr;align-items:center;gap:8px;font:600 12px/1.2 var(--body);color:#DDDCD9}
+.pg-l3>b{font:800 15px/1 var(--tv);text-transform:uppercase;color:#fff}
+.pg-l3 .rs{display:flex;flex-wrap:wrap;gap:6px}
+.pg-l3 .rs>span{display:inline-flex;align-items:center;gap:5px;padding:3px 7px 3px 3px;background:#232325;border-radius:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pg-l3 .rs i{display:inline-grid;place-items:center;width:17px;height:17px;font:800 11px/1 var(--body);font-style:normal;color:#0b0e14;background:var(--ok);border-radius:1px}
+.pg-l3 .rs .l i{background:var(--hot);color:#fff}.pg-l3 .rs small{opacity:.75}.pg-l3 .none{opacity:.7}
+.pg-wx .wxr{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.pg-wx .big{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:8px;color:#fff}
+.pg-wx .big svg{width:34px;height:34px;grid-row:span 2}
+.pg-wx .big b{font:400 40px/1 var(--tv)}.pg-wx .big small{font:600 12px/1.2 var(--body);color:#DDDCD9;grid-column:2}
+.pg-wx dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font:600 12.5px/1.25 var(--body)}
+.pg-wx dt{color:rgba(235,238,244,.62);text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;align-self:center}.pg-wx dd{margin:0;color:#fff}
+.pg-wx .wxfx{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:4px;font:500 12.5px/1.35 var(--body);color:#DDDCD9}
+.pg-pws{display:grid;grid-template-columns:1fr;gap:8px}
+.pg-pw{display:flex;align-items:center;gap:10px;padding:8px;background:#212123;box-shadow:inset 3px 0 0 var(--c);min-width:0}
+.pg-pw>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pg-pw b{font:800 15px/1.1 var(--tv);text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-pw small{font:600 11px/1.2 var(--body);color:rgba(235,238,244,.66)}.pg-pw span{font:600 12px/1.25 var(--body);color:#E6E5E2;font-variant-numeric:tabular-nums}
+.pg-bw{box-shadow:inset 0 3px 0 var(--be);background:linear-gradient(120deg,color-mix(in srgb,var(--bz) 55%,#19191A),#19191A 70%)}
+.pg-bw p{margin:0;font:500 13px/1.4 var(--body);color:#E8E7E3}
+@media (max-width:540px){.pg-l3{grid-template-columns:auto 40px 1fr}}
+:root[data-est=cer] #wm{opacity:0;transition:opacity .25s}
+@media (max-width:540px){.cer-l3{bottom:calc(env(safe-area-inset-bottom,0px) + 70px);max-width:calc(100% - 32px)}.cer-mvp{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)}}
+.cer-half.mini{width:auto;min-width:200px;gap:0;padding:9px 12px}.cer-half.mini .hr,.cer-half.mini .hl{display:none}.cer-half.mini .hh em{margin-bottom:4px}.cer-half.mini .sc b{font-size:26px}
+:root[data-est=cer] #pauseBtn{opacity:0;pointer-events:none}
+:root[data-est=cer] :is(#actBar,#apBar,#hotBar,#photoBar,#snapBar,#toBtn,#bulletBtn,#celebBtn,#replayBtn,#replayBar,#kickBtn,#ctlTip,#hint,#call,#opt,#kick,#card,#celebSheet,#lower,#rcard,#qcard,#sit,#wpG,#dbm,#drv){visibility:hidden!important;pointer-events:none!important}
+@media (max-width:540px){.cer-l3 b{white-space:normal;font-size:22px;line-height:1.05}}
+
 /* =========================================================
    90 · System: the one set of rules every menu surface agrees on. Loaded last, so it settles
    what the earlier files left inconsistent.
@@ -8444,6 +8521,7 @@ function applyRosterPack(L,pk,opts){
     const lg=safeURL(e.logo),ld=safeURL(e.logoDark);if(opts.logos!==false&&(lg||ld)){t.logo=lg||ld;t.logoDark=ld||lg;logos++}
     if(e.espnId)t.espnId=String(e.espnId);
     if(opts.meta!==false&&e.stadium){t.stadium=String(e.stadium).slice(0,40);const c=parseInt(e.capacity);if(c>=1000&&c<=200000)t.cap=c}
+    if(opts.meta!==false&&typeof e.entrance==='string'&&e.entrance)t.entrance=e.entrance.toLowerCase().slice(0,40);   /* 08y team entrance traditions */
     if(Array.isArray(e.roster)&&e.roster.length&&!(opts.keepUser&&t.id===L.user)){t.roster=packRoster(e.roster,t);t.dco=null;players+=t.roster.length}
   }
   const custom=packAddCustom(L,pk.players,false);
@@ -8553,7 +8631,7 @@ function packPreview(L,pk){
 /* ---------- saved pack for new dynasties (compressed in KV; only the 60 players each team would use) ---------- */
 function packSave(pk){
   const A=ATTR_KEYS;const enc=e=>{const pos=packPos(e.pos);const a=A.map(k=>{const v=packAttr(e[k]);return v==null?'':Math.round(v*10)}).join('.');return [String(e.name||'').slice(0,40),pos,e.num==null?'':e.num,e.yr==null?'':e.yr,e.ht||'',e.wt||'',e.home||'',a,e.ovr||'',e.rs?1:0,e.espnId||'']};
-  const c={v:2,name:pk.name||'Imported pack',season:pk.season||null,teams:(pk.teams||[]).map(t=>({school:t.school,mascot:t.mascot,abbr:t.abbr,espnId:t.espnId,logo:safeURL(t.logo),logoDark:safeURL(t.logoDark),stadium:t.stadium,capacity:t.capacity,coaches:t.coaches&&typeof t.coaches==='object'?t.coaches:undefined,
+  const c={v:2,name:pk.name||'Imported pack',season:pk.season||null,teams:(pk.teams||[]).map(t=>({school:t.school,mascot:t.mascot,abbr:t.abbr,espnId:t.espnId,logo:safeURL(t.logo),logoDark:safeURL(t.logoDark),stadium:t.stadium,capacity:t.capacity,entrance:typeof t.entrance==='string'?t.entrance.slice(0,40):undefined,coaches:t.coaches&&typeof t.coaches==='object'?t.coaches:undefined,
     r:Array.isArray(t.roster)?packSelect(t.roster).map(x=>enc(x.e)):[]})),players:(pk.players||[]).slice(0,600)};
   const sc=pk.schedule;if(realSchedOK(sc))c.schedule={season:sc.season||pk.season||null,through:sc.through|0,updated:sc.updated||'',games:sc.games.slice(0,4000)};
   const raw='Z:'+LZString.compressToBase64(JSON.stringify(c));
@@ -12650,7 +12728,8 @@ function gameOver(){
     <button class="btn wide" id="postGo">Continue</button>`;
   if(LG.rtg&&typeof rtgPost==='function')rtgPost();
   const show=()=>{$('#post').hidden=false;$('#post .scroll').scrollTop=0;if(won)sfx('roar');if(storm){for(let i=0;i<6;i++)setTimeout(()=>sfx('roar'),i*300)}};
-  const fin=()=>{if((storm||trophy)&&!S.simmed&&typeof startStorm==='function'){startStorm(storm,trophy);setTimeout(show,storm?3600:2600)}else show()};
+  const fin0=()=>{if((storm||trophy)&&!S.simmed&&typeof startStorm==='function'){startStorm(storm,trophy);setTimeout(show,storm?3600:2600)}else show()};
+  const fin=()=>{if(!S.simmed&&typeof cerTrophyGo==='function'&&cerTrophyGo(g,fin0))return;fin0()};   // 08y: a bowl or playoff trophy presentation first
   if(!S.simmed&&typeof finalGraphic==='function'&&LG.settings.gfx!==false){finalGraphic(won,pog,g);setTimeout(fin,3000)}else fin();
   $('#postGo').onclick=()=>{S.simmed=false;S.stormT=0;if(LG.quick){LG=null;return showSlots()}showHub('home')};
   saveNow(true);
@@ -17093,7 +17172,8 @@ function matchup(u,o){
   const rows=pickWR?[['Speed',wr.spd,cb.spd],['Hands vs ball skills',wr.cat,cb.cat],['Strength vs tackling',wr.str,cb.tkl]]:[['Arm vs strength',qb.thr,pr.str],['Accuracy vs pass rush',qb.acc,pr.tkl],['Mobility vs speed',qb.spd,pr.spd]];
   return {a,b,rows:rows.map(r=>[r[0],tOvr99(r[1]),tOvr99(r[2])]),lab:pickWR?`${wr.last} against ${cb.last} on the outside could decide this one.`:`Can ${pr.last} get to ${qb.last}?`};
 }
-function keyToGame(t,opp){const sc=schemeOf(t);const o=offOvr(t)-defOvr(opp);return {'Option':`${t.city} has to stay patient with the option and win time of possession.`,'Air Raid':`${t.city} lives and dies with the quick passing game. Protect the quarterback.`,'Power':`${t.city} wants to lean on people up front and run the football.`,'Pro':`${t.city} needs the play-action game working off the run.`,'Spread':`${t.city} has to win in space and create explosive plays.`}[sc]+(o>.3?' They have the edge on paper.':o<-.3?' On paper this is an uphill climb.':'')}
+function keyToGame(t,opp){if(typeof gameKeys==='function')try{return gameKeys(t,opp)}catch(e){console.warn('keys',e)}   /* 08y-pregame: per-team keys, never the same for both */
+  const sc=schemeOf(t);const o=offOvr(t)-defOvr(opp);return {'Option':`${t.city} has to stay patient with the option and win time of possession.`,'Air Raid':`${t.city} lives and dies with the quick passing game. Protect the quarterback.`,'Power':`${t.city} wants to lean on people up front and run the football.`,'Pro':`${t.city} needs the play-action game working off the run.`,'Spread':`${t.city} has to win in space and create explosive plays.`}[sc]+(o>.3?' They have the edge on paper.':o<-.3?' On paper this is an uphill climb.':'')}
 function playoffBubble(L){
   if(L.week<L.R-6||L.phase!=='regular')return '';const r=(L.rank||[]).slice(0,18);if(r.length<12)return '';
   const row=id=>`<div class="lrow"><span class="l">${badge(T(id),'sm')} ${rankTag(id)}${esc(T(id).city)}</span><small class="note">${recStr(T(id))}</small></div>`;
@@ -18660,7 +18740,7 @@ function t3Turf(o){
   /* sideline apron stripes continue faintly past the border (the mower does not stop at the paint) */
   g.globalAlpha=.35;for(let i=-3;i<27;i++){g.fillStyle=A[(i+40)%2];g.fillRect(X(-5+i*5),0,5*p+1,Y(-2));g.fillRect(X(-5+i*5),Y(FW+2),5*p+1,h-Y(FW+2))}g.globalAlpha=1;
   /* end zones: the host colour, or a v:3 model's colour and style (a green colour leaves the turf showing) */
-  const ezs=sd&&sd.ez||'',ezc=sd&&sd.ezc||'',grn=!!ezc&&t3Green(ezc),ez=ezc&&!grn?ezc:o.host.c1;
+  const ezs=sd&&sd.ez||'',ezc=sd&&sd.ezc||'',grn=!o.bowl&&!!ezc&&t3Green(ezc),ez=o.bowl?o.bowl.ez:ezc&&!grn?ezc:o.host.c1;
   if(!grn){g.fillStyle=ez;g.fillRect(X(0),Y(0),10*p,FW*p);g.fillRect(X(110),Y(0),10*p,FW*p)}
   if(ezs==='diagonal')for(const x0 of [0,110]){g.save();g.beginPath();g.rect(X(x0),Y(0),10*p,FW*p);g.clip();g.strokeStyle=lum(ez)>.7?shade(o.host.c1,-.1):'rgba(244,242,234,.9)';g.lineWidth=.45*p;
     for(let k=-12;k<FW+12;k+=3.2){g.beginPath();g.moveTo(X(x0),Y(k));g.lineTo(X(x0+10),Y(k+(x0?-10:10)));g.stroke()}g.restore()}
@@ -18708,7 +18788,8 @@ function t3Atlas(o){
   const ezc=o.sd&&o.sd.ezc||'',onG=!!ezc&&t3Green(ezc),zb=ezc&&!onG?ezc:o.host.c1;
   let ink=t3Dark(zb)||lum(zb)<.45?'#FFFFFF':'#0B0E14',edge=o.host.c2&&Math.abs(lum(o.host.c2)-lum(ink))>.25?o.host.c2:shade(zb,-.5);
   if(onG||lum(zb)>.8&&lum(o.host.c1)<.6){ink=t3Green(o.host.c1)?o.host.c2||'#FFFFFF':o.host.c1;edge=onG?'#FFFFFF':shade(o.host.c1,-.45)}
-  const words=[String(o.host.city||o.host.name||'HOME').toUpperCase(),String(o.host.name||o.host.city||'').toUpperCase()];
+  let words=[String(o.host.city||o.host.name||'HOME').toUpperCase(),String(o.host.name||o.host.city||'').toUpperCase()];
+  if(o.bowl){words=o.bowl.words;ink=o.bowl.ink;edge=o.bowl.edge}
   words.forEach((wd,i)=>{const y0=T3A.words+i*T3A.wordH;g.save();g.font='400 260px "League Gothic",'+FFONT;const mw=g.measureText(wd).width||1000,asc2=g.measureText('H').actualBoundingBoxAscent||190;
     g.translate(1024,y0+T3A.wordH/2+asc2*.5*Math.min(1.08,236/asc2));g.scale(Math.min(1880/mw,1.15),Math.min(1.08,236/asc2));g.textAlign='center';g.lineJoin='round';g.lineWidth=22;g.strokeStyle=edge;g.strokeText(wd,0,0);g.fillStyle=ink;g.fillText(wd,0,0);g.restore();
     cells.push({word:i,u0:0,u1:1,v0:1-(y0+T3A.wordH)/T3A.h,v1:1-y0/T3A.h,tw:(mw*Math.min(1880/mw,1.15)+22)/T3A.w*44})});
@@ -18943,6 +19024,7 @@ function t3Build(){
   const h=hostT(),lk=t3LightKind(),st=lk==='pm'?'night':'day',wk=wxKind(),o={host:h,away:h===S.home?S.away:S.home,snow:wk==='snow',wet:wk==='wet',night:st==='night',dusk:false,kind:lk,neutral:!!S.neutral},E=new THREE.Group(),own=[];
   /* a real stadium design (08t-stadium3d) replaces the generic bowl below; its turf colour and end zones go into the turf */
   let sd=null;try{sd=typeof s3Design==='function'?s3Design(h,o):null}catch(e){console.warn('stadium3d',e);sd=null}o.sd=sd;
+  o.bowl=typeof cerBowlField==='function'?cerBowlField(o):null;   /* 08y: a neutral-site bowl or playoff game paints its own end zones */
   const keep=x=>{own.push(x);return x};
   /* turf */
   const turf=keep(t3Tex(t3Turf(o)));turf.generateMipmaps=true;turf.minFilter=THREE.LinearMipmapLinearFilter;
@@ -21507,6 +21589,564 @@ function hlStop(){if(!HLP.on)return;const sv=HLP.save;HLP.on=false;
   if(sv){for(const k of HL_SV)S[k]=sv.S[k];P=sv.P;OFF=sv.OFF;DEF=sv.DEF;Q=sv.Q;play=sv.play;ball=sv.ball;kick=sv.kick}
   if(HLP.el)HLP.el.remove();HLP.el=null;HLP.A=null;HLP.c=null;HLP.hid.forEach(e=>{if(e.isConnected)e.hidden=false});HLP.hid=[];
   const cb=HLP.o&&HLP.o.onEnd;HLP.o=null;if(cb)try{cb()}catch(e){console.error(e)}}
+
+/* =========================================================
+   08y · Halftime band (step 4B): after the halftime beauty shot, the host school's marching band takes the field
+   in its colours (jackets, cross belts, shakos and plumes; brass and a drumline) behind a drum major. The formation
+   morphs from a block at midfield to the school's initial, then to a field-wide star, while the camera rises from the
+   band to a slow sweep from the press-box side. Music: the school's fight song from 07b when the user's pack has a
+   public-domain melody (or the user's own recording); otherwise a procedural drum cadence (never a generic tune).
+   A halftime report sits over the show (score, first-half numbers, leaders). About 18 s, skippable; the halftime
+   studio show follows. Instanced: one draw each for bodies, legs, horns and drums (about 120 marchers).
+   Settings › Broadcast › Halftime band.
+   ========================================================= */
+function bandOn(){return typeof cerOK==='function'&&cerOK('bandShow')}
+/* formation points (field yards) */
+function bandBlock(n){const cols=10,rows=Math.ceil(n/cols),out=[];for(let i=0;i<n;i++){const c=i%cols,r=(i/cols)|0;out.push([60+(r-(rows-1)/2)*2,CEN+(c-(cols-1)/2)*2])}return out}
+function bandFPS(cand,n,seed){if(cand.length<=n)return cand.slice();const r=cerRng(seed),out=[cand[(r()*cand.length)|0]],d=cand.map(p=>Infinity);
+  while(out.length<n){const l=out[out.length-1];let bi=0,bd=-1;for(let i=0;i<cand.length;i++){const q=cand[i],dd=(q[0]-l[0])**2+(q[1]-l[1])**2;if(dd<d[i])d[i]=dd;if(d[i]>bd){bd=d[i];bi=i}}out.push(cand[bi])}return out}
+/* the school's initial, rasterised and spread evenly (reads from the press-box side: up the screen is the far sideline) */
+function bandLetter(ch,n){const [cv,g]=cerCv(96,96);g.fillStyle='#000';g.fillRect(0,0,96,96);g.fillStyle='#fff';g.font=`400 92px "League Gothic",${FFONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(ch,48,52);
+  const d=g.getImageData(0,0,96,96).data,cand=[];let x0=96,x1=0,y0=96,y1=0;for(let y=0;y<96;y+=2)for(let x=0;x<96;x+=2)if(d[(y*96+x)*4]>140){cand.push([x,y]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  if(cand.length<n*.6)return bandBlock(n);const hgt=34,sc=hgt/Math.max(1,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  return bandFPS(cand,n,ch.charCodeAt(0)).map(([x,y])=>[60+(x-cx)*sc*1.12,CEN+(y-cy)*sc])}
+function bandStar(n,rot){const V=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5+(rot||0),R=k%2?9.5:23.5;V.push([60+Math.cos(a)*R*1.3,CEN+Math.sin(a)*R])}
+  const L=[];let tot=0;for(let k=0;k<10;k++){const a=V[k],b=V[(k+1)%10],l=Math.hypot(b[0]-a[0],b[1]-a[1]);L.push(l);tot+=l}
+  const out=[],step=tot/n;let k=0,acc=0;for(let i=0;i<n;i++){let s=i*step;k=0;acc=0;while(k<9&&acc+L[k]<s){acc+=L[k];k++}const u=(s-acc)/L[k],a=V[k],b=V[(k+1)%10];out.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u])}return out}
+/* who goes where: greedy nearest pairs, longest trips first */
+function bandAssign(from,to){const n=from.length,used=new Uint8Array(n),out=new Array(n),ord=from.map((p,i)=>i).sort((a,b)=>Math.abs(from[b][0]-60)+Math.abs(from[b][1]-CEN)-(Math.abs(from[a][0]-60)+Math.abs(from[a][1]-CEN)));
+  for(const i of ord){let bj=-1,bd=Infinity;for(let j=0;j<n;j++){if(used[j])continue;const d=(to[j][0]-from[i][0])**2+(to[j][1]-from[i][1])**2;if(d<bd){bd=d;bj=j}}used[bj]=1;out[i]=to[bj]}return out}
+function bandGeo(c1,c2,pants,skin,plume){const P=[],C=c=>new THREE.Color(c),M=t3M,add=(g,m,c)=>P.push({g,m,c:C(c)});
+  add(new THREE.BoxGeometry(.4,.2,.26),M(0,.88,0),pants);add(new THREE.BoxGeometry(.44,.62,.28),M(0,1.18,0),c1);
+  for(const s of [-1,1]){add(new THREE.BoxGeometry(.06,.72,.02),M(s*.05,1.18,.145,0,0,s*.62),c2);add(new THREE.CylinderGeometry(.05,.045,.5,6),M(s*.25,1.2,.12,-.95,0,0),c1);add(new THREE.SphereGeometry(.05,6,5),M(s*.2,1.31,.36),skin)}
+  add(new THREE.BoxGeometry(.5,.08,.3),M(0,1.5,0),c2);add(new THREE.CylinderGeometry(.05,.055,.1,8),M(0,1.55,0),skin);add(new THREE.SphereGeometry(.11,12,10),M(0,1.66,0),skin);
+  add(new THREE.CylinderGeometry(.03,.135,.03,16),M(0,1.72,.03),'#0d0e10');add(new THREE.CylinderGeometry(.125,.13,.3,16),M(0,1.86,0),c1);add(new THREE.CylinderGeometry(.133,.133,.05,16),M(0,1.76,0),c2);
+  add(new THREE.ConeGeometry(.055,.34,8),M(0,2.17,0),plume);return t3Merge(P)}
+function bandLegGeo(pants){const P=[{g:new THREE.CylinderGeometry(.075,.065,.8,7),m:t3M(0,-.4,0),c:new THREE.Color(pants)},{g:new THREE.BoxGeometry(.12,.08,.24),m:t3M(0,-.82,.05),c:new THREE.Color('#0b0c0e')}];return t3Merge(P)}
+function bandHornGeo(){const P=[{g:new THREE.CylinderGeometry(.028,.028,.46,8),m:t3M(0,0,.12,Math.PI/2,0,0),c:new THREE.Color('#ffffff')},{g:new THREE.CylinderGeometry(.11,.03,.2,14,1,true),m:t3M(0,0,.42,Math.PI/2,0,0),c:new THREE.Color('#ffffff')},{g:new THREE.BoxGeometry(.06,.1,.12),m:t3M(0,-.06,.06),c:new THREE.Color('#ffffff')}];return t3Merge(P)}
+function bandDrumGeo(c1){const P=[{g:new THREE.CylinderGeometry(.2,.2,.17,18),m:t3M(0,0,0),c:new THREE.Color(c1)},{g:new THREE.CylinderGeometry(.205,.205,.02,18),m:t3M(0,.095,0),c:new THREE.Color('#f2f2ee')},{g:new THREE.CylinderGeometry(.205,.205,.02,18),m:t3M(0,-.095,0),c:new THREE.Color('#d8d8d4')}];return t3Merge(P)}
+/* a procedural drum cadence through the music bus: snares, tenors, basses and the odd cymbal at 120 bpm */
+function bandCadence(sec){if(typeof AC==='undefined'||!AC||muted||typeof noise!=='function')return null;let bus=null;try{bus=AC.createGain();bus.gain.value=.9;bus.connect(typeof MIX!=='undefined'&&MIX?MIX.mu:AC.destination);
+  const st=60/120/4,SN='x.xxx.x.x.xxx.x.x.xxx.x.xxxxxxxx',TN='....x..x....x.......x..x..x.x...',BS='x.......x..x....x.......x.x.....',tt=[330,270,215,180],n=Math.floor(sec/st);let ti=0;
+  A_OUT=bus;for(let i=0;i<n;i++){const t0=.08+i*st,j=i%32,acc=j%4===0?1:.62,bar=(i/32)|0;
+    if(SN[j]==='x'){noise(.09,1900,.8,.12*acc,'bandpass',t0);if(typeof knock==='function')knock(t0,.05,3200,.9,.05*acc)}
+    if(TN[j]==='x'&&bar%2){const f=tt[ti++%4];drop(f,f*.78,t0,.15,.08,'sine')}
+    if(BS[j]==='x'){drop(78,42,t0,.3,.24,'sine')}
+    if(j===0&&bar%4===0&&typeof cymbal==='function')cymbal(t0,1.2,.035)}}catch(e){console.warn('cadence',e)}finally{A_OUT=null}
+  return {stop(){try{const t=AC.currentTime;bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(bus.gain.value,t);bus.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>{try{bus.disconnect()}catch(e){}},600)}catch(e){}}}}
+/* the halftime report over the show */
+function bandReport(){const [[A,ai],[H,hi]]=BC.sides(),st=S.stats,os=S.ostats||{},v=(i,a,b)=>i===0?a:b,ty=s=>(s.passYds||0)+(s.rushYds||0),to=s=>(s.int||0)+(s.fumLost||0),td=s=>s.thirdA?`${s.thirdC}/${s.thirdA}`:'0/0';
+  const row=(lab,f)=>`<div class="hr"><b>${f(v(ai,st,os))}</b><em>${lab}</em><b>${f(v(hi,st,os))}</b></div>`;
+  const lead=t=>{const l=BC.leaders(t)[0];return l?`<span><i style="background:${t.c1}"></i>${esc(t.abbr)} ${l[0]} <b>${esc(l[1])}</b> ${esc(l[2])}</span>`:''};
+  return `<div class="cer-half"><div class="hh"><em>Halftime report</em><div class="sc"><span>${tvLogo(A,'xs')}${esc(A.abbr)}</span><b>${S.score[ai]}</b><i>–</i><b>${S.score[hi]}</b><span>${esc(H.abbr)}${tvLogo(H,'xs')}</span></div></div>
+    ${row('Total yards',ty)}${row('Turnovers',to)}${row('3rd down',td)}<div class="hl">${lead(A)}${lead(H)}</div></div>`}
+function bandStart(cb){
+  const t=S.neutral?S.home:hostT(),c2=cerOn(t.c1,t.c2),pants=lum(t.c1)>.12?shade(t.c1,-.55):'#1c1f24',plume=c2,n=120,ini=String(t.city||t.abbr||'A').trim().charAt(0).toUpperCase()||'A';
+  const F0=bandBlock(n),F1=bandAssign(F0,bandLetter(ini,n)),star0=bandStar(n,0),F2=bandAssign(F1,star0),ROT=.32;
+  const melody=typeof fsFor==='function'&&(fsFor(t)&&fsFor(t).melody||typeof fsHasAudio==='function'&&fsHasAudio(t)),song=melody&&typeof fsSongName==='function'?fsSongName(t):'';
+  const sh={kind:'band',dur:18.2,cb,P:[],noChains:true,
+    html:`<div class="cer-l3" style="--c1:${t.c1};--c2:${c2};--k:${inkOn(t.c1)}">${tvLogo(t,'sm')}<div><em>Halftime</em><b>The ${esc(t.city)} marching band</b><small>${song?'Playing “'+esc(song)+'”':'Drumline cadence'}</small></div></div>${bandReport()}`,
+    build(sh){const G=sh.grp,sk=['#8A5A3A','#D6A47E','#5E3A22','#B98260'];
+      const bm=cerMat(sh,{vertexColors:true,roughness:.62}),geoB=bandGeo(t.c1,c2,pants,sk[0],plume),geoB2=bandGeo(t.c1,c2,pants,sk[1],plume),geoL=bandLegGeo(pants);sh.own.push(geoB,geoB2,geoL);
+      sh.body=[new THREE.InstancedMesh(geoB,bm,n),new THREE.InstancedMesh(geoB2,bm,n)];sh.legs=new THREE.InstancedMesh(geoL,bm,n*2);
+      const brass=cerMat(sh,{vertexColors:true,color:'#E2B54C',metalness:.95,roughness:.28,envMap:typeof g3EnvTex==='function'?g3EnvTex(G3.env?G3.env.stage:'day'):null}),geoH=bandHornGeo(),geoD=bandDrumGeo(t.c1);sh.own.push(geoH,geoD);
+      sh.drum=i=>i>=n-20;   /* the back two ranks of the block are the drumline */
+      sh.horns=new THREE.InstancedMesh(geoH,brass,n-20);sh.drums=new THREE.InstancedMesh(geoD,cerMat(sh,{vertexColors:true,roughness:.4,metalness:.3}),20);
+      for(const m of [...sh.body,sh.legs,sh.horns,sh.drums]){m.frustumCulled=false;m.castShadow=true;m.receiveShadow=false;G.add(m)}
+      /* the drum major: white coat, a cape in the school colour, a tall plume and the mace */
+      const dm=new THREE.Group(),wm=cerMat(sh,{color:'#F3F2EE',roughness:.55}),cm=cerMat(sh,{color:t.c1,roughness:.6,side:THREE.DoubleSide}),gm=cerMat(sh,{color:'#E2B54C',metalness:.9,roughness:.3});
+      const mk=(geo,m,x,y,z,rx,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx||0,0,rz||0);o.castShadow=true;dm.add(o);return o};
+      mk(new THREE.BoxGeometry(.5,.7,.3),wm,0,1.3,0);mk(new THREE.BoxGeometry(.44,.2,.28),cm,0,.92,0);for(const s of [-1,1])mk(new THREE.CylinderGeometry(.075,.065,.88,7),cm,s*.11,.44,0);
+      mk(new THREE.SphereGeometry(.12,12,10),cerMat(sh,{color:sk[1],roughness:.7}),0,1.82,0);mk(new THREE.CylinderGeometry(.14,.15,.5,16),cm,0,2.12,0);mk(new THREE.ConeGeometry(.07,.55,8),cerMat(sh,{color:c2,roughness:.7}),0,2.62,0);
+      mk(new THREE.PlaneGeometry(.62,1.05),cm,0,1.1,-.17);const arm=new THREE.Group();arm.position.set(.3,1.58,0);dm.add(arm);
+      const mace=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.25,8),wm);mace.position.y=.55;arm.add(mace);const ball2=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),gm);ball2.position.y=1.2;arm.add(ball2);
+      sh.dm=dm;sh.arm=arm;G.add(dm);
+      if(melody&&typeof fsPlay==='function'){try{fsPlay(t,'preview')}catch(e){}sh.fs=true}else sh.cad=bandCadence(sh.dur);
+      if(typeof crowdShot==='function')try{crowdShot('clap',.35,{delay:.2,len:3,rel:1})}catch(e){}},
+    stop(sh){if(sh.fs&&typeof fsStop==='function')try{fsStop(.6)}catch(e){}if(sh.cad)sh.cad.stop()},
+    frame(sh,dt){const T=sh.t,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1),port=G3.h>G3.w*1.2;
+      /* the timeline: block, march to the initial, hold, march to the star, hold (the star turns slowly) */
+      const k1=cerSeg(T,3.2,7),k2=cerSeg(T,9.8,14.2),moving=(T>3.2&&T<7)||(T>9.8&&T<14.2),rot=T>14.2?cerSeg(T,14.2,18)*ROT:0,cr=Math.cos(rot),sr=Math.sin(rot);
+      const beat=T*2.2*Math.PI,lift=moving?.5:.32;let hi=0,di=0;
+      for(let i=0;i<n;i++){const a=F0[i],b=F1[i],c=F2[i];let x,y;if(T<9.8){x=cerLerp(a[0],b[0],k1);y=cerLerp(a[1],b[1],k1)}else{x=cerLerp(b[0],c[0],k2);y=cerLerp(b[1],c[1],k2)}
+        if(rot){const dx=(x-60)/1.3,dy=y-CEN;x=60+(dx*cr-dy*sr)*1.3;y=CEN+dx*sr+dy*cr}
+        const bob=Math.abs(Math.sin(beat))*.06;Q.setFromEuler(E.set(0,0,0));V.set(x,bob,y);M.compose(V,Q,SC);
+        const sk=i%3===0?1:0;sh.body[sk].setMatrixAt(i,M);V.set(0,-60,0);M.compose(V,Q,SC);sh.body[1-sk].setMatrixAt(i,M);
+        for(const s of [-1,1]){const sw=Math.sin(beat+(s>0?Math.PI:0))*lift;Q.setFromEuler(E.set(Math.max(-.25,sw),0,0));V.set(x+s*.1,.84+bob,y);M.compose(V,Q,SC);sh.legs.setMatrixAt(i*2+(s>0?1:0),M)}
+        Q.setFromEuler(E.set(0,0,0));if(sh.drum(i)){V.set(x,.92+bob,y+.3);M.compose(V,Q,SC);sh.drums.setMatrixAt(di++,M)}else{V.set(x,1.5+bob,y+.06);M.compose(V,Q,SC);sh.horns.setMatrixAt(hi++,M)}}
+      for(const m of [...sh.body,sh.legs,sh.horns,sh.drums])m.instanceMatrix.needsUpdate=true;
+      /* the drum major leads from the front (the press-box side), facing the band, the mace keeping time */
+      const dmz=T<7?cerLerp(CEN+13.5,CEN+26,cerSeg(T,3.2,7)):CEN+26;sh.dm.position.set(60,Math.abs(Math.sin(beat))*.05,Math.min(FW+1.5,dmz));sh.dm.rotation.y=Math.PI;sh.arm.rotation.z=-.4+Math.sin(beat)*.55;sh.arm.rotation.x=Math.sin(beat*.5)*.3;
+      /* the report shrinks to the score once the field-wide formation needs the screen */
+      if(!sh.hv)sh.hv=document.querySelector('#cerOv .cer-half');if(sh.hv)sh.hv.classList.toggle('mini',T>9.4);
+      /* cameras: low on the block and the drum major, then high from the press-box side, sweeping slowly */
+      if(T<3.2){const k=cerSeg(T,0,3.2);cerCam(cerLerp(46,64,k),cerLerp(5.5,8,k),CEN+cerLerp(27,30,k),60,1.3,CEN+2,58);sh.cut=0}
+      else{if(!sh.cut){sh.cut=1;S.cutA=Math.max(S.cutA||0,.55)}const az=cerLerp(-.46,.46,cerSeg(T,3.2,sh.dur)),R=port?104:76,hh=port?62:46;cerCam(60+Math.sin(az)*R,hh,CEN+Math.cos(az)*R,60,0,CEN+3,64)}}};
+  return cerStart(sh)}
+if(typeof SETTINGS_EXTRA!=='undefined')SETTINGS_EXTRA.push({card:'Broadcast',key:'bandShow',label:'Halftime band',opts:[[1,'On'],[0,'Off']],def:1,bool:true,note:'3D: the host school’s marching band on the field at halftime (block, the school’s initial, a field-wide star) with a halftime report. Tap to skip.'});
+
+/* =========================================================
+   08y · Ceremonies (step 4B): the 3D shows around a game, and bowl / playoff presentation
+     cerStart(show)   a show owns the 3D camera while it runs (g3Camera is wrapped), hides the line-of-scrimmage
+                      overlays, may swap the actors list P for its own figures (restored at the end) and puts a DOM
+                      overlay over the picture (lower third, Skip). Tap anywhere or Skip ends it. Show time follows the
+                      3D frame clock (a stalled frame does not eat into it); with nothing drawing (paused, a QA driver,
+                      a hidden page) a show gives up after 2.5 s without a frame, so it can never hold the game up.
+     Shows: the team entrance after the opening flyover (08y-entrance), the halftime band (08y-band) and, after a bowl
+     or playoff game, the trophy presentation (here): a stage in the winner's colours, a 3D trophy (the national
+     championship has its own), confetti and the game's MVP with his stat line.
+     Field paint: bowl games carry the bowl's name in both end zones and a badge at midfield (sponsor names are swapped
+     for the host city: nothing trademarked is painted); playoff games get playoff branding, the title game its own.
+   Settings › Broadcast: Team entrances, Halftime band, Trophy presentations. Nothing runs while simming or in 2D.
+   ========================================================= */
+const CER={on:null,ov:null};
+function cerOK(key){return !!(typeof G3!=='undefined'&&G3.ok!==false&&G3.R&&typeof THREE!=='undefined'&&!window.__QA2D__&&typeof is3D==='function'&&is3D()&&LG&&LG.settings&&LG.settings[key]!==false&&!S.ff&&!S.simmed&&!document.hidden)}
+const cerRng=seed=>{let a=(seed>>>0)||1;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const cerEase=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const cerLerp=(a,b,k)=>a+(b-a)*k;
+/* the colour that reads on c (a team's second colour when it contrasts, else white or ink) */
+const cerOn=(c,c2)=>c2&&contrasty(c,c2)?c2:inkOn(c);
+function cerOverlay(){let e=document.getElementById('cerOv');if(e)return e;e=document.createElement('div');e.id='cerOv';e.hidden=true;e.setAttribute('aria-live','polite');
+  e.innerHTML='<div class="cer-body"></div><button class="cer-skip" type="button">Skip<i aria-hidden="true">›</i></button>';document.getElementById('app').appendChild(e);
+  e.querySelector('.cer-skip').addEventListener('click',ev=>{ev.stopPropagation();cerEnd()});return e}
+/* ---------- the runner ---------- */
+function cerStart(sh){
+  if(CER.on)cerEnd(true);
+  sh.t=0;sh.f=0;sh.done=false;sh.objs=[];sh.own=[];
+  try{sh.grp=new THREE.Group();sh.grp.name='cer-'+sh.kind;G3.scene.add(sh.grp);if(sh.build)sh.build(sh)}catch(e){console.warn('show '+sh.kind,e);cerFree(sh);if(sh.cb)sh.cb();return false}
+  sh.p0=P;if(sh.P)P=sh.P;
+  cerClean();
+  CER.on=sh;document.documentElement.dataset.est='cer';
+  const ov=cerOverlay();ov.className='k-'+sh.kind;ov.querySelector('.cer-body').innerHTML=sh.html||'';ov.hidden=false;void ov.offsetWidth;ov.classList.add('on');
+  sh.wall=performance.now();sh.fc=-1;const chk=()=>{if(CER.on!==sh)return;if(sh.f===sh.fc)return cerEnd();sh.fc=sh.f;sh.to=setTimeout(chk,2500)};sh.to=setTimeout(chk,2500);   /* no frame at all for 2.5 s: nobody is watching */sh.to2=setTimeout(()=>{if(CER.on===sh)cerEnd()},(sh.dur+10)*1000);
+  return true}
+function cerFree(sh){
+  if(sh.stop)try{sh.stop(sh)}catch(e){console.warn(e)}
+  if(sh.grp&&sh.grp.parent)sh.grp.parent.remove(sh.grp);
+  const seen=new Set();const kill=o=>{if(!o||seen.has(o))return;seen.add(o);try{o.dispose&&o.dispose()}catch(e){}};
+  if(sh.grp)sh.grp.traverse(o=>{if(o.userData&&o.userData.shared)return;if(o.geometry)kill(o.geometry);const m=o.material;if(m){for(const x of Array.isArray(m)?m:[m]){if(x.map&&!x.map.keep)kill(x.map);kill(x)}}});
+  for(const o of sh.own)kill(o)}
+function cerEnd(quiet){const sh=CER.on;if(!sh||sh.done)return;sh.done=true;CER.on=null;clearTimeout(sh.to);clearTimeout(sh.to2);
+  if(sh.P)P=sh.p0;cerFree(sh);
+  const ov=document.getElementById('cerOv');if(ov){ov.classList.remove('on');ov.hidden=true;ov.querySelector('.cer-body').innerHTML=''}
+  if(!G3.est&&document.documentElement.dataset.est==='cer')delete document.documentElement.dataset.est;
+  G3.mode='est';S.cutA=Math.max(S.cutA||0,.7);   /* the TV camera comes back on a cut */
+  if(!quiet&&sh.cb)try{sh.cb()}catch(e){console.error(e)}}
+/* a clean screen for a show: the gameplay controls, tips, sheets and the play bar come down (85-ceremony.css also keeps
+   them hidden while data-est is 'cer'), the stick lets go and the play clock stops */
+function cerClean(){try{if(typeof hint==='function')hint('');if(typeof ctlTipHide==='function')ctlTipHide();if(typeof hideActs==='function')hideActs();
+    for(const s of ['#call','#opt','#kick','#card','#snapBar','#celebSheet','#celebBtn','#toBtn','#bulletBtn','#replayBtn','#replayBar','#kickBtn','#hotBar','#photoBar']){const e=$(s);if(e)e.hidden=true}
+    for(const s of ['#qcard','#rcard','#sit','#lower']){const e=$(s);if(e)e.classList.remove('on')}
+    if(typeof stick!=='undefined')stick=null;if(typeof touch!=='undefined')touch=null;if(typeof aim!=='undefined')aim=null;S.clockRun=false}catch(e){console.warn('clean',e)}}
+/* camera: position, target, horizontal field of view (portrait keeps the width, within reason) */
+function cerCam(px,py,pz,tx,ty,tz,hf){if(CER.dbg)[px,py,pz,tx,ty,tz,hf]=CER.dbg;   /* QA: a fixed camera on a running show */
+  const c=G3.cam,a=G3.w/Math.max(1,G3.h);let v=2*Math.atan(Math.tan(hf*Math.PI/360)/a)*180/Math.PI;v=clamp(v,14,74);
+  c.position.set(px,py,pz);c.lookAt(tx,ty,tz);c.fov=v;c.aspect=a;c.updateProjectionMatrix();G3.cs.x=clamp(tx,0,120);G3.cs.z=clamp(tz,0,FW)}
+if(typeof g3Camera==='function'){const _gc=g3Camera;g3Camera=function(dt){const sh=CER.on;
+  if(sh&&!G3.est&&!S.photo){try{sh.f++;if(sh.f>2)sh.t+=Math.min(dt,.1);if(sh.t>=sh.dur){cerEnd();return _gc.apply(this,arguments)}sh.frame(sh,sh.f>2?Math.min(dt,.1):0);return}catch(e){console.warn('show '+sh.kind,e);cerEnd();return _gc.apply(this,arguments)}}
+  return _gc.apply(this,arguments)}}
+if(typeof g3Overlays==='function'){const _go=g3Overlays;g3Overlays=function(now){_go.apply(this,arguments);if(CER.on&&G3.ov){const O=G3.ov;for(const k of ['los','fd','ring','ring2','car'])if(O[k])O[k].visible=false}}}
+if(typeof g3Chains==='function'){const _gch=g3Chains;g3Chains=function(){if(CER.on&&CER.on.noChains){if(G3.ch&&G3.ch.g)G3.ch.g.visible=false;return}return _gch.apply(this,arguments)}}
+addEventListener('pointerdown',ev=>{const sh=CER.on;if(!sh||performance.now()-sh.wall<350)return;if(ev.target&&ev.target.closest&&ev.target.closest('.cer-skip'))return;ev.stopPropagation();ev.preventDefault();cerEnd()},true);
+/* the step of a show's timeline: [t0, t1] → 0..1 eased */
+const cerSeg=(t,a,b)=>cerEase((t-a)/(b-a));
+/* QA / review: jump a running show to t seconds */
+function cerSeek(t){const sh=CER.on;if(sh){sh.t=t;sh.f=Math.max(sh.f,3)}}
+/* materials and textures that the show frees itself */
+function cerMat(sh,o,kind){const m=new (kind==='basic'?THREE.MeshBasicMaterial:kind==='lambert'?THREE.MeshLambertMaterial:THREE.MeshStandardMaterial)(o);sh.own.push(m);return m}
+function cerTex(sh,cv){const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=G3.aniso||4;sh.own.push(t);return t}
+function cerCv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]}
+/* fitted text on a canvas: font px, max width; League Gothic (the scoreboard face) */
+function cerText(g,txt,x,y,px,maxW,fill,stroke,sw){g.save();g.font=`400 ${px}px "League Gothic",${FFONT}`;g.textAlign='center';g.textBaseline='middle';const w=g.measureText(txt).width||1,k=Math.min(1,maxW/w);g.translate(x,y);g.scale(k,1);
+  if(stroke){g.lineJoin='round';g.lineWidth=sw||px*.08;g.strokeStyle=stroke;g.strokeText(txt,0,0)}g.fillStyle=fill;g.fillText(txt,0,0);g.restore()}
+
+/* ---------- bowl / playoff identity ---------- */
+const CER_SPONSOR={'Pop-Tarts Bowl':'Orlando Bowl','ReliaQuest Bowl':'Tampa Bay Bowl','68 Ventures Bowl':'Mobile Bowl','Famous Idaho Potato Bowl':'Idaho Bowl'};
+const CER_BPAL=[['#0E2F5A','#E8B53A'],['#6E1423','#F1D9A8'],['#0D4F4F','#F2C14E'],['#3A2470','#E9C46A'],['#7A3E0B','#F4E3C1'],['#1E4D2B','#E9D8A6'],['#14213D','#FCA311'],['#5B1A3A','#F7D08A']];
+function cerHash(s){let h=2166136261;for(const ch of String(s))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
+/* {kind:'bowl'|'cfp'|'title', name, round, paint:[left, right], ez, ink, edge, year, neutral} or null */
+function cerBowlInfo(g){g=g||S.game;if(!g||!(g.bowl||g.cfp||g.fcsp&&/Championship/.test(g.tag||'')))return null;const tag=String(g.tag||''),yr=LG&&LG.season||'';
+  const clean=n=>CER_SPONSOR[n]||n;
+  if(/National Championship/.test(tag)){const fcs=/FCS/.test(tag);return {kind:'title',name:fcs?'FCS National Championship':'National Championship',round:'Championship',paint:fcs?['FCS NATIONAL','CHAMPIONSHIP']:['NATIONAL','CHAMPIONSHIP'],ez:'#0A0B0D',ink:'#F6E7B0',edge:'#C9A13B',year:yr,neutral:!!g.neutral,po:true}}
+  if(g.cfp){const m=/(Quarterfinal|Semifinal|First Round)(?: · (.+))?/.exec(tag),round=m?m[1]:'Playoff',bn=m&&m[2]&&/Bowl/.test(m[2])?clean(m[2]):'';
+    return {kind:'cfp',name:bn||'Playoff '+round,bowl:bn,round,paint:bn?[bn.toUpperCase(),'PLAYOFF '+round.toUpperCase()]:['PLAYOFF',round.toUpperCase()],ez:'#0D1014',ink:'#FFFFFF',edge:'#AEB7C2',year:yr,neutral:!!g.neutral,po:true}}
+  const n=clean(tag.replace(/^.*· /,'')||'Bowl Game'),pal=CER_BPAL[cerHash(n)%CER_BPAL.length];
+  return {kind:'bowl',name:n,bowl:n,round:'',paint:[n.toUpperCase(),n.toUpperCase()],ez:pal[0],ink:'#FFFFFF',edge:pal[1],year:yr,neutral:!!g.neutral}}
+/* 08t-scene asks for the end-zone paint of a neutral-site bowl or playoff game (o.bowl); campus playoff games keep the host's */
+function cerBowlField(o){try{const b=o&&o.neutral?cerBowlInfo():null;if(!b)return null;return {ez:b.ez,ink:b.ink,edge:b.edge,words:b.paint}}catch(e){return null}}
+/* the midfield badge: drawn once per stadium build, a decal like the yard numbers */
+function cerBadgeCv(b){const [cv,g]=cerCv(1024,512),cx=512,cy=256;g.clearRect(0,0,1024,512);
+  const ring=(rx,ry,c,w)=>{g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);if(w){g.lineWidth=w;g.strokeStyle=c;g.stroke()}else{g.fillStyle=c;g.fill()}};
+  if(b.kind==='bowl'){ring(500,245,b.ez);ring(472,220,b.edge,10);ring(448,198,'rgba(255,255,255,.18)',3);
+    cerText(g,String(b.year),cx,cy-140,58,300,b.edge);cerText(g,b.name.replace(/ Bowl$/,'').toUpperCase(),cx,cy-10,170,760,b.ink,shade(b.ez,-.5),12);cerText(g,'BOWL',cx,cy+128,74,300,b.edge)}
+  else{const W=940,H=400,x0=cx-W/2,y0=cy-H/2;g.fillStyle=b.ez;g.beginPath();g.moveTo(x0+60,y0);g.lineTo(x0+W-60,y0);g.lineTo(x0+W,cy);g.lineTo(x0+W-60,y0+H);g.lineTo(x0+60,y0+H);g.lineTo(x0,cy);g.closePath();g.fill();
+    g.lineWidth=10;g.strokeStyle=b.edge;g.stroke();
+    /* bracket lines either side */
+    g.strokeStyle=b.edge;g.lineWidth=8;for(const s of [-1,1]){g.beginPath();g.moveTo(cx+s*420,cy-90);g.lineTo(cx+s*370,cy-90);g.lineTo(cx+s*370,cy+90);g.lineTo(cx+s*420,cy+90);g.moveTo(cx+s*370,cy);g.lineTo(cx+s*330,cy);g.stroke()}
+    cerText(g,b.kind==='title'?String(b.year)+' · PLAYOFF':'PLAYOFF',cx,cy-128,58,560,b.edge);
+    cerText(g,b.kind==='title'?'NATIONAL CHAMPIONSHIP':(b.round||'').toUpperCase(),cx,cy-8,b.kind==='title'?118:150,600,b.ink,'#000',10);
+    cerText(g,b.kind==='title'?'★ ★ ★':b.bowl?b.bowl.toUpperCase():String(b.year),cx,cy+122,62,560,b.edge)}
+  return cv}
+if(typeof t3Build==='function'){const _tb=t3Build;t3Build=function(){const env=_tb.apply(this,arguments);
+  try{const b=cerBowlInfo();if(b&&env&&env.group&&typeof t3Decals==='function'){const cv=cerBadgeCv(b),tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=G3.aniso||4;
+      let m=new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:.85,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});if(typeof t3PoolMat==='function')m=t3PoolMat(m);
+      /* neutral site: the badge at midfield; a campus playoff game keeps the host's midfield and gets one at each 25 */
+      const full={u0:0,v0:0,u1:1,v1:1},spots=b.neutral?[{x:60,z:CEN,w:22,h:11}]:[{x:35,z:CEN,w:12,h:6},{x:85,z:CEN,w:12,h:6}];
+      const geo=t3Decals(spots.map(s=>Object.assign({rx:1,rz:0,ux:0,uz:-1,c:full},s))),me=new THREE.Mesh(geo,m);me.receiveShadow=true;me.renderOrder=2;env.group.add(me);env.own.push(tx,m,geo);env.cerBadge=me}}
+  catch(e){console.warn('bowl badge',e)}return env}}
+/* the bowl lower third, with the opening graphic (BC.intro) of a bowl or playoff game */
+function cerBowlL3(){const b=cerBowlInfo();if(!b||LG.settings.gfx===false)return;const g=S.game,site=String(g.site||'').trim(),h=S.home,a=S.away;
+  let e=document.getElementById('cerL3');if(!e){e=document.createElement('div');e.id='cerL3';document.getElementById('app').appendChild(e)}
+  const sub=b.kind==='title'?`${esc(h.abbr)} vs ${esc(a.abbr)} · for the national title`:b.po?`Playoff ${esc(b.round.toLowerCase())}${b.bowl?' · '+esc(b.bowl):''}`:`${esc(h.abbr)} vs ${esc(a.abbr)}`;
+  e.style.setProperty('--bz',b.ez);e.style.setProperty('--be',b.edge);
+  e.innerHTML=`<div class="bl3"><em>${b.po?'College football playoff':'Bowl season'} · ${esc(String(b.year))}</em><b>${esc(b.kind==='bowl'?'The '+b.name:b.name)}</b><small>${sub}${site?' · '+esc(site):''}</small></div>`;
+  e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(CER.l3t);CER.l3t=setTimeout(()=>e.classList.remove('on'),5200)}
+if(typeof BC!=='undefined'){const _in=BC.intro;BC.intro=function(){const r=_in.apply(this,arguments);try{if(cerBowlInfo())setTimeout(cerBowlL3,900)}catch(e){console.warn('bowl l3',e)}return r}}
+
+/* ---------- trophy presentation ---------- */
+/* the game's MVP on the winning side: the user's player of the game, or the best line of the other team */
+function cerMVP(win){const user=win===S.home,ps=(user?S.pst:S.opst)||{},ros=win.roster||[];let best=null,bs=-1;
+  for(const id in ps){const s=ps[id],p=ros.find(x=>x.id==id);if(!p||!s)continue;
+    let v=(typeof gameXP==='function'&&user?gameXP(s):(s.py||0)/20+(s.ptd||0)*5-(s.int||0)*3+(s.ry||0)/9+(s.rtd||0)*6+(s.recy||0)/9+(s.rectd||0)*6)+((user&&S.dxp&&S.dxp[id]&&S.dxp[id].xp)||0);if(v>bs){bs=v;best=p}}
+  if(!best){const dx=user?S.dxp||{}:{};for(const id in dx){const d=dx[id],p=ros.find(x=>x.id==id);const v=(d.tkl||0)+(d.sck||0)*3+(d.dint||0)*4;if(p&&v>bs){bs=v;best=p}}}
+  if(!best)best=(typeof starters==='function'&&starters(win,'QB')[0])||ros[0];if(!best)return null;
+  const s=ps[best.id]||{},d=(user&&S.dxp&&S.dxp[best.id])||{};let line='';
+  if(s.pa)line=`${s.pc}/${s.pa} · ${s.py} yds${s.ptd?' · '+s.ptd+' TD':''}${s.ry>20?' · '+s.ry+' rush yds':''}`;
+  else if(s.ra&&s.ry>=(s.recy||0))line=`${s.ra} car · ${s.ry} yds${s.rtd?' · '+s.rtd+' TD':''}`;
+  else if(s.rec)line=`${s.rec} rec · ${s.recy} yds${s.rectd?' · '+s.rectd+' TD':''}`;
+  else if(d.tkl||d.sck||d.dint)line=`${d.tkl||0} tkl${d.sck?' · '+d.sck+' sck':''}${d.dint?' · '+d.dint+' INT':''}`;
+  if(!line&&typeof pgLine==='function'){const sl=pgLine(best);if(!/first game/.test(sl))line='Season: '+sl}
+  return {p:best,line}}
+/* lathe profile of a two-handled cup (bowls) */
+function cerCupGeo(sc){const pts=[[0,0],[.5,0],[.5,.07],[.3,.1],[.16,.18],[.1,.42],[.09,.6],[.14,.66],[.34,.8],[.46,1.02],[.5,1.22],[.53,1.3],[.49,1.3],[.43,1.06],[.3,.84],[.05,.72],[0,.72]].map(([r,y])=>new THREE.Vector2(r*sc,y*sc));return new THREE.LatheGeometry(pts,40)}
+function cerTrophy(sh,b,win){const G=new THREE.Group(),env=typeof g3EnvTex==='function'?g3EnvTex(G3.env?G3.env.stage:'day'):null;
+  /* metals keep a warm self-light so they read as gold and silver under any sky (a night env map alone turns them olive) */
+  const gold=cerMat(sh,{color:'#E7B94E',metalness:.85,roughness:.26,envMap:env,envMapIntensity:1.5,emissive:'#7a5314',emissiveIntensity:.45}),silver=cerMat(sh,{color:'#E3E7EC',metalness:.8,roughness:.24,envMap:env,emissive:'#5d636b',emissiveIntensity:.35}),blk=cerMat(sh,{color:'#15171b',metalness:.3,roughness:.35,envMap:env});
+  const add=(geo,m,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;o.receiveShadow=true;G.add(o);return o};
+  if(b.kind==='title'){/* a tiered black base, a fluted silver column, a laurel ring and a gold football */
+    add(new THREE.CylinderGeometry(.62,.7,.22,40),blk,0,.11);add(new THREE.CylinderGeometry(.5,.56,.2,40),silver,0,.32);add(new THREE.CylinderGeometry(.42,.46,.18,40),blk,0,.51);
+    add(new THREE.CylinderGeometry(.16,.24,1.1,24),silver,0,1.15);add(new THREE.TorusGeometry(.34,.05,10,40),gold,0,1.74,0,Math.PI/2);
+    const fb=add(new THREE.SphereGeometry(.42,32,20),gold,0,2.06,0,0,0,.35);fb.scale.set(1,.62,.62);
+    for(let i=-2;i<=2;i++)add(new THREE.BoxGeometry(.03,.012,.1),silver,i*.08*Math.cos(.35),2.06+.25+i*.08*Math.sin(.35),0,0,0,.35);
+    const st=add(new THREE.OctahedronGeometry(.07),gold,0,.62);st.scale.set(1,1,.4)}
+  else{add(new THREE.BoxGeometry(.9,.36,.9),blk,0,.18);add(new THREE.BoxGeometry(.78,.06,.78),gold,0,.39);
+    add(cerCupGeo(1.05),gold,0,.42);
+    for(const s of [-1,1]){const hd=add(new THREE.TorusGeometry(.22,.04,10,24,Math.PI*1.25),gold,s*.5,1.25,0,0,0,s<0?Math.PI*.35:-Math.PI*.35+Math.PI);hd.scale.set(1,1.3,1)}
+    add(new THREE.ConeGeometry(.07,.2,20),gold,0,1.5)}
+  return G}
+function cerStage(sh,win,b){const G=new THREE.Group(),c1=win.c1,c2=cerOn(win.c1,win.c2),Wd=12,Dp=6,Ht=.8;
+  const [cv,g]=cerCv(1024,128);g.fillStyle=c1;g.fillRect(0,0,1024,128);g.fillStyle=c2;g.fillRect(0,0,1024,10);g.fillRect(0,118,1024,10);
+  cerText(g,`${b.kind==='title'?'NATIONAL CHAMPIONS':b.name.toUpperCase()+' CHAMPIONS'} · ${String(win.city||'').toUpperCase()}`,512,66,92,960,c2);
+  const front=cerMat(sh,{map:cerTex(sh,cv),roughness:.7}),top=cerMat(sh,{color:shade(c1,-.15),roughness:.55}),side=cerMat(sh,{color:shade(c1,-.35),roughness:.7});
+  const box=new THREE.Mesh(new THREE.BoxGeometry(Wd,Ht,Dp),[side,side,top,side,front,side]);box.position.y=Ht/2;box.castShadow=box.receiveShadow=true;G.add(box);
+  const tm=cerMat(sh,{color:c2,roughness:.4});for(const [w,d,x,z] of [[Wd+.2,.16,0,Dp/2],[Wd+.2,.16,0,-Dp/2],[.16,Dp,Wd/2,0],[.16,Dp,-Wd/2,0]]){const e=new THREE.Mesh(new THREE.BoxGeometry(w,.1,d),tm);e.position.set(x,Ht+.03,z);G.add(e)}
+  const ped=new THREE.Mesh(new THREE.CylinderGeometry(.75,.85,1,32),cerMat(sh,{color:'#15171b',roughness:.35,metalness:.2}));ped.position.set(0,Ht+.5,0);ped.castShadow=true;G.add(ped);
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(.77,.77,.12,32),cerMat(sh,{color:c1,roughness:.4}));band.position.set(0,Ht+.82,0);G.add(band);
+  return {G,top:Ht+1}}
+/* confetti: one instanced mesh, team colours (and gold for a title) fluttering down over the stage */
+function cerConfetti(sh,cols,n,cx,cz,w,d,h){const geo=new THREE.PlaneGeometry(.2,.13),m=cerMat(sh,{side:THREE.DoubleSide,roughness:.5,metalness:.25}),M=new THREE.InstancedMesh(geo,m,n);M.frustumCulled=false;
+  const r=cerRng(n*7+3),C=new THREE.Color(),st=new Float32Array(n*7);
+  for(let i=0;i<n;i++){C.set(cols[i%cols.length]);M.setColorAt(i,C);const k=i*7;st[k]=cx+(r()-.5)*w;st[k+1]=h*(.25+r()*.9);st[k+2]=cz+(r()-.5)*d;st[k+3]=r()*6.28;st[k+4]=1.1+r()*1.1;st[k+5]=r()*6.28;st[k+6]=2+r()*4}
+  M.instanceColor.needsUpdate=true;sh.grp.add(M);
+  const q=new THREE.Quaternion(),e=new THREE.Euler(),p=new THREE.Vector3(),s=new THREE.Vector3(1,1,1),mx=new THREE.Matrix4();
+  return {M,tick(dt,t,on){for(let i=0;i<n;i++){const k=i*7;st[k+1]-=st[k+4]*dt;st[k+3]+=st[k+6]*dt;st[k]+=Math.sin(t*1.7+st[k+5])*dt*.6;
+      if(st[k+1]<.02){if(on){st[k+1]=h*(.85+r()*.3);st[k]=cx+(r()-.5)*w;st[k+2]=cz+(r()-.5)*d}else{st[k+1]=.02;st[k+4]=0;st[k+6]=0}}
+      e.set(st[k+3],st[k+5]+st[k+3]*.5,Math.sin(st[k+3])*.8);q.setFromEuler(e);p.set(st[k],st[k+1],st[k+2]);mx.compose(p,q,s);M.setMatrixAt(i,mx)}M.instanceMatrix.needsUpdate=true}}}
+function cerTrophyOn(){return cerOK('ceremony')}
+/* called by gameOver (05) once the final graphic is down: returns true when the presentation runs (done() follows it) */
+function cerTrophyGo(g,done){
+  const b=cerBowlInfo(g);if(!b||!g||g.hs==null||!cerTrophyOn()||b.kind==='cfp'&&!b.bowl)return false;
+  const win=S.score[0]>S.score[1]?S.home:S.score[1]>S.score[0]?S.away:null;if(!win)return false;
+  if(G3.est){G3.est.cb=null;G3.est.end()}
+  const mvp=cerMVP(win),c2=cerOn(win.c1,win.c2),title=b.kind==='title';
+  const sx=60,sz=CEN-3,ros=(win.roster||[]).slice().sort((a,c)=>ovr99(c)-ovr99(a)).slice(0,18);
+  const ring=ros.map((pl,i)=>{const n=ros.length,a=Math.PI*(.12+.76*(i/(n-1||1))),R=8.4+(i%2)*1.6,x=sx-Math.cos(a)*R,y=sz-Math.sin(a)*R*.62-1.2;
+    return {side:'o',role:pl.pos==='OL'||pl.pos==='DL'?pl.pos:pl.pos==='QB'?'QB':'WR',key:'T'+i,team:win,user:win===S.home,x,y:y-5,vx:0,vy:0,z:0,pl,num:pl.num,face:1,phase:i,fallen:false,fallP:0,stun:0,_tx:x,_ty:y,_d:.15*i}});
+  const lose=win===S.home?S.away:S.home,lr=cerRng((lose.id|0)*7+3),walk=(lose.roster||[]).slice().sort((a,c)=>ovr99(c)-ovr99(a)).slice(0,9).map((pl,i)=>{const sd=i%2?1:-1,x=sx+sd*(15+lr()*16),y=sz-1-lr()*8;
+    return {side:'o',role:pl.pos==='OL'||pl.pos==='DL'?pl.pos:'WR',key:'L'+i,team:lose,user:lose===S.home,x,y,vx:0,vy:0,z:0,pl,num:pl.num,face:1,phase:i,fallen:false,fallP:0,stun:0,_x0:x,_y0:y,_v:1.15+lr()*.4,_lose:1}});
+  const sh={kind:'trophy',dur:title?12.5:11,cb:done,P:ring.concat(walk),noChains:true,
+    html:`<div class="cer-tro" style="--c1:${win.c1};--c2:${c2};--k:${inkOn(win.c1)}"><em>${esc(b.kind==='title'?String(b.year)+' '+b.name:b.kind==='cfp'?b.name+' · playoff '+b.round.toLowerCase():b.name)}</em><b>${title?'National champions':'Champions'}</b><span>${tvLogo(win,'sm')}${esc(win.city)} ${esc(win.name)}</span></div>
+      ${mvp?`<div class="cer-mvp" style="--c1:${win.c1};--c2:${c2}">${photoHTML(mvp.p,54,'',win,true)}<div><em>${title?'Championship':esc(b.kind==='bowl'?b.name:'Game')} MVP</em><b>${esc(fullName(mvp.p))}</b><small>${esc(mvp.p.pos)} · ${esc(win.abbr)}${mvp.line?' · '+esc(mvp.line):''}</small></div></div>`:''}`,
+    build(sh){const st=cerStage(sh,win,b);st.G.position.set(sx,0,sz);sh.grp.add(st.G);const tr=cerTrophy(sh,b,win);tr.position.set(sx,st.top,sz);tr.scale.setScalar(title?1.15:1.25);sh.grp.add(tr);sh.tr=tr;
+      const cols=[win.c1,c2,'#FFFFFF',win.c1];if(title)cols.push('#E8C25A','#E8C25A');sh.cf=cerConfetti(sh,cols,title?1500:900,sx,sz,46,30,26);
+      if(typeof crowdShot==='function')try{crowdShot('yay',.55,{attack:.3,len:5,rel:1.4})}catch(e){}},
+    frame(sh,dt){const t=sh.t;
+      for(const p of sh.P){if(p._lose){const ox=p.x,oy=p.y;p.y=p._y0-t*p._v;p.x=p._x0+Math.sin(t*.4+p.phase)*.3;p.vx=dt>0?(p.x-ox)/dt:0;p.vy=dt>0?(p.y-oy)/dt:0;continue}   /* heads down, off to their sideline (away from the camera) */
+        const k=cerSeg(t,p._d,p._d+1.8),ox=p.x,oy=p.y;p.x=p._tx;p.y=cerLerp(p._ty-5,p._ty,k);p.vx=dt>0?(p.x-ox)/dt:0;p.vy=dt>0?(p.y-oy)/dt:0;
+        if(k>=1&&typeof A3!=='undefined'){const f=A3.figs.get(p.pl);if(f){f.a.yaw=Math.PI/2;f.a.yi=true;p.vx=p.vy=0}}   /* in place: face the camera */
+        p.z=t>2.4?Math.max(0,Math.sin((t+p.phase*.37)*7.5))*(.18+(p.phase%3)*.08)*(t<sh.dur-1?1:0):0}
+      if(sh.tr)sh.tr.rotation.y=Math.sin(t*.5)*.25;
+      sh.cf.tick(dt,t,t<sh.dur-2.5);
+      /* the camera: wide from the 30 over the near sideline, then round and in on the trophy */
+      const a=cerLerp(-.62,.38,cerSeg(t,0,sh.dur)),R=cerLerp(30,14.5,cerSeg(t,.4,7)),hh=cerLerp(11,4.4,cerSeg(t,.4,7)),ty=cerLerp(1.2,2.4,cerSeg(t,.4,7));
+      cerCam(sx+Math.sin(a)*R,hh,sz+Math.cos(a)*R,sx,ty,sz,cerLerp(52,40,cerSeg(t,0,6)))}};
+  S.stormT=Math.max(S.stormT||0,sh.dur+4);   /* 09: the main loop keeps drawing after the final whistle */
+  const of0=LG.settings.officials;LG.settings.officials=false;   /* the crew has left the field */
+  const back=()=>{S.stormT=0;if(of0===undefined)delete LG.settings.officials;else LG.settings.officials=of0};
+  const ok=cerStart(sh);if(!ok){back();return false}const oe=sh.stop;sh.stop=()=>{back();if(oe)oe()};return true}
+if(typeof SETTINGS_EXTRA!=='undefined')SETTINGS_EXTRA.push({card:'Broadcast',key:'ceremony',label:'Trophy presentations',opts:[[1,'On'],[0,'Off']],def:1,bool:true,note:'3D: after a bowl or playoff win, the trophy on a stage in the winner’s colours, confetti and the game’s MVP. Tap to skip.'});
+
+/* =========================================================
+   08y · Team entrance (step 4B): after the opening flyover, the home team (the user's at a neutral site) runs out
+   of an inflatable tunnel in its colours at the left end zone, through smoke, past the spirit squad and through a
+   run-through banner (team colours and words only: no logo or mark), behind flag runners, to a crowd roar.
+   Traditions come from data when a pack gives the team an "entrance" string (words: smoke, flag, banner, tunnel,
+   endzone, e.g. "smoke flag"); otherwise each school gets a fixed mix of them. About 9 s, skippable (tap / Skip).
+   Settings › Broadcast › Team entrances. Runs on the 08y-ceremony runner (camera, overlay, actors swap, cleanup).
+   ========================================================= */
+function entOn(){return typeof cerOK==='function'&&cerOK('entrance')}
+function entStyle(t){const f=String(t.entrance||(t.std&&t.std.ent)||'').toLowerCase();
+  if(f)return {smoke:/smoke/.test(f),flags:/flag/.test(f),tunnel:!/end ?zone/.test(f)||/tunnel/.test(f),banner:!/no ?banner/.test(f)};
+  const h=typeof cerHash==='function'?cerHash('ent'+t.id+(t.abbr||'')):t.id*2654435761>>>0;return {smoke:h%3!==2,flags:h%3!==1,tunnel:true,banner:true}}
+/* the spirit squad: 08u's figure with the officials' body (no pads, no helmet) at its lowest detail, in a cheer uniform
+   painted into its own atlas (a top in the school colour with trim, a skirt over bare legs, white sneakers, hair for
+   the cap); posed through the officials' signals (arms up, waving) with hops, pom-poms in the hands. The figures are
+   the show's own (not in P) and are solved here each frame. */
+function entCheerMat(sh,t,tone){const k='cm'+tone;if(sh[k])return sh[k];const [cv,g]=a3Cv(512,512,1),RG=A3_RG,c1=t.c1,c2=cerOn(t.c1,t.c2),skin=TONES[tone&3]||'#A8693A',hair=['#140d08','#24160c','#3a2414','#5a3a1e'][tone&3];
+  a3Fill(g,c1,RG.JER);g.fillStyle=c2;g.fillRect(0,0,256,14);g.fillRect(0,96,256,10);g.fillRect(0,178,256,14);
+  a3Fill(g,c1,RG.SLV);g.fillStyle=c2;g.fillRect(256,50,128,14);a3Fill(g,c1,RG.SHO);
+  /* the skirt over the hips and thighs, bare legs below it */
+  a3Fill(g,skin,RG.PAN);g.fillStyle=c1;g.fillRect(0,192,256,40);g.fillStyle=c2;g.fillRect(0,228,256,7);
+  a3Fill(g,'#F2F2EF',RG.SOK);a3Fill(g,'#FBFBF9',RG.CLT);a3Fill(g,hair,RG.CAP);a3Fill(g,hair,[384,256,128,64]);
+  a3Skin(g);return sh[k]=cerMat(sh,{map:cerTex(sh,cv),roughness:.78})}
+function entCheer(sh,t,x,z,i,extra){const tone=[1,2,0,3,2,1,0,3][i%8],p={ref:'C',tone,x,y:z,vx:0,vy:0,z:0,face:1,phase:i*.7,pl:{ht:65+(i%4)*1.4,wt:126,tone},num:0,role:'',side:'o',sig:'',sigT0:0,sigEnd:0};
+  if(typeof athBody==='function')athBody(p);const f=a3Fig(p,null,{grp:sh.grp});f.body.material=entCheerMat(sh,t,tone);f.body.userData.shared=1;f.body.visible=true;
+  return Object.assign({p,f,i,look:[x,CEN]},extra||{})}
+/* solve the squad: a look target stands in for the ball (officials face the ball), no carrier */
+const ENT_V=new Float64Array(6);
+function entSolve(sh,list,dt){const now=G3.t*1000,b0=ball,c0=ATH.car,d0=ATH.dt;ATH.dt=dt;ATH.car=null;
+  try{for(const c of list){const p=c.p;ball={x:c.look[0],y:c.look[1],z:0,state:'dead',T:0};a3Eval(p,c.f.a,now,dt);a3Solve(c.f,now,dt);
+    if(c.hands){a3BW(c.f,A3_FAL,0,-.17,.02,ENT_V,0);a3BW(c.f,A3_FAR,0,-.17,.02,ENT_V,3);c.hands(ENT_V)}}}
+  finally{ball=b0;ATH.car=c0;ATH.dt=d0}}
+function entSig(p,sig,now){if(p.sig!==sig){p.sig=sig;p.sigT0=now}p.sigEnd=sig?now+600:0}
+/* a flag on a pole: a waving plane (vertices moved each frame), pinned at the pole */
+function entFlag(sh,t,w,h){const [cv,g]=cerCv(512,320),c2=cerOn(t.c1,t.c2);g.fillStyle=t.c1;g.fillRect(0,0,512,320);g.fillStyle=c2;g.fillRect(0,0,512,22);g.fillRect(0,298,512,22);
+  cerText(g,String(t.abbr||t.name||'').toUpperCase(),256,164,220,440,c2,shade(t.c1,-.45),10);
+  const geo=new THREE.PlaneGeometry(w,h,14,6);geo.translate(-w/2,0,0);const tb=cerTex(sh,cv);tb.wrapS=THREE.RepeatWrapping;tb.repeat.x=-1;tb.offset.x=1;
+  const me=new THREE.Group(),fr=new THREE.Mesh(geo,cerMat(sh,{map:cerTex(sh,cv),side:THREE.FrontSide,roughness:.8,emissive:'#ffffff',emissiveMap:null,emissiveIntensity:0})),bk=new THREE.Mesh(geo,cerMat(sh,{map:tb,side:THREE.BackSide,roughness:.8}));fr.castShadow=true;me.add(fr,bk);
+  const base=geo.attributes.position.array.slice();return {me,tick(t0,sp){const a=geo.attributes.position.array;for(let i=0;i<a.length;i+=3){const x=base[i],k=-x/w;a[i+2]=Math.sin(x*1.6+t0*(6+sp*.4))*.32*k+Math.sin(base[i+1]*1.1+t0*3)*.06*k;a[i+1]=base[i+1]-k*k*.25*(1-Math.min(1,sp/6))}
+    geo.attributes.position.needsUpdate=true;geo.computeVertexNormals()}}}
+/* billboard smoke: instanced quads with per-puff size, alpha and colour */
+function entSmoke(sh,n){const pg=new THREE.PlaneGeometry(1,1),geo=new THREE.InstancedBufferGeometry();geo.index=pg.index;geo.setAttribute('position',pg.attributes.position);geo.setAttribute('uv',pg.attributes.uv);
+  const aP=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3),aS=new THREE.InstancedBufferAttribute(new Float32Array(n),1),aA=new THREE.InstancedBufferAttribute(new Float32Array(n),1),aC=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);
+  for(const a of [aP,aS,aA,aC])a.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('aP',aP);geo.setAttribute('aS',aS);geo.setAttribute('aA',aA);geo.setAttribute('aC',aC);geo.instanceCount=n;sh.own.push(pg);
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uK:{value:1}},
+    vertexShader:'attribute vec3 aP;attribute float aS;attribute float aA;attribute vec3 aC;varying vec2 vU;varying float vA;varying vec3 vC;void main(){vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);vec3 u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);vec3 w=aP+(r*position.x+u*position.y)*aS;vU=uv;vA=aA;vC=aC;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+    fragmentShader:'uniform float uK;varying vec2 vU;varying float vA;varying vec3 vC;void main(){vec2 d=vU-.5;float r=length(d)*2.;float a=1.-smoothstep(.15,1.,r);float s=.82+.18*sin(vU.x*13.+vU.y*9.);a*=s*vA;if(a<.004)discard;gl_FragColor=vec4(vC*uK,a);}'});
+  const me=new THREE.Mesh(geo,m);me.frustumCulled=false;me.renderOrder=5;sh.grp.add(me);
+  const st=new Float32Array(n*8);for(let i=0;i<n;i++)st[i*8+7]=-1;   /* x y z vx vy vz age life */
+  let next=0,acc=0;const r=cerRng(97),C=new THREE.Color();
+  return {me,emit(x,y,z,col,sp){const i=next;next=(next+1)%n;const k=i*8;st[k]=x;st[k+1]=y;st[k+2]=z;st[k+3]=(sp||1.6)*(.6+r()*.8);st[k+4]=1.05+r()*1.1;st[k+5]=(r()-.5)*1.8;st[k+6]=0;st[k+7]=3+r()*1.8;C.set(col);aC.setXYZ(i,C.r,C.g,C.b)},
+    tick(dt,rate,x,y,z,cols){acc+=dt*rate;while(acc>=1){acc-=1;this.emit(x,y+r()*.8,z+(r()-.5)*2.4,cols[(r()*cols.length)|0])}
+      for(let i=0;i<n;i++){const k=i*8;if(st[k+7]<0){aA.setX(i,0);continue}st[k+6]+=dt;const u=st[k+6]/st[k+7];if(u>=1){st[k+7]=-1;aA.setX(i,0);continue}
+        st[k]+=st[k+3]*dt;st[k+1]+=st[k+4]*dt;st[k+2]+=st[k+5]*dt;st[k+3]*=1-dt*.5;aP.setXYZ(i,st[k],st[k+1],st[k+2]);aS.setX(i,1.8+u*6.4);aA.setX(i,.7*Math.min(1,u*6)*(1-u)*(1-u))}
+      aP.needsUpdate=aS.needsUpdate=aA.needsUpdate=aC.needsUpdate=true;
+      const L=G3T&&G3T.T?1-.55*(G3T.T.D||0):1;m.uniforms.uK.value=L}}}
+function entStart(cb){
+  const t=S.neutral||!S.userHome?(S.neutral?S.home:hostT()):S.home,sty=entStyle(t),c2=cerOn(t.c1,t.c2),bx=7,cz=CEN;
+  /* the travelling party: starters first, a few more behind them */
+  const seen=new Set(),pl=[];for(const pos of ['QB','RB','WR','TE','OL','DL','LB','CB','S','K'])for(const p of (typeof depth==='function'?depth(t,pos):[]).slice(0,{QB:2,RB:2,WR:4,TE:2,OL:5,DL:4,LB:3,CB:3,S:2,K:1}[pos]))if(!seen.has(p)){seen.add(p);pl.push(p)}
+  const r=cerRng(t.id*13+7);for(let i=pl.length-1;i>0;i--){const j=(r()*(i+1))|0;[pl[i],pl[j]]=[pl[j],pl[i]]}
+  const q=pl.indexOf((depth(t,'QB')||[])[0]);if(q>0){const x=pl[q];pl.splice(q,1);pl.unshift(x)}   /* the quarterback leads them out */
+  const x0=sty.tunnel?-8.6:-5,runners=pl.map((p,i)=>{const role=p.pos==='OL'||p.pos==='DL'?p.pos:p.pos==='QB'?'QB':p.pos==='K'?'K':'WR';
+    return {side:'o',role,key:'E'+i,team:t,user:t===S.home,x:x0-i*.32,y:cz+(r()-.5)*1.8,vx:0,vy:0,z:0,pl:p,num:p.num,face:1,phase:r()*6.28,fallen:false,fallP:0,stun:0,
+      _t:1.25+i*.1+r()*.05,_v:7.6+r()*1.4,_sp:(r()-.5)*1.25,_end:24+r()*14,_y0:cz+(r()-.5)*1.6}});
+  const name=String(t.name||t.city||'').trim();
+  const sh={kind:'entrance',dur:9.4,cb,P:runners,noChains:false,
+    html:`<div class="cer-l3" style="--c1:${t.c1};--c2:${c2};--k:${inkOn(t.c1)}">${tvLogo(t,'sm')}<div><em>Team entrance</em><b>Here come the ${esc(name)}</b><small>${esc(t.city)}${t.rec?' · '+esc(recStr(t)):''}</small></div></div>`,
+    build(sh){const G=sh.grp,sk=['#B07A52','#E0B08A','#7A4A2C','#C8946A'];
+      /* the tunnel: an inflatable half-cylinder in the school's colours with its name down the side */
+      if(sty.tunnel){const [cv,g]=cerCv(1024,256);g.fillStyle=t.c1;g.fillRect(0,0,1024,256);g.fillStyle=c2;for(const y of [18,226])g.fillRect(0,y,1024,12);
+        cerText(g,name.toUpperCase(),256,128,150,440,c2,shade(t.c1,-.5),8);cerText(g,name.toUpperCase(),768,128,150,440,c2,shade(t.c1,-.5),8);
+        const tx=cerTex(sh,cv),tg=new THREE.CylinderGeometry(2.7,2.7,8,28,1,true,0,Math.PI);tg.rotateZ(Math.PI/2);tg.rotateX(-Math.PI/2);
+        const tm=cerMat(sh,{map:tx,side:THREE.FrontSide,roughness:.55});const tun=new THREE.Mesh(tg,tm);tun.position.set(-5.5,0,cz);tun.castShadow=true;tun.receiveShadow=true;G.add(tun);
+        const tin=new THREE.Mesh(tg,cerMat(sh,{color:shade(t.c1,-.6),side:THREE.BackSide,roughness:.9}));tin.position.copy(tun.position);G.add(tin);
+        const arch=new THREE.Mesh(new THREE.TorusGeometry(2.72,.32,10,28,Math.PI),cerMat(sh,{color:c2,roughness:.5}));arch.rotation.y=Math.PI/2;arch.position.set(-1.5,0,cz);arch.castShadow=true;G.add(arch);
+        const in2=new THREE.Mesh(new THREE.PlaneGeometry(5.4,2.7),cerMat(sh,{color:'#050608',roughness:1}));in2.rotation.y=Math.PI/2;in2.position.set(-9.4,1.35,cz);G.add(in2)}
+      /* the run-through banner: two halves on poles, torn apart by the first man through */
+      if(sty.banner){const [cv,g]=cerCv(1024,320);g.fillStyle=t.c1;g.fillRect(0,0,1024,320);g.fillStyle=c2;g.fillRect(0,0,1024,16);g.fillRect(0,304,1024,16);
+        for(let i=0;i<9;i++){g.fillStyle=i%2?shade(t.c1,.12):shade(t.c1,-.1);g.globalAlpha=.25;g.fillRect(i*114,16,57,288);g.globalAlpha=1}
+        cerText(g,'HERE COME THE',512,70,64,700,c2);cerText(g,name.toUpperCase(),512,190,190,960,c2,shade(t.c1,-.55),12);
+        const tx=cerTex(sh,cv),W=6,Hh=3.4,y0=.55;sh.halves=[];
+        for(const s of [0,1]){const geo=new THREE.PlaneGeometry(W,Hh,8,4);geo.translate(s?-W/2:W/2,Hh/2+y0,0);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*.5+(s?.5:0));
+          const m=cerMat(sh,{map:tx,side:THREE.FrontSide,roughness:.75,emissive:'#ffffff',emissiveMap:tx,emissiveIntensity:.42}),me=new THREE.Mesh(geo,m);me.castShadow=true;
+          const bk=new THREE.Mesh(geo,cerMat(sh,{color:shade(t.c1,.18),side:THREE.BackSide,roughness:.85,emissive:t.c1,emissiveIntensity:.18}));const pv=new THREE.Group();pv.position.set(bx,0,s?cz-W:cz+W);pv.rotation.y=Math.PI/2;pv.add(me,bk);G.add(pv);sh.halves.push(pv)}
+        const pm=cerMat(sh,{color:'#C9CDD3',metalness:.6,roughness:.35});for(const s of [-1,1]){const po=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,4.4,8),pm);po.position.set(bx+.08,2.2,cz+s*W);G.add(po)}}
+      /* the spirit squad: a corridor either side of the runway, two more on the banner poles; pom-poms in the hands */
+      const sq=[];for(let i=0;i<6;i++)for(const sd of [-1,1]){const x=-.6+i*2.35;if(Math.abs(x-bx)<1.4)continue;sq.push([x,cz+sd*(4.5+(i%2)*.45)])}
+      if(sty.banner)for(const sd of [-1,1])sq.push([bx+.7,cz+sd*6.75]);
+      sh.sq=sq.map(([x,z],i)=>entCheer(sh,t,x,z,i,{look:[x,cz],hold:i>=sq.length-(sty.banner?2:0)}));
+      const pm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.11,1),cerMat(sh,{color:'#ffffff',roughness:.95}),sh.sq.length*2);pm.frustumCulled=false;pm.castShadow=true;G.add(pm);sh.poms=pm;
+      {const C=new THREE.Color();for(let i=0;i<pm.count;i++){C.set((i>>1)%2?'#F4F4F2':t.c1);pm.setColorAt(i,C)}pm.instanceColor.needsUpdate=true}
+      const PM=new THREE.Matrix4(),PS=new THREE.Vector3(1,1,1),PQ=new THREE.Quaternion(),PV=new THREE.Vector3();
+      sh.sq.forEach((c,i)=>{c.hands=v=>{for(const k of [0,1]){PV.set(v[k*3],v[k*3+1],v[k*3+2]);PS.setScalar(1+.12*Math.sin(G3.t*14+i+k));PM.compose(PV,PQ,PS);pm.setMatrixAt(i*2+k,PM)}}});
+      /* flag runners lead the team out: round the banner poles to an honour guard either side of the runway, flags held high */
+      sh.fl=[];if(sty.flags)for(let i=0;i<4;i++){const f=entFlag(sh,t,3,1.9),pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,3.4,6),cerMat(sh,{color:'#D9DCE0',metalness:.6,roughness:.3}));
+        const g2=new THREE.Group();pole.position.y=1.2;f.me.position.set(0,2.05,0);g2.add(pole,f.me);g2.visible=false;G.add(g2);
+        const c=entCheer(sh,t,-6,cz,20+i,{look:[0,cz]});c.f.body.visible=false;c.hands=v=>{g2.position.set((v[0]+v[3])/2,(v[1]+v[4])/2-.55,(v[2]+v[5])/2)};
+        sh.fl.push(Object.assign(c,{g:g2,flag:f,t0:.35+i*.3,s:i%2?1:-1,xs:11.2+(i>>1)*3.4,zs:8.2+(i>>1)*.6}))}
+      if(sty.smoke)sh.smoke=entSmoke(sh,150);
+      sh.cols=['#EDEEF0','#D9DBDF','#F6F6F6',lum(t.c1)>.08?shade(t.c1,.25):'#C9CCD2'];
+      if(typeof drumline==='function')try{drumline(true)}catch(e){}},
+    frame(sh,dt){const T=sh.t,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1);
+      /* runners */
+      let lead=-9;for(const p of sh.P){const ox=p.x,oy=p.y;if(T>=p._t){const run=(T-p._t)*p._v,x=Math.min(p._end,x0+run);p.x=x;const past=Math.max(0,x-bx);p.y=p._y0+past*p._sp*.55;
+          if(x>=p._end){const k=T-p._t-(p._end-x0)/p._v;p.z=k>.3?Math.max(0,Math.sin(k*7+p.phase))*.32:0}}
+        p.vx=dt>0?(p.x-ox)/dt:0;p.vy=dt>0?(p.y-oy)/dt:0;if(p.x>lead)lead=p.x}
+      /* the banner: torn when the first man reaches it */
+      if(sh.halves){if(!sh.tear&&lead>=bx-.55){sh.tear=T;if(typeof sfx==='function')try{sfx('roar')}catch(e){}if(typeof crowdShot==='function')try{crowdShot('yay',.8,{attack:.08,len:4.5,rel:1.2})}catch(e){}
+          if(typeof haptic==='function')haptic('medium');sh.bits=cerConfetti(sh,[t.c1,c2,t.c1],160,bx,cz,3,10,4.2)}
+        const k=sh.tear?cerEase((T-sh.tear)/.55):0;sh.halves.forEach((h,i)=>{const s=i?1:-1;h.rotation.y=Math.PI/2+s*k*1.75;h.rotation.z=-s*k*.25;h.position.y=-k*.4})}
+      if(sh.bits)sh.bits.tick(dt,T,false);
+      /* squad: hops, arms up, waving (staggered), louder once the banner is down; flag runners out and holding */
+      const now=G3.t*1000,hype=sh.tear?1:.55;
+      for(const c of sh.sq){const p=c.p,ph=(T*.85+c.i*.37)%3;if(c.hold){entSig(p,ph<1.4?'wave':'',now);p.z=0;continue}
+        entSig(p,ph<1?'up':ph<2?'wave':'',now);p.z=ph<1?Math.max(0,Math.sin((T+c.i*.21)*7.2))*.26*hype:Math.max(0,Math.sin((T+c.i*.3)*5))*.05}
+      for(const c of sh.fl){const p=c.p;if(T<c.t0){c.f.body.visible=false;c.g.visible=false;p.vx=p.vy=0;continue}c.f.body.visible=true;c.g.visible=true;
+        const ox=p.x,oy=p.y,x=Math.min(c.xs,-3+(T-c.t0)*6.4),u=clamp((x+2.5)/(bx+1.5),0,1);p.x=x;p.y=cz+c.s*(1.2+(c.zs-1.2)*Math.sin(u*Math.PI/2));
+        p.vx=dt>0?(p.x-ox)/dt:0;p.vy=dt>0?(p.y-oy)/dt:0;c.look=[p.x,cz];entSig(p,'up',now);c.flag.tick(T,x<c.xs?6.4:2.5)}
+      entSolve(sh,sh.sq,dt);entSolve(sh,sh.fl.filter(c=>c.f.body.visible),dt);sh.poms.instanceMatrix.needsUpdate=true;
+      if(sh.smoke){sh.smoke.tick(dt,T<5.4?(T>1.1&&T<3.4?50:26):T<7?10:0,sty.tunnel?-1.3:-2.5,.6,cz,sh.cols);   /* the tunnel mouth, then CO2 jets on the banner poles as it tears */
+        if(sh.tear&&T-sh.tear<1.1&&sh.halves)for(const sd of [-1,1])for(let q=0;q<2;q++)sh.smoke.emit(bx+.3,.5+q*.8,cz+sd*6.3,'#F4F5F7',2.6)}
+      /* cameras: on the banner from the field side, a tracking shot beside the team, a high crane to finish */
+      let cut=0;if(T<3.7){const k=cerSeg(T,0,3.7);cerCam(cerLerp(22.5,19.5,k),cerLerp(1.45,1.7,k),cz-cerLerp(4.2,3.3,k),2,2.3,cz+.4,58)}
+      else if(T<6.5){cut=1;const k=cerSeg(T,3.7,6.5),fx=clamp(lead-4,6,30);cerCam(cerLerp(4,22,k),3.1,cz+15.5,fx,1.1,cz,64)}
+      else{cut=2;const k=cerSeg(T,6.5,sh.dur);cerCam(cerLerp(46,56,k),cerLerp(13,23,k),cz+cerLerp(30,42,k),cerLerp(20,24,k),0,cz,60)}
+      if(cut!==sh.cut){if(sh.cut!=null)S.cutA=Math.max(S.cutA||0,.55);sh.cut=cut}}};
+  sh.stop=sh=>{for(const c of [...(sh.sq||[]),...(sh.fl||[])])try{a3Drop(c.f)}catch(e){}};
+  return cerStart(sh)}
+/* after the opening flyover (08t g3Establish 'open'), or straight from the pregame show when the flyover is off */
+if(typeof g3Establish==='function'){const _ge=g3Establish;g3Establish=function(kind,cb){
+  if(kind==='open'&&cb&&entOn()&&S.home&&!LG.live){const go=cb;let ran=false;cb=()=>{if(ran)return;ran=true;if(!entStart(go))go()}}
+  else if(kind==='half'&&cb&&typeof bandOn==='function'&&bandOn()&&S.home){const go=cb;let ran=false;cb=()=>{if(ran)return;ran=true;if(!bandStart(go))go()}}
+  return _ge.call(this,kind,cb)}}
+if(typeof SETTINGS_EXTRA!=='undefined')SETTINGS_EXTRA.push({card:'Broadcast',key:'entrance',label:'Team entrances',opts:[[1,'On'],[0,'Off']],def:1,bool:true,note:'3D: after the stadium flyover, the home team runs out through smoke, flags and a run-through banner. Tap to skip.'});
+
+/* =========================================================
+   08y · Pregame show upgrades (step 4B), added to the studio pregame (08b BC.studio) without touching it:
+     Season so far: points for and against, yards per play, turnover margin, third-down and red-zone rates, and each
+       team's last three results (this season's schedule).
+     Players to watch: each side's top producer on offense and on defense, the season line, the headshot if imported.
+     Weather report: temperature (feels-like), wind, precipitation and conditions at kickoff, and what it does to the game.
+     Series history: the dynasty record and the last meetings (kept from now on with every user game).
+     Bowl week: flavour lines before a bowl or playoff game.
+   Keys to the game (keyToGame in 08b asks gameKeys): each team's key comes from its own numbers and matchup; the
+   pair is chosen together so the two teams never get the same key.
+   Team season box (t.tss, this season only): a simmed game adds its yards, plays and turnovers from the sim's box
+   (simStats); third downs and red-zone trips of a simmed game are estimated from its score and yards (the sim does
+   not play downs). A played game adds its real numbers (S.stats / S.ostats).
+   ========================================================= */
+function tssOf(t){if(!t)return null;const yr=LG&&LG.season;let s=t.tss;if(!s||s.s!==yr)s=t.tss={s:yr,g:0,yd:0,pl:0,gv:0,tk:0,ta:0,tc:0,ra:0,rt:0};return s}
+function tssSum(t){const o={py:0,ry:0,pa:0,ra:0,int:0,ff:0};for(const p of t.roster||[]){const s=p.ss;if(!s)continue;o.py+=s.py||0;o.ry+=s.ry||0;o.pa+=s.pa||0;o.ra+=s.ra||0;o.int+=s.int||0;o.ff+=s.ff||0}return o}
+function tssEst(pts,yd,pl,seed){const r=cerRng(seed>>>0),td=Math.floor(pts/7),fg=Math.max(0,Math.round((pts-td*7)/3)),ypp=pl?yd/pl:5.5;
+  const ra=td+Math.round(fg*.6)+(r()<.45?1:0),rt=Math.max(0,Math.min(ra,td-(td&&r()<.22?1:0)));
+  const ta=Math.max(8,Math.round(pl*.19+(r()-.5)*3)),rate=clamp(.25+.0048*pts+(ypp-5.4)*.035+(r()-.5)*.12,.12,.68);return [ta,Math.round(ta*rate),ra,rt]}
+function tssAdd(s,b){s.g++;for(const k of ['yd','pl','gv','ta','tc','ra','rt'])s[k]+=b[k]||0}
+if(typeof simStats==='function'){const _ss=simStats;simStats=function(t,pts,opp){let b=null;try{if(t&&t.roster&&LG)b=tssSum(t)}catch(e){}const r=_ss.apply(this,arguments);
+  try{if(b){const a=tssSum(t),yd=a.py-b.py+a.ry-b.ry,pl=a.pa-b.pa+a.ra-b.ra,it=a.int-b.int,ff=a.ff-b.ff;
+    if(pl>0){const e=tssEst(pts|0,yd,pl,(t.id|0)*977+(LG.week|0)*31+(pts|0));tssAdd(tssOf(t),{yd,pl,gv:it,ta:e[0],tc:e[1],ra:e[2],rt:e[3]});tssOf(t).tk+=ff;if(opp){const o=tssOf(opp);o.tk+=it;o.gv+=ff}}}}catch(e){console.warn('tss',e)}
+  return r}}
+/* a played user game: the real box for the user's side, the opponent's when its drives were played (estimated when simmed);
+   every user game also goes into the series' list of meetings (a simmed one into its record too: 08b counts only played games) */
+function tssRecord(L,g){if(g.hs==null)return;const live=typeof S!=='undefined'&&S.game===g&&S.phase==='over'&&!!S.stats;
+  if(live){const u=S.home,o=S.away,us=g.h===u.id?g.hs:g.as,them=g.h===u.id?g.as:g.hs;
+    const box=s=>{const pl=(s.att||0)+(s.rushAtt||0)+(s.sacks||0);return pl>=8?{yd:(s.passYds||0)+(s.rushYds||0),pl,gv:(s.int||0)+(s.fumLost||0),ta:s.thirdA||0,tc:s.thirdC||0,ra:s.rzA||0,rt:s.rzTD||0}:null};
+    const bu=box(S.stats),bo=box(S.ostats||{});
+    if(bu){tssAdd(tssOf(u),bu);tssOf(o).tk+=bu.gv}
+    if(bo){tssAdd(tssOf(o),bo);tssOf(u).tk+=bo.gv}
+    else{const yd=Math.round(232+6.4*them),pl=Math.max(20,Math.round(yd/5.6)),e=tssEst(them,yd,pl,(o.id|0)*977+(L.week|0)*31);tssAdd(tssOf(o),{yd,pl,gv:0,ta:e[0],tc:e[1],ra:e[2],rt:e[3]})}}
+  /* a simmed user game boxes only the user's side (03 processUserGame → simStats): the other side is estimated */
+  else if(g.h===L.user||g.a===L.user){const o=L.teams[g.h===L.user?g.a:g.h],them=g.h===L.user?g.as:g.hs,r=cerRng((o.id|0)*131+(L.week|0)*17+them),yd=Math.round(232+6.4*them+(r()-.5)*60),pl=Math.max(20,Math.round(yd/(5+r()))),gv=r()<.3?0:r()<.75?1:2,e=tssEst(them,yd,pl,(o.id|0)*977+(L.week|0)*31);
+    tssAdd(tssOf(o),{yd,pl,gv,ta:e[0],tc:e[1],ra:e[2],rt:e[3]});tssOf(L.teams[L.user]).tk+=gv}
+  if(g.h===L.user||g.a===L.user){const a=L.teams[g.h],b=L.teams[g.a];if(!a||!b||typeof seriesRec!=='function')return;const s=seriesRec(a,b);
+    (s.m=s.m||[]).push([L.season,g.h,g.hs,g.as,String(g.tag||'').slice(0,40)]);if(s.m.length>6)s.m=s.m.slice(-6);
+    if(!live&&typeof seriesUpdate==='function')seriesUpdate(L,a,b,g.hs>g.as)}}
+if(typeof recordGame==='function'){const _rg=recordGame;recordGame=function(L,g){const r=_rg.apply(this,arguments);try{tssRecord(L,g)}catch(e){console.warn('tss',e)}return r}}
+function tssView(t){const s=tssOf(t),r=t.rec||{w:0,l:0,pf:0,pa:0},gp=r.w+r.l;
+  return {gp,ppg:gp?r.pf/gp:0,papg:gp?r.pa/gp:0,ypp:s.pl?s.yd/s.pl:0,tom:s.tk-s.gv,th:s.ta?s.tc/s.ta:null,rz:s.ra?s.rt/s.ra:null}}
+function pgLast(t,n){const L=LG,out=[];for(let w=(L.weeks||[]).length-1;w>=0&&out.length<(n||3);w--){const W=L.weeks[w];if(!W||!W.games)continue;
+    for(const g of W.games){if(g.hs==null||(g.h!==t.id&&g.a!==t.id))continue;const home=g.h===t.id,us=home?g.hs:g.as,them=home?g.as:g.hs;out.push({w:us>them,us,them,o:L.teams[home?g.a:g.h],at:g.neutral?'vs':home?'vs':'at'});break}}
+  return out}
+const pgPct=x=>Math.round(x*100)+'%';
+/* ---------- keys to the game ---------- */
+const KEYC={k:'',m:null};
+function gameKeys(t,opp){const a=t.id<opp.id?t:opp,b=a===t?opp:t,ck=[a.id,b.id,LG.season,LG.week,S.wx||'',S.wind?S.wind.mph:0].join('|');
+  if(KEYC.k!==ck||!KEYC.m){const ca=keyCands(a,b),cb=keyCands(b,a);let best=null;
+    for(const x of ca)for(const y of cb){if(x.cat===y.cat||x.txt===y.txt)continue;const s=x.s+y.s;if(!best||s>best.s)best={s,x,y}}
+    KEYC.k=ck;KEYC.m={[a.id]:(best?best.x:ca[0]).txt,[b.id]:(best?best.y:cb.find(c=>c.cat!==ca[0].cat)||cb[0]).txt}}
+  return KEYC.m[t.id]||''}
+function keyCands(t,o){const out=[],v=tssView(t),w=tssView(o),c=t.city,jit=cerRng((t.id*31+o.id*7+(LG.week|0)*13+(LG.season|0))>>>0),add=(cat,s,txt)=>out.push({cat,s:s+jit()*.22,txt});
+  const sc=schemeOf(t),edge=offOvr(t)-defOvr(o);
+  add('scheme',.5,({'Option':`${c} has to stay patient with the option and win time of possession.`,'Air Raid':`${c} lives and dies with the quick passing game. Protect the quarterback.`,'Power':`${c} wants to lean on people up front and run the football.`,'Pro':`${c} needs the play-action game working off the run.`,'Spread':`${c} has to win in space and create explosive plays.`}[sc]||`${c} has to play its game.`)+(edge>.3?' They have the edge on paper.':edge<-.3?' On paper this is an uphill climb.':''));
+  if(v.gp>=2){
+    if(v.tom>=4)add('turnovers',.55+v.tom*.05,`${c} is +${v.tom} in turnover margin. Keep taking the ball away and the rest takes care of itself.`);
+    else if(v.tom<=-3)add('turnovers',.55-v.tom*.06,`${c} is ${v.tom} in turnover margin this season. Hold on to the football.`);
+    if(v.th!=null){if(v.th<.36)add('third',.52+(.36-v.th)*3,`Stay on schedule: ${c} converts only ${pgPct(v.th)} on third down.`);else if(v.th>.46)add('third',.48+(v.th-.46)*3,`${c} moves the chains at ${pgPct(v.th)} on third down. Keep drives alive and the other offense on the bench.`)}
+    if(v.rz!=null){if(v.rz<.58)add('redzone',.52+(.58-v.rz)*2,`Finish drives: ${c} scores touchdowns on just ${pgPct(v.rz)} of red-zone trips.`);else if(v.rz>.72)add('redzone',.44+(v.rz-.72)*2,`${c} punches it in on ${pgPct(v.rz)} of red-zone trips. Get there and it is six.`)}
+    if(v.ypp>=6.4)add('explosive',.48+(v.ypp-6.4)*.3,`Hit the big play: ${c} averages ${v.ypp.toFixed(1)} yards a snap.`);
+    if(w.ppg>=32)add('slowdown',.5+(w.ppg-32)*.03,`Slow down an offense scoring ${w.ppg.toFixed(1)} points a game: tackle in space and make ${o.city} drive the length of the field.`);
+    if(v.papg<=18)add('defense',.46+(18-v.papg)*.04,`The defense allows ${v.papg.toFixed(1)} points a game. Make ${o.city} earn every yard.`)}
+  const qb=starters(t,'QB')[0],dl=depth(o,'DL').slice().sort((x,y)=>ovr99(y)-ovr99(x))[0];if(qb&&dl&&ovr99(dl)>=ovr99(qb)-6)add('protect',.47,`Protect ${qb.last}: ${o.city}'s ${dl.last} can wreck a game plan off the edge.`);
+  const st=pgWatch(t)[0];if(st&&st.p.ss&&(st.p.ss.gp||0)>0)add('star',.43,`Get ${st.p.last} going early (${st.line}).`);
+  if(S.wx==='Rain'||S.wx==='Snow')add('weather',.56,`${S.wx==='Snow'?'Snow':'Rain'} at kickoff: ${c} has to protect the ball and win the line of scrimmage.`);
+  else if(S.wind&&S.wind.mph>=15)add('weather',.52,`Play the wind: ${S.wind.mph} mph gusts decide when ${c} takes shots and where the kicks go.`);
+  if(!S.neutral&&t===hostT())add('crowd',.4,`Feed off the home crowd early and make ${o.city} uncomfortable.`);else if(!S.neutral)add('road',.42,`Start fast on the road and take the crowd out of it.`);
+  return out.sort((a,b)=>b.s-a.s)}
+/* ---------- players to watch ---------- */
+function pgLine(p){const s=p.ss||{};
+  if(p.pos==='QB'&&s.pa)return `${s.pc||0}/${s.pa} · ${(s.py||0).toLocaleString()} yds · ${s.ptd||0} TD · ${s.int||0} INT`;
+  if(s.ra&&(s.ry||0)>=(s.recy||0))return `${s.ra} car · ${(s.ry||0).toLocaleString()} yds · ${(s.ry/s.ra).toFixed(1)} avg · ${s.rtd||0} TD`;
+  if(s.rec)return `${s.rec} rec · ${(s.recy||0).toLocaleString()} yds · ${s.rectd||0} TD`;
+  if(s.tkl||s.sck||s.dint)return `${s.tkl||0} tkl · ${+(s.sck||0).toFixed(1)} sck · ${s.dint||0} INT`;
+  return `${ovr99(p)} OVR · ${p.yr||''} · first game`}
+function pgWatch(t){const ros=(t.roster||[]).filter(p=>!(p.inj>0)),s=p=>p.ss||{};
+  const off=p=>{const x=s(p);return (x.py||0)/25+(x.ptd||0)*4-(x.int||0)*2+(x.ry||0)/10+(x.rtd||0)*6+(x.recy||0)/10+(x.rectd||0)*6},def=p=>{const x=s(p);return (x.tkl||0)*.8+(x.sck||0)*5+(x.dint||0)*6+(x.ff||0)*3};
+  const bo=ros.filter(p=>['QB','RB','WR','TE'].includes(p.pos)).sort((a,b)=>off(b)-off(a)||ovr99(b)-ovr99(a))[0],bd=ros.filter(p=>['DL','LB','CB','S'].includes(p.pos)).sort((a,b)=>def(b)-def(a)||ovr99(b)-ovr99(a))[0];
+  return [bo,bd].filter(Boolean).map(p=>({p,line:pgLine(p)}))}
+/* ---------- weather report ---------- */
+function pgWeather(){const g=S.game||{},ind=!S.neutral&&typeof stdIndoor==='function'&&stdIndoor(),kt={Noon:'12:00 PM',Afternoon:'3:30 PM',Primetime:'7:30 PM'}[S.slot]||'3:30 PM',wx=S.wx||'Clear',tp=S.temp!=null?S.temp:60,w=S.wind||{mph:0,ang:0};
+  if(ind)return {kt,wx:'Clear',cond:'Indoors, roof closed',temp:72,feels:72,wind:'None',prec:'0%',fx:['No weather in play: a fast track for both offenses and the kickers.']};
+  const r=cerRng(((g.h|0)*7+(LG.week|0)*3+tp)>>>0),prec=wx==='Rain'?62+Math.round(r()*33):wx==='Snow'?70+Math.round(r()*25):wx==='Wind'?Math.round(r()*15):Math.round(r()*10);
+  const cond=wx==='Rain'?(prec>80?'Steady rain':'Showers'):wx==='Snow'?(tp<26?'Snow, sticking':'Snow showers'):wx==='Wind'?'Breezy, partly cloudy':S.slot==='Primetime'?'Clear skies under the lights':tp>=80?'Sunny and warm':'Partly cloudy';
+  const mph=w.mph|0,along=Math.abs(Math.cos(w.ang||0))>.7,dir=['N','NE','E','SE','S','SW','W','NW'][(Math.round((w.ang||0)/(Math.PI/4))%8+8)%8];
+  const feels=tp<50&&mph>3?Math.round(35.74+.6215*tp-35.75*Math.pow(mph,.16)+.4275*tp*Math.pow(mph,.16)):tp;
+  const fx=[];if(mph>=15)fx.push(`Wind ${mph} mph ${along?'end zone to end zone':'across the field'}: long field goals and deep shots get harder${along?', and which way you are going matters':''}.`);else if(mph>=8)fx.push(`A ${mph} mph breeze: the kickers will feel it.`);
+  if(wx==='Rain')fx.push('Wet ball and a slick track: fumbles, drops and missed footing. Expect more runs.');
+  if(wx==='Snow')fx.push('Snow on the field: footing is everything. Speed is down; the run game and short passes take over.');
+  if(tp<=32&&wx!=='Snow')fx.push(`${tp}°F: a cold ball is hard to catch and harder to kick.`);else if(tp>=86)fx.push(`${tp}°F: the heat tests depth and conditioning in the second half.`);
+  if(!fx.length)fx.push('Ideal football weather: no excuses on either side.');
+  return {kt,wx,cond,temp:tp,feels,wind:mph<3?'Calm':`${dir} ${mph} mph${mph>=8?(along?' · end to end':' · crosswind'):''}`,prec:prec+'%',fx}}
+/* ---------- series history ---------- */
+function pgSeries(u,o){const k=typeof seriesKey==='function'?seriesKey(u,o):'',s=LG.series&&LG.series[k],txt=typeof seriesText==='function'?seriesText(u,o):'';
+  const ms=(s&&s.m||[]).slice(-4).reverse().map(([yr,h,hs,as,tag])=>{const H=LG.teams[h],Aw=LG.teams[h===u.id?o.id:u.id],win=hs>as?H:Aw,lo=win===H?Aw:H;
+    return `<div class="lrow"><span class="l"><span class="num">${yr}</span><span><b>${esc(win.abbr)}</b> ${Math.max(hs,as)}–${Math.min(hs,as)} ${esc(lo.abbr)}</span></span><small class="note">${esc(tag||'')}</small></div>`}).join('');
+  if(!txt&&!ms)return `<p class="note">These teams have not met in this dynasty. The record starts today.</p>`;
+  return `${txt?`<p>${esc(txt)}</p>`:''}${ms?`<div class="list">${ms}</div>`:''}`}
+/* ---------- bowl week ---------- */
+function pgBowlWeek(b,u,o){const r=cerRng(cerHash(b.name+u.id+o.id+(LG.season|0))),pk=a=>a[(r()*a.length)|0],site=String((S.game&&S.game.site)||'').split(',').slice(1).join(',').trim()||'town';
+  const bw=t=>t.bowlWins?`${t.city} has won ${t.bowlWins} bowl game${t.bowlWins>1?'s':''} in this dynasty.`:`${t.city} is chasing its first bowl win of this dynasty.`;
+  if(b.kind==='title')return [`Championship week in ${site}: media day packed both teams into one ballroom on Saturday, and the walk-throughs went off on time.`,`${u.city} (${recStr(u)}) and ${o.city} (${recStr(o)}) are the last two standing. One more win and it is a national title.`,`${pk(['Both coordinators kept the game plans under wraps all week.','Neither locker room had a single player on the injury report by Friday.','Ticket prices hit a record on the resale market.'])}`];
+  if(b.kind==='cfp')return [`Playoff week: ${u.city} and ${o.city} arrived in ${site} for the ${b.name}, with the ${b.round.toLowerCase()} winner moving on in the bracket.`,bw(u),`${pk(['Practices closed to the public on Wednesday; the bands played a joint pep rally Friday night.','Both teams visited a children’s hospital on Tuesday.','The head coaches shared a stage at the kickoff luncheon and said all the right things.'])}`];
+  return [`Bowl week in ${site}: ${u.city} and ${o.city} spent five days in town for the ${b.name}.`,`${pk(['The teams met at the bowl’s beach party and a youth football clinic on Tuesday.','Both teams visited a children’s hospital before Wednesday’s practice.','A bowl-week steak dinner turned into an eating contest; the offensive linemen won.','The bands and spirit squads led a downtown parade on Thursday.'])}`,bw(u)+' '+bw(o)]}
+/* ---------- the extra cards in the pregame show ---------- */
+function pgInject(){const body=$('#studioBody');if(!body||!S.home||!S.away)return;const go=body.querySelector('#studioGo');if(!go||body.querySelector('.pg4'))return;
+  const u=S.home,o=S.away,[[A],[H]]=BC.sides(),vu=tssView(u),vo=tssView(o),row=(lab,a,b,fmt,base)=>BC.statRow(lab,a,b,fmt,base);
+  const tom=Math.min(vu.tom,vo.tom,0)-1,sg=v=>(v>0?'+':'')+v;
+  const f1=v=>(+v).toFixed(1),rows=[row('Points / game',vu.ppg,vo.ppg,f1),row('Allowed / game',vu.papg,vo.papg,f1),row('Yards / play',vu.ypp,vo.ypp,f1),row('Turnover margin',vu.tom,vo.tom,sg,tom)];
+  if(vu.th!=null||vo.th!=null)rows.push(row('3rd down',Math.round((vu.th||0)*100),Math.round((vo.th||0)*100),v=>v+'%'));
+  if(vu.rz!=null||vo.rz!=null)rows.push(row('Red zone TD',Math.round((vu.rz||0)*100),Math.round((vo.rz||0)*100),v=>v+'%'));
+  const l3=t=>{const r=pgLast(t,3);return `<div class="pg-l3" style="--c:${t.c1}">${tvLogo(t,'xs')}<b>${esc(t.abbr)}</b><span class="rs">${r.length?r.map(x=>`<span class="${x.w?'w':'l'}"><i>${x.w?'W':'L'}</i>${x.us}–${x.them} <small>${x.at} ${esc(x.o.abbr)}</small></span>`).join(''):'<span class="none">Season opener</span>'}</span></div>`};
+  const watch=t=>pgWatch(t).map(({p,line})=>`<div class="pg-pw" style="--c:${t.c1}">${photoHTML(p,46,'',t,true)}<div><b>${esc(fullName(p))}</b><small>${esc(p.pos)} · #${esc(String(p.num))} · ${esc(t.abbr)}</small><span>${esc(line)}</span></div></div>`).join('');
+  const wx=pgWeather(),wi=(typeof WX_ICON!=='undefined'&&WX_ICON[wx.wx])||'';
+  const b=typeof cerBowlInfo==='function'?cerBowlInfo():null,bw=b?pgBowlWeek(b,u,o):null;
+  const html=`${bw?`<div class="card stv-card pg4 pg-bw" style="--bz:${b.ez};--be:${b.edge}"><div class="eyebrow">${b.kind==='title'?'Championship week':b.kind==='cfp'?'Playoff week':'Bowl week'} · ${esc(b.name)}</div>${bw.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`:''}
+    <div class="stv-grid pg4"><div class="card stv-card"><div class="eyebrow">Season so far</div><div class="tape">${rows.join('')}</div><div class="pg-l3s">${l3(A)}${l3(H)}</div><p class="note">Last three results · third-down and red-zone rates of simulated games are estimates.</p></div>
+      <div class="card stv-card pg-wx"><div class="eyebrow">Weather at kickoff · ${esc(wx.kt)}</div><div class="wxr"><div class="big">${wi}<b>${wx.temp}°</b><small>${esc(wx.cond)}</small></div><dl><dt>Feels like</dt><dd>${wx.feels}°F</dd><dt>Wind</dt><dd>${esc(wx.wind)}</dd><dt>Precip.</dt><dd>${esc(wx.prec)}</dd></dl></div><ul class="wxfx">${wx.fx.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></div>
+    <div class="stv-grid pg4"><div class="card stv-card"><div class="eyebrow">Players to watch</div><div class="pg-pws">${watch(A)}${watch(H)}</div></div>
+      <div class="card stv-card"><div class="eyebrow">Series history</div>${pgSeries(u,o)}</div></div>`;
+  for(const c of body.querySelectorAll('.stv-card')){const e=c.querySelector('.eyebrow');if(e&&e.textContent==='Series')c.remove()}
+  const grid=body.querySelector('.stv-grid');if(grid)grid.insertAdjacentHTML('afterend',html);else go.insertAdjacentHTML('beforebegin',html)}
+if(typeof BC!=='undefined'){const _pre=BC.pregame;BC.pregame=function(next){const r=_pre.apply(this,arguments);try{pgInject()}catch(e){console.warn('pregame extras',e)}return r}}
 
 /* =========================================================
    09 · Main loop + boot
