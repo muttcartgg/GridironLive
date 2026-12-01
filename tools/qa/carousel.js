@@ -148,12 +148,15 @@ if(!sv.same)bad.push('save round trip changed the staffs');if(!sv.mig)bad.push('
 
 /* screenshots: skill tree, staff badges on the Program tab, team page, pregame coaching matchup, news */
 if(OUT){
-  await both('skill-tree',()=>{TREE_BR='o';TREE_SEL=null;showHub('program');const e=document.querySelector('.tr-card');$('#hubScroll').scrollTop=e?e.offsetTop-60:0});
-  await both('staff-badges',()=>{showHub('program');const e=[...document.querySelectorAll('#hubBody .card .h2')].find(h=>h.textContent==='Coordinators');$('#hubScroll').scrollTop=e?e.closest('.card').offsetTop-60:0});
-  await both('team-page',()=>{showHub('home');const t=LG.teams.filter(t=>t.div==='FBS'&&t.id!==LG.user).sort((a,b)=>b.prestige-a.prestige)[2];openTeamPage(t.id);const m=$('#modal');const e=m.querySelector('.ts-list');m.scrollTop=e?e.offsetTop-90:0});
+  await p.evaluate(()=>{window.__to=(e,sc,off)=>{if(!e)return;sc=sc||document.querySelector('#hubScroll');sc.scrollTop+=e.getBoundingClientRect().top-sc.getBoundingClientRect().top-(off||8)};
+    window.__card=t=>{const h=[...document.querySelectorAll('#hubBody .h2')].find(h=>h.textContent===t);return h&&h.closest('.card')}});
+  await both('skill-tree',()=>{TREE_BR='o';TREE_SEL=null;showHub('program');__to(document.querySelector('.tr-card .tr-chips'),null,70)});
+  await both('staff-badges',()=>{showHub('program');__to(__card('Coordinators'))});
+  await both('team-page',()=>{showHub('home');const t=LG.teams.filter(t=>t.div==='FBS'&&t.id!==LG.user).sort((a,b)=>b.prestige-a.prestige)[2];openTeamPage(t.id);const m=document.querySelector('#modal');__to(m.querySelector('.ts-list'),m,40)});
   await p.evaluate(()=>closeModal());
-  await both('pregame',()=>{closeModal();showHub('home');const g=userGameThisWeek();if(g){openPregame(g);const m=$('#modal'),e=m.querySelector('.pg-coach');m.scrollTop=e?e.offsetTop-40:0}});
+  await both('pregame',()=>{closeModal();showHub('home');const g=userGameThisWeek();if(g){openPregame(g);const m=document.querySelector('#modal');__to(m.querySelector('.pg-coach'),m,10)}});
   await p.evaluate(()=>closeModal());
-  await both('news-carousel',()=>{showHub('feed');const e=[...document.querySelectorAll('#hubBody .h2')].find(h=>h.textContent==='Coaching carousel');$('#hubScroll').scrollTop=e?e.closest('.card').offsetTop-60:0});
+  await both('news-badges',()=>{showHub('feed');document.querySelector('#hubScroll').scrollTop=0});
+  await both('news-carousel',()=>{showHub('feed');__to(__card('Coaching carousel'))});
 }
 console.log('ERRORS',errs.length||bad.length?[...bad,...errs].slice(0,20):'none');await b.close();process.exit(errs.length||bad.length?1:0)})();

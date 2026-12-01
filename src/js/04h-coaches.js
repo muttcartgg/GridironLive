@@ -192,7 +192,7 @@ function runCarousel(L){
     const pat=patience(t),last=(c.hx||[]).length?c.hx[c.hx.length-1]:null,s0=c.sec==null?60:c.sec;let adj=d*8;if(adj<0)adj/=pat;
     c.sec=clamp(s0+(60-s0)*.25+adj+(c.ten<=1?5:0)+(last==null?0:clamp((d-last)*1.5,-6,6)),0,100);   /* old seasons fade a quarter a year */c.hx=[...(c.hx||[]),Math.round(d)].slice(-3);c.hot=d>=2;
     if(d>=2&&c.r<5&&Math.random()<.35)c.r++;else if(d<=-3&&c.r>1&&Math.random()<.25)c.r--;else if(c.age>=64&&c.r>1&&Math.random()<.12)c.r--;
-    if(c.yrs<=0&&c.sec>=40){c.yrs=rint(3,5);c.sal=Math.round(c.sal*1.15/10)*10}
+    if(c.yrs<=0&&c.sec>=35){c.yrs=rint(3,5);c.sal=Math.round(c.sal*1.15/10)*10}
     let why=null;if(c.age>=67&&Math.random()<.3+(c.age-67)*.12)why='retired';
     else if(c.ten>=2&&(c.sec<16||c.yrs<=0||(c.sec<30&&Math.random()<.35)))why='fired';
     if(why){const e={t:t.id,name:c.name,c:sigOf(c),rec:`${t.rec.w}–${t.rec.l}`};(why==='fired'?car.fired:car.retired).push(e);cfeed(L,{k:why==='fired'?'f':'r',t:t.id,n:c.name,c:e.c,x:e.rec});
@@ -273,7 +273,7 @@ function carCount(L,car){const ids=new Set();for(const x of [...car.hired,...car
 /* ---------- your staff: the salary pool, candidates, hiring ---------- */
 const staffPool=L=>{const u=L.teams[L.user];return Math.round(2.2*coachSalary('oc',clamp(Math.round(staffQ(u)),1,5),u)*(1+perkFx('stf',L))/10)*10};
 const staffSpend=L=>((L.staff.oc&&L.staff.oc.sal)||0)+((L.staff.dc&&L.staff.dc.sal)||0);
-const hireOver=(L,k,c)=>Math.max(0,staffSpend(L)-((L.staff[k]&&L.staff[k].sal)||0)+c.sal-staffPool(L));
+const hireOver=(L,k,c)=>{const s=staffSpend(L);return Math.max(0,s-((L.staff[k]&&L.staff[k].sal)||0)+c.sal-Math.max(staffPool(L),s))};   /* only new money over the pool costs budget */
 /* five candidates per side around the program's level (02 refreshStaffPool made two) */
 refreshStaffPool=function(L){const u=L.user!=null&&L.teams[L.user],q=u?staffQ(u)-.3:2.5;const mk=k=>[-1.4,-.8,-.2,.4,1].map(d=>{const c=genCoach(k,q+d+R(-.2,.2),u?{t:u}:null);c.role=k;return c}).sort((a,b)=>b.r-a.r);L.pool={oc:mk('oc'),dc:mk('dc')}};
 function hireCoord(L,k,i){const c=L.pool[k]&&L.pool[k][i];if(!c)return 'Candidate gone';const over=hireOver(L,k,c);if(over>Math.max(0,L.nil||0))return 'Not enough left in the player budget';
@@ -330,7 +330,7 @@ function careerTreeHTML(){
   let sel=PERK_BY[TREE_SEL];if(!sel||sel.b!==B)sel=nodes.find(p=>st(p)==='open')||nodes.find(p=>st(p)!=='has')||nodes[0];
   const chips=TREE_B.map(([k,n])=>{const all=PERKS.filter(p=>p.b===k),have=all.filter(p=>c.perks.includes(p.id)).length,can=all.some(p=>st(p)==='open'&&c.sp>=perkCost(p));
     return `<button class="chipbtn tr-chip" data-b="${k}" aria-pressed="${k===B}">${trIco(BR_IC[k])}<span>${n}</span><small>${have}/${all.length}</small>${can?'<i class="tr-dot"></i>':''}</button>`}).join('');
-  const X=[20,50,80],RH=88,NH=64,H=RH*3+NH+4,y=t=>(t-1)*RH+2;
+  const X=[20,50,80],RH=100,NH=78,H=RH*3+NH+4,y=t=>(t-1)*RH+2;
   const lines=nodes.flatMap(p=>(p.req||[]).map(r=>{const q=PERK_BY[r];if(!q||q.b!==B)return '';const a=c.perks.includes(r),b=c.perks.includes(p.id);
     return `<line x1="${X[q.x]}" y1="${y(q.t)+NH}" x2="${X[p.x]}" y2="${y(p.t)}" class="${a&&b?'on':a&&st(p)==='open'?'av':st(p)==='ex'?'ex':''}" vector-effect="non-scaling-stroke"/>`})).join('');
   const node=p=>{const s=st(p),n=perkCost(p);return `<button class="tn c${p.x} st-${s}${p===sel?' sel':''}" id="tn-${p.id}" style="left:${X[p.x]}%;top:${y(p.t)}px;height:${NH}px"><i>Tier ${p.t}</i><b>${esc(p.n)}</b><small>${s==='has'?'Learned':s==='ex'?'Other path':s==='lock'?'Locked · '+n+' pt':n+' pt · '+n*12+' CC'}</small></button>`};
@@ -373,7 +373,7 @@ const TRAIT_PG={TO:'his defense forces about 30% more turnovers, so protect the 
   AIR:'pass-first: more of the yards come through the air',RUN:'his backs break more tackles behind a heavy run game',TB:'his lines win up front: fewer sacks allowed, more for his rush',ST:'his kickers are surer from distance',
   REC:'his roster is stocked with blue-chip recruits',PK:'he reloads from the transfer portal every winter',DEV:'his players grow faster than most',MOT:'his team bounces back from bad moments',
   CLK:'his teams win more of the close ones, so don’t let it come down to the last possession',DIS:'his team rarely beats itself with penalties',HLT:'his team stays healthy deep into the season'};
-function coachLines(u,o,n){const L=LG,out=[],add=(t,role,c,p)=>{if(!c||c===L.coach)return;const k=sigOf(c);if(k&&TRAIT_PG[k])out.push({p,t:`${t.abbr} ${role} ${c.name} is ${/^[AEIOU]/.test(TRAITS[k].n)?'an':'a'} ${TRAITS[k].n}: ${TRAIT_PG[k]}.`})};
+function coachLines(u,o,n){const L=LG,out=[],add=(t,role,c,p)=>{if(!c||c===L.coach)return;const k=sigOf(c);if(k&&TRAIT_PG[k])out.push({p,t:`${t.abbr} ${role} ${c.name} (${TRAITS[k].n}): ${TRAIT_PG[k]}.`})};
   const so=staffOf(o),su=staffOf(u);if(so){add(o,'DC',so.dc,4);add(o,'head coach',so.hc,3);add(o,'OC',so.oc,2)}if(su){add(u,'OC',su.oc,1);add(u,'DC',su.dc,1)}
   return out.sort((a,b)=>b.p-a.p).slice(0,n||3).map(x=>x.t)}
 function pgCoachCard(u,o,tv){const L=LG,one=t=>{const s=staffOf(t);if(!s||!s.hc)return '';const c=s.hc,mine=c===L.coach;
@@ -395,7 +395,7 @@ const newsBadge=n=>n&&n.cb?' '+coachBadge(n.cb,'s'):'';
 function carouselHTML(prog){
   const L=LG,o=L.off,car=o.car,u=T(L.user),c=L.coach,nm=id=>esc(T(id).city),s=c.security,[hs,hc]=hotSeat(s);
   const offer=id=>{const t=T(id),held=(o.hold||[]).includes(id);return `<div class="offer" style="--c:${t.c1}">${badge(t,'lg')}<div class="of-tx"><b>${esc(teamName(t))}</b><small>${esc(confName(t.conf))} · prestige ${t.prestige}/5 · OVR ${tOvr99(teamOvr(t))}</small>
-    <small>AD expects ${adTarget(t)}+ wins · boosters ${patLabel(patience(t)).toLowerCase()} patience · ${money(offerSal(L,t))}/yr · ${held?'open job':'wants you'}</small></div><button class="btn sm" id="offer-${id}">Accept</button></div>`};
+    <small>AD expects ${adTarget(t)}+ wins · ${patLabel(patience(t)).toLowerCase()} booster patience · ${money(offerSal(L,t))}/yr · ${held?'open job':'wants you'}</small></div><button class="btn sm" id="offer-${id}">Accept</button></div>`};
   const head=o.fired?'You have been fired.':o.offers.length?(o.why==='out'?'A way out: another program calls.':'Other programs want to hire you.'):'You are staying put.';
   const sub=o.fired?`Security ${Math.round(s)}% after ${tenureAt(L)} season${tenureAt(L)===1?'':'s'}. Your record and staff come with you to a new job; pick one.`:o.why==='out'?'Your seat is hot. You can take the job, or stay and try to save this one.':o.offers.length?'Take a bigger job, or stay and build here.':'';
   const you=`<div class="card hero car-you"><div class="eyebrow">Coaching carousel · your review</div><div class="h2">${head}</div><div class="cb-row">${coachBadge(userSig(L))}</div>
