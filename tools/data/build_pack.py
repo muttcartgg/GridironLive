@@ -947,10 +947,19 @@ def main():
     pack = {'format': 'gridiron-live-pack', 'version': 2, 'season': 2026, 'name': 'College football 2026 rosters & logos',
             'notes': 'Rosters: ESPN via cfbfastR-data (2026 season). Ratings are game estimates from 2025+2026 production, class, size and program strength. Logos are links to the ESPN CDN.' + COACH_NOTE,
             'teams': teams_out, 'players': []}
-    sched = season_schedule(teams_out)
+    # the real 2026 schedule (fmt 2: Week 0 split out, local dates, ET kickoffs, sites), team locations and rivalries: build_schedule.py
+    sys.path.insert(0, HERE)
+    import build_schedule as BS
+    locs = BS.team_locs(teams_out, BS.stadium_roofs())
+    for t in teams_out:
+        if t['abbr'] in locs:
+            t['loc'] = locs[t['abbr']]
+    sched = BS.schedule_section(teams_out, locs)
     if sched:
         pack['schedule'] = sched
-        pack['notes'] += f" Schedule: the real 2026 FBS schedule with results through week {sched['through']} (CFBD via cfbfastR-data, games through {sched['updated']})."
+        pack['notes'] += (f" Schedule: the real 2026 FBS schedule (Week 0 to Army-Navy, local dates, ET kickoffs) with results through week {sched['through']} "
+                          f"(CFBD via cfbfastR-data, games through {sched['updated']}). Rivalries: public series and trophy names; the game draws generic trophies.")
+    pack['rivalries'] = BS.rivalries_section(sched, teams_out)
         print('records through week', sched['through'], ':', record_check(sched, ['MIA', 'OSU', 'UGA', 'IU', 'ND', 'UTAH', 'UCLA', 'ALA', 'TEX']))
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, 'gridiron-live-2026-rosters.json')
