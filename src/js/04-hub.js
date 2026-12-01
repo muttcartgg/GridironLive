@@ -235,8 +235,8 @@ function startDynasty(id){
 
 /* ---------- hub ---------- */
 /* Six destinations (the tab bar), each with its own sub-tabs. Every screen keeps its old key, so showHub('rankings') still works. */
-const VIEWS={home:'Home',team:'Roster',stats:'Stats',medical:'Medical',dev:'Training',schedule:'Schedule',rankings:'Rankings',playoff:'Playoff',feed:'News',league:'League',recruit:'Recruiting',program:'Program',settings:'Settings',help:'How to play'};
-const NAV=[['home','Home',['home']],['team','Team',['team','stats','medical','dev']],['season','Season',['schedule','rankings','playoff','feed','league']],['recruit','Recruiting',['recruit']],['program','Program',['program']],['more','More',['settings','help']]];
+const VIEWS={home:'Home',team:'Roster',stats:'Stats',medical:'Medical',dev:'Training',schedule:'Schedule',rankings:'Rankings',playoff:'Playoff',feed:'News',league:'League',recruit:'Recruiting',program:'Program',history:'History',records:'Records',hof:'Hall of Fame',settings:'Settings',help:'How to play'};
+const NAV=[['home','Home',['home']],['team','Team',['team','stats','medical','dev']],['season','Season',['schedule','rankings','playoff','feed','league']],['recruit','Recruiting',['recruit']],['program','Program',['program','history','records','hof']],['more','More',['settings','help']]];
 const TABS=NAV.flatMap(n=>n[2].map(v=>[v,VIEWS[v]]));
 const NAV_LAST={};
 const NAV_ICO={home:'<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
@@ -272,7 +272,7 @@ function showHub(tab){
   sub.innerHTML=cur[2].length<2?'':cur[2].map(v=>`<button role="tab" id="sub-${v}" aria-selected="${TAB===v}">${VIEWS[v]}</button>`).join('');
   sub.querySelectorAll('button').forEach(b=>b.onclick=()=>tabGo(b.id.slice(4)));
   const hb=$('#hubBody');
-  hb.innerHTML=({home:hubHome,schedule:hubSchedule,rankings:hubRankings,playoff:hubPlayoff,feed:hubFeed,team:hubTeam,medical:hubMedical,dev:hubDev,recruit:hubRecruit,program:hubProgram,stats:hubStats,league:hubLeague,settings:hubSettings,help:hubHelp})[TAB]();
+  hb.innerHTML=({home:hubHome,schedule:hubSchedule,rankings:hubRankings,playoff:hubPlayoff,feed:hubFeed,team:hubTeam,medical:hubMedical,dev:hubDev,recruit:hubRecruit,program:hubProgram,history:hubHistory,records:hubRecords,hof:hubHof,stats:hubStats,league:hubLeague,settings:hubSettings,help:hubHelp})[TAB]();
   bindHub();$('#hub').hidden=false;applyAccess();
   const sb=$('#sub-'+TAB);if(sb)sub.scrollLeft=sb.offsetLeft-sub.offsetLeft-(sub.clientWidth-sb.offsetWidth)/2;
   /* tab changes slide in from the side they come from; same-tab refreshes (settings toggles, upgrades) don't animate */
@@ -482,6 +482,7 @@ function hubProgram(){
       <div class="kv"><span>Locker room morale</span><b>${Math.round(LG.morale)}%</b></div>${meterHTML(LG.morale)}
       
       <div class="kv"><span>Captains</span><b>${LG.captains.map(id=>{const p=u.roster.find(x=>x.id===id);return p?esc(p.last):''}).filter(Boolean).join(', ')||'None'}</b></div></div></div>
+  ${typeof rbWallHTML==='function'?rbWallHTML():''}
   ${careerBudgetHTML()}${careerTreeHTML()}
   <div class="card"><div class="h2">This week’s practice</div>
     <div class="seg" id="focusSeg">${Object.entries(FOCUS).map(([k,[l]])=>`<button data-v="${k}" aria-pressed="${LG.focus===k}">${l}</button>`).join('')}</div><p class="note">${FOCUS[LG.focus][1]}</p>
@@ -500,9 +501,9 @@ function hubStats(){
     <p class="note">Third-down, red-zone and penalty numbers count games you play yourself.</p></div>
   <div class="grid2"><div class="card"><div class="h2">Team leaders</div><div class="list">
     ${lead('Passing','py',p=>`${p.ss.py} yds · ${p.ss.ptd} TD`)}${lead('Rushing','ry',p=>`${p.ss.ry} yds · ${p.ss.rtd} TD`)}${lead('Receiving','recy',p=>`${p.ss.recy} yds · ${p.ss.rectd} TD`)}${lead('Tackles','tkl',p=>p.ss.tkl)}${lead('Sacks','sck',p=>p.ss.sck)}${lead('Interceptions','dint',p=>p.ss.dint)}</div></div>
-  ${recordBookHTML()}</div>
+  ${typeof rbWatchHTML==='function'?rbWatchHTML():recordBookHTML()}</div>
   ${LG.awards.length?`<div class="card"><div class="h2">Awards</div><div class="list">${LG.awards.map((a,i)=>{const mine=[...(a.tro||[]).filter(x=>x.team===LG.user).map(x=>x.name+' ('+x.n+')'),...a.allAm.filter(x=>x.team===LG.user).map(x=>x.name+' (All-American)'),...(a.aa2||[]).filter(x=>x.team===LG.user).map(x=>x.name+' (All-American, 2nd team)'),...a.allConf.filter(x=>x.team===LG.user).map(x=>x.name+' (All-Conference)'),...a.frosh.filter(x=>x.team===LG.user).map(x=>x.name+' (Freshman All-American)')];return `<div class="lrow"><span><b>${a.season}</b> · Heisman: ${a.heisman?esc(a.heisman.name)+' ('+esc(T(a.heisman.team).city)+')':'—'} · Coach of the Year: ${esc(T(a.coy).city)}${mine.length?`<br><small class="note">Your honorees: ${esc(mine.join(', '))}</small>`:''}</span><button class="btn sm ghost" id="awView-${i}">View</button></div>`}).join('')}</div></div>`:''}
-  <div class="grid2">${hofHTML()}${timelineHTML()}</div>`;
+  ${typeof hubHistory==='function'?'':`<div class="grid2">${hofHTML()}${timelineHTML()}</div>`}`;
 }
 let LEAGUE_CONF=null;
 function hubLeague(){
@@ -639,6 +640,7 @@ function hubHelp(){
 }
 function bindHub(){
   if(TAB==='program'){bindCareer();bindUniCard()}
+  if(['program','history','records','hof','stats'].includes(TAB)&&typeof rbBind==='function')rbBind();   /* 04k */
   if(TAB==='medical')bindMedical();if(TAB==='dev')bindDev();   /* 04i */
   if(TAB==='rankings'&&RANK_MODE==='cfp'&&typeof cfpBind==='function')cfpBind();
   if(TAB==='home'&&!LG.rtg){bindDecision();bindTour();if(typeof cfpHomeBind==='function')cfpHomeBind();on('homeNews',()=>{showHub('feed');$('#hubScroll').scrollTop=0})}
@@ -754,7 +756,7 @@ function hubOffseason(){
   if(o.stage==='departures'){const d=o.dep;const li=(arr,f)=>arr.length?arr.map(f).join(''):'<p class="note">None.</p>';
     return `${prog}<div class="grid2"><div class="card"><div class="h2">Graduating seniors</div><div class="list">${li(d.grads,x=>`<div class="lrow"><span class="l"><span class="num">${x.pos}</span><span>${esc(x.name)}</span></span>${`<span class="ovr">${tOvr99(x.ovr)}</span>`}</div>`)}</div></div>
     <div class="card"><div class="h2">Early NFL declarations</div><div class="list">${li(d.declares,x=>`<div class="lrow"><span class="l"><span class="num">${x.pos}</span><span>${esc(x.name)}</span></span>${`<span class="ovr">${tOvr99(x.ovr)}</span>`}</div>`)}</div></div></div>
-    ${d.hof&&d.hof.length?`<div class="card hero"><div class="eyebrow">Hall of Fame</div><div class="h2">${esc(d.hof.join(', '))} ${d.hof.length>1?'enter':'enters'} the ${esc(u.city)} Hall of Fame</div></div>`:''}
+    ${typeof rbHofCeremonyHTML==='function'?rbHofCeremonyHTML():d.hof&&d.hof.length?`<div class="card hero"><div class="eyebrow">Hall of Fame</div><div class="h2">${esc(d.hof.join(', '))} ${d.hof.length>1?'enter':'enters'} the ${esc(u.city)} Hall of Fame</div></div>`:''}
     ${typeof draftHTML==='function'?draftHTML():''}
     <div class="grid2"><div class="card"><div class="h2">Pro draft picks</div><div class="list">${li(d.drafted,x=>`<div class="lrow"><span class="l"><span class="num">${x.pos}</span><span>${esc(x.name)}</span></span><span class="tag ${x.round===1?'gold':''}">Round ${x.round} · pick ${x.pick}${x.overall?` (No. ${x.overall})`:''}</span></div>`)}</div><p class="note">Draft picks boost your program's reputation with recruits.</p></div>
     ${d.portalOut.length?`<div class="card"><div class="h2">Entered the transfer portal</div><div class="list">${li(d.portalOut,x=>`<div class="lrow"><span class="l"><span class="num">${x.pos}</span><span>${esc(x.name)}</span></span>${`<span class="ovr">${tOvr99(x.ovr)}</span>`}</div>`)}</div></div>`:`<div class="card"><div class="h2">Next: carousel and portal</div><p class="note">Coaching changes come first. Then the January transfer window: players who want more snaps, more NIL or a fresh start after a coaching change can enter, and you get a chance to keep your best ones. ${esc(PORTAL_RULE)}</p></div>`}</div>

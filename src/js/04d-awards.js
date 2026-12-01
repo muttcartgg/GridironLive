@@ -148,6 +148,7 @@ const careerLine=p=>{const c=p.cs||{},g=k=>c[k]||0;if(p.pos==='QB')return `${g('
   if(p.pos==='WR'||p.pos==='TE')return `${g('rec')} rec · ${g('recy').toLocaleString()} yds · ${g('rectd')} TD`;if(p.pos==='K')return `${g('fgm')}/${g('fga')} FG`;if(p.pos==='OL')return `${g('gp')} games`;
   return `${g('tkl')} tackles · ${g('sck')} sacks · ${g('dint')} INT`};
 function hofCheck(L,p){
+  if(typeof rbHofCheck==='function')return rbHofCheck(L,p);   /* 04k: numbers, records held, induction classes */
   const hon=p.hon||[],w=h=>/Heisman/.test(h)?45:/All-American \(2nd\)/.test(h)?6:/All-American/.test(h)?12:/All-Conference/.test(h)?3:/POY/.test(h)?6:15;
   const sc=sum(hon.map(w))+awProd(p,p.cs||{})/(p.pos==='OL'?1:4)+(p.cy||0)*2+(p.pos==='OL'?(p.cs&&p.cs.gp||0)*.4:0);
   if(sc<40)return false;

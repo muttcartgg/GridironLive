@@ -110,7 +110,8 @@ function genPlayer(pos,q,yr){
   return sizeFor(p);
 }
 function assignNumbers(team){
-  const used=new Set(team.roster.filter(p=>p.num).map(p=>p.num));
+  const ret=typeof retiredNums==='function'?retiredNums(team):[];if(ret.length)for(const p of team.roster)if(ret.includes(p.num))p.num=0;   /* retired numbers (04k) */
+  const used=new Set([...team.roster.filter(p=>p.num).map(p=>p.num),...ret]);
   for(const p of team.roster){if(p.num)continue;const [a,b]=NUMS[p.pos];let n=0;for(let t=0;t<50;t++){const c=rint(a,b);if(!used.has(c)){n=c;break}}p.num=n||rint(a,b);used.add(p.num)}
 }
 const ovr=p=>{let s=0;const w=W8[p.pos];for(const k in w)s+=p[k]*w[k];return s};

@@ -511,6 +511,7 @@ function finishWeek(L){
   L.prevRank=preF;L.prevRankF=preC;invalidate();updateRankings(L);if(typeof feedWeek==='function'&&w.kind!=='post4')try{feedWeek(L,preF)}catch(e){}
   L.lastWeek={label:w.label,games:w.games.map(g=>({h:g.h,a:g.a,hs:g.hs,as:g.as,tag:g.tag,upset:g.upset,rh:rk(g.h),ra:rk(g.a)}))};
   pickPOTW(L,w);
+  if(typeof rbWeek==='function')try{rbWeek(L,w)}catch(e){console.error(e)}   /* record books, milestones, head-to-head (04k) */
   L.heismanWatch=heismanTop(L,5).map(x=>({pid:x.p.id,name:fullName(x.p),pos:x.p.pos,team:x.t.id,line:statLine(x.p)}));
   if(w.kind==='post0')awardHeisman(L);
   for(const g of w.games)if(g.upset&&L.news.length<40){const wt=L.teams[winner(g)],lt=L.teams[loser(g)];L.news.unshift({t:`Upset: ${wt.city} beats ${rk(lt.id)?'#'+rk(lt.id)+' ':''}${lt.city}, ${Math.max(g.hs,g.as)}–${Math.min(g.hs,g.as)}.`})}
@@ -579,6 +580,7 @@ function seedRecords(L){
 }
 function setRecord(L,key,label,v,who,extra){const r=L.records[key];if(!r||v>r.v){L.records[key]={label,v,who,season:L.season,extra};return true}return false}
 function updateGameRecords(L,info,opp){
+  if(typeof rbUserGame==='function')return rbUserGame(L,info,opp);   /* record books (04k) */
   if(info.simmed)return;const u=L.teams[L.user],pst=info.pst||{};const out=[];
   for(const p of u.roster){const s=pst[p.id];if(!s)continue;
     if(s.py&&setRecord(L,'gPass','Passing yards, game',s.py,fullName(p),'vs '+opp.city))out.push('passing yards in a game');
@@ -604,6 +606,7 @@ function startOffseason(L){
   const mineAA=[...(aw.allAm||[]),...(aw.aa2||[])].filter(x=>x.team===L.user).length,mineT=(aw.tro||[]).filter(x=>x.team===L.user).map(x=>x.n);if(L.heisman&&L.heisman.team===L.user)mineT.unshift('Heisman Trophy');
   L.history.push({season:L.season,w:u.rec.w,l:u.rec.l,rank:rankOf(L.user),cc:u.cc,champ,madePO,seed:madePO?((L.cfp&&L.cfp.seeds.includes(L.user))?L.cfp.seeds:L.fcsp.seeds).indexOf(L.user)+1:null,bowl,champName:L.champ!=null?teamName(L.teams[L.champ]):'—',champFName:L.champF!=null?teamName(L.teams[L.champF]):null,heisman:L.heisman&&L.heisman.name,team:L.user,aa:mineAA,tro:mineT,coy:aw.coy===L.user});
   L.history=L.history.slice(-40);
+  if(typeof rbSeasonEnd==='function')try{rbSeasonEnd(L)}catch(e){console.error(e)}   /* record books, season log, coaches, Hall of Fame (04k) */
   L.off={stage:'recap',target,delta,madePO,champ,bowl};
   setBudget(L);   /* next year's revenue sharing + collective: pays retention, the January portal and Signing Day pitches */
 }
