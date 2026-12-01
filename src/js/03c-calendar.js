@@ -76,8 +76,8 @@ const clmGauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random(
 function gameWx(L,g,wi){
   const loc=gLoc(L,g);if(!loc){if(!g.wx)g.wx=weatherFor(Math.min(wi||0,12));return g}
   const [lat,lon,el,,roof]=loc,ms=gDate(L,g,wi),c=climate(+lat,+lon,+el||0,ms);
-  const kl=(g.ko!=null&&g.ko>=0?g.ko:930)+(g.tz||0)*60,t=c.lo+(c.hi-c.lo)*clmHour(kl/60)+clmGauss()*6;
-  const wet=Math.random()<c.pr,snow=wet&&(t<=33||(t<=36&&Math.random()<.5)),mph=Math.max(0,c.wind+clmGauss()*4.5);
+  const kl=(g.ko!=null&&g.ko>=0?g.ko:930)+(g.tz||0)*60,t=c.lo+(c.hi-c.lo)*clmHour(kl/60)+clamp(clmGauss()*5.5,-10,10);   /* a day's swing: within 10°F of normal */
+  const wet=Math.random()<c.pr,snow=wet&&(t<=33||(t<=35&&Math.random()<.4)),mph=Math.max(0,c.wind+clmGauss()*4.5);
   const inside=roof==='dome'||(roof==='retractable'&&(wet||t<48||t>90));
   if(inside)Object.assign(g,{wx:'Clear',tf:72,wm:0,pp:0,in:1});
   else{delete g.in;const tf=Math.round(snow?Math.min(t,33):t),wx=wet?(snow?'Snow':'Rain'):mph>=17?'Wind':'Clear';
@@ -91,7 +91,7 @@ function gameKick(L,g,wi){
   const loc=gLoc(L,g),tz=loc?loc[3]:'America/New_York',sat=calSat(L,wi),H=L.teams[g.h],A=L.teams[g.a],cf=L.confs[H.conf]||{},R=L.R||13;
   const lg=H.conf===A.conf&&!g.nc&&!cf.ind,fcs=isFCS(H),p4=P4N.includes(cf.name)||(typeof isND==='function'&&isND(L,H)),wk1=wi===(calOf(L).w0?1:0);
   if(!(typeof g.d==='string'&&/^\d\d-\d\d$/.test(g.d))){let dw=0;const r=Math.random(),nov=new Date(sat).getUTCMonth()===10;
-    if(cf.name==='Mid-American'&&lg&&nov&&wi<R-1&&r<.75)dw=r<.4?-4:-3;            /* MACtion */
+    if((cf.name==='MAC'||cf.name==='Mid-American')&&lg&&nov&&wi<R-1&&r<.75)dw=r<.4?-4:-3;            /* MACtion */
     else if(wi===R-1&&!fcs&&r<.12)dw=-1;                                             /* Black Friday */
     else if(wk1&&!fcs){if(r<.09)dw=-2;else if(r<.15)dw=-1;else if(r<.17)dw=1;else if(r<.18)dw=2}   /* Labor Day weekend */
     else if(!fcs&&r<.035)dw=-2;else if(!fcs&&r<.085)dw=-1;
