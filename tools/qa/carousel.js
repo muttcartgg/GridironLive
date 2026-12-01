@@ -164,5 +164,5 @@ const studio=await p.evaluate(async()=>{closeModal();showHub('home');let g=userG
   LG.settings.pregame=true;startUserGame(g);for(let i=0;i<150;i++){await new Promise(r=>setTimeout(r,100));const s=document.querySelector('#studio');if(s&&!s.hidden)return document.querySelectorAll('#studioBody .pg-coach .cbadge').length}return 'no studio'});
 console.log('STUDIO',studio);
 if(typeof studio!=='number'||studio<2)bad.push('studio pregame has no coaching matchup: '+studio);
-else if(OUT)await both('studio-pregame',()=>{const s=document.querySelector('#studio'),e=s.querySelector('.pg-coach');if(e)s.scrollTop+=e.getBoundingClientRect().top-s.getBoundingClientRect().top-10});
+else if(OUT)await both('studio-pregame',()=>{const k=document.querySelector('#uniRev .urv-skip');if(k)k.click();const s=document.querySelector('#studio'),e=s.querySelector('.pg-coach');if(e)s.scrollTop+=e.getBoundingClientRect().top-s.getBoundingClientRect().top-10});
 console.log('ERRORS',errs.length||bad.length?[...bad,...errs].slice(0,20):'none');await b.close();process.exit(errs.length||bad.length?1:0)})();

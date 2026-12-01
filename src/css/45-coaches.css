@@ -60,3 +60,8 @@
 .car-sum .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:540px){.car-sum .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cf-row .l{min-width:0}
+/* list rows truncate their text (index.html `.lrow .l span`): rows with coaches and badges wrap instead, badges stay whole */
+.cf-row .l>span:last-child,.hs-row .l>span:last-child,.ts-hc .l>span:last-child,.car-row .l>span:last-child{white-space:normal;overflow:visible;min-width:0}
+.lrow .l>span:has(.cbadge){white-space:normal;overflow:visible;min-width:0}   /* its own rule: an engine without :has() drops only this one */
+.lrow .l .cb-row{white-space:normal;overflow:visible}
+.lrow .l .cbadge{overflow:visible}.lrow .l .cbadge>span{white-space:nowrap}
