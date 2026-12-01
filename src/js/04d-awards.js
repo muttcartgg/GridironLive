@@ -17,7 +17,7 @@ function devGame(t,played,D){
     if(Math.random()<ch){const ks=PATTR[p.pos].filter(k=>p[k]<5);if(ks.length){const k=wpick(ks,ks.map(k=>(W8[p.pos][k]||.05)+.05));p[k]=r1(p[k]+.1)}}}
 }
 function progressPlayer(L,t,p,gm){
-  const y=clamp(p.yr|0,1,4);let f=DEV_F[p.dev|0]*potOf(p)*gm*(p.pos==='QB'?coachMod(t,'qbxp'):1)*(1-Math.min(.45,(p.injW||0)*.04))*R(.6,1.4);
+  const y=clamp(p.yr|0,1,4);let f=DEV_F[p.dev|0]*potOf(p)*(typeof devCurve==='function'?devCurve(p,y):1)*gm*(p.pos==='QB'?coachMod(t,'qbxp'):1)*(1-Math.min(.45,(p.injW||0)*.04))*R(.6,1.4);
   if(t.id===L.user)f*=1+.06*(((L.fac&&L.fac.training)||1)-1)+(L.regime==='hard'?.08:L.regime==='light'?-.06:0)+((FOCUS_POS[L.focus]||[]).includes(p.pos)?.08:0);
   const ks=PATTR[p.pos],w=ks.map(k=>(W8[p.pos][k]||.05)+.08),steps=Math.round([1.25,.95,.65,.4][y-1]*f*10);
   for(let i=0;i<steps;i++){const k=wpick(ks,w.map((x,j)=>x*Math.max(.05,5-p[ks[j]])));if(p[k]<5)p[k]=r1(p[k]+.1)}
@@ -44,7 +44,8 @@ function targetFoul(L,t,p){
 }
 function simTargeting(L,g){
   for(const t of [L.teams[g.h],L.teams[g.a]]){if(!t)continue;
-    if(t.id!==L.user)for(const pos of POS_ORDER){if(pos==='K')continue;for(const p of starters(t,pos))if(Math.random()<.009){p.inj=rint(1,4);p.injNew=true;p.injWhy=pick(INJ_WHY)}}
+    if(t.id!==L.user){if(typeof plInjuryRoll==='function')plInjuryRoll(L,t);   /* 04i: the same injury model as yours */
+      else for(const pos of POS_ORDER){if(pos==='K')continue;for(const p of starters(t,pos))if(Math.random()<.009){p.inj=rint(1,4);p.injNew=true;p.injWhy=pick(INJ_WHY)}}}
     if(Math.random()<.045){const d=pick([...starters(t,'LB'),...starters(t,'S'),...starters(t,'CB'),...starters(t,'DL')]);if(d)targetFoul(L,t,d)}}
 }
 function cpuUpkeep(L){

@@ -166,12 +166,13 @@ function formSetup(pc,flip){
   const FR=FRONTS[fk]||FRONTS.nickel,sub=FR.sub||{},dused=new Set(),D={},dbo=blowout(dtm)?1:0;
   const pickU=(l,i)=>{for(let j=i;j<l.length;j++)if(!dused.has(l[j])){dused.add(l[j]);return l[j]}const f=l.find(p=>!dused.has(p))||l[0];dused.add(f);return f};
   const mk=(key,role,x,y,list,i,fresh)=>{const sb=sub[key];if(sb)return D[key]=add('d',sb[0],x,y,pickU(d[sb[1]]||list,sb[2]),dtm,key);
-    if(dbo&&list.length>i+4)i+=key.startsWith('DL')?4:key.startsWith('CB')?3:2;let pl=fresh&&!dbo?F(list,i,4):list[i];if(!pl||dused.has(pl))pl=pickU(list,i);else dused.add(pl);return D[key]=add('d',role,x,y,pl||list[0],dtm,key)};
+    if(dbo&&list.length>i+4)i+=key.startsWith('DL')?4:key.startsWith('CB')?3:2;let pl=fresh&&!dbo?F(list,i,typeof fresh==='number'&&fresh>1?fresh:4):list[i];if(!pl||dused.has(pl))pl=pickU(list,i);else dused.add(pl);return D[key]=add('d',role,x,y,pl||list[0],dtm,key)};
   [-3.3,-1.1,1.1,3.3].forEach((dy,i)=>mk('DL'+i,'DL',Math.min(119,L+1),b+dy,d.DL,i,1));
-  mk('LB0','LB',Math.min(119,L+4.6),b-3.8,d.LB,0);mk('LB1','LB',Math.min(119,L+4.6),b+3.8,d.LB,1);
+  const rf=pos=>typeof rotOf==='function'&&rotOf(dtm,pos)==='rot'?{LB:3,CB:4,S:3}[pos]:0;   /* 04i: a rotating group subs its gassed starters too */
+  mk('LB0','LB',Math.min(119,L+4.6),b-3.8,d.LB,0,rf('LB'));mk('LB1','LB',Math.min(119,L+4.6),b+3.8,d.LB,1,rf('LB'));
   const third=KP.H.role==='WR'?KP.H:KP.Y;
-  [KP.X,KP.Z,third].forEach((w,i)=>mk('CB'+i,'CB',Math.min(119,L+6),w.y,d.CB,i));
-  mk('S0','S',Math.min(119,L+12),clamp(b-9,4,FW-4),d.S,0);mk('S1','S',Math.min(119,L+12),clamp(b+9,4,FW-4),d.S,1);
+  [KP.X,KP.Z,third].forEach((w,i)=>mk('CB'+i,'CB',Math.min(119,L+6),w.y,d.CB,i,rf('CB')));
+  mk('S0','S',Math.min(119,L+12),clamp(b-9,4,FW-4),d.S,0,rf('S'));mk('S1','S',Math.min(119,L+12),clamp(b+9,4,FW-4),d.S,1,rf('S'));
   assignCoverage(cov,D,KP);alignDefense(cov,D,KP);alignFront(fk,cov,D,KP);
   S.ctrl=null;if(!uOff()){S.ctrl=D[S.ctrlKey]||D.LB0}
   ball={state:'held',x:L,y:b,z:0};

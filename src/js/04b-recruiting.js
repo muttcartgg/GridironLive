@@ -385,7 +385,7 @@ function rcReviewHTML(prog){
     <div class="card"><div class="eyebrow">Still deciding</div><div class="list">${open.map(P=>rcRow(L,R,P)).join('')||'<p class="note">No open targets left.</p>'}</div></div></div>
     <button class="btn wide" id="offNext">Go to National Signing Day</button>`}
 function rcSigningHTML(prog){
-  const L=LG,o=L.off,s=o.rsign,R=L.recruit,u=L.user;if(!s||!R)return `${prog}<div class="card"><p class="note">Signing Day is complete.</p></div><button class="btn wide" id="offNext">Start the ${L.season+1} season</button>`;
+  const L=LG,o=L.off,s=o.rsign,R=L.recruit,u=L.user;if(!s||!R)return `${prog}<div class="card"><p class="note">Signing Day is complete.</p></div><button class="btn wide" id="offNext">Continue to the spring portal</button>`;
   const mine=R.p.filter(P=>P.s===2&&P.m===u).sort((a,b)=>b.c-a.c),gb=(g,cls)=>{const P=R.p[g.i];return `<div class="lrow"><span class="l"><span class="num">${POS_ORDER[P.p]}</span><span>${esc(rcName(P))} ${starStr(rcStars(P.c))}<br><small class="note">Expected ${g.ex} → ${g.tr} · ${RC_DEV[P.d]} dev</small></span></span><span class="tag ${cls}">${g.d>=0?'+':''}${g.d}</span></div>`};
   return `${prog}<div class="card hero"><div class="eyebrow">National Signing Day · ${R.season+1} class</div><div class="h1">Class #${s.rank}</div>
     <div class="tags"><span class="tag gold">${s.n} signees</span><span class="tag">${s.stars[5]} five-star</span><span class="tag">${s.stars[4]} four-star</span><span class="tag">${s.stars[3]} three-star</span><span class="tag">${s.pts.toFixed(1)} pts</span></div>
@@ -393,5 +393,5 @@ function rcSigningHTML(prog){
     <p class="note">True ratings arrive as they enroll. Walk-ons fill any open spots.</p></div>
     <div class="grid2"><div class="card"><div class="eyebrow">Gems and busts</div><div class="list">${s.gems.map(g=>gb(g,'ok')).join('')}${s.busts.map(g=>gb(g,'hot')).join('')||''}${!s.gems.length&&!s.busts.length?'<p class="note">No surprises: everyone is about what your staff expected.</p>':''}</div><p class="note">Expected is what your scouting said. Scout more to find gems.</p></div>
     <div class="card"><div class="eyebrow">Top classes</div><div class="list">${s.top.map((c,i)=>`<div class="lrow ${c.id===u?'me':''}"><span class="l"><span class="rank">${i+1}</span>${tcell(T(c.id),T(c.id).city)}</span><span class="note">${c.n} signed · ${c.s5}×5★ ${c.s4}×4★ · <b>${c.pts}</b></span></div>`).join('')}</div></div></div>
-    <button class="btn wide" id="offNext">Start the ${L.season+1} season</button>`}
+    <button class="btn wide" id="offNext">Continue to the spring portal</button>`}
 SETTINGS_EXTRA.push({card:'Recruiting',key:'recAuto',label:'Let my staff handle recruiting',opts:[[1,'On'],[0,'Off']],def:1,bool:true,after:v=>rcSetAuto(LG,v),note:'On: your staff recruits every week so simming never stalls. Off: spend the weekly hours yourself in the Recruiting tab.'});

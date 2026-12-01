@@ -59,7 +59,8 @@ function fatTick(p,dt){const v2=(p.vx*p.vx+p.vy*p.vy)/(p.spd*p.spd+.01);p.fat+=d
 function fatSave(){const m=S.fat||(S.fat={}),n=S.snapN||0;for(const p of P){if(p.fat==null)continue;m[p.pl.id]=[Math.min(1,p.fat+PHY.snap*fatRole(p)*(1.5-.18*(p.pl.end||3))),n,0]}S.snapN=n+1}
 /* rest: n snaps' worth of sideline time for everybody (possession changes, quarter breaks, halftime) */
 function fatRest(n){S.snapN=(S.snapN||0)+n}
-function tired(pl){const e=S.fat&&S.fat[pl.id],f=fatOf(pl);return f>PHY.subAt||!!(e&&e[2]&&f>PHY.backAt)}
+/* sub thresholds come from the team's rotation setting for his group (04i rotTh: starters heavy / balanced / rotate) */
+function tired(pl){const e=S.fat&&S.fat[pl.id],f=fatOf(pl),m=typeof rotTh==='function'?rotTh(pl):null;return f>(m?m.sub:PHY.subAt)||!!(e&&e[2]&&f>(m?m.back:PHY.backAt))}
 function benchMark(pl,v){const m=S.fat||(S.fat={}),e=m[pl.id];if(e)e[2]=v;else if(v)m[pl.id]=[0,(S.snapN||0)-1,v]}
 /* depth-chart pick with rotation: list[i] unless he is gassed and a fresher backup (index >= n) is available */
 function pickFresh(list,i,n,used){

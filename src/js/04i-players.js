@@ -85,8 +85,8 @@ function plInjuryRoll(L,t,o){
 function plWeekly(L){
   const u=L.teams[L.user];if(!u)return;
   for(const p of u.roster){
-    if(p.dtd)delete p.dtd;
-    if(p.ptr){delete p.ptr;p.dtd=1}
+    const had=p.dtd;delete p.dtd;
+    if(p.ptr){delete p.ptr;delete p.ptw;p.dtd=1}else if(had&&!(p.inj>0))p.injWhy='';
     if(p.inj===1&&!p.injNew&&!nonMed(p)&&injKind(p)>=1)p.dtd=1;
     if(p.redshirt&&p.ss.gp>4){p.redshirt=false;L.news.unshift({t:`${fullName(p)} has played in ${p.ss.gp} games: his redshirt is burned (four-game limit).`})}
   }
@@ -192,7 +192,7 @@ function plDevSnap(L){const u=L.teams[L.user],m=new Map(),lg=new Map();
   PL_SNAP={s:L.season,o:tOvr99(teamOvr(u)),m,lg}}
 function plDevReport(L,camp){
   const snap=PL_SNAP;PL_SNAP=null;
-  for(const t of L.teams)for(const p of t.roster){if(p.lrn>0)lrnFinish(p);delete p.bo;delete p.dtd;delete p.ptr}
+  for(const t of L.teams)for(const p of t.roster){if(p.lrn>0)lrnFinish(p);delete p.bo;delete p.dtd;delete p.ptr;delete p.ptw;delete p.tr}
   if(L.tr)L.tr.n={};
   if(!snap)return;const u=L.teams[L.user],rows=[],by={};
   for(const p of u.roster){const b=snap.m.get(p.id);if(!b)continue;const d=ovr99(p)-b[0];rows.push([p.id,fullName(p),p.pos,b[1],b[0],ovr99(p),potGrade(p)]);(by[b[1]]||(by[b[1]]=[])).push(d)}
@@ -288,7 +288,8 @@ function plPlayerExtra(p){const L=LG;if(L.rtg)return '';const st=injStatus(p,L),
   return `<div class="kv"><span>Potential</span><b>${potGrade(p)}${p.bo===L.season?' · broke out':''}</b></div>
     <div class="kv"><span>Training</span><b>${TR_N[a]}${own?' (individual)':''}</b></div>${p.lrn>0?`<div class="kv"><span>Learning ${p.pos}</span><b>${p.lrn} wk left</b></div>`:''}
     ${st?`<div class="kv"><span>Medical</span><b>${st[0]}${p.inj>0&&!nonMed(p)?' · '+esc(injReturn(p,L)):''}</b></div>`:''}
-    ${p.redshirt?`<div class="kv"><span>Redshirt</span><b>${Math.min(4,p.ss.gp)}/4 games</b></div>`:''}`}
+    ${p.redshirt?`<div class="kv"><span>Redshirt</span><b>${Math.min(4,p.ss.gp)}/4 games</b></div>`:''}
+    ${(POS_MOVES[p.pos]||[]).length?'<div class="btns"><button class="btn sm ghost" id="plPos">Change position</button></div>':''}`}
 function plPlayerBind(p,render){
   const L=LG;if(L.rtg)return;
   on('plPos',()=>{closeModal();openPosChange(p.id)});

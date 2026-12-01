@@ -152,7 +152,7 @@ const avA=(p,ks)=>p?ks.reduce((s,k)=>s+(p[k]||2.5),0)/ks.length:2.5;
 function simStats(t,pts,opp,oppPts,wx,solo){
   const D={};for(const pos of POS_ORDER)D[pos]=depth(t,pos);
   const QB=D.QB,RB=D.RB,WR=D.WR,TE=D.TE,qb=QB[0];if(!qb||!RB[0])return;
-  const half=p=>p&&p.sus===1?.5:1,played=new Set(),add=(p,k,v)=>{if(!p||!v)return;p.ss[k]=(p.ss[k]||0)+v;played.add(p)};
+  const half=p=>p&&p.sus===1?.5:1,played=new Set(),G=new Map(),add=(p,k,v)=>{if(!p||!v)return;p.ss[k]=(p.ss[k]||0)+v;played.add(p);const g=G.get(p)||{};g[k]=(g[k]||0)+v;G.set(p,g)};
   const scm=typeof schemeOf==='function'?schemeOf(t):'Spread',mg=oppPts!=null?pts-oppPts:0,blow=Math.abs(mg)>=24;
   const yds=Math.max(110,232+6.4*pts+gauss()*55);
   let sh=(SCH_PASS[scm]||.55)+(avA(qb,['thr','acc','awr'])-avA(RB[0],['spd','car','agi']))*.05+(WX_PASS[wx]||0)+(mg<-14?.08:mg>17?-.08:0);
@@ -193,6 +193,7 @@ function simStats(t,pts,opp,oppPts,wx,solo){
   for(const pos of POS_ORDER){const n=STARTERS[pos]+(blow?2:pos==='DL'||pos==='OL'?1:0);for(const p of D[pos].slice(0,n))played.add(p)}
   for(const p of played){p.ss.gp++;if(p.sus===1)delete p.sus}
   if(typeof devGame==='function')devGame(t,played,D);
+  if(typeof plGame==='function')plGame(t,played,G,opp);   /* 04i: breakouts, late snaps for redshirts */
 }
 function recordGame(L,g){
   const H=L.teams[g.h],A=L.teams[g.a];const conf=!g.post&&!g.nc&&H.conf===A.conf&&!isInd(L,H);
@@ -489,6 +490,7 @@ function computeAwards(L){
 
 /* ---------- weekly flow ---------- */
 function weeklyUpkeep(L){
+  if(typeof plWeekly==='function')try{plWeekly(L)}catch(e){console.error(e)}   /* 04i: day-to-day, redshirt cap, learning period, training focus */
   const u=L.teams[L.user];const rec=12+6*L.fac.rehab;
   for(const p of u.roster){p.cond=Math.min(100,p.cond+rec);if(p.inj>0){if(!/Suspend|Rest|Academic/.test(p.injWhy||''))p.injW=(p.injW||0)+1;if(p.injNew)p.injNew=false;else{p.inj--;if(p.inj<=0){p.inj=0;p.injWhy=''}}}}
   L.morale=clamp(L.morale+(65-L.morale)*.08+(captainsHealthy(L)?1:0),0,100);
@@ -561,7 +563,9 @@ function processUserGame(L,g,info){
   const st=POS_ORDER.flatMap(pos=>starters(u,pos));const sd=home&&wi===seniorDayWeek(L)&&L.weeks[wi]&&L.weeks[wi].kind==='reg';
   for(const p of st){let x=12+gameXP((info.pst||{})[p.id])+((dxp[p.id]&&dxp[p.id].xp)||0);if(info.simmed)x+=8;if(p.pos==='QB')x*=coachMod(u,'qbxp');if(sd&&p.yr===4)x+=15;addXP(p,x*reg.x*trainM,lev)}
   for(const p of u.roster)if(!st.includes(p))addXP(p,4*trainM,lev);
-  for(const p of st){if(p.pos==='K')continue;p.cond=clamp(p.cond-(R(8,14)+reg.c),20,100);if(Math.random()<.028*reg.i*injM){p.inj=Math.max(1,rint(1,5)-Math.floor(L.fac.rehab/2));p.injNew=true;p.injWhy=pick(['Ankle sprain','Hamstring','Shoulder','Concussion protocol','Knee bruise','Wrist']);inj.push({name:fullName(p),pos:p.pos,wk:p.inj,why:p.injWhy})}}
+  if(typeof plInjuryRoll==='function')plInjuryRoll(L,u,{played:!info.simmed,reg,out:inj});   /* 04i: injuries by exposure and workload, condition */
+  else for(const p of st){if(p.pos==='K')continue;p.cond=clamp(p.cond-(R(8,14)+reg.c),20,100);if(Math.random()<.028*reg.i*injM){p.inj=Math.max(1,rint(1,5)-Math.floor(L.fac.rehab/2));p.injNew=true;p.injWhy=pick(['Ankle sprain','Hamstring','Shoulder','Concussion protocol','Knee bruise','Wrist']);inj.push({name:fullName(p),pos:p.pos,wk:p.inj,why:p.injWhy})}}
+  if(typeof plUserGame==='function')plUserGame(L,u,opp,info);   /* 04i: breakouts from the game you played */
   if(info.simmed&&typeof simTargeting==='function')simTargeting(L,g);
   const ts=L.ts,s=info.stats||{};ts.g++;ts.pf+=info.us;ts.pa+=info.them;ts.py+=s.passYds||0;ts.ry+=s.rushYds||0;ts.thirdA+=s.thirdA||0;ts.thirdC+=s.thirdC||0;ts.rzA+=s.rzA||0;ts.rzTD+=s.rzTD||0;ts.to+=(s.int||0);ts.pen+=s.pen||0;
   updateGameRecords(L,info,opp);
@@ -608,7 +612,7 @@ function departures(L){
   for(const t of L.teams){
     const keep=[];
     for(const p of t.roster){
-      const leave=p.yr>=4&&!(p.ss.gp<=4&&!p.rs);   /* the 4-game rule: a senior who played four games or fewer and never redshirted gets a fifth year */
+      const leave=p.yr>=4&&!(p.ss.gp<=4&&!p.rs)&&!p.mrs;   /* a medical redshirt (04i) also keeps the year */   /* the 4-game rule: a senior who played four games or fewer and never redshirted gets a fifth year */
       const mine=L.rtg&&p.id===L.rtg.pid,declare=!leave&&(mine?L.rtg.decl==='declare':Math.random()<(typeof declareOdds==='function'?declareOdds(p):p.yr===3&&ovr(p)>=4.2?.55:0));   /* Road to Glory: you decide */
       const portal=false;   /* transfers: portalStart (04c), after the coaching carousel */
       if(leave||declare){draftPool.push({p,t,declare});if(t.id===L.user){(declare?out.declares:out.grads).push({name:fullName(p),pos:p.pos,ovr:ovr(p)});if(typeof hofCheck==='function'&&hofCheck(L,p))(out.hof||(out.hof=[])).push(fullName(p))}}
@@ -662,6 +666,7 @@ function signingDay(L){
 }
 function startNewSeason(L){
   const u=L.teams[L.user];const camp=[];const trainM=1+.2*(L.fac.training-1);
+  if(typeof plDevSnap==='function')plDevSnap(L);   /* 04i: the development report compares against this */
   if(typeof rcArrive==='function')try{rcArrive(L)}catch(e){console.error(e);L.recruit=null}   /* signees join as freshmen (60-man limit, by need) */
   for(const t of L.teams){
     const g=t.rec.w,gm=coachMod(t,'grow');
@@ -673,7 +678,8 @@ function startNewSeason(L){
       if(p.isNew){delete p.isNew;continue}
       if(typeof progressPlayer==='function')progressPlayer(L,t,p,gm);   /* offseason development (04d), by the class year just finished */
       /* the 4-game redshirt rule: four games or fewer (and no redshirt used yet) keeps the year of eligibility */
-      if(p.ss.gp<=4&&!p.rs)p.rs=true;else p.yr=Math.min(4,p.yr+1);
+      if(p.mrs)delete p.mrs;   /* medical hardship waiver (04i): the year comes back */
+      else if(p.ss.gp<=4&&!p.rs)p.rs=true;else p.yr=Math.min(4,p.yr+1);
       p.redshirt=false;p.cond=100;p.inj=0;p.injWhy='';delete p.injNew;
     }
     /* walk-ons fill what recruiting didn't (classes now come from the prospect pool, by prestige, need and success) */
@@ -689,5 +695,6 @@ function startNewSeason(L){
   refreshStaffPool(L);resetRecords(L);buildSchedule(L);updateRankings(L);
   if(typeof rcEnsure==='function')try{rcEnsure(L)}catch(e){console.error(e)}   /* next year's prospect pool */
   L.news.unshift({t:`Fall camp is done. ${camp.length} rating upgrades from spring practice and camp.`,good:true});
+  if(typeof plDevReport==='function')try{plDevReport(L,camp)}catch(e){console.error(e)}   /* 04i: who improved and by how much */
   return camp;
 }

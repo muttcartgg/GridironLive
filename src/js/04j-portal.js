@@ -27,9 +27,10 @@ function ptNews(L,t,good){L.news.unshift({t,good});if(L.news.length>40)L.news.le
 function ptPlayers(L){const tp=L.off&&L.off.tp,m=new Map();if(!tp||!tp.e)return m;const ids=new Set(tp.e.map(e=>e.id));for(const t of L.teams)for(const p of t.roster)if(ids.has(p.id))m.set(p.id,p);return m}
 const ptOpenIds=L=>{const tp=L.off&&L.off.tp;return new Set(tp&&tp.e?tp.e.filter(e=>e.k===0&&e.d<=tp.day).map(e=>e.id):[])};
 function inPortal(p){const L=LG;if(!L||L.phase!=='offseason'||!L.off||!L.off.tp||!L.off.tp.e)return false;const e=L.off.tp.e.find(x=>x.id===p.id);return !!e&&e.k===0&&L.off.pw==='open'&&e.d<=L.off.tp.day}
-function ptCtx(L){const tp=L.off.tp,open=new Set(tp.e.filter(e=>e.k===0).map(e=>e.id)),pw={},cnt={},sqc={};
+function ptCtx(L){const tp=L.off.tp,open=new Set(tp.e.filter(e=>e.k===0).map(e=>e.id)),pw={},cnt={},sqc={},took={};
   for(const t of L.teams){pw[t.id]=teamPow(L,t);const c={n:0};for(const p of t.roster)if(!open.has(p.id)){c[p.pos]=(c[p.pos]||0)+1;c.n++}cnt[t.id]=c}
-  return {open,pw,cnt,ids:L.teams.map(t=>t.id),sq:(t,pos)=>{const k=t.id+':'+pos;if(sqc[k]==null)sqc[k]=startQ(t,pos);return sqc[k]}}}
+  for(const e of tp.e)if(e.k===1)took[e.c]=(took[e.c]||0)+1;
+  return {open,pw,cnt,took,cap:id=>Math.round((3+pw[id]*8)*(tp.w==='s'?.5:1)),ids:L.teams.map(t=>t.id),sq:(t,pos)=>{const k=t.id+':'+pos;if(sqc[k]==null)sqc[k]=startQ(t,pos);return sqc[k]}}}
 const ptRoster=L=>{const u=L.teams[L.user],tp=L.off&&L.off.tp,out=new Set(tp&&tp.e?tp.e.filter(e=>e.k===0&&e.f===L.user).map(e=>e.id):[]);return u.roster.filter(p=>!out.has(p.id)).length};
 const ptPending=L=>{const tp=L.off&&L.off.tp;return tp&&tp.e?tp.e.filter(e=>e.k===0&&e.u>0&&e.f!==L.user).length:0};
 function ptEntry(L,p,t,why,w){const st=pStars(p);return {id:p.id,f:t.id,y:why,a:portalAsk(p,st),s:st,d:Math.random()<.6?1:rint(2,w==='s'?3:5),b:[],u:0,v:0,c:-1,k:0,x:0}}
@@ -47,7 +48,7 @@ function portalStart(L,w){
     for(const p of t.roster){
       if((L.rtg&&p.id===L.rtg.pid)||p.isNew||(sp&&p.tr===L.season))continue;   /* Road to Glory: your player stays put */
       const s=st.has(p.id),o9=ovr99(p),pt=!s&&ovr(p)>=sq[p.pos]-.25,star=o9>=80&&pw<.45;
-      let pe=(s?.03:.085)+(pt?.15:0)+(!s&&p.ss.gp<3?.06:0)+(star?.16:0)+mor+(p.yr>=4&&!s?.03:0);
+      let pe=(s?.017:.085)+(pt?.15:0)+(!s&&p.ss.gp<3?.06:0)+(star?.06:0)+mor+(p.yr>=4&&!s?.03:0);
       pe*=(ch?1.9:1)*(1.15-.3*pw)*(p.redshirt?.6:1)*(p.pos==='K'?.5:1)*(sp?(s?.1:.22):1);
       if(Math.random()<clamp(pe,0,.6)){
         const why=ch?1:star?2:pt||sp?0:mor>.06&&Math.random()<.5?5:Math.random()<.3?3:Math.random()<.5?0:4;
@@ -69,22 +70,22 @@ function portalOpen(L){
 /* fit: level (players move up), playing time, home, your program's pull and a visit; money on top */
 function ptFit(L,e,p,t,ctx){
   const lv=e.s/5,pw=ctx.pw[t.id],sq=ctx.sq(t,p.pos),o=ovr(p);let pt=o>=sq?16:o>=sq-.3?5:-12;if(e.y===0)pt*=1.6;
-  let f=50+(pw-lv)*45+pt+(((p.id*31+t.id*17)>>>0)%11)*(e.y===3?2:.6)+(coachMod(t,'portal')-1)*60;
+  let f=50+(pw-lv)*45+pt+(((p.id*31+t.id*17)>>>0)%11)*(e.y===3?2:.6)+(coachMod(t,'portal')-1);
   if(t.id===L.user)f+=((L.fan||60)-60)/5+(e.v===2?12+(e.id%7)+((L.fac&&L.fac.stadium)||1):0);
   if(t.id===e.f)f-=e.y===1?25:e.y===0?18:8;
   return f;
 }
-const ptMoney=(e,bid)=>38*(clamp(bid/e.a,0,1.8)-1)*(e.y===2?1.6:1);
+const ptMoney=(e,bid)=>38*(clamp(bid/e.a,0,2.5)-1)*(e.y===2?1.6:1);
 /* every school bidding on him with its utility (CPU bids, your offer), best first */
-function ptOffers(L,e,p,ctx){const out=[];for(let i=0;i<e.b.length;i+=2){const t=L.teams[e.b[i]];if(!t||e.b[i+1]<e.a*.6)continue;out.push([t.id,ptFit(L,e,p,t,ctx)+ptMoney(e,e.b[i+1]),e.b[i+1]])}
+function ptOffers(L,e,p,ctx){const out=[];for(let i=0;i<e.b.length;i+=2){const t=L.teams[e.b[i]];if(!t||e.b[i+1]<e.a*.6||(ctx.took[t.id]||0)>=ctx.cap(t.id))continue;   /* a school's portal class is full */out.push([t.id,ptFit(L,e,p,t,ctx)+ptMoney(e,e.b[i+1]),e.b[i+1]])}
   if(e.u>0)out.push([L.user,ptFit(L,e,p,L.teams[L.user],ctx)+ptMoney(e,e.u),e.u]);return out.sort((a,b)=>b[1]-a[1])}
 /* CPU schools that need the position and are in his range make opening bids (rich programs pay more) */
 function ptSuitors(L,e,p,ctx,add){
-  const lv=e.s/5,want=add?1:[0,1,1,2,3,4][e.s]+(Math.random()<.5?1:0),sc=[],have=new Set(e.b.filter((x,i)=>i%2===0));
+  const lv=e.s/5,want=add?1:[0,Math.random()<.5?1:0,1+(Math.random()<.4?1:0),2+(Math.random()<.5?1:0),3,4][e.s],sc=[],have=new Set(e.b.filter((x,i)=>i%2===0)),o=ovr(p);
   for(let k=0;k<50;k++){const id=pick(ctx.ids);if(id===e.f||id===L.user||have.has(id))continue;const t=L.teams[id],pw=ctx.pw[id];
     if(pw<lv*.75-.2||(pw>lv+.45&&Math.random()<.75))continue;
-    const need=Math.max(0,POS_COUNTS[p.pos]+1-(ctx.cnt[id][p.pos]||0));if(!need||ctx.cnt[id].n>=ROSTER_CAP)continue;
-    sc.push([id,pw+need*.08+(coachMod(t,'portal')-1)/2+R(0,.25)])}
+    const need=Math.max(0,POS_COUNTS[p.pos]+1-(ctx.cnt[id][p.pos]||0));if(!need||ctx.cnt[id].n>=ROSTER_CAP||o<ctx.sq(t,p.pos)-.4||(ctx.took[id]||0)>=ctx.cap(id))continue;   /* he has to help: at least a top backup */
+    sc.push([id,pw+need*.08+(coachMod(t,'portal')-1)/50+R(0,.25)])}
   for(const id of [...new Map(sc.sort((a,b)=>b[1]-a[1])).keys()].slice(0,want))e.b.push(id,ptR5(e.a*clamp(.7+.6*ctx.pw[id]+R(-.12,.12),.55,1.45)));
 }
 /* one day of the window */
@@ -99,8 +100,8 @@ function portalDay(L){
   }
   /* bidding wars: when you lead, a CPU bidder may counter (up to three times per player) */
   for(const e of tp.e){if(e.k!==0||!(e.u>0)||e.d>=day||e.x>=3)continue;const p=P.get(e.id);if(!p)continue;const of=ptOffers(L,e,p,ctx);if(!of.length||of[0][0]!==L.user)continue;
-    const mine=of[0][1];for(const [id,U] of of.slice(1)){const t=L.teams[id],pw=ctx.pw[id],bi=ptBi(e,id);if(bi<0)continue;const fit=U-ptMoney(e,e.b[bi+1]),max=e.a*(1.15+.7*pw);
-      const need=ptR5(e.a*(1+(mine+R(1,5)-fit)/(38*(e.y===2?1.6:1))));if(need>max||need>e.a*1.8||Math.random()>.45+.3*pw-(e.s<=2?.2:0))continue;
+    const mine=of[0][1];for(const [id,U] of of.slice(1)){const t=L.teams[id],pw=ctx.pw[id],bi=ptBi(e,id);if(bi<0)continue;const fit=U-ptMoney(e,e.b[bi+1]),max=e.a*(1.3+.9*pw);
+      const need=ptR5(e.a*(1+(mine+R(1,5)-fit)/(38*(e.y===2?1.6:1))));if(need>max||need>e.a*2.4||Math.random()>.45+.3*pw-(e.s<=2?.2:0))continue;
       e.b[bi+1]=need;e.x++;ptWire(tp,`Bidding war: ${t.city} counters for ${nm(e)} at ${money(need)} (your offer: ${money(e.u)}).`,{p:e.id,m:1});break}}
   /* commitments (a player waits for a booked visit) and withdrawals */
   for(const e of tp.e){if(e.k!==0||e.d>=day)continue;const p=P.get(e.id);if(!p)continue;if(e.hold>=day&&!last)continue;
@@ -119,7 +120,7 @@ function ptCommit(L,e,p,tid,ctx,P){
   e.k=1;const dest=L.teams[tid];from.roster=from.roster.filter(x=>x!==p);dest.roster.push(p);
   if(from.dco)for(const pos in from.dco)from.dco[pos]=from.dco[pos].filter(id=>id!==p.id);
   p.num=0;p.redshirt=false;p.tr=L.season;delete p.nil;if(tid===me&&e.u)p.nil=e.u;
-  if(ctx){ctx.cnt[tid][p.pos]=(ctx.cnt[tid][p.pos]||0)+1;ctx.cnt[tid].n++}
+  if(ctx){ctx.cnt[tid][p.pos]=(ctx.cnt[tid][p.pos]||0)+1;ctx.cnt[tid].n++;ctx.took[tid]=(ctx.took[tid]||0)+1}
   const bi=ptBi(e,tid),bid=bi>=0?e.b[bi+1]:tid===me?e.u:0;
   if(tid===me){ptWire(tp,`${fullName(p)} (${p.pos}) commits to you${e.u?' for '+money(e.u):''}!`,{p:e.id,m:1,g:1});ptNews(L,`Portal: ${e.s}★ ${p.pos} ${fullName(p)} commits to ${dest.city} from ${from.city}.`,true)}
   else if(e.f===me){ptWire(tp,`${fullName(p)} (${p.pos}) leaves for ${dest.city}.`,{p:e.id,m:1});ptNews(L,`Portal: ${fullName(p)} (${p.pos}) transfers from ${from.city} to ${dest.city}.`)}
@@ -128,10 +129,10 @@ function ptCommit(L,e,p,tid,ctx,P){
 /* the window closes: unplaced players find a lower-level school by need, or none */
 function portalClose(L,P,ctx){
   const o=L.off,tp=o.tp,res={w:tp.w,n:0,moved:0,un:0,back:0,mine:[],lost:[],top:[]};P=P||ptPlayers(L);ctx=ctx||ptCtx(L);
-  const fits=(t,p,e,lim)=>t.id!==L.user&&t.id!==e.f&&ctx.cnt[t.id].n<ROSTER_CAP&&(ctx.cnt[t.id][p.pos]||0)<POS_COUNTS[p.pos]+lim;
+  const fits=(t,p,e,lim)=>t.id!==L.user&&t.id!==e.f&&ctx.cnt[t.id].n<ROSTER_CAP&&(ctx.cnt[t.id][p.pos]||0)<POS_COUNTS[p.pos]+lim&&(ctx.took[t.id]||0)<ctx.cap(t.id)+1;
   for(const e of tp.e.filter(e=>e.k===0).sort((a,b)=>b.s-a.s)){const p=P.get(e.id);if(!p){e.k=3;continue}
-    if(Math.random()<[0,.5,.28,.1,.03,0][e.s]){ptGone(L,e,p);continue}
-    let dest=null;for(let k=0;k<30&&!dest;k++){const t=pick(L.teams);if(fits(t,p,e,0)&&ctx.pw[t.id]<=e.s/5+.15)dest=t}
+    if(Math.random()<[0,.65,.45,.2,.06,0][e.s]){ptGone(L,e,p);continue}
+    let dest=null;for(let k=0;k<15&&!dest;k++){const t=pick(L.teams);if(fits(t,p,e,0)&&ctx.pw[t.id]<=e.s/5+.15&&ovr(p)>=ctx.sq(t,p.pos)-.3)dest=t}
     if(dest)ptCommit(L,e,p,dest.id,ctx,P);else ptGone(L,e,p)}
   const touched=new Set(),out={},inn={};
   for(const e of tp.e){res.n++;const p=P.get(e.id);if(e.k===1){res.moved++;touched.add(e.f);touched.add(e.c);inn[e.c]=(inn[e.c]||0)+1;out[e.f]=(out[e.f]||0)+1}else if(e.k===2)res.back++;else{res.un++;out[e.f]=(out[e.f]||0)+1}
