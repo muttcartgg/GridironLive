@@ -46,7 +46,7 @@ for(let yr=0;yr<3;yr++){
     if(s==='carousel'){
       const c=await p.evaluate(()=>{const o=LG.off,car=o.car;return {offers:o.offers.length,why:o.why,fired:o.fired,hold:o.hold.length,firedN:car.fired.length,ret:car.retired.length,interim:car.interim.length,promo:car.promo.length,
         hired:car.hired.length,fromCoord:car.hired.filter(x=>x.role==='oc'||x.role==='dc').length,fromHC:car.hired.filter(x=>x.role==='hc').length,fromFree:car.hired.filter(x=>x.role==='free').length,fromNew:car.hired.filter(x=>x.role==='new').length,poached:car.poached.length,
-        mid:(LG.cfeed||[]).filter(e=>e.s===LG.season&&e.k==='m'&&!isFCS(T(e.t))).length,midAll:(LG.cfeed||[]).filter(e=>e.s===LG.season&&e.k==='m').length,
+        mid:[...car.interim,...car.promo].filter(x=>!isFCS(T(x.t))).length,midAll:car.interim.length+car.promo.length,n:carCount(LG,car),
         offerBtns:document.querySelectorAll('[id^="offer-"]').length,stay:!!document.querySelector('#stayPut'),next:!!document.querySelector('#offNext'),badges:document.querySelectorAll('#hubBody .cbadge').length}});
       Object.assign(st,c);
       if(yr===0){if(!c.offers||c.why!=='up'||!c.stay)bad.push('year 1: no success offers to decline '+JSON.stringify(c));

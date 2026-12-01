@@ -33,7 +33,7 @@ const COACH_POOL={hc:['CLK','MOT','REC','PK','DEV','DIS','GURU','DM','QBW','TO',
 const coachSalary=(role,r,t)=>{const f=t&&isFCS(t),p=t?t.prestige:3;return Math.round((role==='hc'?(f?120+r*60:p>=3?900+p*r*400:400+p*r*160):(f?50+r*25:150+r*r*(p>=3?85:40)))/10)*10};
 function genCoach(role,q,o){o=o||{};const r=o.r||clamp(Math.round((q||3)+R(-.9,.9)),1,5),pool=COACH_POOL[role]||COACH_POOL.hc,tr=[pick(pool)];
   if(Math.random()<(role==='hc'?.2+.1*r:.04*r)){const x=pick(pool);if(x!==tr[0])tr.push(x)}
-  return Object.assign({name:pick(FIRST)+' '+pick(LAST),age:rint(role==='hc'?36:30,role==='hc'?66:60),r,traits:tr,yrs:rint(2,5),sal:coachSalary(role,r,o.t)},role==='hc'?{ten:o.ten||0,sec:rint(45,80)}:{})}
+  return Object.assign({name:pick(FIRST)+' '+pick(LAST),age:rint(role==='hc'?36:30,role==='hc'?66:60),r,traits:tr,yrs:rint(2,5),sal:coachSalary(role,r,o.t)},role==='hc'?{ten:o.ten||0,sec:Math.round(clamp(55+gauss()*21,8,98))}:{})}
 const staffQ=t=>.9+t.prestige*.72-(isFCS(t)?.7:0);
 const genTeamStaff=t=>({hc:genCoach('hc',staffQ(t),{t,ten:rint(0,9)}),oc:genCoach('oc',staffQ(t)-.3,{t}),dc:genCoach('dc',staffQ(t)-.3,{t})});
 const staffOf=(t,L)=>{L=L||LG;if(!t)return null;return L&&t.id===L.user&&L.staff?{hc:L.coach,oc:L.staff.oc,dc:L.staff.dc}:t.staff||null};

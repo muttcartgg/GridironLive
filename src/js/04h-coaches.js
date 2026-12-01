@@ -110,17 +110,26 @@ function coordSeason(L,t,x,k,d){x.role=k;coordXP(L,x,clamp(55+12*d,15,110),false
 function patience(t){const h=((t.id+1)*2654435761>>>0)%1000/1000;return clamp(1.3-(t.prestige-1)*.15+(h-.5)*.3,.55,1.45)}
 const patLabel=p=>p<.85?'Low':p<1.15?'Medium':'High';
 const hcOf=t=>{const s=staffOf(t);return s&&s.hc||null};
+/* the league's shortfall against AD targets (wins per 12 games, by division): CPU expectations are centred on it, so an
+   ordinary season leaves a CPU coach's security about where it was. Yours is measured against the AD's real target. */
+const SF_C={};
+function leagueSF(L,div){const k=L.season+'|'+L.week+'|'+L.phase+'|'+div;if(SF_C[k]!=null)return SF_C[k];let e=0,w=0,g=0;
+  for(const t of L.teams){if(t.div!==div||!t.rec)continue;const n=t.rec.w+t.rec.l;e+=n*adTarget(t)/12;w+=t.rec.w;g+=n}
+  if(Object.keys(SF_C).length>8)for(const x in SF_C)delete SF_C[x];return SF_C[k]=g?(e-w)/g*12:0}
+const aiD=(L,t)=>{const n=t.rec.w+t.rec.l;return t.rec.w-n*(adTarget(t)-leagueSF(L,t.div))/12};
 /* live job security: the season-start value moved by this season's pace against the AD target, patience and the trend */
 function liveSec(L,t,c){c=c||hcOf(t);if(!c)return 50;const mine=c===L.coach,base=mine?(c.security==null?60:c.security):(c.sec==null?60:c.sec);
   if(L.phase!=='regular'||!t.rec)return base;const g=t.rec.w+t.rec.l;if(!g)return base;
-  const pace=t.rec.w-g*adTarget(t)/12,pat=patience(t)*(mine?1+perkFx('sec',L):1);let d=pace*7;if(d<0)d/=pat;
-  const hx=c.hx||[],last=hx.length?hx[hx.length-1]:null,tr=last==null?0:clamp((pace*12/g-last)*1.2,-6,6)*Math.min(1,g/6);
+  /* the pace projected over a 12-game season, trusted more as the games pile up */
+  const pace=mine?t.rec.w-g*adTarget(t)/12:aiD(L,t),conf=Math.min(1,g/6),proj=pace*12/g,pat=patience(t)*(mine?1+perkFx('sec',L):1);let d=proj*conf*(mine?7:8);if(d<0)d/=pat;
+  const hx=c.hx||[],last=hx.length?hx[hx.length-1]:null,tr=last==null?0:clamp((proj-last)*1.2,-6,6)*conf;
   return clamp(base+d+tr,0,100)}
 const heatOf=(L,t,c)=>100-liveSec(L,t,c);
 function hotMeter(s){const [l,cl]=hotSeat(s);return `<div class="hs-m"><span class="tag ${cl==='ok'?'ok':cl==='gold'?'gold':cl==='warn'?'':'hot'}">${l}</span>${meterHTML(100-s,cl==='hot'?'var(--hot)':cl==='warn'?'var(--warn)':'var(--ok)')}</div>`}
 
 /* ---------- carousel feed ---------- */
-function cfeed(L,e){e.s=L.season;if(e.w==null)e.w=L.phase==='regular'?'':'Offseason';(L.cfeed||(L.cfeed=[])).unshift(e);if(L.cfeed.length>70)L.cfeed.length=70}
+function cfeed(L,e){const t=L.teams[e.t];if(t&&isFCS(t)&&e.t!==L.user&&e.f!==L.user)return;   /* FBS moves and anything about you */
+  e.s=L.season;if(e.w==null)e.w=L.phase==='regular'?'':'Offseason';(L.cfeed||(L.cfeed=[])).unshift(e);if(L.cfeed.length>80)L.cfeed.length=80}
 const CF_V={f:'fired',m:'fired midseason',i:'interim head coach',k:'keeps the job: interim tag removed',h:'hired as head coach',r:'retires',p:'leaves to be a head coach',u:''};
 function cfeedRow(L,e){const t=L.teams[e.t];if(!t)return '';const from=e.f!=null&&L.teams[e.f]?L.teams[e.f]:null;
   const txt=e.k==='h'?`${esc(t.city)} hires <b>${esc(e.n)}</b>${from?` from ${esc(from.city)}${e.x?' ('+esc(e.x)+')':''}`:e.x?' ('+esc(e.x)+')':''}`
@@ -144,8 +153,8 @@ function coachWeek(L,wi){
   if(g>=5&&s<15&&L.cw.n<2){L.cw.n=2;L.news.unshift({t:`Final warning: the athletic director says the program must turn around this season. Another losing year and ${L.coach.name} will be fired.`,cb:userSig(L)});if(typeof toast==='function')try{toast('Final warning from the AD: the seat is scorching')}catch(e){}}
   if(wi<5||wi>L.R-3)return;
   for(const t of L.teams){if(t.id===L.user||!t.staff)continue;const c=t.staff.hc;if(!c||c.int||(c.ten||0)<1)continue;
-    const gp=t.rec.w+t.rec.l;if(gp<5||t.rec.l<t.rec.w+3)continue;const ls=liveSec(L,t,c);if(ls>=8)continue;
-    if(Math.random()<.14+(8-ls)*.015)fireMidseason(L,t,c,w.label)}
+    const gp=t.rec.w+t.rec.l;if(gp<5||t.rec.l<t.rec.w+3)continue;const ls=liveSec(L,t,c);if(ls>=11)continue;
+    if(Math.random()<.05+(11-ls)*.008)fireMidseason(L,t,c,w.label)}
 }
 function fireMidseason(L,t,c,wk){const s=t.staff,k=s.oc&&s.dc?(s.oc.r>=s.dc.r?'oc':'dc'):s.oc?'oc':'dc',x=s[k],rec=`${t.rec.w}–${t.rec.l}`;
   cfeed(L,{k:'m',t:t.id,n:c.name,c:sigOf(c),x:rec,w:wk});
@@ -172,7 +181,7 @@ function runCarousel(L){
   const o=L.off;if(o.car)return o.car;ensureCareer(L);
   const u=L.teams[L.user],car={fired:[],retired:[],hired:[],poached:[],free:(L.cfree||[]).slice(),interim:[],promo:[],you:{}},open=[];L.cfree=[];
   for(const t of L.teams){if(t.id===L.user||!t.staff)continue;const s=t.staff,c=s.hc;
-    const d=t.rec.w-adTarget(t)+(t.cc?1.5:0)+(L.champ===t.id||L.champF===t.id?3:0);
+    const d=aiD(L,t)+(t.cc?1.5:0)+(L.champ===t.id||L.champF===t.id?3:0);
     for(const k of ['oc','dc']){const x=s[k];if(!x)continue;x.age++;x.yrs--;if(x.int&&Math.random()<.6)delete x.int;if(x.yrs<=0){x.yrs=rint(2,3);x.sal=Math.round(x.sal*1.08/10)*10}coordSeason(L,t,x,k,d)}
     if(!c){open.push(t);continue}
     c.age++;c.ten=(c.ten||0)+1;c.yrs=(c.yrs||3)-1;
@@ -180,12 +189,12 @@ function runCarousel(L){
       if(Math.random()<(d>=0?.6:d>=-2?.25:.04)){delete c.int;delete c.role;Object.assign(c,{ten:1,yrs:rint(3,5),sec:62,sal:coachSalary('hc',c.r,t)});car.promo.push({t:t.id,name:c.name,c:sigOf(c)});cfeed(L,{k:'k',t:t.id,n:c.name,c:sigOf(c)})}
       else{car.interim.push({t:t.id,name:c.name,c:sigOf(c),rec:`${t.rec.w}–${t.rec.l}`});s.hc=null;open.push(t)}
       continue}
-    const pat=patience(t),last=(c.hx||[]).length?c.hx[c.hx.length-1]:null;let adj=d*9;if(adj<0)adj/=pat;
-    c.sec=clamp((c.sec==null?60:c.sec)+adj+(c.ten<=1?6:0)+(last==null?0:clamp((d-last)*1.5,-6,6)),0,100);c.hx=[...(c.hx||[]),Math.round(d)].slice(-3);c.hot=d>=2;
+    const pat=patience(t),last=(c.hx||[]).length?c.hx[c.hx.length-1]:null,s0=c.sec==null?60:c.sec;let adj=d*8;if(adj<0)adj/=pat;
+    c.sec=clamp(s0+(60-s0)*.25+adj+(c.ten<=1?5:0)+(last==null?0:clamp((d-last)*1.5,-6,6)),0,100);   /* old seasons fade a quarter a year */c.hx=[...(c.hx||[]),Math.round(d)].slice(-3);c.hot=d>=2;
     if(d>=2&&c.r<5&&Math.random()<.35)c.r++;else if(d<=-3&&c.r>1&&Math.random()<.25)c.r--;else if(c.age>=64&&c.r>1&&Math.random()<.12)c.r--;
     if(c.yrs<=0&&c.sec>=40){c.yrs=rint(3,5);c.sal=Math.round(c.sal*1.15/10)*10}
     let why=null;if(c.age>=67&&Math.random()<.3+(c.age-67)*.12)why='retired';
-    else if(c.ten>=2&&(c.sec<12||c.yrs<=0||(c.sec<25&&Math.random()<.35)))why='fired';
+    else if(c.ten>=2&&(c.sec<16||c.yrs<=0||(c.sec<30&&Math.random()<.35)))why='fired';
     if(why){const e={t:t.id,name:c.name,c:sigOf(c),rec:`${t.rec.w}–${t.rec.l}`};(why==='fired'?car.fired:car.retired).push(e);cfeed(L,{k:why==='fired'?'f':'r',t:t.id,n:c.name,c:e.c,x:e.rec});
       if(why==='fired'&&c.r>=3&&c.age<64)car.free.push(c);s.hc=null;open.push(t)}
   }
@@ -258,7 +267,7 @@ function finishCarousel(L,take){
   portalStart(L);o.stage='portal';
 }
 /* distinct FBS programs with a new head coach this cycle (midseason interims included) */
-function carCount(L,car){const ids=new Set();for(const x of [...car.hired,...car.promo])ids.add(x.t);if(car.you&&car.you.moved!=null)ids.add(car.you.moved);for(const e of (L.cfeed||[]))if(e.s===L.season&&(e.k==='m'||e.k==='i'))ids.add(e.t);
+function carCount(L,car){const ids=new Set();for(const x of [...car.hired,...car.promo,...car.interim])ids.add(x.t);if(car.you&&car.you.moved!=null)ids.add(car.you.moved);
   return [...ids].filter(id=>L.teams[id]&&!isFCS(L.teams[id])).length}
 
 /* ---------- your staff: the salary pool, candidates, hiring ---------- */
@@ -399,7 +408,7 @@ function carouselHTML(prog){
   const pr=(a,b)=>T(b.t).prestige-T(a.t).prestige;
   const poach=car.poached.length?`<div class="card"><div class="h2">Your staff</div><div class="list">${car.poached.map(p=>`<div class="lrow"><span><b>${esc(p.name)}</b> ${p.c?coachBadge(p.c,'s'):''} (${p.role.toUpperCase()}) is the new head coach at ${nm(p.to)}.<br><small class="note">${esc(p.repl)} is the interim.</small></span><button class="btn sm" id="stHire-${p.role}">Hire a replacement</button></div>`).join('')}</div></div>`:'';
   const gone=[...car.fired.map(x=>({...x,w:x.you?'replaced by you':x.rec})),...car.retired.map(x=>({...x,w:'retired'})),...car.interim.map(x=>({...x,w:'interim, not kept'}))].sort(pr);
-  const n=car.n!=null?car.n:carCount(L,car),mid=(L.cfeed||[]).filter(e=>e.s===L.season&&e.k==='m').length;
+  const n=car.n!=null?car.n:carCount(L,car),mid=[...car.interim,...car.promo].filter(x=>T(x.t)&&!isFCS(T(x.t))).length;
   return prog+you+poach+`<div class="card car-sum"><div class="kpis"><div><em>FBS changes</em><b>${n}</b></div><div><em>Fired</em><b>${car.fired.length}</b></div><div><em>Midseason</em><b>${mid}</b></div><div><em>Retired</em><b>${car.retired.length}</b></div><div><em>Coordinators promoted</em><b>${car.hired.filter(x=>x.role==='oc'||x.role==='dc').length}</b></div></div></div>
     <div class="grid2"><div class="card"><div class="h2">Out · ${gone.length}</div><div class="list">${li(gone,x=>`<div class="lrow"><span class="l">${badge(T(x.t),'sm')}<span>${esc(x.name)} ${x.c?coachBadge(x.c,'s'):''}<br><small class="note">${nm(x.t)} · ${esc(x.w)}</small></span></span></div>`)}</div></div>
     <div class="card"><div class="h2">New head coaches · ${car.hired.length+car.promo.length}</div><div class="list">${li([...car.hired,...car.promo.map(x=>({...x,role:'int'}))].sort(pr),x=>`<div class="lrow"><span class="l">${badge(T(x.t),'sm')}<span>${esc(x.name)} ${x.c?coachBadge(x.c,'s'):''}<br><small class="note">${nm(x.t)}${x.role==='int'?' · interim kept':x.from!=null&&T(x.from)?' · from '+nm(x.from)+(x.role==='hc'?'':' '+String(x.role).toUpperCase()):x.role==='free'?' · back in the game':''}</small></span></span></div>`)}</div>${(o.hold||[]).length?'<p class="note">Jobs that want you wait for your decision.</p>':''}</div></div>
