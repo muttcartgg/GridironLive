@@ -2520,6 +2520,202 @@ body:has(#snapBar:not([hidden])) #hint{bottom:calc(env(safe-area-inset-bottom,0p
 .result{font:400 clamp(40px,11vw,60px)/1 var(--f-disp);letter-spacing:.02em;text-transform:uppercase}
 
 /* =========================================================
+   97b · Saturday Studio (04g), the Heisman race and ceremony, the highlight theater (08x)
+   A studio on the game's own network: charcoal set with light shafts, chalk type, team colour bands with an angled
+   end, goalpost yellow only for what a viewer looks for first (rank, the odds, the live dot).
+   ========================================================= */
+.ssw,.hcer{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:var(--c-chalk);font-family:var(--f-text);
+  background:radial-gradient(120% 70% at 50% 0%,rgba(98,168,229,.13),transparent 60%),var(--studio,linear-gradient(180deg,#141518,#0E0F10));overflow:hidden}
+.ssw::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 64px),linear-gradient(180deg,transparent 62%,rgba(0,0,0,.45));z-index:0}
+.ssw>*{position:relative;z-index:1}
+.ss-hd,.hc-hd{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));border-bottom:2px solid transparent;border-image:var(--metal-silver) 1}
+.ss-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.ss-brand .nwm,.ss-card .nwm{font-size:15px}
+.ss-brand b{font:800 22px/1 var(--f-disp);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.ss-live,.hc-hd>.hc-live{flex:1;min-width:0;font:700 11px/1.1 var(--f-text);letter-spacing:.08em;text-transform:uppercase;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ssw .onair,.hcer .onair{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c-loss);margin-right:6px;vertical-align:1px;animation:ssBlink 1.4s infinite}
+@keyframes ssBlink{50%{opacity:.25}}
+.ss-segs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));flex:none}
+.ss-segs::-webkit-scrollbar{display:none}
+.ss-segs button{flex:none;border:0;border-radius:2px;background:rgba(255,255,255,.06);color:var(--c-mute);font:700 11px/1 var(--f-text);letter-spacing:.05em;text-transform:uppercase;padding:7px 10px;min-height:30px}
+.ss-segs button[aria-current="true"]{background:var(--c-chalk);color:#111}
+.ss-stage{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.ss-seg{animation:ssIn .45s var(--ease-out) both;max-width:980px;margin:0 auto}
+@keyframes ssIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.ss-band{display:inline-block;font:800 22px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase;background:var(--c-chalk);color:#101113;padding:7px 26px 6px 12px;margin-bottom:12px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.ss-band.hot{background:var(--c-loss);color:#fff;animation:ssAlert 1s steps(2) 3}
+.ss-band.gold{background:var(--metal-gold);color:#1c1503}
+@keyframes ssAlert{50%{filter:brightness(1.6)}}
+.ss-cap{font:500 12.5px/1.4 var(--f-text);color:var(--c-mute);margin:10px 0 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ss-ft{flex:none;border-top:1px solid var(--c-rule);background:rgba(8,9,10,.85);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ss-tick{display:flex;align-items:stretch;height:26px;overflow:hidden;border-bottom:1px solid var(--c-rule)}
+.ss-tick .lab{flex:none;display:flex;align-items:center;background:var(--c-acc);color:var(--c-acc-ink);font:800 12px/1 var(--f-disp);letter-spacing:.06em;text-transform:uppercase;padding:0 10px 0 max(10px,env(safe-area-inset-left,0px))}
+.ss-tick .win{flex:1;overflow:hidden;position:relative}
+.ss-tick .run{display:inline-flex;align-items:center;height:100%;white-space:nowrap;padding-left:100%;animation:ssRun 60s linear infinite}
+@keyframes ssRun{to{transform:translateX(-100%)}}
+.ss-tick .tk{display:inline-flex;gap:8px;font:700 12.5px/1 var(--f-disp);letter-spacing:.02em;color:var(--c-mute)}
+.ss-tick .tk .w{color:var(--c-chalk)}.ss-tick .tk em{font-style:normal;color:var(--c-faint)}.ss-tick sup{color:var(--c-acc);font-size:9px;margin-right:1px}
+.ss-tick .sep{display:inline-block;width:4px;height:4px;background:var(--c-faint);margin:0 12px;transform:rotate(45deg)}
+.ss-nav{display:flex;align-items:center;gap:10px;padding:6px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px))}
+.ss-prog{flex:1;height:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.ss-prog i{display:block;height:100%;width:100%;background:var(--c-acc);transform-origin:0 50%;transform:scaleX(0)}
+@keyframes ssProg{to{transform:scaleX(1)}}
+/* open */
+.ss-open{display:flex;flex-direction:column;gap:6px;padding:10px 0}
+.ss-open small{font:700 12px/1 var(--f-text);letter-spacing:.1em;text-transform:uppercase;color:var(--c-acc)}
+.ss-open>b{font:800 clamp(44px,12vw,84px)/.86 var(--f-disp);text-transform:uppercase;letter-spacing:.01em;background:var(--metal-silver);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.ss-open ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ss-open li{font:600 15px/1.3 var(--f-text);padding:8px 12px;background:rgba(255,255,255,.05);border-left:4px solid var(--c-acc);animation:ssIn .5s var(--ease-out) both}
+.ss-open li:nth-child(2){animation-delay:.15s}.ss-open li:nth-child(3){animation-delay:.3s}
+/* scoreboards */
+.ss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ss-box{background:linear-gradient(180deg,#232428,#17181a);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 14px rgba(0,0,0,.35);padding:6px 8px 5px;display:flex;flex-direction:column;gap:3px;animation:ssIn .4s var(--ease-out) both}
+.ss-box.me{box-shadow:inset 0 0 0 2px var(--c-acc),0 6px 14px rgba(0,0,0,.35)}
+.ss-box.up{background:linear-gradient(180deg,#3a1c1e,#1b1213)}
+.sb-r{display:flex;align-items:center;gap:6px;font:700 15px/1 var(--f-disp);color:var(--c-mute);border-left:3px solid var(--c);padding-left:6px}
+.sb-r span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb-r b{font:800 18px/1 var(--f-disp)}
+.sb-r.w{color:var(--c-chalk)}.ss-box sup,.ss-nx sup{color:var(--c-acc);font-size:10px;margin-right:2px}
+.ss-box em{font:700 10px/1 var(--f-text);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--c-faint);text-align:right}
+.ss-box em i{font-style:normal;color:#fff;background:var(--c-loss);padding:1px 4px;margin-right:6px}
+/* upsets */
+.ss-ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ss-up{background:linear-gradient(100deg,color-mix(in srgb,var(--a) 55%,#111) 0%,#17181a 70%);padding:10px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 18px rgba(0,0,0,.4);animation:ssIn .5s var(--ease-out) both}
+.ss-up>div{display:flex;align-items:center;gap:10px}.ss-up span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ss-up small{font:700 10.5px/1 var(--f-text);letter-spacing:.08em;text-transform:uppercase;color:var(--c-acc)}
+.ss-up .u-w b{font:800 24px/1 var(--f-disp);text-transform:uppercase}.ss-up .u-w strong{font:800 34px/1 var(--f-disp)}
+.ss-up .u-l{opacity:.75}.ss-up .u-l b{font:700 16px/1 var(--f-disp);text-transform:uppercase}.ss-up .u-l strong{font:800 22px/1 var(--f-disp)}
+.ss-none{display:flex;flex-direction:column;gap:6px;padding:14px 16px;background:rgba(255,255,255,.05);border-left:4px solid var(--c-acc);max-width:620px}
+.ss-none b{font:800 26px/1 var(--f-disp);text-transform:uppercase}.ss-none span{font:500 14px/1.4 var(--f-text);color:var(--c-mute)}.ss-none .btn{align-self:flex-start;margin-top:6px}
+/* movers */
+.ss-mv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.mv-c{display:flex;flex-direction:column;gap:4px}.mv-c>em{font:700 11px/1 var(--f-text);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--c-mute);margin-bottom:2px}
+.mv-r,.mv-t{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.05);border-left:3px solid var(--c);padding:5px 8px;font:700 15px/1 var(--f-disp)}
+.mv-r b,.mv-t b{width:20px;color:var(--c-acc)}.mv-r span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;text-transform:uppercase}
+.mv-r small{font:500 11px/1 var(--f-text);color:var(--c-mute);text-transform:none}
+.mv-r i,.mv-t i{font-style:normal;font:800 14px/1 var(--f-disp)}.mv-r.up i,.mv-t i:not(:empty){color:var(--c-win)}.mv-r.dn i{color:var(--c-loss)}.mv-r.nw i{color:var(--c-acc)}
+.mv-t{padding:3px 8px;font-size:13px}.mv-t span{flex:1}.mv-out{font:500 12px/1.3 var(--f-text);color:var(--c-mute)}
+/* your game */
+.ss-rc{display:flex;flex-direction:column;gap:10px}
+.rc-sc{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 60%,#111),#141518 45%,#141518 55%,color-mix(in srgb,var(--b) 60%,#111))}
+.rc-sc>div{display:flex;align-items:center;gap:10px}.rc-sc b{font:800 22px/1 var(--f-disp);text-transform:uppercase}
+.rc-sc strong{font:800 52px/1 var(--f-disp);color:var(--c-mute);min-width:1.2em;text-align:center}.rc-sc strong.w{color:var(--c-chalk)}
+.rc-sc>span{font:800 14px/1 var(--f-disp);background:var(--c-chalk);color:#111;padding:4px 7px}
+.rc-x{display:flex;flex-direction:column;gap:8px}.rc-x>.btn{align-self:flex-start}
+.rc-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.ss-clip{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:0;border-radius:2px;background:rgba(255,255,255,.06);color:var(--c-chalk);padding:8px 10px;border-left:3px solid var(--c-acc);min-height:44px}
+.ss-clip i{font:700 10px/1 var(--f-text);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--c-acc)}
+.ss-clip b{font:800 16px/1.05 var(--f-disp);text-transform:uppercase}.ss-clip small{font:500 12px/1.2 var(--f-text);color:var(--c-mute)}
+.ss-stat{display:flex;flex-direction:column;gap:5px;padding:12px 14px;background:rgba(255,255,255,.05);border-left:4px solid var(--c-info)}
+.ss-stat em{font:700 10.5px/1 var(--f-text);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--c-info)}
+.ss-stat b{font:800 22px/1.05 var(--f-disp);text-transform:uppercase}.ss-stat span{font:500 13.5px/1.35 var(--f-text);color:var(--c-mute)}
+/* play of the week */
+.ss-potw{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;background:linear-gradient(110deg,color-mix(in srgb,var(--a) 65%,#111),#141518 70%);box-shadow:0 10px 24px rgba(0,0,0,.4);max-width:640px}
+.ss-potw>i{font:700 11px/1 var(--f-text);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--c-acc)}
+.ss-potw>b{font:800 clamp(26px,6vw,40px)/.95 var(--f-disp);text-transform:uppercase}.ss-potw>span{font:600 14px/1.3 var(--f-text);color:#d9d6cf}
+.ss-potw>small{font:500 12px/1.2 var(--f-text);color:var(--c-mute)}.ss-potw .btn{margin-top:4px}
+/* heisman */
+.ss-hw,.hs-list{display:flex;flex-direction:column;gap:5px}
+.hs-row{display:grid;grid-template-columns:24px 40px 36px minmax(0,1fr) auto auto;grid-template-areas:"n tr ph who sp od";align-items:center;gap:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#1a1b1e),#17181a 60%);padding:5px 10px 5px 8px;border-left:4px solid var(--c);animation:ssIn .4s var(--ease-out) both}
+.hs-row.me{box-shadow:inset 0 0 0 1px var(--c-acc)}
+.hs-n{font:800 24px/1 var(--f-disp);color:var(--c-acc);text-align:center}
+.hs-row .tr{font:800 12px/1 var(--f-disp);font-style:normal;color:var(--c-faint);text-align:center}.hs-row .tr.up{color:var(--c-win)}.hs-row .tr.dn{color:var(--c-loss)}.hs-row .tr.nw{color:var(--c-acc);font-size:10px;letter-spacing:.06em;text-transform:uppercase}.hs-row .tr.gd{color:var(--c-acc);font-size:16px}
+.hs-ph{width:36px;height:36px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hs-who{display:flex;flex-direction:column;gap:2px;min-width:0}.hs-who b{font:800 17px/1 var(--f-disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-who small{display:flex;align-items:center;gap:4px;font:600 11.5px/1.2 var(--f-text);color:var(--c-mute);white-space:nowrap;overflow:hidden}.hs-who .hs-ln{color:#cfccc5}
+.hs-sp{display:block}.hs-sp path{fill:none;stroke:var(--c-chalk);stroke-width:1.6;stroke-linejoin:round}.hs-sp circle{fill:var(--c-acc)}.hs-sp .g{stroke:rgba(242,194,48,.35);stroke-dasharray:2 3}
+.hs-od{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:54px}.hs-od em{font:700 9.5px/1 var(--f-text);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--c-faint)}
+.hs-od b{font:800 18px/1 var(--f-disp);color:var(--c-acc)}
+.ss-seg #ssTrk{margin-top:10px}
+.hs-top{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.hs-bump{width:100%;max-width:520px;height:auto;background:rgba(255,255,255,.03)}
+.hs-bump line{stroke:rgba(255,255,255,.1)}.hs-bump text{font:700 10px var(--f-text);fill:var(--c-faint)}
+.hs-bump path{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:600;stroke-dashoffset:600;animation:hsDraw 1.6s var(--ease-out) forwards}
+.hs-bump path.b1{animation-delay:.15s}.hs-bump path.b2{animation-delay:.3s}.hs-bump path.b3{animation-delay:.45s}.hs-bump path.b4{animation-delay:.6s}
+@keyframes hsDraw{to{stroke-dashoffset:0}}
+.ss-fin{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fin-c{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px 8px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#191a1d),#141518);border-top:3px solid var(--c);animation:ssIn .5s var(--ease-out) both;animation-delay:var(--d)}
+.fin-c b{font:800 18px/1 var(--f-disp);text-transform:uppercase}.fin-c small{font:600 11.5px/1.2 var(--f-text);color:var(--c-mute);display:flex;align-items:center;gap:4px}.fin-c span{font:500 12px/1.3 var(--f-text);color:#d0cdc6}
+/* up next */
+.ss-nx{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 55%,#111),#141518 45%,#141518 55%,color-mix(in srgb,var(--b) 55%,#111))}
+.ss-nx>div{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}.ss-nx b{font:800 22px/1 var(--f-disp);text-transform:uppercase}.ss-nx small{font:600 12px/1 var(--f-text);color:var(--c-mute)}
+.ss-nx>span{font:800 18px/1 var(--f-disp);color:var(--c-acc);text-transform:uppercase}
+/* Home card */
+.card.ss-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;background:linear-gradient(100deg,#202228,#17181b)!important;box-shadow:var(--bevel),inset 0 3px 0 var(--c-acc)!important}
+.ssc-t{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 240px}.ssc-t>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ssc-t b{font:800 20px/1 var(--f-disp);text-transform:uppercase;letter-spacing:.03em}
+.ss-card .btns{display:flex;gap:8px;flex-wrap:wrap}
+/* ---------- the highlight theater (over the 3D view) ---------- */
+.hlth{position:fixed;inset:0;z-index:58;pointer-events:none;color:#fff;font-family:var(--f-text)}
+.hlth button{pointer-events:auto}
+.hl-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px}
+.hl-bug{display:flex;align-items:center;background:rgba(8,10,14,.82);padding:5px 8px;box-shadow:0 4px 12px rgba(0,0,0,.4)}.hl-bug .nwm{font-size:14px}
+.hl-tag{font:800 13px/1 var(--f-disp);letter-spacing:.08em;text-transform:uppercase;background:var(--hc,#333);color:var(--hk,#fff);padding:6px 9px}
+.hl-rp{margin-left:auto;font:800 13px/1 var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:#111;background:var(--c-acc);padding:6px 9px;animation:ssBlink 1.2s infinite}
+.hl-lt{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 54px);max-width:min(560px,calc(100% - 28px));display:grid;grid-template-columns:auto 1fr;grid-template-areas:"k t" "p p" "s s";box-shadow:0 10px 26px rgba(0,0,0,.5);opacity:0;transform:translateX(-18px)}
+.hl-lt.on{animation:hlIn .5s var(--ease-out) .25s forwards}
+@keyframes hlIn{to{opacity:1;transform:none}}
+.hl-k{grid-area:k;display:flex;align-items:center;font:800 13px/1 var(--f-disp);letter-spacing:.08em;background:var(--c-acc);color:#121212;padding:0 10px}
+.hl-t{grid-area:t;font:800 clamp(18px,4.6vw,26px)/1 var(--f-disp);text-transform:uppercase;background:var(--hc,#222);color:var(--hk,#fff);padding:7px 12px 6px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-right:22px}
+.hl-p{grid-area:p;font:600 13px/1.25 var(--f-text);background:rgba(8,10,14,.88);padding:6px 12px}
+.hl-s{grid-area:s;display:flex;align-items:center;gap:10px;background:rgba(20,22,26,.94);padding:5px 12px;font:800 14px/1 var(--f-disp)}
+.hl-sc{display:flex;align-items:center;gap:5px}.hl-sc i{font-style:normal;font-size:17px;color:var(--c-acc)}.hl-s em{margin-left:auto;font-style:normal;color:#cfd3da;letter-spacing:.04em}
+.hl-ctl{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;align-items:center;gap:8px}
+.hl-n{font:800 14px/1 var(--f-disp);background:rgba(8,10,14,.75);padding:7px 9px}.hl-n:empty{display:none}
+.hlth.rp .hl-lt{opacity:.94}
+@media (orientation:portrait){.hl-lt{bottom:calc(env(safe-area-inset-bottom,0px) + 64px);right:max(14px,env(safe-area-inset-right,0px))}.hl-ctl{left:max(14px,env(safe-area-inset-left,0px));justify-content:flex-end}}
+/* ---------- the ceremony ---------- */
+.hcer{z-index:62;background:radial-gradient(90% 60% at 50% 105%,rgba(242,194,48,.16),transparent 60%),linear-gradient(180deg,#07070a 0%,#0e0d12 50%,#120f0b 100%)}
+.hc-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:repeating-linear-gradient(90deg,rgba(120,20,24,.0) 0 22px,rgba(120,20,24,.16) 22px 26px,rgba(0,0,0,0) 26px 48px),linear-gradient(180deg,rgba(90,14,18,.28),transparent 45%)}
+.hc-bg .sp{position:absolute;top:-20%;width:42%;height:140%;background:linear-gradient(180deg,rgba(255,244,214,.22),rgba(255,244,214,0) 75%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(6px);transform-origin:50% 0;animation:hcSweep 6s ease-in-out infinite alternate}
+.hc-bg .s1{left:-6%;--a:-16deg}.hc-bg .s2{left:29%;--a:6deg;animation-duration:7s}.hc-bg .s3{right:-6%;--a:16deg;animation-duration:5.5s}
+@keyframes hcSweep{from{transform:rotate(var(--a))}to{transform:rotate(calc(var(--a) * -1))}}
+.hcer>*:not(.hc-bg):not(.hc-cf){position:relative;z-index:1}
+.hc-ttl{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 16px 4px;transition:all .5s}
+.hc-ttl small{font:700 12px/1 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:var(--c-acc)}
+.hc-ttl b{font:800 clamp(30px,8vw,54px)/.92 var(--f-disp);text-transform:uppercase;letter-spacing:.03em;background:var(--metal-gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hc-ttl span{font:700 12px/1 var(--f-text);letter-spacing:.32em;text-transform:uppercase;color:var(--c-mute)}
+.hc-fins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));max-width:980px;margin:0 auto;width:100%;transition:all .6s var(--ease-out)}
+.hc-f{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px 6px 10px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 40%,#1a1a1f),#121216);border-top:3px solid var(--c);box-shadow:0 12px 26px rgba(0,0,0,.5);opacity:0;transform:translateY(18px) scale(.96);transition:opacity .5s,transform .5s var(--ease-out),filter .6s}
+.hc-f.in{opacity:1;transform:none}
+.hc-f b{font:800 17px/1 var(--f-disp);text-transform:uppercase}.hc-f small{font:600 11px/1.2 var(--f-text);color:var(--c-mute);display:flex;align-items:center;gap:4px}.hc-f span{font:500 11.5px/1.25 var(--f-text);color:#d0cdc6}
+.hc-say{text-align:center;padding:14px 16px 0;opacity:0;transition:opacity .5s}.hc-say span{font:800 clamp(20px,5vw,30px)/1.05 var(--f-disp);text-transform:uppercase;letter-spacing:.03em}
+.hcer.env .hc-say{opacity:1}.hcer.env .hc-f{filter:brightness(.55) saturate(.6)}.hcer.env .hc-f.in{animation:hcPulse 1.1s ease-in-out infinite alternate}
+.hcer.env .hc-f:nth-child(2){animation-delay:.25s}.hcer.env .hc-f:nth-child(3){animation-delay:.5s}.hcer.env .hc-f:nth-child(4){animation-delay:.75s}
+@keyframes hcPulse{to{filter:brightness(.9)}}
+.hc-win{display:none;align-items:center;justify-content:center;gap:16px;padding:6px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));flex:1;min-height:0}
+.hc-win canvas{width:min(42vw,260px);height:min(46vh,300px);flex:none}
+.hc-wt{display:flex;flex-direction:column;gap:6px;min-width:0;animation:ssIn .6s var(--ease-out) both}
+.hc-wt em{font:700 12px/1 var(--f-text);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--c-acc)}
+.hc-wt>b{font:800 clamp(34px,8.5vw,64px)/.9 var(--f-disp);text-transform:uppercase;background:var(--metal-gold);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+.hc-wt small{display:flex;align-items:center;gap:6px;font:700 14px/1.2 var(--f-text);color:#e8e4dc}.hc-wt>span{font:500 13px/1.3 var(--f-text);color:var(--c-mute)}
+.hc-votes{display:flex;flex-direction:column;gap:3px;margin-top:4px;max-width:340px}
+.hc-votes>div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;font:600 12.5px/1.2 var(--f-text);color:var(--c-mute);padding:3px 8px;background:rgba(255,255,255,.04)}
+.hc-votes>div.w{color:#1c1503;background:var(--metal-gold);font-weight:800}.hc-votes i{font-style:normal}.hc-votes b{font-family:var(--f-disp)}
+.hcer.won .hc-fins{display:none}.hcer.won .hc-say{display:none}.hcer.won .hc-win{display:flex}.hcer.won .hc-ttl{padding-top:4px}
+.hcer.won .hc-ttl b{font-size:clamp(22px,5vw,34px)}
+.hc-reel{position:absolute;inset:auto 0 0 0;z-index:3;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(68px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,transparent,rgba(6,6,8,.96) 22%)}
+.hc-rh{font:700 11px/1 var(--f-text);letter-spacing:.12em;text-transform:uppercase;color:var(--c-acc);margin-bottom:8px}
+.hc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.hc-tiles>div{display:flex;flex-direction:column;gap:3px;padding:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--w) 40%,#18181c),#121215);border-top:3px solid var(--w);animation:ssIn .45s var(--ease-out) both;animation-delay:calc(var(--i) * .18s)}
+.hc-tiles b{font:800 30px/1 var(--f-disp)}.hc-tiles em{font:700 10.5px/1.1 var(--f-text);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--c-mute)}
+.hc-act{display:flex;justify-content:center;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));margin-top:auto;position:relative;z-index:4}
+.hcer:not(.won) .hc-act #hcReel{display:none}
+.hc-cf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2;display:none}
+.hcer.won .hc-cf{display:block}
+.hc-cf i{position:absolute;top:-4%;left:var(--x);width:7px;height:12px;background:var(--metal-gold);transform:rotate(var(--r));animation:hcFall 3.4s linear var(--d) 2 both}
+.hc-cf i:nth-child(3n){background:var(--w);width:5px}.hc-cf i:nth-child(5n){background:#fff;height:7px}
+@keyframes hcFall{to{transform:translateY(112vh) rotate(calc(var(--r) + 540deg))}}
+@media (orientation:portrait){.hc-fins{grid-template-columns:repeat(2,minmax(0,1fr))}.hc-win{flex-direction:column;justify-content:flex-start;text-align:center}.hc-wt{align-items:center}.hc-wt small{justify-content:center}.hc-win canvas{width:min(70vw,280px);height:min(38vh,320px)}.hc-votes{width:100%}}
+@media (max-height:500px){.ss-hd,.hc-hd{padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:6px}.ss-brand b{font-size:18px}.ss-segs{padding-top:5px}.ss-segs button{min-height:26px;padding:5px 8px}
+  .ss-stage{padding-top:8px;padding-bottom:8px}.ss-band{font-size:18px;margin-bottom:8px}.ss-open>b{font-size:52px}.rc-sc strong{font-size:40px}.rc-sc{padding:8px}
+  .hc-ttl{padding-top:4px}.hc-ttl b{font-size:30px}.hc-f{padding:8px 6px}.hc-f .ph,.hc-f img{max-height:52px}.hc-win canvas{height:min(56vh,230px);width:min(30vw,220px)}.hc-wt>b{font-size:44px}.hc-act{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){.ss-seg,.ss-box,.hs-row,.fin-c,.ss-up,.hc-tiles>div{animation:none}.hc-bg .sp,.hc-cf i,.ss-tick .run{animation:none}}
+.hs-n{grid-area:n}.hs-row .tr{grid-area:tr}.hs-ph{grid-area:ph}.hs-who{grid-area:who}.hs-sp{grid-area:sp}.hs-od{grid-area:od}
+.hs-bump text{font-size:11px;font-weight:800}
+@media (max-width:560px){.hs-row{grid-template-columns:26px 36px minmax(0,1fr) auto;grid-template-areas:"n ph who od" "tr ph sp od";row-gap:3px;padding:6px 8px}
+  .hs-row .hs-sp{justify-self:start}.hs-row .tr{align-self:start}.hs-who small{white-space:normal}}
+
+/* =========================================================
    98 · TV networks (07d): wordmarks, the three other score-bug packages and the postseason dress.
    96-scorebug.css is GLN, the flagship. Each package below re-cuts the same #sb markup (every id and class the
    game and QA use stays) with its own silhouette, colour, logo and mascot treatment and takeovers. Clean pass:
@@ -9030,7 +9226,8 @@ function heismanTop(L,n,div){div=div||'FBS';const all=[];for(const t of L.teams)
 const statLine=p=>{const s=p.ss;if(p.pos==='QB')return `${s.py} pass yds · ${s.ptd} TD · ${s.int} INT`;if(p.pos==='RB')return `${s.ry} rush yds · ${s.rtd} TD`;if(p.pos==='WR'||p.pos==='TE')return `${s.rec} rec · ${s.recy} yds · ${s.rectd} TD`;if(p.pos==='K')return `${s.fgm}/${s.fga} FG`;return `${s.tkl} tackles · ${s.sck} sacks · ${s.dint} INT`};
 function awardHeisman(L){
   const f=heismanTop(L,1,'FCS')[0];if(f){L.fcsPoy={season:L.season,name:fullName(f.p),pos:f.p.pos,team:f.t.id,line:statLine(f.p)};if(f.t.id===L.user){L.fan=clamp(L.fan+8,0,100);L.news.unshift({t:`${fullName(f.p)} is named FCS Player of the Year!`,good:true})}}
-  const top=heismanTop(L,4);if(!top.length)return;const w=top[0],votes=typeof heisVotes==='function'?heisVotes(top):[];
+  /* the vote is among the finalists named after the regular season (04g heisFinTop), else the top four */
+  const top=(typeof heisFinTop==='function'&&heisFinTop(L))||heismanTop(L,4);if(!top.length)return;const w=top[0],votes=typeof heisVotes==='function'?heisVotes(top):[];
   const ph=p=>typeof awE==='function'?awE(p):null;   /* ESPN id for the award photos (04d) */
   L.heisman={season:L.season,pid:w.p.id,name:fullName(w.p),pos:w.p.pos,team:w.t.id,line:statLine(w.p),...ph(w.p),finalists:top.map((x,i)=>({pid:x.p.id,name:fullName(x.p),team:x.t.id,pos:x.p.pos,pts:votes[i]||0,...ph(x.p)}))};
   if(w.t.id===L.user){L.fan=clamp(L.fan+10,0,100);L.morale=clamp(L.morale+8,0,100);L.news.unshift({t:`${fullName(w.p)} wins the Heisman Trophy! Recruits across the country noticed.`,good:true});w.p.heisman=(w.p.heisman||0)+1}
@@ -11256,6 +11453,210 @@ function renameCoach(){
   on('cnGo',()=>{const v=($('#cnIn').value||'').trim().replace(/\s+/g,' ').slice(0,28);if(v){LG.coach.name=v;saveNow(true)}closeModal();rerender()});
   setTimeout(()=>{const i=$('#cnIn');if(i)i.focus()},80);
 }
+
+/* =========================================================
+   04g · Saturday Studio (the between-weeks show), the Heisman race tracker and the Heisman ceremony
+   SHOW      ssOpen(): a TV studio on GLN, segment by segment (each ~9 s, tap Next / Back, Skip ends it):
+               open · scores around the country (boards + the running ticker) · upset alert · Top 25 movers ·
+               your game (final, highlights from 08x when it was played; a stat graphic when it was simulated) ·
+               play of the week · Heisman watch (finalists, the ceremony when it is time) · up next.
+             It auto-plays once per week the first time Home shows after a week ends (LG.ssSeen; Settings ›
+             Broadcast › Saturday Studio turns that off; automated browsers only when they opt in with
+             window.__SSAUTO__); "Watch the show" on Home replays it. Simulated games around the country have no
+             spatial data, so they only ever get stat graphics, never footage.
+   HEISMAN   L.heisHist: the top 10 of the race (heismanScore, 03) after every week until the trophy is awarded;
+             ssTracker() shows it: rank, trend, odds (a softmax over the scores, wider early in the season),
+             stat lines, a rank sparkline per player and a bump chart of the top five.
+             Finalists (L.heisFin): the top four after the last regular-season week; awardHeisman (03) votes among
+             them. ssCeremony(): the presentation: finalists walk on, the envelope, the reveal (the winner on a 3D
+             turntable when WebGL is there), the votes; then the winner's reel when he plays for you (08x keeps
+             it) or a stat reel otherwise.
+   ========================================================= */
+const SS={i:0,segs:[],t:0,t0:0,dur:9000,auto:false,paused:false};
+const ssAutoOK=()=>LG&&LG.settings&&LG.settings.ssShow!==false&&(!navigator.webdriver||!!window.__SSAUTO__);
+const ssKey=()=>`${LG.season}:${LG.week}:${LG.phase}`;
+const ssUnseen=()=>!!(LG&&LG.lastWeek&&LG.lastWeek.games&&LG.lastWeek.games.length&&(LG.week>0||LG.phase==='offseason')&&LG.ssSeen!==ssKey());
+const ssMark=(t,sz)=>typeof tvLogo==='function'?tvLogo(t,sz||'sm'):badge(t,'sm');
+const ssRk=(r)=>r?`<sup>${r}</sup>`:'';
+function ssLastUser(){const lw=LG.lastWeek;return lw&&lw.games.find(g=>g.h===LG.user||g.a===LG.user)||null}
+/* ---------- the Heisman race ---------- */
+function heisSnap(L,w,was){if(!w||!['reg','post0'].includes(w.kind)||was&&was.season===L.season)return;
+  const top=heismanTop(L,10);L.heisHist=(L.heisHist||[]).filter(h=>h.season===L.season);
+  L.heisHist.push({season:L.season,l:w.label,r:top.map(x=>x.p.id),t:top.map(x=>x.t.id),s:top.map(x=>Math.round(x.s))});if(L.heisHist.length>20)L.heisHist.shift()}
+function heisFinTop(L){const F=L.heisFin;if(!F||F.season!==L.season)return null;
+  const out=F.list.map(f=>{const t=L.teams[f.team],p=t&&t.roster.find(q=>q.id===f.pid);return p?{p,t,s:heismanScore(L,t,p)}:null}).filter(Boolean);return out.length>=2?out.sort((a,b)=>b.s-a.s):null}
+function heisOdds(L,list){if(!list.length)return [];const R=L.R||13,wl=Math.max(0,R-L.week),tau=6+2.2*wl,m=list[0].s,e=list.map(x=>Math.exp((x.s-m)/tau)),field=L.heisman&&L.heisman.season===L.season?0:.32*wl/R,sum=e.reduce((a,b)=>a+b,0)/(1-field);
+  return e.map(v=>v/sum)}
+const heisML=p=>{if(p>=.995)return 'LOCK';if(p>=.5){const v=Math.round(100*p/(1-p)/5)*5;return v===100?'EVEN':'−'+v}return '+'+Math.min(25000,Math.round(100*(1-p)/p/(p<.04?50:5))*(p<.04?50:5))};
+/* the vote finish (winner first, then points): the ceremony's table and the tracker use the same order */
+const heisVoteOrder=h=>(h&&h.finalists||[]).slice().sort((a,b)=>(b.pid===h.pid)-(a.pid===h.pid)||(b.pts||0)-(a.pts||0));
+/* the race: before the award the live top 10 with odds and trend; once the trophy is awarded the finalists lead in
+   their vote finish (1st–4th, points as in the ceremony), then the rest of the top 10 by the formula, unlabelled */
+function heisRace(L){const H=(L.heisHist||[]).filter(h=>h.season===L.season),prev=H.length>=2?H[H.length-2]:null,aw=L.heisman&&L.heisman.season===L.season?L.heisman:null;
+  const hist=id=>H.map(h=>{const k=h.r.indexOf(id);return k<0?null:k+1});
+  if(aw){const fv=heisVoteOrder(aw),out=[];
+    for(const f of fv){const t=L.teams[f.team],p=t&&t.roster.find(q=>q.id===f.pid);if(p)out.push({p,t,s:heismanScore(L,t,p),pr:0,tr:null,hist:hist(p.id),vote:{n:out.length+1,pts:f.pts||0,won:f.pid===aw.pid}})}
+    for(const x of heismanTop(L,14)){if(out.length>=10)break;if(!out.some(o=>o.p.id===x.p.id))out.push({p:x.p,t:x.t,s:x.s,pr:0,tr:null,hist:hist(x.p.id),vote:null,after:1})}
+    return out.map((x,i)=>Object.assign(x,{i}))}
+  const top=heismanTop(L,10),pr=heisOdds(L,top);
+  return top.map((x,i)=>{const was=prev?prev.r.indexOf(x.p.id):-2;return {p:x.p,t:x.t,s:x.s,i,pr:pr[i],tr:was===-2?null:was<0?'new':was-i,hist:hist(x.p.id)}})}
+function heisSpark(h,w,ht){w=w||76;ht=ht||22;const n=h.length;if(n<2)return '';const X=i=>(i/(n-1))*(w-6)+3,Y=r=>3+((Math.min(r||11,11)-1)/10)*(ht-6);let d='',up=false;
+  h.forEach((r,i)=>{if(r==null){up=false;return}d+=(up?'L':'M')+X(i).toFixed(1)+' '+Y(r).toFixed(1);up=true});const last=h[n-1];
+  return `<svg class="hs-sp" viewBox="0 0 ${w} ${ht}" width="${w}" height="${ht}" aria-hidden="true"><line x1="3" x2="${w-3}" y1="${Y(1)}" y2="${Y(1)}" class="g"/><path d="${d}"/>${last?`<circle cx="${X(n-1)}" cy="${Y(last)}" r="2.6"/>`:''}</svg>`}
+function heisBump(race,L){const H=(L.heisHist||[]).filter(h=>h.season===L.season).slice(-10),n=H.length;if(n<2)return '';const W=340,Ht=136,X=i=>20+(i/(n-1))*(W-74),Y=r=>10+((r-1)/9)*(Ht-22);
+  const lines=race.slice(0,5).map((x,k)=>{let d='',up=false;H.forEach((h,i)=>{const j=h.r.indexOf(x.p.id);if(j<0){up=false;return}d+=(up?'L':'M')+X(i).toFixed(1)+' '+Y(j+1).toFixed(1);up=true});
+    return `<path d="${d}" style="--c:${tvCol(x.t)}" class="b${k}"/><text x="${W-48}" y="${Y(k+1)+4}" style="fill:${tvCol(x.t)}">${k+1} ${esc(x.t.abbr)}</text>`}).join('');
+  return `<svg class="hs-bump" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Rank of the top five over the season">${[1,5,10].map(r=>`<line x1="14" x2="${W-52}" y1="${Y(r)}" y2="${Y(r)}"/><text x="2" y="${Y(r)+4}">${r}</text>`).join('')}${lines}</svg>`}
+function heisRow(x,full){const tr=x.vote?`<i class="tr ${x.vote.won?'gd':''}">${x.vote.won?'★':ordinal(x.vote.n)}</i>`:x.tr==null?'<i class="tr">–</i>':x.tr==='new'?'<i class="tr nw">New</i>':x.tr>0?`<i class="tr up">▲${x.tr}</i>`:x.tr<0?`<i class="tr dn">▼${-x.tr}</i>`:'<i class="tr">–</i>';
+  return `<div class="hs-row${x.t.id===LG.user?' me':''}" style="--c:${tvCol(x.t)}"><b class="hs-n">${x.i+1}</b>${tr}<span class="hs-ph">${typeof photoHTML==='function'?photoHTML(x.p,34,'xs',x.t):''}</span>
+    <span class="hs-who"><b>${esc(fullName(x.p))}</b><small>${ssMark(x.t,'xs')}${esc(x.t.abbr)} · ${x.p.pos} · ${recStr(x.t)}</small>${full?`<small class="hs-ln">${esc(statLine(x.p))}</small>`:''}</span>
+    ${full?heisSpark(x.hist):''}<span class="hs-od">${x.vote?`<em>${x.vote.won?'Winner':ordinal(x.vote.n)+' · finalist'}</em><b>${x.vote.pts?x.vote.pts.toLocaleString()+' pts':'—'}</b>`:x.after?'':`<em>Odds</em><b>${heisML(x.pr)}</b>`}</span></div>`}
+/* ---------- segments ---------- */
+function ssGames(){const lw=LG.lastWeek,me=T(LG.user);if(!lw)return [];const rk=id=>rankOf(id);
+  const pri=g=>(g.h===LG.user||g.a===LG.user?500:0)+(g.upset?60:0)+(g.rh?30-g.rh:0)+(g.ra?30-g.ra:0)+(rk(g.h)?10:0)+(rk(g.a)?10:0)+(g.tag?25:0)+(T(g.h).conf===me.conf||T(g.a).conf===me.conf?8:0)+(T(g.h).div==='FBS'?4:0);
+  return lw.games.filter(g=>g.hs!=null).slice().sort((a,b)=>pri(b)-pri(a))}
+function ssBox(g){const a=T(g.a),h=T(g.h),aw=g.as>g.hs,row=(t,sc,w,r)=>`<div class="sb-r${w?' w':''}" style="--c:${tvCol(t)}">${ssMark(t,'xs')}<span>${ssRk(r)}${esc(t.abbr)}</span><b>${sc}</b></div>`;
+  return `<div class="ss-box${g.h===LG.user||g.a===LG.user?' me':''}${g.upset?' up':''}">${row(a,g.as,aw,g.ra)}${row(h,g.hs,!aw,g.rh)}<em>${g.upset?'<i>Upset</i>':''}Final${g.tag?' · '+esc(String(g.tag).replace(/^CFP\s*/,'')):''}</em></div>`}
+function ssTicker(){return ssGames().slice(0,30).map(g=>{const a=T(g.a),h=T(g.h),aw=g.as>g.hs;return `<span class="tk"><span class="${aw?'w':''}">${ssRk(g.ra)}${esc(a.abbr)} ${g.as}</span><span class="${!aw?'w':''}">${ssRk(g.rh)}${esc(h.abbr)} ${g.hs}</span><em>F</em></span>`}).join('<i class="sep"></i>')}
+function ssSegOpen(){const lw=LG.lastWeek,ug=ssLastUser(),up=lw.games.filter(g=>g.upset),hw=heismanTop(LG,1)[0];
+  const heads=[];if(ug){const u=ug.h===LG.user,us=u?ug.hs:ug.as,th=u?ug.as:ug.hs,o=T(u?ug.a:ug.h);heads.push(`${us>th?'Win':'Loss'}: ${T(LG.user).city} ${us}–${th} ${us>th?'over':'to'} ${o.city}`)}
+  if(up.length){const lrk=g=>(g.h===loser(g)?g.rh:g.ra)||99,g=up.slice().sort((a,b)=>(T(loser(b)).div==='FBS')-(T(loser(a)).div==='FBS')||lrk(a)-lrk(b))[0],w=T(winner(g)),l=T(loser(g)),lr=g.h===l.id?g.rh:g.ra;heads.push(`Upset alert: ${w.city} stuns ${lr?'#'+lr+' ':''}${l.city}`)}
+  if(hw)heads.push(`Heisman: ${fullName(hw.p)} (${hw.t.abbr}) leads the race`);
+  return {k:'open',n:'Open',h:`<div class="ss-open"><small>${esc(LG.season)} · ${esc(lw.label)}</small><b>Saturday<br>Studio</b><ul>${heads.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}}
+function ssSegScores(){const gs=ssGames().slice(0,12);return {k:'scores',n:'Scores',h:`<div class="ss-band">Scores around the country</div><div class="ss-grid">${gs.map(ssBox).join('')}</div>`}}
+function ssSegUpsets(){const lw=LG.lastWeek,up=lw.games.filter(g=>g.upset).sort((a,b)=>Math.min(a.rh||99,a.ra||99)-Math.min(b.rh||99,b.ra||99));
+  let rw=0,rl=0;for(const g of lw.games){if(g.hs==null)continue;const hw=g.hs>g.as;if(g.rh){hw?rw++:rl++}if(g.ra){hw?rl++:rw++}}
+  const card=g=>{const w=T(winner(g)),l=T(loser(g)),lr=g.h===l.id?g.rh:g.ra,wr=g.h===w.id?g.rh:g.ra;return `<div class="ss-up" style="--a:${tvCol(w)};--b:${tvCol(l)}"><div class="u-w">${ssMark(w,'lg')}<span><small>${wr?'#'+wr:'Unranked'}</small><b>${esc(w.city)}</b></span><strong>${Math.max(g.hs,g.as)}</strong></div><div class="u-l">${ssMark(l,'sm')}<span><small>${lr?'#'+lr:''}</small><b>${esc(l.city)}</b></span><strong>${Math.min(g.hs,g.as)}</strong></div></div>`};
+  return {k:'upsets',n:'Upsets',h:`<div class="ss-band hot">Upset alert</div>${up.length?`<div class="ss-ups">${up.slice(0,4).map(card).join('')}</div>`:`<div class="ss-none"><b>Chalk held</b><span>No upsets this week. Ranked teams went ${rw}–${rl}.</span></div>`}`}}
+function ssSegMovers(){const pre=(LG.prevRank||[]).slice(0,25),now=LG.rank.slice(0,25);if(!pre.length)return null;
+  const mv=now.map((id,i)=>{const j=pre.indexOf(id);return {id,i,d:j<0?null:j-i}}),up=mv.filter(x=>x.d>0).sort((a,b)=>b.d-a.d).slice(0,3),dn=mv.filter(x=>x.d<0).sort((a,b)=>a.d-b.d).slice(0,3),nw=mv.filter(x=>x.d==null),out=pre.filter(id=>!now.includes(id));
+  const r=(x,cls,lab)=>{const t=T(x.id);return `<div class="mv-r ${cls}" style="--c:${tvCol(t)}"><b>${x.i+1}</b>${ssMark(t,'xs')}<span>${esc(t.city)}<small>${recStr(t)}</small></span><i>${lab}</i></div>`};
+  return {k:'movers',n:'Top 25',h:`<div class="ss-band">Top 25 movers</div><div class="ss-mv"><div class="mv-c"><em>Biggest risers</em>${up.map(x=>r(x,'up','▲'+x.d)).join('')||'<p class="note">Nobody climbed.</p>'}</div>
+    <div class="mv-c"><em>Biggest fallers</em>${dn.map(x=>r(x,'dn','▼'+(-x.d))).join('')||'<p class="note">Nobody fell.</p>'}</div>
+    <div class="mv-c"><em>New in</em>${nw.slice(0,4).map(x=>r(x,'nw','New')).join('')||'<p class="note">No new teams.</p>'}${out.length?`<small class="mv-out">Out: ${out.slice(0,4).map(id=>esc(T(id).abbr)).join(', ')}</small>`:''}</div>
+    <div class="mv-c top"><em>The top 10</em>${now.slice(0,10).map((id,i)=>{const t=T(id),j=pre.indexOf(id);return `<div class="mv-t" style="--c:${tvCol(t)}"><b>${i+1}</b>${ssMark(t,'xs')}<span>${esc(t.abbr)}</span><i>${j<0?'NEW':j>i?'▲'+(j-i):j<i?'▼'+(i-j):'–'}</i></div>`}).join('')}</div></div>`}}
+function ssClipRow(c,i){const k=HL_KIND[c.k]||'Highlight';return `<button class="ss-clip" data-clip="${i}" type="button"><i>${c.gw?'Game-winner':esc(k.toLowerCase())}</i><b>${esc(c.ttl.replace(/^(GAME-WINNER|GO-AHEAD) · /,''))}</b><small>${esc(c.sub||'')}</small></button>`}
+function ssMyClips(){const d=typeof hlStore==='function'?hlStore():null,g=d&&d.game,ug=ssLastUser();if(!g||!ug||g.season!==LG.season||g.wk!==LG.week-1)return [];return hlGame()}
+function ssSegRecap(){const g=ssLastUser(),u=T(LG.user);
+  if(!g)return {k:'recap',n:'Your game',h:`<div class="ss-band">Your week</div><div class="ss-none"><b>${esc(u.city)} was off</b><span>A bye week. ${esc(recStr(u))} on the season.</span></div>`};
+  const home=g.h===LG.user,us=home?g.hs:g.as,th=home?g.as:g.hs,o=T(home?g.a:g.h),won=us>th,clips=ssMyClips(),pog=LG.lastUserPOG!=null?u.roster.find(p=>p.id===LG.lastUserPOG):null;
+  const sim=!clips.length;
+  return {k:'recap',n:'Your game',clips,h:`<div class="ss-band">Your game · ${esc(won?'Final':'Final')}</div><div class="ss-rc" style="--a:${tvCol(u)};--b:${tvCol(o)}">
+    <div class="rc-sc"><div>${ssMark(u,'lg')}<b>${esc(u.abbr)}</b><strong class="${won?'w':''}">${us}</strong></div><span>${won?'W':'L'}</span><div><strong class="${!won?'w':''}">${th}</strong><b>${esc(o.abbr)}</b>${ssMark(o,'lg')}</div></div>
+    <div class="rc-x">${clips.length?`<div class="rc-l">${clips.slice(0,4).map(ssClipRow).join('')}</div><button class="btn" id="ssReel" type="button">Watch the highlights (${clips.length})</button>`:
+      `<div class="ss-stat"><em>${sim?'Simulated game · stat graphic':'No highlights'}</em><b>${esc(u.city)} ${won?'beat':'fell to'} ${esc(o.city)} ${us}–${th}</b><span>${esc(recStr(u))} overall · ${u.rec.cw}–${u.rec.cl} in conference${rankOf(u.id)?' · No. '+rankOf(u.id)+' in the AP poll':''}</span>${pog?`<span>Player of the game: ${esc(fullName(pog))} · ${esc(statLine(pog))}</span>`:''}</div>`}</div></div>`}}
+function ssSegPOTW(){const clips=ssMyClips().filter(c=>c.team===LG.user),c=clips[0];
+  if(c){const t=T(c.team);return {k:'potw',n:'Play of the week',clips:[c],h:`<div class="ss-band gold">Play of the week</div><div class="ss-potw" style="--a:${tvCol(t)}"><i>${esc((HL_KIND[c.k]||'Highlight'))}</i><b>${esc(c.ttl.replace(/^(GAME-WINNER|GO-AHEAD) · /,''))}</b><span>${esc(c.sub||'')}</span><button class="btn" id="ssPotw" type="button">Roll the tape</button></div>`}}
+  const w=LG.potw;if(!w)return null;const t=T(w.team),p=t.roster.find(x=>fullName(x)===w.name);
+  return {k:'potw',n:'Player of the week',h:`<div class="ss-band gold">${esc(confName(T(LG.user).conf))} player of the week</div><div class="ss-potw st" style="--a:${tvCol(t)}">${p&&typeof photoHTML==='function'?photoHTML(p,64,'',t):ssMark(t,'lg')}<b>${esc(w.name)}</b><span>${esc(w.pos)} · ${esc(t.city)}${p?' · '+esc(statLine(p)):''}</span><small>Simulated game: stat graphic, no footage</small></div>`}}
+function ssSegHeis(){const fin=LG.heisFin&&LG.heisFin.season===LG.season?LG.heisFin:null,won=LG.heisman&&LG.heisman.season===LG.season?LG.heisman:null;
+  if(won)return {k:'heis',n:'Heisman',cer:LG.heisSeen!==LG.season,h:`<div class="ss-band gold">The Heisman Trophy</div><div class="ss-none"><b>The ${esc(String(won.season))} presentation</b><span>${(won.finalists||[]).map(f=>esc(f.name)+' ('+tmA(f.team)+')').join(' · ')}</span><button class="btn" id="ssCer" type="button">Watch the ceremony</button></div>`};
+  if(fin&&fin.wk===LG.week)return {k:'heis',n:'Heisman',h:`<div class="ss-band gold">Heisman finalists announced</div><div class="ss-fin">${fin.list.map((f,i)=>{const t=T(f.team),p=t.roster.find(q=>q.id===f.pid);return `<div class="fin-c" style="--c:${tvCol(t)};--d:${i*.25}s">${p&&typeof photoHTML==='function'?photoHTML(p,64,'',t):ssMark(t,'lg')}<b>${esc(f.name)}</b><small>${esc(f.pos)} · ${esc(t.city)}</small><span>${esc(p?statLine(p):f.line||'')}</span></div>`}).join('')}</div><p class="ss-cap">Ceremony after the conference championships.</p>`};
+  const race=heisRace(LG).slice(0,5);if(!race.length)return null;
+  return {k:'heis',n:'Heisman',h:`<div class="ss-band gold">Heisman watch</div><div class="ss-hw">${race.map(x=>heisRow(x,true)).join('')}</div><button class="btn ghost sm" id="ssTrk" type="button">Full race tracker</button>`}}
+function ssSegNext(){const g=userGameThisWeek(),u=T(LG.user),w=LG.weeks[LG.week];
+  if(!g)return {k:'next',n:'Up next',h:`<div class="ss-band">Up next</div><div class="ss-none"><b>${LG.phase==='offseason'?'The offseason':w?esc(w.label):'Season complete'}</b><span>${LG.phase==='offseason'?'Recruiting, the draft and signing day are ahead.':w?`${esc(u.city)} has no game this week.`:''}</span></div>`};
+  const o=T(g.h===LG.user?g.a:g.h),home=g.h===LG.user&&!g.neutral,n=typeof netFor==='function'?netFor(g):'gln';
+  return {k:'next',n:'Up next',h:`<div class="ss-band">Up next · ${esc(w.label)}</div><div class="ss-nx" style="--a:${tvCol(u)};--b:${tvCol(o)}"><div>${ssMark(u,'lg')}<b>${ssRk(rankOf(u.id))}${esc(u.city)}</b><small>${recStr(u)}</small></div><span>${home||g.neutral?'vs':'at'}</span><div>${ssMark(o,'lg')}<b>${ssRk(rankOf(o.id))}${esc(o.city)}</b><small>${recStr(o)}</small></div></div><p class="ss-cap">${typeof netWM==='function'?netWM(n,'ss'):''} ${esc(KICK[g.slot]||g.slot||'')} ET · ${esc(g.neutral?g.site||'Neutral site':(home?u:o).stadium||'')}</p>`}}
+/* ---------- the show ---------- */
+function ssOpen(o){o=o||{};if(!LG||!LG.lastWeek||typeof HLP!=='undefined'&&HLP.on)return false;ssClose(true);
+  SS.segs=[ssSegOpen,ssSegScores,ssSegUpsets,ssSegMovers,ssSegRecap,ssSegPOTW,ssSegHeis,ssSegNext].map(f=>{try{return f()}catch(e){console.warn('studio segment',e);return null}}).filter(Boolean);
+  SS.i=-1;SS.auto=!!o.auto;SS.paused=false;
+  const el=document.createElement('section');el.id='ssShow';el.className='ssw';el.setAttribute('role','dialog');el.setAttribute('aria-label','Saturday Studio');
+  el.innerHTML=`<header class="ss-hd"><div class="ss-brand">${typeof netWM==='function'?netWM('gln','ss'):''}<b>Saturday Studio</b></div><span class="ss-live"><i class="onair"></i>${esc(LG.lastWeek.label)}</span><button class="btn ghost sm" id="ssSkip" type="button">${SS.auto?'Skip':'Close'}</button></header>
+    <nav class="ss-segs">${SS.segs.map((s,i)=>`<button type="button" data-seg="${i}">${esc(s.n)}</button>`).join('')}</nav>
+    <main class="ss-stage" id="ssStage"></main>
+    <footer class="ss-ft"><div class="ss-tick"><span class="lab">Scores</span><div class="win"><div class="run">${ssTicker()}</div></div></div>
+      <div class="ss-nav"><button class="btn ghost sm" id="ssPrev" type="button" aria-label="Previous segment">‹</button><span class="ss-prog"><i></i></span><button class="btn sm" id="ssNext" type="button">Next ›</button></div></footer>`;
+  $('#app').appendChild(el);
+  el.querySelector('#ssSkip').onclick=()=>ssClose();el.querySelector('#ssPrev').onclick=()=>ssGo(SS.i-1);el.querySelector('#ssNext').onclick=()=>ssGo(SS.i+1);
+  el.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>ssGo(+b.dataset.seg));
+  const run=el.querySelector('.run');run.style.animationDuration=Math.max(30,run.childElementCount*3)+'s';
+  if(typeof drumline==='function')try{drumline(true)}catch(e){}
+  ssGo(o.seg||0);return true}
+function ssGo(i){const el=$('#ssShow');if(!el)return;clearTimeout(SS.t);if(i>=SS.segs.length)return ssClose();i=Math.max(0,i);SS.i=i;const s=SS.segs[i],st=el.querySelector('#ssStage');
+  st.innerHTML=`<div class="ss-seg k-${s.k}">${s.h}</div>`;st.scrollTop=0;el.querySelectorAll('[data-seg]').forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
+  const pr=el.querySelector('.ss-prog i');pr.style.animation='none';void pr.offsetWidth;pr.style.animation=`ssProg ${SS.dur}ms linear forwards`;
+  const play=(cl,t)=>{if(!cl||!cl.length)return;clearTimeout(SS.t);hlPlay(cl,{title:t,onEnd:()=>{if($('#ssShow'))ssGo(SS.i+1)}})};
+  const b=(id,f)=>{const e=st.querySelector('#'+id);if(e)e.onclick=f};
+  b('ssReel',()=>play(s.clips,'Game highlights'));b('ssPotw',()=>play(s.clips,'Play of the week'));b('ssTrk',()=>{clearTimeout(SS.t);ssTracker()});b('ssCer',()=>{clearTimeout(SS.t);ssCeremony()});
+  st.querySelectorAll('[data-clip]').forEach(x=>x.onclick=()=>play([s.clips[+x.dataset.clip]],'Highlight'));
+  /* auto: the play of the week rolls by itself; the ceremony starts by itself when it has not been seen */
+  if(SS.auto&&s.k==='potw'&&s.clips){SS.t=setTimeout(()=>play(s.clips,'Play of the week'),1400);return}
+  if(SS.auto&&s.k==='heis'&&s.cer){SS.t=setTimeout(()=>ssCeremony(),1600);return}
+  SS.t=setTimeout(()=>ssGo(SS.i+1),SS.dur)}
+function ssClose(quiet){clearTimeout(SS.t);const el=$('#ssShow');if(el)el.remove();if(!quiet&&LG&&LG.ssSeen!==ssKey()){LG.ssSeen=ssKey();if(typeof saveNow==='function')saveNow()}
+  if(!quiet&&!$('#hub').hidden&&TAB==='home')rerender()}
+/* ---------- the race tracker ---------- */
+function ssTracker(){const old=$('#hsTrk');if(old)old.remove();const race=heisRace(LG),H=(LG.heisHist||[]).filter(h=>h.season===LG.season);
+  const el=document.createElement('section');el.id='hsTrk';el.className='ssw hs';el.setAttribute('role','dialog');el.setAttribute('aria-label','Heisman race tracker');
+  el.innerHTML=`<header class="ss-hd"><div class="ss-brand">${typeof netWM==='function'?netWM('gln','ss'):''}<b>Heisman Watch</b></div><span class="ss-live">${esc(LG.season)} · ${esc(H.length?'After '+H[H.length-1].l:weekLabel(LG))}</span><button class="btn ghost sm" id="hsX" type="button">Close</button></header>
+    <main class="ss-stage"><div class="ss-seg"><div class="hs-top">${heisBump(race,LG)}<p class="ss-cap">${LG.heisman&&LG.heisman.season===LG.season?`Final vote: ${heisVoteOrder(LG.heisman).map((f,i)=>`${ordinal(i+1)} ${esc(f.name)} (${(f.pts||0).toLocaleString()})`).join(' · ')}.`:`Odds from the Heisman formula: production, team record and ranking, talent.${LG.heisFin&&LG.heisFin.season===LG.season?' Finalists: '+LG.heisFin.list.map(f=>esc(f.name)).join(', ')+'.':''}`}</p></div>
+    <div class="hs-list">${race.map(x=>heisRow(x,true)).join('')||'<p class="note">The race starts after week 1.</p>'}</div></div></main>`;
+  $('#app').appendChild(el);el.querySelector('#hsX').onclick=()=>{el.remove();if($('#ssShow')&&SS.auto)SS.t=setTimeout(()=>ssGo(SS.i+1),2500)};return el}
+/* ---------- the ceremony ---------- */
+const HC={t:[],st:null,raf:0,stage:''};
+function ssCeremony(o){o=o||{};const h=LG&&LG.heisman;if(!h)return false;ssCerClose(true);
+  const F=(h.finalists&&h.finalists.length?h.finalists:[{pid:h.pid,name:h.name,team:h.team,pos:h.pos,pts:0}]).slice(),order=F.slice().sort((a,b)=>String(a.name).split(' ').pop().localeCompare(String(b.name).split(' ').pop())),wt=T(h.team),wp=wt.roster.find(p=>p.id===h.pid);
+  const card=(f,i)=>{const t=T(f.team),p=t.roster.find(q=>q.id===f.pid);return `<div class="hc-f${f.pid===h.pid?' is-w':''}" data-pid="${f.pid}" style="--c:${tvCol(t)};--i:${i}">${p&&typeof photoHTML==='function'?photoHTML(p,72,'',t):(typeof awPh==='function'?awPh(f,72,''):'')}<b>${esc(f.name)}</b><small>${ssMark(t,'xs')}${esc(f.pos)} · ${esc(t.city)}</small><span>${esc(p?statLine(p):'')}</span></div>`};
+  const el=document.createElement('section');el.id='hcer';el.className='hcer';el.setAttribute('role','dialog');el.setAttribute('aria-label','Heisman Trophy ceremony');el.style.setProperty('--w',tvCol(wt));
+  el.innerHTML=`<div class="hc-bg" aria-hidden="true"><i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i></div>
+    <header class="hc-hd">${typeof netWM==='function'?netWM('gln','ss'):''}<span class="hc-live"><i class="onair"></i>Live · New York</span><button class="btn ghost sm" id="hcSkip" type="button">Skip</button></header>
+    <div class="hc-ttl"><small>The ${esc(String(h.season))}</small><b>Heisman Trophy</b><span>Presentation</span></div>
+    <div class="hc-fins">${order.map(card).join('')}</div>
+    <div class="hc-say"><span>And the ${esc(String(h.season))} Heisman Trophy goes to…</span></div>
+    <div class="hc-win"><canvas aria-hidden="true"></canvas><div class="hc-wt"><em>Heisman Trophy winner</em><b>${esc(h.name)}</b><small>${ssMark(wt,'sm')}${esc(h.pos)} · ${esc(wt.city)} ${esc(wt.name)}</small><span>${esc(wp?statLine(wp):h.line||'')}</span>
+      <div class="hc-votes">${heisVoteOrder(Object.assign({},h,{finalists:F})).map((f,i)=>`<div class="${f.pid===h.pid?'w':''}"><i>${i+1}</i><span>${esc(f.name)}</span><b>${f.pts?f.pts.toLocaleString():'—'}</b></div>`).join('')}</div></div></div>
+    <div class="hc-reel" hidden></div>
+    <div class="hc-act"><button class="btn" id="hcReel" type="button" hidden></button><button class="btn ghost" id="hcDone" type="button">Done</button></div>
+    <div class="hc-cf" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%9)*.13}s;--r:${(i*53)%360}deg;--k:${i%3}"></i>`).join('')}</div>`;
+  $('#app').appendChild(el);HC.stage='intro';
+  const reel=typeof hlReel==='function'&&h.team===LG.user?hlReel(h.pid):[];
+  const rb=el.querySelector('#hcReel');rb.textContent=reel.length?`Watch his highlights (${reel.length})`:'Season stat reel';
+  rb.onclick=()=>{if(reel.length&&hlPlay(reel,{title:`${h.name} · Heisman reel`}))return;ssStatReel(el,wp,wt)};
+  el.querySelector('#hcDone').onclick=()=>ssCerClose();el.querySelector('#hcSkip').onclick=()=>{if(HC.stage==='won')ssCerClose();else ssCerReveal(el,h,wt,wp)};
+  el.addEventListener('click',e=>{if(e.target.closest('button'))return;if(HC.stage!=='won')ssCerReveal(el,h,wt,wp)});
+  const at=(ms,f)=>HC.t.push(setTimeout(f,ms));
+  el.querySelectorAll('.hc-f').forEach((c,i)=>at(700+i*650,()=>c.classList.add('in')));
+  at(700+order.length*650+500,()=>{HC.stage='env';el.classList.add('env')});
+  at(700+order.length*650+3600,()=>ssCerReveal(el,h,wt,wp));
+  if(typeof drumline==='function')try{drumline(true)}catch(e){}
+  return el}
+function ssCerReveal(el,h,wt,wp){if(HC.stage==='won')return;HC.stage='won';HC.t.forEach(clearTimeout);HC.t=[];
+  el.querySelectorAll('.hc-f').forEach(c=>c.classList.add('in'));el.classList.remove('env');el.classList.add('won');
+  if(typeof sfx==='function')try{sfx('roar')}catch(e){}if(typeof haptic==='function')try{haptic('success')}catch(e){}
+  el.querySelector('#hcReel').hidden=false;if(LG.heisSeen!==h.season){LG.heisSeen=h.season;if(typeof saveNow==='function')saveNow()}
+  /* the winner on the 3D turntable (08u studio renderer), in his home set */
+  const cv=el.querySelector('.hc-win canvas');let st=null;
+  if(!window.__QA2D__&&typeof a3StudioNew==='function'&&wp&&typeof uniSet==='function')try{st=a3StudioNew(cv);if(st)st.set(0,wt,uniSet(wt,'H'),wp,0,{k:1})}catch(e){console.warn('ceremony figure',e);st=null}
+  HC.st=st;if(!st){cv.hidden=true;return}const t0=performance.now();
+  const fr=now=>{if(!el.isConnected||HC.st!==st)return;const w=cv.clientWidth|0,ht=cv.clientHeight|0;if(w&&ht){st.size(w,ht);const k=Math.min(1,(now-t0)/1600),a=-1.2+(1-Math.pow(1-k,3))*1.2+Math.sin(now/1400)*.25;st.draw([a],[0,1.12,6.6-k*.5,1.05])}HC.raf=requestAnimationFrame(fr)};HC.raf=requestAnimationFrame(fr)}
+function ssStatReel(el,p,t){const box=el.querySelector('.hc-reel');if(!p){box.hidden=true;return}const s=p.ss||{},g=k=>s[k]||0;
+  const tiles=p.pos==='QB'?[['Passing yards',g('py')],['Passing TD',g('ptd')],['Interceptions',g('int')],['Rushing yards',g('ry')]]:p.pos==='RB'?[['Rushing yards',g('ry')],['Rushing TD',g('rtd')],['Receiving yards',g('recy')],['Total TD',g('rtd')+g('rectd')]]:[['Receptions',g('rec')],['Receiving yards',g('recy')],['Receiving TD',g('rectd')],['Yards per catch',g('rec')?+(g('recy')/g('rec')).toFixed(1):0]];
+  tiles.push(['Team record',recStr(t)]);
+  box.innerHTML=`<div class="hc-rh">Season stat reel · ${esc(fullName(p))}</div><div class="hc-tiles">${tiles.map(([l,v],i)=>`<div style="--i:${i}"><b data-v="${typeof v==='number'?v:''}">${typeof v==='number'?0:esc(v)}</b><em>${l}</em></div>`).join('')}</div>`;box.hidden=false;el.classList.add('reel');
+  const bs=[...box.querySelectorAll('b[data-v]')].filter(b=>b.dataset.v!==''),t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/1400),e=1-Math.pow(1-k,3);bs.forEach(b=>{const v=+b.dataset.v;b.textContent=(v%1?(v*e).toFixed(1):Math.round(v*e).toLocaleString())});if(k<1&&box.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function ssCerClose(quiet){HC.t.forEach(clearTimeout);HC.t=[];cancelAnimationFrame(HC.raf);if(HC.st)try{HC.st.free()}catch(e){}HC.st=null;HC.stage='';const el=$('#hcer');if(el)el.remove();
+  if(!quiet&&$('#ssShow')&&SS.auto)SS.t=setTimeout(()=>ssGo(SS.i+1),1200)}
+/* ---------- Home: the show card; the week's auto-play ---------- */
+function ssHomeHTML(){if(!LG||!LG.lastWeek||!LG.lastWeek.games||!LG.lastWeek.games.length)return '';const cer=LG.heisman&&LG.heisman.season===LG.season&&LG.heisSeen!==LG.season;
+  return `<div class="card ss-card"><div class="ssc-t">${typeof netWM==='function'?netWM('gln','ss'):''}<div><b>Saturday Studio</b><span class="note">${esc(LG.lastWeek.label)} · scores, upsets, Top 25 movers, your highlights, the Heisman race</span></div></div>
+    <div class="btns"><button class="btn sm" id="ssWatch" type="button">Watch the show</button><button class="btn ghost sm" id="ssRace" type="button">Heisman race</button>${cer?'<button class="btn ghost sm" id="ssCerH" type="button">Heisman ceremony</button>':''}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ssWatch,#ssRace,#ssCerH');if(!b||!LG)return;if(typeof ac==='function')try{ac()}catch(_){}
+  if(b.id==='ssWatch')ssOpen();else if(b.id==='ssRace')ssTracker();else ssCeremony()});
+if(typeof hubHome==='function'&&!hubHome.ss){const h0=hubHome;hubHome=function(){const h=h0.apply(this,arguments),c=ssHomeHTML();if(!c)return h;const i=h.indexOf('<div class="grid2"><div class="card sp">');return i>=0?h.slice(0,i)+c+h.slice(i):h+c};hubHome.ss=1}
+if(typeof showHub==='function'&&!showHub.ss){const s0=showHub;showHub=function(tab){if(tab&&tab!=='home'){ssClose(true)}const r=s0.apply(this,arguments);
+  try{if(TAB==='home'&&!$('#ssShow')&&!$('#hcer')&&ssUnseen()&&ssAutoOK()&&!(typeof HLP!=='undefined'&&HLP.on)){const k=ssKey();setTimeout(()=>{if(LG&&ssKey()===k&&TAB==='home'&&!$('#hub').hidden&&!$('#ssShow')&&ssUnseen()&&$('#modal').hidden)ssOpen({auto:true})},450)}}catch(e){console.warn('studio auto',e)}
+  return r};showHub.ss=1}
+/* the race after every week, the finalists after the regular season, the winner's reel kept once he is named */
+if(typeof finishWeek==='function'&&!finishWeek.ss){const f0=finishWeek;finishWeek=function(L){const w=L.weeks[L.week],was=L.heisman;const r=f0.apply(this,arguments);
+  try{heisSnap(L,w,was);
+    if(w&&w.kind==='reg'&&L.week===L.R&&(!L.heisFin||L.heisFin.season!==L.season)){L.heisFin={season:L.season,wk:L.week,list:heismanTop(L,4).map(x=>({pid:x.p.id,team:x.t.id,name:fullName(x.p),pos:x.p.pos,line:statLine(x.p)}))};
+      L.news.unshift({t:`Heisman finalists: ${L.heisFin.list.map(f=>f.name).join(', ')}.`,good:L.heisFin.list.some(f=>f.team===L.user)})}
+    if(L.heisman&&L.heisman!==was&&L.heisman.season===L.season&&typeof hlHeisKeep==='function')hlHeisKeep(L.heisman)}catch(e){console.warn('heisman race',e)}
+  return r};finishWeek.ss=1}
+SETTINGS_EXTRA.push({card:'Broadcast',key:'ssShow',label:'Saturday Studio',opts:[[1,'Auto'],[0,'Off']],def:1,bool:true,note:'The between-weeks studio show plays once each week when you return to Home. "Watch the show" on Home replays it.'});
 
 /* =========================================================
    05 · Game engine (v5)
@@ -20834,6 +21235,280 @@ function hbgNext(){if(!hbgOn()||!LG||S.phase!=='hub'||typeof userGameThisWeek!==
 addEventListener('resize',()=>{clearTimeout(HBG.rz);HBG.rz=setTimeout(()=>{if(S.phase==='hub'&&LG&&!$('#hub').hidden)hubBg(T(LG.user))},400)});
 
 /* =========================================================
+   08x · Highlights from the user's games: clipped, ranked, kept, replayed in 3D
+   CAPTURE   every live play of the user's game opens a take (recStart, 08b, is wrapped here): the 22 players and the ball
+             are sampled at 15 Hz of GAME time (simulate is wrapped), so a played snap, a coach-mode snap and a
+             key-moments fast-forward all clip the same way. Per player: x, y (0.1 yd), height, fall, facing, engaged and
+             the engine animation (p.anim + progress, or the tackle lunge / throw / stiff-arm timers); per frame the
+             ball (position, flight, carrier), the carrier's move (juke, spin, truck, hurdle, dive) and the celebrating
+             scorer. The whistle (fx 'dead') rates the play (hlRate): touchdowns, 20+ yd plays, turnovers, sacks, big
+             hits, 4th-down stops, return scores, late go-ahead scores (the one that holds up is marked the game
+             winner at the final whistle); 1.4 s of post-roll keeps the pile or the celebration. The game keeps its
+             top HL.GAME by score. Frames are packed channel by channel as zig-zag varint deltas with zero runs (base64).
+   STORE     KV 'gl3.hl'+SLOT, beside the save (never inside it, so save codes stay small): the current game's clips,
+             the season's top 10, reels of the user's Heisman hopefuls and the Heisman winner's reel, one deduplicated
+             pool capped at HL.CAP characters (reels go first, then the season list's tail, then the game's tail).
+             A new season drops last season's lists; a new game replaces the previous game's list.
+   PLAYBACK  hlPlay(clips,{title,onEnd}): a theater over the 3D view. S and the engine globals (P, Q, play, ball) are
+             staged from the clip and put back after; S.phase 'hl' (09 hands the frame to hlFrame). Each clip runs
+             twice: the TV angle at full speed, then a replay from a reverse, low or end-zone angle that eases into
+             slow motion on the key beat (the catch, the hit, the pick, the score). Lower third: what happened, who,
+             the score and the clock; the network bug of the game's broadcast (07d).
+   Simulated games have no spatial data: they never get footage (04g shows stat graphics for them).
+   ========================================================= */
+const HL={HZ:15,POST:1.4,MAXF:240,GAME:8,SEASON:10,REEL:4,CAP:240000,MIN:18};
+const HL_AN=['','throw','catch','dive','tackle','tackled','stiff','juke','spin','truck','hurdle','slide','block','swim','rip','swat','kick','punt','snap','kneel','spike','celebrate','getup','lunge','thr','stf'];
+const HL_ANI={};HL_AN.forEach((k,i)=>{if(k)HL_ANI[k]=i});
+const HL_MV=['','jukeT','spinT','truckT','hurdle','dive'];
+const HLC={tk:null,list:[],gkey:'',lead:[],seq:0};   // the game being clipped
+const HL_KIND={td:'TOUCHDOWN',pick6:'PICK SIX',rettd:'RETURN TD',scoop:'SCOOP AND SCORE',to:'TURNOVER',sack:'SACK',big:'BIG PLAY',stop:'4TH-DOWN STOP',hit:'BIG HIT',ret:'BIG RETURN',block:'BLOCKED KICK'};
+
+/* ---------- capture ---------- */
+function hlOn(){return !!(typeof LG!=='undefined'&&LG&&S.home&&S.away&&S.game&&P.length&&S.phase!=='hl'&&!S.photo)}
+function hlGameKey(){const g=S.game;return g?[LG.season,LG.week,g.h,g.a].join(':'):''}
+/* a new game: the previous game's list is committed (it already was at its final whistle) and a fresh one starts;
+   a resumed game keeps the clips stored for it */
+function hlGameCheck(){const k=hlGameKey();if(k===HLC.gkey)return;HLC.gkey=k;HLC.tk=null;HLC.lead=[];HLC.seq=0;
+  const d=hlStore(),g=d.game;HLC.list=g&&g.key===k?g.ids.map(id=>d.pool[id]).filter(Boolean):[]}
+function hlBegin(){
+  if(!hlOn()||S.conv||!play)return;hlGameCheck();
+  if(HLC.tk&&!HLC.tk.closed)hlClose(HLC.tk);
+  const ents=P.slice(0,26),tk={play,ents,fr:[],acc:0,post:-1,ev:[],moves:0,closed:false,
+    s0:[S.score[0],S.score[1]],q:S.q,clk:S.clock,down:S.down,los:S.los,fdx:S.firstDownX,ballY:S.ballY,poss:S.poss,ot:!!S.ot,
+    st:play.st?play.st.kind:'',type:play.type||'',name:play.name||(play.pc&&play.pc.name)||''};
+  HLC.tk=tk;hlSample(tk);
+}
+function hlSample(tk){
+  const E=tk.ents,n=E.length,f=new Int16Array(n*5+10),q=v=>Math.round(v*15);
+  for(let i=0;i<n;i++){const p=E[i],o=i*5;let an=0,u=0;
+    f[o]=Math.round(p.x*10);f[o+1]=Math.round(p.y*10);f[o+2]=clamp(Math.round((p.z||0)*20),0,255);
+    if(p.anim&&(p.animT==null||p.animT>0)&&HL_ANI[p.anim]){an=HL_ANI[p.anim];u=p.animT==null?8:q(clamp(1-p.animT/((typeof ANIM_DUR!=='undefined'&&ANIM_DUR[p.anim])||.5),0,1))}
+    else if(p.lunge>0){an=23;u=q(clamp(1-p.lunge/.3,0,1))}else if(p.throwT>0){an=24;u=q(clamp(1-p.throwT/.35,0,1))}else if(p.stiff>0){an=25;u=q(clamp(1-p.stiff/.5,0,1))}
+    f[o+3]=Math.round(clamp(p.fallP||0,0,1)*7)|((p.face||1)<0?8:0)|(p.engaged?16:0)|(an<<5);f[o+4]=u}
+  const b=ball||{},o=n*5,pl=tk.play,car=pl&&pl.carrier?E.indexOf(pl.carrier):-1;
+  f[o]=Math.round((b.x||0)*10);f[o+1]=Math.round((b.y||0)*10);f[o+2]=clamp(Math.round((b.z||0)*20),0,600);
+  f[o+3]=(b.state==='air'?1:0)|(b.loose?2:0)|(b.pitch?4:0)|((car+1)<<3);
+  f[o+4]=b.state==='air'&&b.T>0?q(clamp(b.t/b.T,0,1)):0;f[o+5]=Math.round((b.tx==null?b.x||0:b.tx)*10);f[o+6]=Math.round((b.ty==null?b.y||0:b.ty)*10);
+  f[o+7]=(pl.type==='pass'?1:0)|(pl.thrown?2:0)|(pl.caught?4:0)|(pl.scramble?8:0)|(pl.ended?16:0);
+  let mv=0,mu=0;for(let k=1;k<HL_MV.length;k++){const v=pl[HL_MV[k]];if(v>0){mv=k;mu=Math.round(clamp(v/.6,0,1)*7);break}}f[o+8]=mv|(mu<<3);
+  f[o+9]=S.celebrate?E.indexOf(S.celebrate)+1:0;
+  tk.fr.push(f)}
+function hlTick(dt){const tk=HLC.tk;if(!tk||tk.closed)return;
+  if(play!==tk.play||(S.phase!=='live'&&S.phase!=='dead')){hlClose(tk);return}
+  tk.acc+=dt;const step=1/HL.HZ;while(tk.acc>=step){tk.acc-=step;if(tk.fr.length<HL.MAXF)hlSample(tk);else if(tk.post<0)tk.post=HL.POST}
+  if(tk.post>=0){tk.post+=dt;if(tk.post>=HL.POST)hlClose(tk)}}
+function hlMark(k,e){const tk=HLC.tk;if(!tk||tk.closed||S.phase==='hl')return;const i=Math.max(0,tk.fr.length-1);
+  if(k==='move'){tk.moves++;return}
+  tk.ev.push([k,i]);if(k==='tackle'){tk.tkl=e.d||tk.tkl;if(e.big)tk.big=true}if(k==='catch'&&e.contested)tk.cont=true;if(k==='intercept')tk.picker=e.p;if(k==='fumble'&&!tk.fumBy)tk.fumBy=e.p}
+function hlDead(e){const tk=HLC.tk;if(!tk||tk.closed||S.phase==='hl'||tk.post>=0)return;
+  const pl=tk.play;tk.post=0;tk.dead={kind:e.kind,f:Math.max(0,tk.fr.length-1),p:e.p,qb:e.qb};
+  tk.res=pl&&pl.result?Object.assign({},pl.result):{kind:e.kind,x:e.x};tk.stk=pl&&pl.st?{kind:pl.st.kind,sub:pl.st.sub,blocked:!!pl.st.blocked,rx:pl.st.rx,muff:!!pl.st.muff,fumBy:pl.st.fumBy||null}:null;
+  tk.car=pl&&pl.carrier||e.p||null;tk.big=tk.big||!!(pl&&pl.bigHit);if(!tk.tkl&&pl&&pl.tackler)tk.tkl=pl.tackler;
+  /* scoring and the lead (for the game winner): touchdowns here; field goals and safeties from their own events */
+  const r=tk.res,td=r.kind==='td'||r.kind==='st'&&r.sk==='td';
+  if(td){const side=r.kind==='st'?(r.team===S.home?'home':'away'):tk.poss;hlLead(side,6,tk)}
+  else if(r.kind==='st'&&r.sk==='safety'){hlLead(r.team===S.home?'away':'home',2,null)}}
+function hlLead(side,pts,tk){const sc=[...S.score];sc[side==='home'?0:1]+=pts;const lead=sc[0]>sc[1]?'home':sc[1]>sc[0]?'away':'';
+  const prev=HLC.lead.length?HLC.lead[HLC.lead.length-1].lead:(S.score[0]>S.score[1]?'home':S.score[1]>S.score[0]?'away':'');
+  const ent={lead,side,q:S.q,ot:!!S.ot,ga:lead===side&&prev!==side,tk};HLC.lead.push(ent);if(tk){tk.ga=ent.ga&&(S.q>=4||S.ot);tk.pts=pts}}
+function hlClose(tk){if(tk.closed)return;tk.closed=true;if(HLC.tk===tk)HLC.tk=null;if(!tk.dead||tk.fr.length<8)return;
+  let r=null;try{r=hlRate(tk)}catch(e){console.warn('hlRate',e);return}if(!r||r.s<HL.MIN)return;
+  const clip=hlMake(tk,r);tk.clip=clip;HLC.list.push(clip);HLC.list.sort((a,b)=>b.s-a.s);if(HLC.list.length>HL.GAME)HLC.list.length=HL.GAME;hlSaveSoon()}
+const hlNm=p=>p&&p.pl?(p.pl.first?p.pl.first[0]+'. ':'')+p.pl.last:'';
+/* importance / excitement: what happened, how far, when, and for whom (the user's own big plays rate highest) */
+function hlRate(tk){
+  const r=tk.res||{},st=tk.stk,oT=tk.poss==='home'?S.home:S.away,dT=oT===S.home?S.away:S.home,c=tk.car,qb=tk.ents.find(p=>p.role==='QB'&&p.side==='o');
+  let kind='',s=0,team=oT,ttl='',sub='',key=tk.dead.f,who=[];const ev=k=>{const e=tk.ev.find(x=>x[0]===k);return e?e[1]:-1},yd=n=>`${n}-YD`;
+  const pass=tk.type==='pass'&&tk.ev.some(e=>e[0]==='catch');
+  if(!st||st.kind==='fum'&&!st.fumBy){
+    const gain=Math.round((r.x==null?tk.los:r.x)-tk.los),fail4=tk.down===4&&(r.kind==='inc'||r.kind==='sack'||(r.kind==='tackle'||r.kind==='oob')&&(r.x||0)<tk.fdx);
+    if(r.kind==='td'){kind='td';const y=Math.max(1,Math.round(110-tk.los));s=58+y*.55;ttl=`${yd(y)} TOUCHDOWN ${pass?'PASS':'RUN'}`;sub=pass?`${hlNm(qb)} to ${hlNm(c)}`:hlNm(c);who=pass?[c,qb]:[c];const k=ev('catch');if(pass&&y>=15&&k>=0)key=k}
+    else if(r.kind==='fum'&&r.defRec){kind='to';team=dT;s=50;ttl='FUMBLE · TURNOVER';const f=tk.fumBy||c;sub=`${hlNm(tk.tkl)} forces it from ${hlNm(f)}`.replace(/^ forces it from/,'Fumble by');who=[tk.tkl,f];const k=ev('fumble');if(k>=0)key=k}
+    else if(r.kind==='int'){kind='to';team=dT;s=52;ttl='INTERCEPTION';sub=`${hlNm(tk.picker)} picks off ${hlNm(qb)}`;who=[tk.picker]}
+    else if(r.kind==='sack'){kind='sack';team=dT;s=24+(tk.big?10:0)+Math.max(0,-gain)*.8;ttl=`SACK · LOSS OF ${Math.max(0,-gain)}`;sub=`${hlNm(tk.tkl)||'Defense'} drops ${hlNm(qb)}`;who=[tk.tkl,qb]}
+    else if((r.kind==='tackle'||r.kind==='oob')&&gain>=20){kind='big';s=18+gain*.85;ttl=`${yd(gain)} ${pass?'COMPLETION':'RUN'}`;sub=pass?`${hlNm(qb)} to ${hlNm(c)}`:hlNm(c);who=pass?[c,qb]:[c];const k=ev('catch');if(pass&&k>=0)key=k}
+    if(fail4&&(!kind||kind==='sack')){s=Math.max(s,40)+(kind==='sack'?8:0);kind=kind||'stop';team=dT;if(kind==='stop'){ttl='4TH-DOWN STOP';sub=r.kind==='inc'?`${hlNm(qb)} incomplete on 4th down`:`${hlNm(tk.tkl)||'Defense'} stuffs ${hlNm(c)}`;who=[tk.tkl]}else ttl='4TH-DOWN SACK'}
+    if(!kind&&tk.big){kind='hit';team=dT;s=22+Math.max(0,4-gain);ttl='BIG HIT';sub=`${hlNm(tk.tkl)} lays out ${hlNm(c)}`;who=[tk.tkl,c]}
+    if(kind&&kind!=='to'&&kind!=='sack'&&kind!=='stop'&&kind!=='hit'){const k=ev('tackle');if(kind==='big'&&tk.big&&k>=0)key=k}
+    if(kind==='hit'||kind==='sack'){const k=ev('tackle');if(k>=0)key=k}}
+  else{const sk=r.sk,rt=r.team||oT,ret=c,y=ret&&st.rx!=null?Math.round(Math.abs((r.x||0)-st.rx)):0;team=rt;
+    if(st.kind==='int'){kind=sk==='td'?'pick6':'to';team=dT;s=sk==='td'?90:52+Math.min(20,y*.4);ttl=sk==='td'?`${yd(Math.max(1,y))} PICK SIX`:'INTERCEPTION'+(y>=15?` · ${y}-YD RETURN`:'');sub=`${hlNm(tk.picker||c)} picks off ${hlNm(qb)}`;who=[tk.picker||c];const k=ev('intercept');if(k>=0&&sk!=='td')key=k}
+    else if(st.kind==='fum'||st.fumBy){const lost=st.fumBy&&rt!==st.fumBy.team;if(lost||sk==='td'){kind=sk==='td'?'scoop':'to';s=sk==='td'?86:50;ttl=sk==='td'?'SCOOP AND SCORE':'FUMBLE · TURNOVER';sub=`${hlNm(c)} recovers`;who=[c];const k=ev('fumble');if(k>=0)key=k}}
+    else if(st.kind==='ko'||st.kind==='punt'){const nm=st.kind==='ko'?'KICKOFF':'PUNT';
+      if(sk==='td'){kind='rettd';s=86;ttl=`${yd(Math.max(1,y))} ${nm} RETURN TD`;sub=hlNm(c);who=[c]}
+      else if(st.blocked){kind='block';s=44;ttl='BLOCKED PUNT';sub=`${rt.abbr} ball`}
+      else if(st.kind==='ko'&&st.sub==='onside'&&rt===dT){kind='to';s=48;ttl='ONSIDE KICK RECOVERED';sub=`${rt.abbr} keeps it`}
+      else if(y>=30){kind='ret';s=16+y*.7;ttl=`${yd(y)} ${nm} RETURN`;sub=hlNm(c);who=[c]}}}
+  if(!kind)return null;
+  if(tk.cont)s+=6;s+=Math.min(12,tk.moves*3);if(tk.big&&kind!=='hit')s+=6;
+  if(tk.q>=4||tk.ot)s*=1.12;if(Math.abs(tk.s0[0]-tk.s0[1])<=8)s*=1.06;
+  if(tk.ga){s+=28;ttl='GO-AHEAD · '+ttl}
+  if(team!==S.home)s*=.55;
+  return {kind,s:Math.round(s*10)/10,team,ttl,sub:sub.replace(/^\s+|\s+$/g,''),key,who:who.filter(p=>p&&p.pl)}}
+/* ---------- packing: channel by channel, zig-zag varint deltas, zero runs ---------- */
+function hlEnc(fr){const F=fr.length,K=fr[0].length,out=[];const put=v=>{while(v>127){out.push((v&127)|128);v>>>=7}out.push(v)};
+  for(let k=0;k<K;k++){let prev=0,z=0;for(let i=0;i<F;i++){const d=fr[i][k]-prev;prev=fr[i][k];if(!d){z++;continue}if(z){put(0);put(z);z=0}put(d>0?d*2:-d*2-1)}if(z){put(0);put(z)}}
+  let s='';for(let i=0;i<out.length;i+=8192)s+=String.fromCharCode.apply(null,out.slice(i,i+8192));return btoa(s)}
+function hlDec(b64,F,K){const s=atob(b64),A=new Int16Array(F*K);let p=0;const get=()=>{let v=0,sh=0,c;do{c=s.charCodeAt(p++);v|=(c&127)<<sh;sh+=7}while(c&128);return v};
+  for(let k=0;k<K;k++){let prev=0,i=0;while(i<F){const v=get();if(v===0){let z=get();while(z-->0&&i<F){A[i*K+k]=prev;i++}continue}prev+=v&1?-(v+1)/2:v/2;A[i*K+k]=prev;i++}}
+  return A}
+function hlMake(tk,r){const E=tk.ents,g=S.game,u=S.home,o=S.away,sc=[...tk.s0];if(tk.res&&(tk.res.kind==='td'||tk.res.sk==='td')){const side=tk.res.kind==='st'?(tk.res.team===S.home?0:1):(tk.poss==='home'?0:1);sc[side]+=6}
+  const net=typeof netFor==='function'?netFor(g):'gln',ti=t=>t===u?0:1;
+  return {id:`${LG.season}-${LG.week}-${g.h}-${g.a}-${HLC.seq++}`,v:1,s:r.s,k:r.kind,ttl:r.ttl,sub:r.sub,team:r.team.id,season:LG.season,wk:LG.week,
+    wl:(LG.weeks[LG.week]&&LG.weeks[LG.week].label)||'',tag:g.tag||'',u:u.id,o:o.id,uh:!!S.userHome,nt:!!S.neutral,slot:S.slot,wx:S.wx,net,
+    gh:g.h,ga:g.a,sc,q:tk.q,clk:Math.round(tk.clk),ot:tk.ot,poss:tk.poss,los:tk.los,fdx:tk.fdx,by:tk.ballY,cel:S.celebPose||'',
+    ky:r.key,n:tk.fr.length,K:tk.fr[0].length,who:r.who.map(p=>p.pl.id),
+    E:E.map(p=>[ti(p.team||(p.side==='o'?(tk.poss==='home'?u:o):(tk.poss==='home'?o:u))),p.pl?p.pl.id:-1,p.num|0,p.role||'',p.side==='o'?0:1,p.pl&&p.pl.pos||p.role||'',p.key||'']),
+    f:hlEnc(tk.fr)}}
+/* the final whistle: the late go-ahead score that held up is the game winner; then the game's list is committed */
+function hlFinal(){const tk=HLC.tk;if(tk&&!tk.closed)hlClose(tk);if(!S.game||!HLC.gkey)return;
+  const w=S.score[0]>S.score[1]?'home':S.score[1]>S.score[0]?'away':'';let gw=null;
+  for(let i=HLC.lead.length-1;i>=0;i--){const e=HLC.lead[i];if(e.ga&&e.side===w){gw=e;break}if(e.lead&&e.lead!==w)break}
+  if(gw&&gw.tk&&gw.tk.clip&&(gw.q>=4||gw.ot)){const c=gw.tk.clip;c.gw=1;c.s=Math.round((c.s+60)*10)/10;c.ttl='GAME-WINNER · '+c.ttl.replace(/^GO-AHEAD · /,'')}
+  HLC.list.sort((a,b)=>b.s-a.s);hlCommit(true)}
+onFx('dead',e=>{try{hlDead(e)}catch(err){console.warn('hl dead',err)}});
+for(const k of ['catch','intercept','tackle','fumble'])onFx(k,e=>hlMark(k,e));
+for(const k of ['brokenTackle','truck','stiffArm','juke','spin','hurdle'])onFx(k,()=>hlMark('move'));
+onFx('fg',e=>{if(e&&e.good&&HLC.gkey&&S.phase!=='hl')hlLead(e.team===S.home?'home':'away',3,null)});
+onFx('final',()=>{try{hlFinal()}catch(e){console.warn('hl final',e)}});
+if(typeof recStart==='function'&&!recStart.hl){const r0=recStart;recStart=function(){const v=r0.apply(this,arguments);try{hlBegin()}catch(e){console.warn('hl begin',e)}return v};recStart.hl=1}
+if(typeof simulate==='function'&&!simulate.hl){const s0=simulate;simulate=function(dt){const v=s0(dt);if(HLC.tk)try{hlTick(dt)}catch(e){console.warn('hl tick',e);HLC.tk=null}return v};simulate.hl=1}
+
+/* ---------- store: KV 'gl3.hl'+SLOT ---------- */
+const HLS={slot:null,d:null,t:0};
+const hlKey=()=>typeof SLOT!=='undefined'&&SLOT&&LG&&!LG.quick?'gl3.hl'+SLOT:'';
+function hlStore(){const k=hlKey()||'mem';if(k!=='mem'&&KV.lazy&&KV.lazy.has(k)){KV.need([k]);return {v:1,tmp:1,season:LG?LG.season:0,game:null,top:[],reels:{},heis:null,pool:{}}}if(HLS.slot!==k||!HLS.d){HLS.slot=k;let d=null;if(k!=='mem')try{d=JSON.parse(KV.get(k)||'null')}catch(e){}const uid=hlUid();HLS.d=d&&d.v===1&&d.pool&&d.uid===uid?d:{v:1,uid,season:LG?LG.season:0,game:null,top:[],reels:{},heis:null,pool:{}}}return HLS.d}
+/* the dynasty the clips belong to (a restored or replaced save in the same slot starts clean) */
+const hlUid=()=>LG?[LG.user,LG.name||'',LG.coach&&LG.coach.name||''].join('|'):''
+function hlSaveSoon(){clearTimeout(HLS.t);HLS.t=setTimeout(()=>hlCommit(false),2500)}
+/* the game's clips into the store; at the final whistle (fin) they also compete for the season top 10 and the reels */
+function hlCommit(fin){clearTimeout(HLS.t);if(!LG||!HLC.gkey)return;const d=hlStore();
+  if(d.season!==LG.season){d.season=LG.season;d.top=[];d.reels={}}
+  const ids=HLC.list.map(c=>c.id);for(const c of HLC.list)d.pool[c.id]=c;
+  d.game={key:HLC.gkey,season:LG.season,wk:LG.week,opp:S.away?S.away.id:null,ids,fin:!!fin||(d.game&&d.game.key===HLC.gkey&&d.game.fin)};
+  if(fin){const mine=HLC.list.filter(c=>c.team===S.home.id);
+    d.top=[...new Set([...d.top,...mine.map(c=>c.id)])].map(id=>d.pool[id]).filter(c=>c&&c.season===LG.season).sort((a,b)=>b.s-a.s).slice(0,HL.SEASON).map(c=>c.id);
+    /* reels: the user's Heisman hopefuls (top 10 of the race, or the team's best two by the Heisman formula) */
+    const u=S.home,hope=new Set();try{for(const x of heismanTop(LG,10))if(x.t===u)hope.add(x.p.id);u.roster.filter(p=>['QB','RB','WR','TE'].includes(p.pos)).map(p=>[p,heismanScore(LG,u,p)]).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([p])=>hope.add(p.id))}catch(e){}
+    for(const c of mine)for(const pid of c.who||[])if(hope.has(pid)){const l=d.reels[pid]||(d.reels[pid]=[]);if(!l.includes(c.id))l.push(c.id)}
+    for(const pid in d.reels){if(!hope.has(+pid)){delete d.reels[pid];continue}d.reels[pid]=d.reels[pid].map(id=>d.pool[id]).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,HL.REEL).map(c=>c.id)}}
+  hlPersist()}
+function hlRefs(d){const r=new Set([...(d.game?d.game.ids:[]),...d.top,...(d.heis?d.heis.ids:[])]);for(const k in d.reels)d.reels[k].forEach(id=>r.add(id));return r}
+function hlPersist(){const d=hlStore();if(d.tmp)return;
+  const gc=()=>{const r=hlRefs(d);for(const id in d.pool)if(!r.has(id))delete d.pool[id]};gc();
+  let js=JSON.stringify(d),guard=0;
+  /* strict cap: drop the lowest-value clip of the least important list until it fits */
+  while(js.length>HL.CAP&&guard++<200){const top=new Set(d.top),heis=new Set(d.heis?d.heis.ids:[]),game=new Set(d.game?d.game.ids:[]);let cut=false;
+    const reelIds=Object.values(d.reels).flat().filter(id=>!top.has(id)&&!heis.has(id)&&!game.has(id));
+    if(reelIds.length){const lo=reelIds.map(id=>d.pool[id]).filter(Boolean).sort((a,b)=>a.s-b.s)[0];for(const k in d.reels)d.reels[k]=d.reels[k].filter(id=>id!==lo.id);cut=true}
+    else if(d.top.length>3){d.top.pop();cut=true}
+    else if(d.game&&d.game.ids.length>3){d.game.ids.pop();cut=true}
+    else if(d.heis&&d.heis.ids.length>1){d.heis.ids.pop();cut=true}
+    else if(d.top.length){d.top.pop();cut=true}
+    else if(d.game&&d.game.ids.length){d.game.ids.pop();cut=true}
+    if(!cut)break;gc();js=JSON.stringify(d)}
+  HLS.size=js.length;const k=hlKey();if(k)try{KV.set(k,js)}catch(e){console.warn('highlights not saved',e)}}
+/* lists for the show / the ceremony */
+function hlGame(){const d=hlStore();return d.game?d.game.ids.map(id=>d.pool[id]).filter(Boolean):[]}
+function hlTop(){const d=hlStore();return d.top.map(id=>d.pool[id]).filter(Boolean)}
+function hlReel(pid){const d=hlStore();if(d.heis&&d.heis.pid===pid)return d.heis.ids.map(id=>d.pool[id]).filter(Boolean);return (d.reels[pid]||[]).map(id=>d.pool[id]).filter(Boolean)}
+/* the Heisman winner's reel is kept past the season; the other hopefuls' reels go */
+function hlHeisKeep(h){const d=hlStore();if(!h)return;const ids=(d.reels[h.pid]||[]).slice();if(h.team===LG.user&&ids.length){d.heis={season:h.season,pid:h.pid,ids}}d.reels={};hlPersist()}
+if(typeof Saves!=='undefined'&&!Saves.hl){const k0=Saves.keys.bind(Saves),d0=Saves.del.bind(Saves);Saves.keys=s=>k0(s).concat(['gl3.hl'+s]);Saves.del=s=>{KV.set('gl3.hl'+s,null);if(HLS.slot==='gl3.hl'+s)HLS.d=null;return d0(s)};Saves.hl=1}
+
+/* ---------- playback ---------- */
+const HLP={on:false,q:[],i:0,c:null,A:null,t:0,end:0,shot:'tv',key:0,save:null,el:null,o:null,cs:{},hid:[]};
+const HL_SV=['home','away','userHome','neutral','slot','wx','game','phase','poss','los','ballY','firstDownX','down','score','q','clock','celebrate','celebPose','celebT','ts','slowT','ctrl','conv','ot','cutA','cutN','paused','photo'];
+function hlCanPlay(){return !!(LG&&!S.ff&&['hub','over','boot','menu'].includes(S.phase))}
+function hlPlay(clips,o){clips=(clips||[]).filter(c=>c&&c.f);if(!clips.length||HLP.on||!hlCanPlay())return false;o=o||{};
+  HLP.on=true;HLP.q=clips;HLP.i=-1;HLP.o=o;
+  const sv={};for(const k of HL_SV)sv[k]=S[k];HLP.save={S:sv,P,OFF,DEF,Q,play,ball,kick};
+  HLP.hid=[...document.querySelectorAll('#app>.screen,#app>.ssw,#app>.hcer')].filter(e=>!e.hidden);HLP.hid.forEach(e=>e.hidden=true);
+  const el=document.createElement('div');el.id='hlTh';el.className='hlth';el.setAttribute('role','dialog');el.setAttribute('aria-label','Highlights');
+  el.innerHTML=`<div class="hl-top"><span class="hl-bug"></span><span class="hl-tag">${esc(o.title||'Highlights')}</span><span class="hl-rp" hidden>Replay</span></div>
+    <div class="hl-lt"><div class="hl-k"></div><div class="hl-t"></div><div class="hl-p"></div><div class="hl-s"></div></div>
+    <div class="hl-ctl"><span class="hl-n"></span><button class="btn ghost sm" id="hlNext" type="button">Next</button><button class="btn sm" id="hlX" type="button">Done</button></div>`;
+  $('#app').appendChild(el);HLP.el=el;
+  el.querySelector('#hlNext').onclick=e=>{e.stopPropagation();hlNextClip()};el.querySelector('#hlX').onclick=e=>{e.stopPropagation();hlStop()};
+  S.phase='hl';S.paused=false;hlNextClip();return true}
+function hlNextClip(){if(!HLP.on)return;HLP.i++;if(HLP.i>=HLP.q.length)return hlStop();
+  const c=HLP.q[HLP.i];let A=null;try{A=hlDec(c.f,c.n,c.K)}catch(e){console.warn('clip decode',e)}if(!A)return hlNextClip();
+  HLP.c=c;HLP.A=A;hlStage(c);hlShot('tv');hlLower(c)}
+function hlStage(c){
+  const u=T(c.u),o=T(c.o);if(!u||!o)return;
+  S.home=u;S.away=o;S.userHome=c.uh;S.neutral=c.nt;S.slot=c.slot||'Afternoon';S.wx=c.wx||'Clear';
+  const g=(LG.weeks[c.wk]&&LG.weeks[c.wk].games.find(x=>x.h===c.gh&&x.a===c.ga))||{h:c.gh,a:c.ga,neutral:c.nt,tag:c.tag,slot:c.slot,wx:c.wx,hl:1};S.game=g;
+  S.poss=c.poss;S.los=c.los;S.ballY=c.by;S.firstDownX=c.fdx;S.down=1;S.q=c.q;S.clock=c.clk;S.ot=c.ot;S.conv=false;S.ctrl=null;S.score=[...c.sc];S.celebPose=c.cel||null;S.celebrate=null;
+  const tm=i=>i?o:u,ros=(t,id)=>t.roster.find(p=>p.id===id);
+  P=c.E.map(([ti,pid,num,role,side,pos,key])=>{const t=tm(ti),pl=ros(t,pid)||{id:pid,num,pos,first:'',last:'',ht:73,wt:210};
+    return {side:side?'d':'o',role,key,team:t,user:false,x:0,y:0,vx:0,vy:0,z:0,pl,num,face:side?-1:1,phase:Math.random()*6.28,fallen:false,fallP:0,lunge:0,stiff:0,throwT:0,engaged:false,anim:null,animT:0,ovr:typeof ovr99==='function'?ovr99(pl):70,spd:7,route:null,rpath:null}});
+  OFF=P.filter(p=>p.side==='o');DEF=P.filter(p=>p.side==='d');Q=OFF.find(p=>p.role==='QB')||null;
+  play={hl:1,type:'run',carrier:null,thrown:false,caught:false,scramble:false,ended:false,t:0,jukeT:0,spinT:0,truckT:0,hurdle:0,dive:0,fouls:[]};
+  ball={state:'held',x:c.los,y:c.by,z:0};kick=null;hlApply(0)}
+/* shot plan: TV at speed, then the replay angle with slow motion on the key beat */
+function hlShot(k){const c=HLP.c,D=(c.n-1)/HL.HZ,kt=c.ky/HL.HZ;HLP.shot=k;HLP.cs={};HLP.key=kt;S.cutA=.8;S.cutN=(S.cutN||0)+1;
+  if(k==='tv'){HLP.t=0;HLP.end=D}else{HLP.t=Math.max(0,kt-2.1);HLP.end=Math.min(D,kt+2.6+(c.k==='td'||c.k==='rettd'||c.k==='pick6'?1:0))}
+  HLP.ang=k==='tv'?'tv':c.k==='td'||c.k==='rettd'||c.k==='pick6'||c.k==='scoop'?'ez':c.k==='sack'||c.k==='hit'||c.k==='stop'?'low':c.k==='to'?'rev':(HLP.i%2?'low':'rev');
+  const rp=HLP.el&&HLP.el.querySelector('.hl-rp');if(rp){rp.hidden=k==='tv';rp.textContent=k==='tv'?'':HLP.ang==='ez'?'Replay · end zone':HLP.ang==='low'?'Replay · field level':'Replay · reverse angle'}
+  if(HLP.el)HLP.el.classList.toggle('rp',k!=='tv')}
+function hlRate2(){if(HLP.shot!=='iso')return 1;const d=Math.abs(HLP.t-HLP.key);return d<.45?.26:d<1.1?.26+.74*((d-.45)/.65)**1.4:1}
+function hlFrame(real,now){
+  if(!HLP.on||!HLP.A){if(typeof draw==='function')draw(now);return}
+  const rt=hlRate2();S.ts=rt<.9?rt:1;HLP.t+=HLP.hold?0:real*rt;   // HLP.hold: QA freezes the picture
+  if(HLP.t>=HLP.end){if(HLP.shot==='tv'){hlShot('iso')}else{hlNextClip();if(!HLP.on)return}}
+  hlApply(HLP.t);
+  if(!is3D()&&typeof updateCam==='function')updateCam(real);
+  try{draw(now)}catch(e){console.warn('hl draw',e)}
+  if(S.cutA>0){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=`rgba(5,8,13,${(.5*S.cutA*S.cutA).toFixed(3)})`;ctx.fillRect(0,0,W,H);S.cutA=Math.max(0,S.cutA-real*4.5)}}
+/* the recorded state at time t (s): positions eased between samples, states from the nearer one, speed from the motion */
+function hlApply(t){const c=HLP.c,A=HLP.A,K=c.K,n=c.n,fi=clamp(t*HL.HZ,0,n-1),i0=Math.floor(fi),i1=Math.min(n-1,i0+1),a=fi-i0,ib=a<.5?i0:i1,ip=Math.max(0,i0-(i0===i1?1:0)),iq=i0===i1?i0:i1,b0=i0*K,b1=i1*K;
+  const N=P.length;
+  for(let i=0;i<N;i++){const p=P[i],o=i*5,x0=A[b0+o],x1=A[b1+o],y0=A[b0+o+1],y1=A[b1+o+1],jump=Math.abs(x1-x0)+Math.abs(y1-y0)>40;
+    p.x=(jump?(a<.5?x0:x1):x0+(x1-x0)*a)/10;p.y=(jump?(a<.5?y0:y1):y0+(y1-y0)*a)/10;p.z=(A[b0+o+2]+(A[b1+o+2]-A[b0+o+2])*a)/20;
+    p.vx=jump?0:(A[iq*K+o]-A[ip*K+o])/10*HL.HZ;p.vy=jump?0:(A[iq*K+o+1]-A[ip*K+o+1])/10*HL.HZ;
+    const s=A[ib*K+o+3],u=A[ib*K+o+4]/15,an=s>>5;p.fallP=(A[b0+o+3]&7)/7+(((A[b1+o+3]&7)-(A[b0+o+3]&7))/7)*a;p.fallen=p.fallP>.5;p.face=s&8?-1:1;p.engaged=!!(s&16);
+    p.anim=null;p.animT=0;p.lunge=0;p.throwT=0;p.stiff=0;
+    if(an>0&&an<23){p.anim=HL_AN[an];p.animT=(1-u)*((typeof ANIM_DUR!=='undefined'&&ANIM_DUR[p.anim])||.5)}else if(an===23)p.lunge=(1-u)*.3;else if(an===24)p.throwT=Math.max(.001,(1-u)*.35);else if(an===25)p.stiff=(1-u)*.5}
+  const o=N*5,bs=A[ib*K+o+3],car=(bs>>3)-1;
+  ball.x=(A[b0+o]+(A[b1+o]-A[b0+o])*a)/10;ball.y=(A[b0+o+1]+(A[b1+o+1]-A[b0+o+1])*a)/10;ball.z=(A[b0+o+2]+(A[b1+o+2]-A[b0+o+2])*a)/20;
+  ball.state=bs&1?'air':'held';ball.loose=!!(bs&2);ball.pitch=!!(bs&4);ball.T=1;ball.t=A[ib*K+o+4]/15;ball.tx=A[ib*K+o+5]/10;ball.ty=A[ib*K+o+6]/10;
+  const pf=A[ib*K+o+7],mv=A[ib*K+o+8],ce=A[ib*K+o+9];
+  play.carrier=car>=0?P[car]||null:null;play.type=pf&1?'pass':'run';play.thrown=!!(pf&2);play.caught=!!(pf&4);play.scramble=!!(pf&8);play.ended=!!(pf&16);play.t=t;
+  for(let k=1;k<HL_MV.length;k++)play[HL_MV[k]]=0;if(mv&7)play[HL_MV[mv&7]]=((mv>>3)/7)*.6;
+  S.celebrate=ce?P[ce-1]||null:null;S.celebT=S.celebrate?Math.max(0,t-(HLP.c.ky/HL.HZ)):0;S.phase='hl'}
+function hlFocus(){const c=play&&play.carrier;if(c)return [c.x,c.y,c.vx||0];return [ball.x,ball.y,0]}
+/* cameras: 'tv' (the broadcast rig), 'rev' (the far sideline, raised), 'low' (field level, tight), 'ez' (behind the goal line) */
+function hlCam(dt){const cs=HLP.cs,port=G3.h>G3.w*1.2,[fx0,fz0,vx]=hlFocus(),cam=G3.cam,first=cs.x==null;
+  let fx=fx0+clamp(vx*.35,-5,6),fz=fz0;if(ball.state==='air'&&!ball.pitch){fx=lerp(ball.x,ball.tx,.45);fz=lerp(ball.y,ball.ty,.45)}
+  if(first){cs.x=fx;cs.z=fz;cs.xv=cs.zv=0}else{g3Damp(cs,'x',fx,.35,dt);g3Damp(cs,'z',fz,.45,dt)}
+  if(HLP.ang==='tv'){let w=port?27:40;if(ball.state==='air'&&!ball.pitch)w=Math.max(w,Math.abs(ball.tx-ball.x)*1.15+12);w=Math.min(w,port?46:66);
+    if(first||cs.w==null){cs.w=w;cs.wv=0}else g3Damp(cs,'w',w,.7,dt);const tz=clamp(lerp(CEN,cs.z,.6),port?8:6,port?45:44);
+    g3Rig(clamp(cs.x,-4+cs.w*.4,124-cs.w*.4),tz,cs.w,port?36:18.5,port?64:88,0);return}
+  let px,py,pz,ly=1.15,fov;
+  if(HLP.ang==='ez'){px=Math.min(128,Math.max(cs.x+24,113));py=port?4.2:3.2;pz=lerp(CEN,cs.z,.35);fov=clamp(2*Math.atan((port?7:4.6)/Math.max(8,px-cs.x))*180/Math.PI,port?18:9,port?56:34)}
+  else if(HLP.ang==='rev'){px=cs.x+5;py=port?11:8;pz=cs.z-(port?26:30);fov=port?44:25}
+  else{px=cs.x-9;py=1.5;pz=cs.z+(port?13:14);ly=1.25;fov=port?46:28}
+  if(first||cs.px==null){cs.px=px;cs.py=py;cs.pz=pz;cs.pxv=cs.pyv=cs.pzv=0}else{g3Damp(cs,'px',px,.5,dt);g3Damp(cs,'py',py,.5,dt);g3Damp(cs,'pz',pz,.5,dt)}
+  cam.position.set(cs.px,cs.py,cs.pz);cam.lookAt(cs.x,ly,cs.z);cam.fov=fov;cam.aspect=G3.w/Math.max(1,G3.h);cam.updateProjectionMatrix()}
+/* the TV angle is the game's own broadcast camera (08t g3Camera, run as if the play were live); the replay angles are hlCam's */
+if(typeof g3Camera==='function'&&!g3Camera.hl){const c0=g3Camera;g3Camera=function(dt){if(!(HLP.on&&S.phase==='hl'&&G3.cam))return c0(dt);
+  if(HLP.ang==='tv'&&!HLP.rig){S.phase='live';try{return c0(dt)}catch(e){console.warn('hl tv cam',e);HLP.rig=1}finally{S.phase='hl'}}
+  try{hlCam(dt)}catch(e){console.warn('hl cam',e)}};g3Camera.hl=1}
+function hlScoreLine(c){const u=T(c.u),o=T(c.o),vis=c.uh||c.nt?[[o,1],[u,0]]:[[u,0],[o,1]];
+  return `${vis.map(([t,i])=>`<span class="hl-sc">${typeof tvLogo==='function'?tvLogo(t,'xs'):''}<b>${esc(t.abbr)}</b><i>${c.sc[i]}</i></span>`).join('')}<em>${c.ot?'OT':qName(c.q)+' '+fmtClock(c.clk)}</em>`}
+function hlLower(c){const el=HLP.el;if(!el)return;const tm=T(c.team)||T(c.u),k=HL_KIND[c.k]||'HIGHLIGHT';
+  el.style.setProperty('--hc',tm.c1);el.style.setProperty('--hk',inkOn(tm.c1));
+  el.querySelector('.hl-bug').innerHTML=typeof netWM==='function'?netWM(c.net||'gln','hl'):'';
+  el.querySelector('.hl-k').textContent=c.gw?'GAME-WINNER':k;el.querySelector('.hl-t').textContent=c.ttl.replace(/^(GAME-WINNER|GO-AHEAD) · /,'');
+  const opp=T(c.u===LG.user?c.o:c.u);el.querySelector('.hl-p').textContent=[c.sub,`${c.wl||''}${opp?(c.uh||c.nt?' vs ':' at ')+opp.city:''}`].filter(Boolean).join(' · ');
+  el.querySelector('.hl-s').innerHTML=hlScoreLine(c);el.querySelector('.hl-n').textContent=HLP.q.length>1?`${HLP.i+1} / ${HLP.q.length}`:'';
+  el.querySelector('#hlNext').hidden=HLP.i>=HLP.q.length-1;const lt=el.querySelector('.hl-lt');lt.classList.remove('on');void lt.offsetWidth;lt.classList.add('on')}
+function hlStop(){if(!HLP.on)return;const sv=HLP.save;HLP.on=false;
+  if(sv){for(const k of HL_SV)S[k]=sv.S[k];P=sv.P;OFF=sv.OFF;DEF=sv.DEF;Q=sv.Q;play=sv.play;ball=sv.ball;kick=sv.kick}
+  if(HLP.el)HLP.el.remove();HLP.el=null;HLP.A=null;HLP.c=null;HLP.hid.forEach(e=>{if(e.isConnected)e.hidden=false});HLP.hid=[];
+  const cb=HLP.o&&HLP.o.onEnd;HLP.o=null;if(cb)try{cb()}catch(e){console.error(e)}}
+
+/* =========================================================
    09 · Main loop + boot
    ========================================================= */
 let last=performance.now(),hudAcc=0,lastSbHidden=null;
@@ -20841,6 +21516,7 @@ function frame(now){
   const real=Math.min(.05,(now-last)/1000);last=now;
   try{padPoll()}catch(e){console.error(e)}
   if(S.photo){draw(now);requestAnimationFrame(frame);return}
+  if(S.phase==='hl'){if(typeof hlFrame==='function')hlFrame(real,now);requestAnimationFrame(frame);return}   // 08x: a highlight playing in the 3D view
   if(lastSbHidden!==$('#sb').hidden){lastSbHidden=$('#sb').hidden;resize()}
   if(S.slowT>0){S.slowT-=real;S.ts=.32}else S.ts=Math.min(1,S.ts+real*2.5);
   let dt=real*S.ts;if(S.hitStop>0){S.hitStop-=real;if(S.phase==='live'||S.phase==='dead')dt=0}   // hit-stop (05 hitStop)
