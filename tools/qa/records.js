@@ -8,7 +8,8 @@
 const Q=require('./_boot');const fs=require('fs'),path=require('path');
 (async()=>{const out=process.argv[3]||'';if(out)fs.mkdirSync(out,{recursive:true});
 const b=await Q.launch();const errs=[];const p=await Q.newPage(b,844,390,errs);const fails=[];const chk=(c,m)=>{if(!c)fails.push(m)};
-const shot=async(name,w,h)=>{if(!out)return;await p.setViewportSize({width:w,height:h});await p.waitForTimeout(350);await p.screenshot({path:path.join(out,name+'.png')})};
+const toEl=async sel=>p.evaluate(sel=>{const sc=$('#hubScroll'),e=document.querySelector(sel);if(sc&&e)sc.scrollTop+=e.getBoundingClientRect().top-sc.getBoundingClientRect().top-6},sel);
+const shot=async(name,w,h,sel)=>{if(!out)return;await p.setViewportSize({width:w,height:h});await p.waitForTimeout(350);if(sel){await p.evaluate(()=>{$('#hubScroll').scrollTop=0});await toEl(sel);await p.waitForTimeout(150)}await p.screenshot({path:path.join(out,name+'.png')})};
 await p.goto(Q.pageURL(process.argv[2]));await p.waitForTimeout(400);await Q.startDynasty(p,process.argv[4]||'UGA');
 await p.evaluate(()=>{LG.settings.pregame=false;LG.settings.halftime=false});
 /* 1 · the books open with pre-dynasty marks: school ≤ conference ≤ national */
@@ -37,12 +38,15 @@ chk(r3.post.some(t=>/Rushing yards/.test(t)),'post-game card has no record tag: 
 chk(r3.news.some(t=>/School record/.test(t)),'no record news: '+r3.news.join(' | '));
 await p.evaluate(()=>{showHub('home')});
 /* 3 · three seasons; a senior with a Heisman résumé goes into the Hall of Fame; save size at every new season */
-const r4=await p.evaluate(async()=>{const o={kb:[Math.round(pack(LG).length/1024)],errs:[],weeks:0,hof:null,cls:[]};const s0=LG.season;
+const r4=await p.evaluate(async()=>{const o={kb:[],mine:[],errs:[],weeks:0,hof:null,cls:[],news:new Set()};const s0=LG.season;
+  const meas=()=>{const tot=pack(LG).length,rb=LG.rb,cs=[],cr=[];delete LG.rb;for(const t of LG.teams){if(t.id!==LG.user)for(const x of t.roster)if(x.cs){cs.push([x,x.cs]);delete x.cs}const c=t.staff&&t.staff.hc;if(c&&c.cr){cr.push([c,c.cr]);delete c.cr}}
+    const base=pack(LG).length;LG.rb=rb;cs.forEach(([x,v])=>x.cs=v);cr.forEach(([c,v])=>c.cr=v);o.kb.push(Math.round(tot/1024));o.mine.push(Math.round((tot-base)/1024))};meas();
   const modal=()=>{const m=document.querySelector('#modal');if(m&&!m.hidden){const x=document.querySelector('#evo-0');if(x)x.click();const y=document.querySelector('#evX');if(y)y.click();else closeModal();return true}return false};
   let lastS=LG.season;
   for(let n=0;n<4000;n++){
     if(modal())continue;
-    if(LG.season!==lastS&&LG.phase==='regular'){lastS=LG.season;o.kb.push(Math.round(pack(LG).length/1024))}
+    if(LG.season!==lastS&&LG.phase==='regular'){lastS=LG.season;meas()}
+    for(const x of LG.news)if(x.rb)o.news.add(x.t);
     if(LG.season>=s0+3&&LG.phase==='regular')break;
     if(LG.phase==='offseason'){
       if(LG.off.stage==='recap'&&!o.hof){const u=T(LG.user),pl=u.roster.filter(x=>['QB','RB','WR'].includes(x.pos)).sort((a,c)=>ovr(c)-ovr(a))[0];
@@ -56,23 +60,25 @@ const r4=await p.evaluate(async()=>{const o={kb:[Math.round(pack(LG).length/1024
   const lvl=k=>Object.keys(B.r).filter(s=>s[0]===k).reduce((s,x)=>s+Object.keys(B.r[x]).length,0);
   o.rec={all:allR,school:lvl('s'),conf:lvl('c'),nat:lvl('n'),mine:Object.keys(B.r['s'+me]||{}).length,mineList:Object.entries(B.r['s'+me]||{}).map(([k,e])=>k+' '+e[0]+' '+e[1]+' '+e[3]).slice(0,12)};
   o.sea=B.sea.length;o.hist=LG.history.length;o.lb=Object.keys(B.lb[me]||{}).length;o.h2h=Object.keys(B.h2h[me]||{}).length;o.bw=(B.bw[me]||[]).length;o.cl=B.cl.length;o.ws=Object.keys(B.ws).length;
-  o.seaLast=B.sea[B.sea.length-1];o.news=LG.news.filter(n=>n.rb).map(n=>n.t).slice(0,6);o.hofAll=(LG.hof||[]).map(h=>h.n+' #'+h.num+' '+h.k+' '+h.s);
+  o.seaLast=B.sea[B.sea.length-1];o.nnews=o.news.size;o.news=[...o.news].slice(-8);o.nteams=LG.teams.length;o.hofAll=(LG.hof||[]).map(h=>h.n+' #'+h.num+' '+h.k+' '+h.s);
   o.coachTop=B.cl.slice(0,3).map(x=>x[0]+' '+x[2]+'-'+x[3]);
   /* CPU careers kept for productive players only */
   let cs=0,pl=0;for(const t of LG.teams)if(t.id!==me)for(const x of t.roster){pl++;if(x.cs)cs++}o.cpuCs=[cs,pl];
   return o});
-console.log(JSON.stringify(r4,null,1).slice(0,3000));
+console.log('seasons',JSON.stringify({rec:r4.rec,sea:r4.sea,lb:r4.lb,h2h:r4.h2h,bw:r4.bw,cl:r4.cl,ws:r4.ws,cpuCs:r4.cpuCs,coachTop:r4.coachTop,hof:r4.hofAll,cls:r4.cls,nnews:r4.nnews},null,0));
+console.log('news sample\n  '+r4.news.join('\n  '));
 chk(!r4.errs.length,'season loop: '+r4.errs.join(', '));
 chk(r4.sea>=3&&r4.hist>=3,'season log/history not populated: '+r4.sea+'/'+r4.hist);
 chk(r4.lb>=5,'career leaders not populated: '+r4.lb);
 chk(r4.h2h>=10,'head-to-head not populated: '+r4.h2h);
 chk(r4.rec.school>=50&&r4.rec.conf>=3,'too few records broken: '+JSON.stringify(r4.rec));
-chk(r4.rec.school<=3*LG_TEAMS_GUESS(),'records broken too often: '+r4.rec.school);
+chk(r4.rec.school<=r4.nteams*1.5*3,'school records broken too often: '+r4.rec.school);chk(r4.nnews>=4&&r4.nnews<=4*60,'record/milestone news count off: '+r4.nnews);
 chk(r4.cl>=10,'coaching leaders not populated: '+r4.cl);
 chk(r4.seaLast&&r4.seaLast.cc&&r4.seaLast.cc.length>=8&&r4.seaLast.nc!=null,'season log missing champions');
 chk(r4.hof&&r4.hofAll.some(h=>h.startsWith(r4.hof.n+' #'+r4.hof.num)),'forced Hall of Famer not inducted: '+JSON.stringify(r4.hof)+' '+r4.hofAll.join(', '));
 chk(r4.cls.includes(r4.hof&&r4.hof.n),'induction class missing the inductee: '+r4.cls.join(', '));
-for(let i=1;i<r4.kb.length;i++)chk(r4.kb[i]-r4.kb[i-1]<=60,`save grew ${r4.kb[i]-r4.kb[i-1]} KB in season ${i}`);
+/* the record books' share of the save (L.rb, CPU careers, coach records) and, after the first season (the base game's recruiting pool fills then), the whole save */
+for(let i=1;i<r4.kb.length;i++){chk(r4.mine[i]-r4.mine[i-1]<=60,`record books grew ${r4.mine[i]-r4.mine[i-1]} KB in season ${i}`);if(i>1)chk(r4.kb[i]-r4.kb[i-1]<=60,`save grew ${r4.kb[i]-r4.kb[i-1]} KB in season ${i}`)}
 /* 4 · retire his number: nobody wears it, nobody gets it */
 const r5=await p.evaluate(h=>{const u=T(LG.user),i=LG.hof.findIndex(x=>x.n===h.n&&x.num===h.num);if(i<0)return {err:'no hof entry'};
   const el=rbEligible(LG).length,before=u.roster.filter(x=>x.num===h.num).length;const wearer=u.roster[0];wearer.num=h.num;   /* someone wears it now */
@@ -87,17 +93,22 @@ const r6=await p.evaluate(()=>{const L2=unpack(pack(LG));delete L2.rb;L2.records
   const B=rbEnsure(L2),o={sea:B.sea.length,hist:L2.history.length,gry:(B.r['s'+L2.user]||{}).gry,spy:(B.r['s'+L2.user]||{}).spy,h2h:Object.keys(B.h2h[L2.user]||{}).length,lb:Object.keys(B.lb[L2.user]||{}).length,bw:(B.bw[L2.user]||[]).length};RBK.L=null;return o});
 console.log('migrate',JSON.stringify(r6));
 chk(r6.sea===r6.hist&&r6.gry&&r6.gry[0]===999&&!r6.spy&&r6.lb>=3,'old-save backfill failed: '+JSON.stringify(r6));
-/* 6 · frames */
+/* 6 · the new season's development report waits for Home (not over another tab), opens there once, and closes */
+const r7=await p.evaluate(async()=>{showHub('records');await new Promise(r=>setTimeout(r,1300));const over=!$('#modal').hidden;
+  const pend=DEV_PEND;showHub('home');await new Promise(r=>setTimeout(r,800));const home=!$('#modal').hidden&&!!document.getElementById('devX');if(home)document.getElementById('devX').click();
+  showHub('home');await new Promise(r=>setTimeout(r,800));return {over,pend,home,again:!$('#modal').hidden}});
+console.log('devReport',JSON.stringify(r7));
+chk(!r7.over&&r7.pend!=null&&r7.home&&!r7.again,'development report timing: '+JSON.stringify(r7));
+/* 7 · frames */
 if(out){for(const [v,name] of [['records','records'],['history','history'],['hof','hof'],['program','program']]){
-  await p.evaluate(v=>{closeModal();showHub(v);$('#hubScroll').scrollTop=0},v);if(v==='program')await p.evaluate(()=>{const w=document.querySelector('.rb-wall');if(w)$('#hubScroll').scrollTop=w.offsetTop-70});
-  await shot(name+'-portrait',390,844);await shot(name+'-landscape',844,390)}
+  await p.evaluate(v=>{closeModal();showHub(v);$('#hubScroll').scrollTop=0},v);const sel=v==='program'?'.rb-wall':null;
+  await shot(name+'-portrait',390,844,sel);await shot(name+'-landscape',844,390,v==='records'?'.rb-segs':sel)}
   await p.evaluate(()=>{RB_UI.h='champs';showHub('history')});await shot('history-champs-portrait',390,844);
   await p.evaluate(()=>{RB_UI.h='h2h';showHub('history')});await shot('history-h2h-landscape',844,390);
-  await p.evaluate(()=>{RB_UI.sc='c';RB_UI.g='s';showHub('records')});await shot('records-conf-landscape',844,390);
-  await p.evaluate(()=>{LG.rb.cls={s:LG.season-1,n:[]};const h=LG.hof.find(x=>x.k==='p');if(h){h.s=LG.season-1}showHub('hof')});await shot('hof-ceremony-portrait',390,844);
+  await p.evaluate(()=>{RB_UI.sc='c';RB_UI.g='s';showHub('records')});await shot('records-conf-landscape',844,390,'.rb-segs');
+  await p.evaluate(()=>{LG.rb.cls={s:LG.season-1,n:[]};const h=LG.hof.find(x=>x.k==='p');if(h){h.s=LG.season-1}showHub('hof');$('#hubScroll').scrollTop=0});await shot('hof-ceremony-portrait',390,844);
   await p.evaluate(()=>{rbRetireModal()});await shot('hof-retire-modal-portrait',390,844)}
 console.log('books',JSON.stringify(r1));console.log('live',JSON.stringify({r2,r2b:r2b.txt}),'\npost',JSON.stringify(r3));
-console.log('save KB by season',r4.kb.join(' → '));
+console.log('save KB by season',r4.kb.join(' → '),'· record books share',r4.mine.join(' → '));
 if(fails.length)console.log('FAILS',fails);
 console.log('ERRORS',errs.length||fails.length?[...errs,...fails].slice(0,15):'none');await b.close();process.exit(errs.length||fails.length?1:0)})();
-function LG_TEAMS_GUESS(){return 400}

@@ -2,6 +2,10 @@
    04 · Hub UI: save slots, team picker, dynasty hub, offseason
    ========================================================= */
 let TAB='home',SETUP=null,ROSTER_FILTER='All';
+/* the new season's development report (04i) opens once, on Home: switch tabs before it comes up and it waits for the next Home visit */
+let DEV_PEND=null;
+function devRepHome(){if(DEV_PEND==null)return;if(!LG||DEV_PEND!==LG.season||!LG.devRep||LG.devRep.s!==LG.season){DEV_PEND=null;return}
+  if(TAB==='home'&&$('#modal').hidden&&!$('#hub').hidden&&typeof openDevReport==='function'){DEV_PEND=null;openDevReport()}}
 /* team badge: the generated shield, or the imported logo on a light shield once it loads (02c-packs.js) */
 const badge=(t,cls='')=>{if(t.bdg&&typeof bdgURL==='function')return `<span class="badge bd ${cls}"><img src="${bdgURL(t)}" alt="${esc(t.abbr)}" decoding="async"></span>`;const u=typeof teamLogoURL==='function'?teamLogoURL(t,true):'';return `<span class="badge ${cls}${u?' hl':''}" style="--c1:${t.c1};--c2:${t.c2};--bt:${inkOn(t.c1)}">${u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"><span class="ab">${esc(t.abbr)}</span>`:esc(t.abbr)}</span>`};
 const recStr=t=>`${t.rec.w}–${t.rec.l}`;
@@ -278,6 +282,7 @@ function showHub(tab){
   /* tab changes slide in from the side they come from; same-tab refreshes (settings toggles, upgrades) don't animate */
   hb.classList.remove('fade','fwd','back');
   if(wasHidden||prev!==TAB){const d=TABS.findIndex(x=>x[0]===TAB)-TABS.findIndex(x=>x[0]===prev);void hb.offsetWidth;hb.classList.add('fade');if(!wasHidden&&d)hb.classList.add(d>0?'fwd':'back')}
+  if(DEV_PEND!=null&&TAB==='home')setTimeout(devRepHome,400);
 }
 function rerender(){const y=$('#hubScroll').scrollTop;showHub();$('#hubScroll').scrollTop=y}
 
@@ -799,7 +804,7 @@ function bindOffseason(){
     else if(o.stage==='portal'){rcEnsure(LG);o.stage='recruit'}
     else if(o.stage==='recruit'){if(o.recruits){signingDay(LG);LG.recruit=null}else rcSigningDay(LG);o.stage='signing'}
     else if(o.stage==='signing'){portalStart(LG,'s');o.stage='spring'}   /* 04j: the spring transfer window */
-    else if(o.stage==='spring'){const camp=startNewSeason(LG);saveNow();showHub('home');$('#hubScroll').scrollTop=0;banner(LG.season+' season','var(--team)');if(LG.devRep&&LG.devRep.s===LG.season)setTimeout(()=>{if($('#modal').hidden&&!$('#hub').hidden)openDevReport()},900);else toast(`Camp: ${camp.length} rating upgrades`);return}   /* the report lists the camp upgrades (no toast over its header) */
+    else if(o.stage==='spring'){const camp=startNewSeason(LG);saveNow();showHub('home');$('#hubScroll').scrollTop=0;banner(LG.season+' season','var(--team)');if(LG.devRep&&LG.devRep.s===LG.season){DEV_PEND=LG.season;setTimeout(devRepHome,900)}else toast(`Camp: ${camp.length} rating upgrades`);return}   /* the report lists the camp upgrades (no toast over its header) */
     saveNow();showHub('home');$('#hubScroll').scrollTop=0;
   });
   if(o.stage==='carousel')bindCarousel();

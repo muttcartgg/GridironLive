@@ -1,6 +1,7 @@
 /* 04k · record books, history, Hall of Fame, retired numbers, in-game record graphic */
 .rb-seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .rb-seg button{flex:1 1 auto;min-width:0}
+.rb-segs{display:flex;flex-wrap:wrap;gap:0 10px}.rb-segs .rb-seg{flex:1 1 300px}
 .rb-r .l>span{min-width:0;white-space:normal}
 .rb-cat{font:700 10.5px/1.2 var(--body);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .rb-v{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}

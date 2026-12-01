@@ -208,8 +208,8 @@ function rbClass(L){const B=L.rb;if(!B.cls||B.cls.s!==L.season)B.cls={s:L.season
 /* players (04d hofCheck → here, at departures): honours, production, years, and the school records he holds */
 function rbHofCheck(L,p){if(!rbEnsure(L))return false;const hon=p.hon||[],w=h=>/Heisman/.test(h)?45:/All-American \(2nd\)/.test(h)?6:/All-American/.test(h)?12:/All-Conference/.test(h)?3:/POY/.test(h)?6:15;
   const st=L.rb.r['s'+L.user]||{},held=Object.keys(st).filter(k=>k[0]!=='t'&&st[k][6]===p.id).length;
-  const sc=sum(hon.map(w))+(typeof awProd==='function'?awProd(p,p.cs||{}):0)/(p.pos==='OL'?1:4)+(p.cy||0)*2+(p.pos==='OL'?(p.cs&&p.cs.gp||0)*.4:0)+held*8;
-  if(sc<40)return false;
+  const sc=sum(hon.map(w))+(typeof awProd==='function'?awProd(p,p.cs||{}):0)/(p.pos==='OL'?1:4)+(p.cy||0)*2+(p.pos==='OL'?(p.cs&&p.cs.gp||0)*.4:0)+held*5;
+  if(sc<46)return false;
   rbHofAdd(L,{n:fullName(p),pos:p.pos,s:L.season,y:p.cy||1,f:L.season-(p.cy||1)+1,line:typeof careerLine==='function'?careerLine(p):'',hon:hon.slice(-6),sc:Math.round(sc),t:L.user,num:p.num|0,id:p.id,k:'p'});
   return true}
 
@@ -226,7 +226,7 @@ function rbRetire(L,i){const h=(L.hof||[])[i],u=L.teams[L.user];if(!h||!(h.num>0
 function rbLiveState(){if(!RB_LIVE||RB_LIVE.g!==S.game)RB_LIVE={g:S.game,n:0,done:{},plays:0,last:-9,long:{},pm:null};return RB_LIVE}
 if(typeof onFx==='function'){
   onFx('dead',e=>{try{if(typeof S==='undefined'||!S.game||!LG||!LG.rb)return;const st=rbLiveState();
-    if(!S.conv&&(e.kind==='tackle'||e.kind==='oob'||e.kind==='td')&&typeof uOff==='function'&&uOff()&&e.p&&e.p.pl&&e.p.side==='o'){
+    if(!S.conv&&play&&!play.st&&(e.kind==='tackle'||e.kind==='oob'||e.kind==='td')&&typeof uOff==='function'&&uOff()&&e.p&&e.p.pl&&e.p.side==='o'){   /* scrimmage plays only (returns fire 'dead' from 05e too) */
       const gain=Math.round((e.kind==='td'?110:e.x)-S.los),pass=!!(play&&play.caught),k=pass?'lp':'lr',cur=st.long[k];
       if(gain>0&&(!cur||gain>cur.v))st.long[k]={v:gain,who:pass&&e.qb&&e.qb.pl&&e.qb.pl!==e.p.pl?`${e.qb.pl.last} to ${fullName(e.p.pl)}`:fullName(e.p.pl),pos:e.p.pl.pos,pid:e.p.pl.id}}
     queueMicrotask(rbLive)}catch(err){console.error(err)}});
@@ -274,7 +274,7 @@ function rbRecRow(L,k,r,sc){const tm=!r.pre&&L.teams[r.t],o=!r.pre&&r.o>=0&&L.te
 function hubRecords(){const L=LG;rbEnsure(L);const sc=rbScopes(L),cur=sc.find(x=>x[0]===RB_UI.sc)||sc[0],g=RB_GRP.find(x=>x[0]===RB_UI.g)||RB_GRP[0];
   const ks=RB_CATS.filter(k=>k[0]===g[0]),set=Object.values(L.rb.r[cur[1]]||{}).filter(e=>e[3]===L.season).length;
   return `<div class="card rb-book"><div class="setrow"><div><div class="eyebrow">Record book</div><div class="h2">${esc(cur[2])} records</div></div>${set?`<span class="pill gold">${set} set in ${L.season}</span>`:''}</div>
-    ${rbSeg('rbScope',cur[0],sc.map(x=>[x[0],x[3]]))}${rbSeg('rbGrp',g[0],RB_GRP)}
+    <div class="rb-segs">${rbSeg('rbScope',cur[0],sc.map(x=>[x[0],x[3]]))}${rbSeg('rbGrp',g[0],RB_GRP)}</div>
     <div class="list">${ks.map(k=>rbRecRow(L,k,rbGet(L,cur[1],k),cur[0])).join('')}</div>
     <p class="note">Pre-dynasty marks stand for the years before ${L.rb.s0}. Every game in the league can break a mark: games you play, sims and bowls.</p></div>${rbLeadersHTML(L)}`}
 function rbLeadersHTML(L){const u=L.teams[L.user],k=RB_UI.lb,lb=((L.rb.lb[L.user]||{})[k])||[],fold=L.phase==='offseason',seen=new Set(),list=[];
@@ -333,7 +333,7 @@ function rbHofCeremonyHTML(){const L=LG;if(!L||!L.rb)return '';const c=L.rb.cls;
 function hubHof(){const L=LG;rbEnsure(L);const u=T(L.user),H=(L.hof||[]).filter(h=>(h.t!=null?h.t:L.user)===L.user),rn=((L.rb.rn||{})[L.user]||[]).slice().sort((a,b)=>a[0]-b[0]),el=rbEligible(L);
   return `${rbHofCeremonyHTML()}<div class="card"><div class="setrow"><div><div class="eyebrow">Ring of honor</div><div class="h2">Retired numbers</div></div><button class="btn sm" id="rbRetire" ${el.length?'':'disabled'}>Retire a number${el.length?' · '+el.length+' eligible':''}</button></div>
     ${rn.length?`<div class="rb-ring">${rn.map(x=>`<div class="rb-jer" style="--c1:${u.c1};--c2:${u.c2};--ci:${inkOn(u.c1)}"><b>${x[0]}</b><span>${esc(x[1])}</span><small>${esc(x[2])} · retired ${x[3]}</small></div>`).join('')}</div>`:'<p class="note">No numbers retired yet. Hall of Famers become eligible; a retired number can never be worn again.</p>'}</div>
-    <div class="card"><div class="setrow"><div class="h2">${esc(u.city)} Hall of Fame</div><span class="pill">${H.length} member${H.length===1?'':'s'}</span></div>${H.length?`<div class="list">${H.map(h=>`<div class="lrow"><span class="l"><span class="num">${h.k==='c'?esc(h.pos):h.num?'#'+h.num:esc(h.pos)}</span><span><b>${esc(h.n)}</b> <small class="note">${esc(h.k==='c'?h.role||'Coach':h.pos)} · class of ${h.s+1} · ${h.y||1} season${h.y===1?'':'s'}</small><br><small class="note">${esc(h.line||'')}${h.hon&&h.hon.length?' · '+esc(h.hon.slice(-3).join(', ')):''}</small></span></span>${h.num&&rn.some(x=>x[0]===h.num&&x[1]===h.n)?'<span class="tag gold">Retired</span>':''}</div>`).join('')}</div>`:'<p class="note">Players with great careers (big numbers, records, All-America teams, national awards) are inducted when they leave; so are long-serving coordinators and coaches.</p>'}</div>`}
+    <div class="card"><div class="setrow"><div class="h2">${esc(u.city)} Hall of Fame</div><span class="pill">${H.length} member${H.length===1?'':'s'}</span></div>${H.length?`<div class="list">${H.map(h=>`<div class="lrow"><span class="l"><span class="num">${h.k==='c'?esc(h.pos):h.num?h.num:esc(h.pos)}</span><span><b>${esc(h.n)}</b> <small class="note">${esc(h.k==='c'?h.role||'Coach':h.pos)} · class of ${h.s+1} · ${h.y||1} season${h.y===1?'':'s'}</small><br><small class="note">${esc(h.line||'')}${h.hon&&h.hon.length?' · '+esc(h.hon.slice(-3).join(', ')):''}</small></span></span>${h.num&&rn.some(x=>x[0]===h.num&&x[1]===h.n)?'<span class="tag gold">Retired</span>':''}</div>`).join('')}</div>`:'<p class="note">Players with great careers (big numbers, records, All-America teams, national awards) are inducted when they leave; so are long-serving coordinators and coaches.</p>'}</div>`}
 function rbRetireModal(){const L=LG,u=T(L.user),el=rbEligible(L);
   openModal(`<div class="eyebrow">Ring of honor</div><div class="h2">Retire a number</div><p class="note">Choose a ${esc(u.city)} Hall of Famer. Once retired, the number is never worn again: anyone wearing it now switches.</p>
     <div class="list">${el.length?el.map(h=>`<div class="lrow"><span class="l"><span class="rb-jn" style="--c1:${u.c1};--ci:${inkOn(u.c1)}">${h.num}</span><span><b>${esc(h.n)}</b> <small class="note">${esc(h.pos)} · ${h.f||h.s}–${h.s}</small><br><small class="note">${esc(h.line||'')}</small></span></span><button class="btn sm" data-rbret="${L.hof.indexOf(h)}">Retire No. ${h.num}</button></div>`).join(''):'<p class="note">No eligible legends yet.</p>'}</div><button class="btn light wide" id="rbRetX">Done</button>`);
@@ -345,7 +345,7 @@ function rbWallHTML(){const L=LG;if(!rbEnsure(L))return '';const me=L.user,u=L.t
   const st=L.rb.r['s'+me]||{},recs=Object.keys(st).length,bwin=bw.filter(b=>b[5]&&!/CFP|FCS Playoffs/.test(b[1])).length;
   const tiles=[['National titles',H.filter(h=>h.champ).length],['Conference titles',H.filter(h=>h.cc).length],['Playoff trips',H.filter(h=>h.madePO).length],['Bowl wins',bwin],['Heisman winners',heis.length],['National awards',aw.length],['All-Americans',aa],['Hall of Famers',hof],['Retired numbers',rn],['School records',recs]];
   const shelf=[...H.filter(h=>h.champ).map(h=>[h.season,'National champions','gold']),...H.filter(h=>h.cc).map(h=>[h.season,(rbSea(L,h.season).u||{}).cn?rbSea(L,h.season).u.cn+' champions':'Conference champions','gold']),
-    ...heis.map(z=>[z.s,'Heisman · '+z.h[0],'gold']),...aw.map(([s,n,w])=>[s,n+' · '+w,'blue']),...bw.filter(b=>b[5]).map(b=>[b[0],b[1],''])].sort((a,b)=>b[0]-a[0]).slice(0,12);
+    ...heis.map(z=>[z.s,'Heisman · '+z.h[0],'gold']),...aw.map(([s,n,w])=>[s,n+' · '+w,'blue']),...bw.filter(b=>b[5]).map(b=>[b[0],/CFP|FCS Playoffs/.test(b[1])?b[1].replace(/ · #\d+ vs #\d+$/,'')+' win':b[1],''])].sort((a,b)=>b[0]-a[0]).slice(0,12);
   return `<div class="card rb-wall"><div class="setrow"><div><div class="eyebrow">Trophy & award wall</div><div class="h2">${esc(u.city)} since ${L.rb.s0}</div></div><div class="rb-go"><button class="btn sm ghost" data-rbgo="history">History</button><button class="btn sm ghost" data-rbgo="records">Records</button><button class="btn sm ghost" data-rbgo="hof">Hall of Fame</button></div></div>
     <div class="rb-tiles">${tiles.map(([l,v])=>`<div class="${v?'won':''}"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
     ${shelf.length?`<div class="rb-shelf">${shelf.map(([s,n,c])=>`<span class="rb-tro ${c}"><em>${s}</em>${esc(n)}</span>`).join('')}</div>`:'<p class="note">Titles, bowl wins, Heismans and national awards fill this wall as you win them.</p>'}</div>`}
