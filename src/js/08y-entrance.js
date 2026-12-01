@@ -20,7 +20,8 @@ function entFigGeo(top,skirt,skin,hair){const P=[],C=c=>new THREE.Color(c),M=t3M
 /* a flag on a pole: a waving plane (vertices moved each frame), pinned at the pole */
 function entFlag(sh,t,w,h){const [cv,g]=cerCv(512,320),c2=cerOn(t.c1,t.c2);g.fillStyle=t.c1;g.fillRect(0,0,512,320);g.fillStyle=c2;g.fillRect(0,0,512,22);g.fillRect(0,298,512,22);
   cerText(g,String(t.abbr||t.name||'').toUpperCase(),256,164,220,440,c2,shade(t.c1,-.45),10);
-  const geo=new THREE.PlaneGeometry(w,h,14,6);geo.translate(-w/2,0,0);const m=cerMat(sh,{map:cerTex(sh,cv),side:THREE.DoubleSide,roughness:.8});const me=new THREE.Mesh(geo,m);me.castShadow=true;
+  const geo=new THREE.PlaneGeometry(w,h,14,6);geo.translate(-w/2,0,0);const tb=cerTex(sh,cv);tb.wrapS=THREE.RepeatWrapping;tb.repeat.x=-1;tb.offset.x=1;
+  const me=new THREE.Group(),fr=new THREE.Mesh(geo,cerMat(sh,{map:cerTex(sh,cv),side:THREE.FrontSide,roughness:.8,emissive:'#ffffff',emissiveMap:null,emissiveIntensity:0})),bk=new THREE.Mesh(geo,cerMat(sh,{map:tb,side:THREE.BackSide,roughness:.8}));fr.castShadow=true;me.add(fr,bk);
   const base=geo.attributes.position.array.slice();return {me,tick(t0,sp){const a=geo.attributes.position.array;for(let i=0;i<a.length;i+=3){const x=base[i],k=-x/w;a[i+2]=Math.sin(x*1.6+t0*(6+sp*.4))*.32*k+Math.sin(base[i+1]*1.1+t0*3)*.06*k;a[i+1]=base[i+1]-k*k*.25*(1-Math.min(1,sp/6))}
     geo.attributes.position.needsUpdate=true;geo.computeVertexNormals()}}}
 /* billboard smoke: instanced quads with per-puff size, alpha and colour */
@@ -47,7 +48,7 @@ function entStart(cb){
   const q=pl.indexOf((depth(t,'QB')||[])[0]);if(q>0){const x=pl[q];pl.splice(q,1);pl.unshift(x)}   /* the quarterback leads them out */
   const x0=sty.tunnel?-8.6:-5,runners=pl.map((p,i)=>{const role=p.pos==='OL'||p.pos==='DL'?p.pos:p.pos==='QB'?'QB':p.pos==='K'?'K':'WR';
     return {side:'o',role,key:'E'+i,team:t,user:t===S.home,x:x0-i*.32,y:cz+(r()-.5)*1.8,vx:0,vy:0,z:0,pl:p,num:p.num,face:1,phase:r()*6.28,fallen:false,fallP:0,stun:0,
-      _t:2.55+i*.105+r()*.05,_v:7.6+r()*1.4,_sp:(r()-.5)*1.25,_end:24+r()*14,_y0:cz+(r()-.5)*1.6}});
+      _t:1.25+i*.1+r()*.05,_v:7.6+r()*1.4,_sp:(r()-.5)*1.25,_end:24+r()*14,_y0:cz+(r()-.5)*1.6}});
   const name=String(t.name||t.city||'').trim();
   const sh={kind:'entrance',dur:9.4,cb,P:runners,noChains:false,
     html:`<div class="cer-l3" style="--c1:${t.c1};--c2:${c2};--k:${inkOn(t.c1)}">${tvLogo(t,'sm')}<div><em>Team entrance</em><b>Here come the ${esc(name)}</b><small>${esc(t.city)}${t.rec?' · '+esc(recStr(t)):''}</small></div></div>`,
@@ -65,17 +66,18 @@ function entStart(cb){
         cerText(g,'HERE COME THE',512,70,64,700,c2);cerText(g,name.toUpperCase(),512,190,190,960,c2,shade(t.c1,-.55),12);
         const tx=cerTex(sh,cv),W=6,Hh=3.4,y0=.55;sh.halves=[];
         for(const s of [0,1]){const geo=new THREE.PlaneGeometry(W,Hh,8,4);geo.translate(s?-W/2:W/2,Hh/2+y0,0);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*.5+(s?.5:0));
-          const m=cerMat(sh,{map:tx,side:THREE.DoubleSide,roughness:.75}),me=new THREE.Mesh(geo,m);me.castShadow=true;const pv=new THREE.Group();pv.position.set(bx,0,s?cz-W:cz+W);pv.rotation.y=Math.PI/2;pv.add(me);G.add(pv);sh.halves.push(pv)}
+          const m=cerMat(sh,{map:tx,side:THREE.DoubleSide,roughness:.75,emissive:'#ffffff',emissiveMap:tx,emissiveIntensity:.42}),me=new THREE.Mesh(geo,m);me.castShadow=true;const pv=new THREE.Group();pv.position.set(bx,0,s?cz-W:cz+W);pv.rotation.y=Math.PI/2;pv.add(me);G.add(pv);sh.halves.push(pv)}
         const pm=cerMat(sh,{color:'#C9CDD3',metalness:.6,roughness:.35});for(const s of [-1,1]){const po=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,4.4,8),pm);po.position.set(bx+.08,2.2,cz+s*W);G.add(po)}}
       /* the spirit squad: a corridor either side of the runway, two more on the banner poles */
-      const sq=[];for(let i=0;i<7;i++)for(const s of [-1,1]){const x=-.6+i*2.35;if(Math.abs(x-bx)<1.4)continue;sq.push([x,cz+s*(4.4+(i%2)*.5),s])}
+      const sq=[];for(let i=0;i<6;i++)for(const s of [-1,1]){const x=-.6+i*2.35;if(Math.abs(x-bx)<1.4)continue;sq.push([x,cz+s*(4.4+(i%2)*.5),s])}
       if(sty.banner)for(const s of [-1,1])sq.push([bx+.6,cz+s*6.7,s]);
       const nS=sq.length,geoA=entFigGeo(c2==='#FFFFFF'||c2==='#0B0E14'?'#F4F4F2':c2,t.c1,sk[0],'#3a2618'),geoB=entFigGeo(t.c1,c2,sk[2],'#120c08');
       const bm=cerMat(sh,{vertexColors:true,roughness:.7});sh.sqA=new THREE.InstancedMesh(geoA,bm,nS);sh.sqB=new THREE.InstancedMesh(geoB,bm,nS);for(const m of [sh.sqA,sh.sqB]){m.castShadow=true;m.frustumCulled=false;G.add(m)}
-      sh.poms=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.17,1),cerMat(sh,{color:c2==='#0B0E14'?'#E8E8E8':c2,roughness:.9}),nS*2);sh.poms.frustumCulled=false;G.add(sh.poms);sh.sq=sq;
+      sh.poms=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.14,1),cerMat(sh,{color:'#ffffff',roughness:.9}),nS*2);sh.poms.frustumCulled=false;G.add(sh.poms);sh.sq=sq;
+      {const C=new THREE.Color();for(let i=0;i<nS*2;i++){C.set((i>>1)%2?'#F4F4F2':t.c1);sh.poms.setColorAt(i,C)}sh.poms.instanceColor.needsUpdate=true}
       /* flag runners lead the team out (around the banner) */
       sh.fl=[];if(sty.flags)for(let i=0;i<4;i++){const f=entFlag(sh,t,3,1.9),pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,4.3,6),cerMat(sh,{color:'#D9DCE0',metalness:.6,roughness:.3}));
-        const g2=new THREE.Group();pole.position.y=2.25;f.me.position.set(0,3.35,0);g2.add(pole,f.me);G.add(g2);sh.fl.push({g:g2,f,t0:.55+i*.28,s:i%2?1:-1,lane:1.1+(i>>1)*1.3,x:-3})}
+        const g2=new THREE.Group();pole.position.y=2.25;f.me.position.set(0,3.35,0);g2.add(pole,f.me);G.add(g2);sh.fl.push({g:g2,f,t0:.35+i*.3,s:i%2?1:-1,xs:11.2+(i>>1)*3.4,zs:8.2+(i>>1)*.6})}
       sh.flB=sh.fl.length?new THREE.InstancedMesh(geoB,bm,sh.fl.length):null;if(sh.flB){sh.flB.frustumCulled=false;sh.flB.castShadow=true;G.add(sh.flB)}
       sh.own.push(geoA,geoB);
       if(sty.smoke)sh.smoke=entSmoke(sh,150);
@@ -97,14 +99,14 @@ function entStart(cb){
         for(const a of [-1,1]){const w=Math.sin(T*9+i+a)*.12*hype;V.set(x+a*.34*(s>0?-1:1),b+2.0+w,z+(s>0?-.05:.05));M.compose(V,Q,SC);sh.poms.setMatrixAt(i*2+(a>0?1:0),M)}}
       sh.sqA.instanceMatrix.needsUpdate=sh.sqB.instanceMatrix.needsUpdate=sh.poms.instanceMatrix.needsUpdate=true;
       /* flag runners: out of the tunnel, wide round the banner, on down the field */
-      sh.fl.forEach((f,i)=>{if(T<f.t0){f.g.visible=false;sh.flB.setMatrixAt(i,M.makeTranslation(0,-50,0));return}f.g.visible=true;const d=(T-f.t0)*6.4,x=Math.min(46,-3+d),w=x>-2&&x<bx+4?Math.sin(clamp((x+2)/(bx+6),0,1)*Math.PI)*6.5:0,z=cz+f.s*(f.lane+w);
-        const sp=x<46?6.4:0,yaw=0,bob=Math.abs(Math.sin(T*9+i))*.12;f.g.position.set(x+.25,bob,z+f.s*-.3);f.f.tick(T,sp);Q.setFromEuler(E.set(0,-Math.PI/2,0));V.set(x,bob,z);M.compose(V,Q,SC);sh.flB.setMatrixAt(i,M)});
+      sh.fl.forEach((f,i)=>{if(T<f.t0){f.g.visible=false;sh.flB.setMatrixAt(i,M.makeTranslation(0,-50,0));return}f.g.visible=true;const d=(T-f.t0)*6.4,x=Math.min(f.xs,-3+d),u=clamp((x+2.5)/(bx+1.5),0,1),z=cz+f.s*(1.2+(f.zs-1.2)*Math.sin(u*Math.PI/2));
+        const sp=x<f.xs?6.4:0,bob=sp?Math.abs(Math.sin(T*9+i))*.12:Math.max(0,Math.sin(T*6+i))*.06;f.g.position.set(x+.25,bob,z+f.s*-.3);f.f.tick(T,sp||2.5);Q.setFromEuler(E.set(0,Math.PI/2,0));V.set(x,bob,z);M.compose(V,Q,SC);sh.flB.setMatrixAt(i,M)});
       if(sh.flB)sh.flB.instanceMatrix.needsUpdate=true;
       if(sh.smoke)sh.smoke.tick(dt,T<5.2?(T>2.3&&T<3.6?42:22):0,sty.tunnel?-1.3:-2.5,.4,cz,sh.cols);
       /* cameras: on the banner from the field side, a tracking shot beside the team, a high crane to finish */
-      let cut=0;if(T<3.3){const k=cerSeg(T,0,3.3);cerCam(cerLerp(22.5,19.5,k),cerLerp(1.45,1.7,k),cz-cerLerp(4.2,3.3,k),2,2.3,cz+.4,58)}
-      else if(T<6.4){cut=1;const k=cerSeg(T,3.3,6.4),fx=clamp(lead-4,6,30);cerCam(cerLerp(4,22,k),3.1,cz+15.5,fx,1.1,cz,64)}
-      else{cut=2;const k=cerSeg(T,6.4,sh.dur);cerCam(cerLerp(46,56,k),cerLerp(13,23,k),cz+cerLerp(30,42,k),cerLerp(20,24,k),0,cz,60)}
+      let cut=0;if(T<3.7){const k=cerSeg(T,0,3.7);cerCam(cerLerp(22.5,19.5,k),cerLerp(1.45,1.7,k),cz-cerLerp(4.2,3.3,k),2,2.3,cz+.4,58)}
+      else if(T<6.5){cut=1;const k=cerSeg(T,3.7,6.5),fx=clamp(lead-4,6,30);cerCam(cerLerp(4,22,k),3.1,cz+15.5,fx,1.1,cz,64)}
+      else{cut=2;const k=cerSeg(T,6.5,sh.dur);cerCam(cerLerp(46,56,k),cerLerp(13,23,k),cz+cerLerp(30,42,k),cerLerp(20,24,k),0,cz,60)}
       if(cut!==sh.cut){if(sh.cut!=null)S.cutA=Math.max(S.cutA||0,.55);sh.cut=cut}}};
   return cerStart(sh)}
 /* after the opening flyover (08t g3Establish 'open'), or straight from the pregame show when the flyover is off */
