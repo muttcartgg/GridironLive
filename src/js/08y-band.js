@@ -85,6 +85,8 @@ function bandStart(cb){
       for(const m of [...sh.body,sh.legs,sh.horns,sh.drums])m.instanceMatrix.needsUpdate=true;
       /* the drum major leads from the front (the press-box side), facing the band, the mace keeping time */
       const dmz=T<7?cerLerp(CEN+13.5,CEN+26,cerSeg(T,3.2,7)):CEN+26;sh.dm.position.set(60,Math.abs(Math.sin(beat))*.05,Math.min(FW+1.5,dmz));sh.dm.rotation.y=Math.PI;sh.arm.rotation.z=-.4+Math.sin(beat)*.55;sh.arm.rotation.x=Math.sin(beat*.5)*.3;
+      /* the report shrinks to the score once the field-wide formation needs the screen */
+      if(!sh.hv)sh.hv=document.querySelector('#cerOv .cer-half');if(sh.hv)sh.hv.classList.toggle('mini',T>9.4);
       /* cameras: low on the block and the drum major, then high from the press-box side, sweeping slowly */
       if(T<3.2){const k=cerSeg(T,0,3.2);cerCam(cerLerp(46,64,k),cerLerp(5.5,8,k),CEN+cerLerp(27,30,k),60,1.3,CEN+2,58);sh.cut=0}
       else{if(!sh.cut){sh.cut=1;S.cutA=Math.max(S.cutA||0,.55)}const az=cerLerp(-.46,.46,cerSeg(T,3.2,sh.dur)),R=port?104:76,hh=port?62:46;cerCam(60+Math.sin(az)*R,hh,CEN+Math.cos(az)*R,60,0,CEN+3,64)}}};

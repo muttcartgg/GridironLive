@@ -4,7 +4,7 @@
                       overlays, may swap the actors list P for its own figures (restored at the end) and puts a DOM
                       overlay over the picture (lower third, Skip). Tap anywhere or Skip ends it. Show time follows the
                       3D frame clock (a stalled frame does not eat into it); with nothing drawing (paused, a QA driver,
-                      a hidden page) a show gives up after 1.6 s, so it can never hold the game up.
+                      a hidden page) a show gives up after 2.5 s without a frame, so it can never hold the game up.
      Shows: the team entrance after the opening flyover (08y-entrance), the halftime band (08y-band) and, after a bowl
      or playoff game, the trophy presentation (here): a stage in the winner's colours, a 3D trophy (the national
      championship has its own), confetti and the game's MVP with his stat line.
@@ -30,13 +30,13 @@ function cerStart(sh){
   sh.p0=P;if(sh.P)P=sh.P;
   CER.on=sh;document.documentElement.dataset.est='cer';
   const ov=cerOverlay();ov.className='k-'+sh.kind;ov.querySelector('.cer-body').innerHTML=sh.html||'';ov.hidden=false;void ov.offsetWidth;ov.classList.add('on');
-  sh.wall=performance.now();sh.to=setTimeout(()=>{if(CER.on===sh&&sh.f<3)cerEnd()},1600);sh.to2=setTimeout(()=>{if(CER.on===sh)cerEnd()},(sh.dur+10)*1000);
+  sh.wall=performance.now();sh.fc=-1;const chk=()=>{if(CER.on!==sh)return;if(sh.f===sh.fc)return cerEnd();sh.fc=sh.f;sh.to=setTimeout(chk,2500)};sh.to=setTimeout(chk,2500);   /* no frame at all for 2.5 s: nobody is watching */sh.to2=setTimeout(()=>{if(CER.on===sh)cerEnd()},(sh.dur+10)*1000);
   return true}
 function cerFree(sh){
   if(sh.stop)try{sh.stop(sh)}catch(e){console.warn(e)}
   if(sh.grp&&sh.grp.parent)sh.grp.parent.remove(sh.grp);
   const seen=new Set();const kill=o=>{if(!o||seen.has(o))return;seen.add(o);try{o.dispose&&o.dispose()}catch(e){}};
-  if(sh.grp)sh.grp.traverse(o=>{if(o.geometry)kill(o.geometry);const m=o.material;if(m){for(const x of Array.isArray(m)?m:[m]){if(x.map&&!x.map.keep)kill(x.map);kill(x)}}});
+  if(sh.grp)sh.grp.traverse(o=>{if(o.userData&&o.userData.shared)return;if(o.geometry)kill(o.geometry);const m=o.material;if(m){for(const x of Array.isArray(m)?m:[m]){if(x.map&&!x.map.keep)kill(x.map);kill(x)}}});
   for(const o of sh.own)kill(o)}
 function cerEnd(quiet){const sh=CER.on;if(!sh||sh.done)return;sh.done=true;CER.on=null;clearTimeout(sh.to);clearTimeout(sh.to2);
   if(sh.P)P=sh.p0;cerFree(sh);
@@ -45,7 +45,8 @@ function cerEnd(quiet){const sh=CER.on;if(!sh||sh.done)return;sh.done=true;CER.o
   G3.mode='est';S.cutA=Math.max(S.cutA||0,.7);   /* the TV camera comes back on a cut */
   if(!quiet&&sh.cb)try{sh.cb()}catch(e){console.error(e)}}
 /* camera: position, target, horizontal field of view (portrait keeps the width, within reason) */
-function cerCam(px,py,pz,tx,ty,tz,hf){const c=G3.cam,a=G3.w/Math.max(1,G3.h);let v=2*Math.atan(Math.tan(hf*Math.PI/360)/a)*180/Math.PI;v=clamp(v,14,74);
+function cerCam(px,py,pz,tx,ty,tz,hf){if(CER.dbg)[px,py,pz,tx,ty,tz,hf]=CER.dbg;   /* QA: a fixed camera on a running show */
+  const c=G3.cam,a=G3.w/Math.max(1,G3.h);let v=2*Math.atan(Math.tan(hf*Math.PI/360)/a)*180/Math.PI;v=clamp(v,14,74);
   c.position.set(px,py,pz);c.lookAt(tx,ty,tz);c.fov=v;c.aspect=a;c.updateProjectionMatrix();G3.cs.x=clamp(tx,0,120);G3.cs.z=clamp(tz,0,FW)}
 if(typeof g3Camera==='function'){const _gc=g3Camera;g3Camera=function(dt){const sh=CER.on;
   if(sh&&!G3.est&&!S.photo){try{sh.f++;if(sh.f>2)sh.t+=Math.min(dt,.1);if(sh.t>=sh.dur){cerEnd();return _gc.apply(this,arguments)}sh.frame(sh,sh.f>2?Math.min(dt,.1):0);return}catch(e){console.warn('show '+sh.kind,e);cerEnd();return _gc.apply(this,arguments)}}
@@ -124,7 +125,8 @@ function cerMVP(win){const user=win===S.home,ps=(user?S.pst:S.opst)||{},ros=win.
 /* lathe profile of a two-handled cup (bowls) */
 function cerCupGeo(sc){const pts=[[0,0],[.5,0],[.5,.07],[.3,.1],[.16,.18],[.1,.42],[.09,.6],[.14,.66],[.34,.8],[.46,1.02],[.5,1.22],[.53,1.3],[.49,1.3],[.43,1.06],[.3,.84],[.05,.72],[0,.72]].map(([r,y])=>new THREE.Vector2(r*sc,y*sc));return new THREE.LatheGeometry(pts,40)}
 function cerTrophy(sh,b,win){const G=new THREE.Group(),env=typeof g3EnvTex==='function'?g3EnvTex(G3.env?G3.env.stage:'day'):null;
-  const gold=cerMat(sh,{color:'#E0B44A',metalness:1,roughness:.2,envMap:env,envMapIntensity:1.4}),silver=cerMat(sh,{color:'#D9DEE4',metalness:1,roughness:.18,envMap:env}),blk=cerMat(sh,{color:'#121417',metalness:.3,roughness:.35,envMap:env});
+  /* metals keep a warm self-light so they read as gold and silver under any sky (a night env map alone turns them olive) */
+  const gold=cerMat(sh,{color:'#E7B94E',metalness:.85,roughness:.26,envMap:env,envMapIntensity:1.5,emissive:'#7a5314',emissiveIntensity:.45}),silver=cerMat(sh,{color:'#E3E7EC',metalness:.8,roughness:.24,envMap:env,emissive:'#5d636b',emissiveIntensity:.35}),blk=cerMat(sh,{color:'#15171b',metalness:.3,roughness:.35,envMap:env});
   const add=(geo,m,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;o.receiveShadow=true;G.add(o);return o};
   if(b.kind==='title'){/* a tiered black base, a fluted silver column, a laurel ring and a gold football */
     add(new THREE.CylinderGeometry(.62,.7,.22,40),blk,0,.11);add(new THREE.CylinderGeometry(.5,.56,.2,40),silver,0,.32);add(new THREE.CylinderGeometry(.42,.46,.18,40),blk,0,.51);
@@ -142,7 +144,7 @@ function cerStage(sh,win,b){const G=new THREE.Group(),c1=win.c1,c2=cerOn(win.c1,
   cerText(g,`${b.kind==='title'?'NATIONAL CHAMPIONS':b.name.toUpperCase()+' CHAMPIONS'} · ${String(win.city||'').toUpperCase()}`,512,66,92,960,c2);
   const front=cerMat(sh,{map:cerTex(sh,cv),roughness:.7}),top=cerMat(sh,{color:shade(c1,-.15),roughness:.55}),side=cerMat(sh,{color:shade(c1,-.35),roughness:.7});
   const box=new THREE.Mesh(new THREE.BoxGeometry(Wd,Ht,Dp),[side,side,top,side,front,side]);box.position.y=Ht/2;box.castShadow=box.receiveShadow=true;G.add(box);
-  const trim=new THREE.Mesh(new THREE.BoxGeometry(Wd+.2,.08,Dp+.2),cerMat(sh,{color:c2,roughness:.4}));trim.position.y=Ht+.02;G.add(trim);
+  const tm=cerMat(sh,{color:c2,roughness:.4});for(const [w,d,x,z] of [[Wd+.2,.16,0,Dp/2],[Wd+.2,.16,0,-Dp/2],[.16,Dp,Wd/2,0],[.16,Dp,-Wd/2,0]]){const e=new THREE.Mesh(new THREE.BoxGeometry(w,.1,d),tm);e.position.set(x,Ht+.03,z);G.add(e)}
   const ped=new THREE.Mesh(new THREE.CylinderGeometry(.75,.85,1,32),cerMat(sh,{color:'#15171b',roughness:.35,metalness:.2}));ped.position.set(0,Ht+.5,0);ped.castShadow=true;G.add(ped);
   const band=new THREE.Mesh(new THREE.CylinderGeometry(.77,.77,.12,32),cerMat(sh,{color:c1,roughness:.4}));band.position.set(0,Ht+.82,0);G.add(band);
   return {G,top:Ht+1}}
@@ -173,6 +175,7 @@ function cerTrophyGo(g,done){
       if(typeof crowdShot==='function')try{crowdShot('yay',.55,{attack:.3,len:5,rel:1.4})}catch(e){}},
     frame(sh,dt){const t=sh.t;
       for(const p of sh.P){const k=cerSeg(t,p._d,p._d+1.8),ox=p.x,oy=p.y;p.x=p._tx;p.y=cerLerp(p._ty-5,p._ty,k);p.vx=dt>0?(p.x-ox)/dt:0;p.vy=dt>0?(p.y-oy)/dt:0;
+        if(k>=1&&typeof A3!=='undefined'){const f=A3.figs.get(p.pl);if(f){f.a.yaw=Math.PI/2;f.a.yi=true;p.vx=p.vy=0}}   /* in place: face the camera */
         p.z=t>2.4?Math.max(0,Math.sin((t+p.phase*.37)*7.5))*(.18+(p.phase%3)*.08)*(t<sh.dur-1?1:0):0}
       if(sh.tr)sh.tr.rotation.y=Math.sin(t*.5)*.25;
       sh.cf.tick(dt,t,t<sh.dur-2.5);
@@ -180,5 +183,7 @@ function cerTrophyGo(g,done){
       const a=cerLerp(-.62,.38,cerSeg(t,0,sh.dur)),R=cerLerp(30,14.5,cerSeg(t,.4,7)),hh=cerLerp(11,4.4,cerSeg(t,.4,7)),ty=cerLerp(1.2,2.4,cerSeg(t,.4,7));
       cerCam(sx+Math.sin(a)*R,hh,sz+Math.cos(a)*R,sx,ty,sz,cerLerp(52,40,cerSeg(t,0,6)))}};
   S.stormT=Math.max(S.stormT||0,sh.dur+4);   /* 09: the main loop keeps drawing after the final whistle */
-  const ok=cerStart(sh);if(!ok)return false;const oe=sh.stop;sh.stop=()=>{S.stormT=0;if(oe)oe()};return true}
+  const of0=LG.settings.officials;LG.settings.officials=false;   /* the crew has left the field */
+  const back=()=>{S.stormT=0;if(of0===undefined)delete LG.settings.officials;else LG.settings.officials=of0};
+  const ok=cerStart(sh);if(!ok){back();return false}const oe=sh.stop;sh.stop=()=>{back();if(oe)oe()};return true}
 if(typeof SETTINGS_EXTRA!=='undefined')SETTINGS_EXTRA.push({card:'Broadcast',key:'ceremony',label:'Trophy presentations',opts:[[1,'On'],[0,'Off']],def:1,bool:true,note:'3D: after a bowl or playoff win, the trophy on a stage in the winner’s colours, confetti and the game’s MVP. Tap to skip.'});
