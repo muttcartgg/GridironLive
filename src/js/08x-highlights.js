@@ -182,7 +182,7 @@ if(typeof Saves!=='undefined'&&!Saves.hl){const k0=Saves.keys.bind(Saves),d0=Sav
 
 /* ---------- playback ---------- */
 const HLP={on:false,q:[],i:0,c:null,A:null,t:0,end:0,shot:'tv',key:0,save:null,el:null,o:null,cs:{},hid:[]};
-const HL_SV=['home','away','userHome','neutral','slot','wx','game','phase','poss','los','ballY','firstDownX','down','score','q','clock','celebrate','celebPose','ts','slowT','ctrl','conv','ot','cutA','paused'];
+const HL_SV=['home','away','userHome','neutral','slot','wx','game','phase','poss','los','ballY','firstDownX','down','score','q','clock','celebrate','celebPose','celebT','ts','slowT','ctrl','conv','ot','cutA','cutN','paused','photo'];
 function hlCanPlay(){return !!(LG&&!S.ff&&['hub','over','boot','menu'].includes(S.phase))}
 function hlPlay(clips,o){clips=(clips||[]).filter(c=>c&&c.f);if(!clips.length||HLP.on||!hlCanPlay())return false;o=o||{};
   HLP.on=true;HLP.q=clips;HLP.i=-1;HLP.o=o;
@@ -210,7 +210,7 @@ function hlStage(c){
   play={hl:1,type:'run',carrier:null,thrown:false,caught:false,scramble:false,ended:false,t:0,jukeT:0,spinT:0,truckT:0,hurdle:0,dive:0,fouls:[]};
   ball={state:'held',x:c.los,y:c.by,z:0};kick=null;hlApply(0)}
 /* shot plan: TV at speed, then the replay angle with slow motion on the key beat */
-function hlShot(k){const c=HLP.c,D=(c.n-1)/HL.HZ,kt=c.ky/HL.HZ;HLP.shot=k;HLP.cs={};HLP.key=kt;S.cutA=.8;
+function hlShot(k){const c=HLP.c,D=(c.n-1)/HL.HZ,kt=c.ky/HL.HZ;HLP.shot=k;HLP.cs={};HLP.key=kt;S.cutA=.8;S.cutN=(S.cutN||0)+1;
   if(k==='tv'){HLP.t=0;HLP.end=D}else{HLP.t=Math.max(0,kt-2.1);HLP.end=Math.min(D,kt+2.6+(c.k==='td'||c.k==='rettd'||c.k==='pick6'?1:0))}
   HLP.ang=k==='tv'?'tv':c.k==='td'||c.k==='rettd'||c.k==='pick6'||c.k==='scoop'?'ez':c.k==='sack'||c.k==='hit'||c.k==='stop'?'low':c.k==='to'?'rev':(HLP.i%2?'low':'rev');
   const rp=HLP.el&&HLP.el.querySelector('.hl-rp');if(rp){rp.hidden=k==='tv';rp.textContent=k==='tv'?'':HLP.ang==='ez'?'Replay · end zone':HLP.ang==='low'?'Replay · field level':'Replay · reverse angle'}
@@ -249,12 +249,15 @@ function hlCam(dt){const cs=HLP.cs,port=G3.h>G3.w*1.2,[fx0,fz0,vx]=hlFocus(),cam
     if(first||cs.w==null){cs.w=w;cs.wv=0}else g3Damp(cs,'w',w,.7,dt);const tz=clamp(lerp(CEN,cs.z,.6),port?8:6,port?45:44);
     g3Rig(clamp(cs.x,-4+cs.w*.4,124-cs.w*.4),tz,cs.w,port?36:18.5,port?64:88,0);return}
   let px,py,pz,ly=1.15,fov;
-  if(HLP.ang==='ez'){px=Math.min(128,Math.max(cs.x+24,113));py=port?4.2:3.2;pz=lerp(CEN,cs.z,.35);fov=clamp(2*Math.atan((port?9:6.5)/Math.max(8,px-cs.x))*180/Math.PI,port?24:13,port?60:38)}
+  if(HLP.ang==='ez'){px=Math.min(128,Math.max(cs.x+24,113));py=port?4.2:3.2;pz=lerp(CEN,cs.z,.35);fov=clamp(2*Math.atan((port?7:4.6)/Math.max(8,px-cs.x))*180/Math.PI,port?18:9,port?56:34)}
   else if(HLP.ang==='rev'){px=cs.x+5;py=port?11:8;pz=cs.z-(port?26:30);fov=port?44:25}
   else{px=cs.x-9;py=1.5;pz=cs.z+(port?13:14);ly=1.25;fov=port?46:28}
   if(first||cs.px==null){cs.px=px;cs.py=py;cs.pz=pz;cs.pxv=cs.pyv=cs.pzv=0}else{g3Damp(cs,'px',px,.5,dt);g3Damp(cs,'py',py,.5,dt);g3Damp(cs,'pz',pz,.5,dt)}
   cam.position.set(cs.px,cs.py,cs.pz);cam.lookAt(cs.x,ly,cs.z);cam.fov=fov;cam.aspect=G3.w/Math.max(1,G3.h);cam.updateProjectionMatrix()}
-if(typeof g3Camera==='function'&&!g3Camera.hl){const c0=g3Camera;g3Camera=function(dt){if(HLP.on&&S.phase==='hl'&&G3.cam){try{hlCam(dt)}catch(e){console.warn('hl cam',e)}return}return c0(dt)};g3Camera.hl=1}
+/* the TV angle is the game's own broadcast camera (08t g3Camera, run as if the play were live); the replay angles are hlCam's */
+if(typeof g3Camera==='function'&&!g3Camera.hl){const c0=g3Camera;g3Camera=function(dt){if(!(HLP.on&&S.phase==='hl'&&G3.cam))return c0(dt);
+  if(HLP.ang==='tv'&&!HLP.rig){S.phase='live';try{return c0(dt)}catch(e){console.warn('hl tv cam',e);HLP.rig=1}finally{S.phase='hl'}}
+  try{hlCam(dt)}catch(e){console.warn('hl cam',e)}};g3Camera.hl=1}
 function hlScoreLine(c){const u=T(c.u),o=T(c.o),vis=c.uh||c.nt?[[o,1],[u,0]]:[[u,0],[o,1]];
   return `${vis.map(([t,i])=>`<span class="hl-sc">${typeof tvLogo==='function'?tvLogo(t,'xs'):''}<b>${esc(t.abbr)}</b><i>${c.sc[i]}</i></span>`).join('')}<em>${c.ot?'OT':qName(c.q)+' '+fmtClock(c.clk)}</em>`}
 function hlLower(c){const el=HLP.el;if(!el)return;const tm=T(c.team)||T(c.u),k=HL_KIND[c.k]||'HIGHLIGHT';

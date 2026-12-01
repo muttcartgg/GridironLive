@@ -75,6 +75,10 @@ for(const [vp,tag] of [[LAND,'land'],[PORT,'port']]){
   await p.evaluate(()=>{hlShot('iso');HLP.t=HLP.key});await p.waitForTimeout(500);await shot(`hl-replay-${tag}`);
   const st=await p.evaluate(()=>({ang:HLP.ang,ts:+S.ts.toFixed(2),phase:S.phase}));console.log('REPLAY',tag,JSON.stringify(st,null,0),'sd',bl.sd);if(st.ts>=.9)fail('no slow motion on the key beat')}
 await p.setViewportSize({width:LAND[0],height:LAND[1]});
+/* a defensive / non-scoring clip: its replay comes from the reverse or the field-level angle */
+const alt=await p.evaluate(async()=>{const c=hlGame().find(c=>!['td','rettd','pick6','scoop'].includes(c.k));if(!c)return null;hlStop();await new Promise(r=>setTimeout(r,200));
+  hlPlay([c],{title:'Highlight'});await new Promise(r=>setTimeout(r,1500));HLP.hold=true;hlShot('iso');HLP.t=HLP.key;return {k:c.k,ttl:c.ttl,ang:HLP.ang,rig:!!HLP.rig}});
+if(alt){await p.waitForTimeout(900);await shot('hl-replay2-land');console.log('REPLAY 2',JSON.stringify(alt))}
 const back=await p.evaluate(async()=>{HLP.hold=false;hlStop();await new Promise(r=>setTimeout(r,300));return {phase:S.phase,hub:!document.querySelector('#hub').hidden,show:!!document.querySelector('#ssShow'),P:P.length}});
 console.log('AFTER PLAYBACK',JSON.stringify(back));if(back.phase==='hl')fail('playback did not end');
 await p.evaluate(()=>ssClose(true));

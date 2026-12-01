@@ -11,7 +11,7 @@
 .ss-brand{display:flex;align-items:center;gap:10px;min-width:0}
 .ss-brand .nwm,.ss-card .nwm{font-size:15px}
 .ss-brand b{font:800 22px/1 var(--f-disp);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
-.ss-live,.hc-hd>span{flex:1;min-width:0;font:700 11px/1.1 var(--f-text);letter-spacing:.08em;text-transform:uppercase;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-live,.hc-hd>.hc-live{flex:1;min-width:0;font:700 11px/1.1 var(--f-text);letter-spacing:.08em;text-transform:uppercase;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ssw .onair,.hcer .onair{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c-loss);margin-right:6px;vertical-align:1px;animation:ssBlink 1.4s infinite}
 @keyframes ssBlink{50%{opacity:.25}}
 .ss-segs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));flex:none}
@@ -94,7 +94,7 @@
 .ss-potw>small{font:500 12px/1.2 var(--f-text);color:var(--c-mute)}.ss-potw .btn{margin-top:4px}
 /* heisman */
 .ss-hw,.hs-list{display:flex;flex-direction:column;gap:5px}
-.hs-row{display:grid;grid-template-columns:24px 40px 36px minmax(0,1fr) auto auto;align-items:center;gap:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#1a1b1e),#17181a 60%);padding:5px 10px 5px 8px;border-left:4px solid var(--c);animation:ssIn .4s var(--ease-out) both}
+.hs-row{display:grid;grid-template-columns:24px 40px 36px minmax(0,1fr) auto auto;grid-template-areas:"n tr ph who sp od";align-items:center;gap:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#1a1b1e),#17181a 60%);padding:5px 10px 5px 8px;border-left:4px solid var(--c);animation:ssIn .4s var(--ease-out) both}
 .hs-row.me{box-shadow:inset 0 0 0 1px var(--c-acc)}
 .hs-n{font:800 24px/1 var(--f-disp);color:var(--c-acc);text-align:center}
 .hs-row .tr{font:800 12px/1 var(--f-disp);font-style:normal;color:var(--c-faint);text-align:center}.hs-row .tr.up{color:var(--c-win)}.hs-row .tr.dn{color:var(--c-loss)}.hs-row .tr.nw{color:var(--c-acc);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
@@ -189,3 +189,7 @@
   .ss-stage{padding-top:8px;padding-bottom:8px}.ss-band{font-size:18px;margin-bottom:8px}.ss-open>b{font-size:52px}.rc-sc strong{font-size:40px}.rc-sc{padding:8px}
   .hc-ttl{padding-top:4px}.hc-ttl b{font-size:30px}.hc-f{padding:8px 6px}.hc-f .ph,.hc-f img{max-height:52px}.hc-win canvas{height:min(56vh,230px);width:min(30vw,220px)}.hc-wt>b{font-size:44px}.hc-act{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.ss-seg,.ss-box,.hs-row,.fin-c,.ss-up,.hc-tiles>div{animation:none}.hc-bg .sp,.hc-cf i,.ss-tick .run{animation:none}}
+.hs-n{grid-area:n}.hs-row .tr{grid-area:tr}.hs-ph{grid-area:ph}.hs-who{grid-area:who}.hs-sp{grid-area:sp}.hs-od{grid-area:od}
+.hs-bump text{font-size:11px;font-weight:800}
+@media (max-width:560px){.hs-row{grid-template-columns:26px 36px minmax(0,1fr) auto;grid-template-areas:"n ph who od" "tr ph sp od";row-gap:3px;padding:6px 8px}
+  .hs-row .hs-sp{justify-self:start}.hs-row .tr{align-self:start}.hs-who small{white-space:normal}}

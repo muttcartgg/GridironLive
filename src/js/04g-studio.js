@@ -19,7 +19,7 @@
 const SS={i:0,segs:[],t:0,t0:0,dur:9000,auto:false,paused:false};
 const ssAutoOK=()=>LG&&LG.settings&&LG.settings.ssShow!==false&&(!navigator.webdriver||!!window.__SSAUTO__);
 const ssKey=()=>`${LG.season}:${LG.week}:${LG.phase}`;
-const ssUnseen=()=>!!(LG&&LG.lastWeek&&LG.lastWeek.games&&LG.lastWeek.games.length&&LG.ssSeen!==ssKey());
+const ssUnseen=()=>!!(LG&&LG.lastWeek&&LG.lastWeek.games&&LG.lastWeek.games.length&&(LG.week>0||LG.phase==='offseason')&&LG.ssSeen!==ssKey());
 const ssMark=(t,sz)=>typeof tvLogo==='function'?tvLogo(t,sz||'sm'):badge(t,'sm');
 const ssRk=(r)=>r?`<sup>${r}</sup>`:'';
 function ssLastUser(){const lw=LG.lastWeek;return lw&&lw.games.find(g=>g.h===LG.user||g.a===LG.user)||null}
@@ -33,18 +33,20 @@ function heisOdds(L,list){if(!list.length)return [];const R=L.R||13,wl=Math.max(
   return e.map(v=>v/sum)}
 const heisML=p=>{if(p>=.995)return 'LOCK';if(p>=.5){const v=Math.round(100*p/(1-p)/5)*5;return v===100?'EVEN':'−'+v}return '+'+Math.min(25000,Math.round(100*(1-p)/p/(p<.04?50:5))*(p<.04?50:5))};
 function heisRace(L){const top=heismanTop(L,10),pr=heisOdds(L,top),H=(L.heisHist||[]).filter(h=>h.season===L.season),prev=H.length>=2?H[H.length-2]:null;
-  return top.map((x,i)=>{const was=prev?prev.r.indexOf(x.p.id):-2;return {p:x.p,t:x.t,s:x.s,i,pr:pr[i],tr:was===-2?null:was<0?'new':was-i,hist:H.map(h=>{const k=h.r.indexOf(x.p.id);return k<0?null:k+1})}})}
+  const aw=L.heisman&&L.heisman.season===L.season?L.heisman:null,fv=aw?(aw.finalists||[]).slice().sort((a,b)=>(b.pts||0)-(a.pts||0)):[];
+  return top.map((x,i)=>{const was=prev?prev.r.indexOf(x.p.id):-2,fi=fv.findIndex(f=>f.pid===x.p.id);
+    return {p:x.p,t:x.t,s:x.s,i,pr:pr[i],tr:was===-2?null:was<0?'new':was-i,hist:H.map(h=>{const k=h.r.indexOf(x.p.id);return k<0?null:k+1}),won:aw?x.p.id===aw.pid:null,fin:fi>0?ordinal(fi+1):''}})}
 function heisSpark(h,w,ht){w=w||76;ht=ht||22;const n=h.length;if(n<2)return '';const X=i=>(i/(n-1))*(w-6)+3,Y=r=>3+((Math.min(r||11,11)-1)/10)*(ht-6);let d='',up=false;
   h.forEach((r,i)=>{if(r==null){up=false;return}d+=(up?'L':'M')+X(i).toFixed(1)+' '+Y(r).toFixed(1);up=true});const last=h[n-1];
   return `<svg class="hs-sp" viewBox="0 0 ${w} ${ht}" width="${w}" height="${ht}" aria-hidden="true"><line x1="3" x2="${w-3}" y1="${Y(1)}" y2="${Y(1)}" class="g"/><path d="${d}"/>${last?`<circle cx="${X(n-1)}" cy="${Y(last)}" r="2.6"/>`:''}</svg>`}
-function heisBump(race,L){const H=(L.heisHist||[]).filter(h=>h.season===L.season).slice(-10),n=H.length;if(n<2)return '';const W=320,Ht=120,X=i=>18+(i/(n-1))*(W-36),Y=r=>10+((r-1)/9)*(Ht-24);
+function heisBump(race,L){const H=(L.heisHist||[]).filter(h=>h.season===L.season).slice(-10),n=H.length;if(n<2)return '';const W=340,Ht=136,X=i=>20+(i/(n-1))*(W-74),Y=r=>10+((r-1)/9)*(Ht-22);
   const lines=race.slice(0,5).map((x,k)=>{let d='',up=false;H.forEach((h,i)=>{const j=h.r.indexOf(x.p.id);if(j<0){up=false;return}d+=(up?'L':'M')+X(i).toFixed(1)+' '+Y(j+1).toFixed(1);up=true});
-    return `<path d="${d}" style="--c:${tvCol(x.t)}" class="b${k}"/><text x="${W-14}" y="${Y(k+1)+4}" style="fill:${tvCol(x.t)}">${esc(x.t.abbr)}</text>`}).join('');
-  return `<svg class="hs-bump" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Rank of the top five over the season">${[1,5,10].map(r=>`<line x1="14" x2="${W-22}" y1="${Y(r)}" y2="${Y(r)}"/><text x="2" y="${Y(r)+4}">${r}</text>`).join('')}${lines}</svg>`}
+    return `<path d="${d}" style="--c:${tvCol(x.t)}" class="b${k}"/><text x="${W-48}" y="${Y(k+1)+4}" style="fill:${tvCol(x.t)}">${k+1} ${esc(x.t.abbr)}</text>`}).join('');
+  return `<svg class="hs-bump" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Rank of the top five over the season">${[1,5,10].map(r=>`<line x1="14" x2="${W-52}" y1="${Y(r)}" y2="${Y(r)}"/><text x="2" y="${Y(r)+4}">${r}</text>`).join('')}${lines}</svg>`}
 function heisRow(x,full){const tr=x.tr==null?'<i class="tr">–</i>':x.tr==='new'?'<i class="tr nw">New</i>':x.tr>0?`<i class="tr up">▲${x.tr}</i>`:x.tr<0?`<i class="tr dn">▼${-x.tr}</i>`:'<i class="tr">–</i>';
   return `<div class="hs-row${x.t.id===LG.user?' me':''}" style="--c:${tvCol(x.t)}"><b class="hs-n">${x.i+1}</b>${tr}<span class="hs-ph">${typeof photoHTML==='function'?photoHTML(x.p,34,'xs',x.t):''}</span>
     <span class="hs-who"><b>${esc(fullName(x.p))}</b><small>${ssMark(x.t,'xs')}${esc(x.t.abbr)} · ${x.p.pos} · ${recStr(x.t)}</small>${full?`<small class="hs-ln">${esc(statLine(x.p))}</small>`:''}</span>
-    ${full?heisSpark(x.hist):''}<span class="hs-od"><em>Odds</em><b>${heisML(x.pr)}</b></span></div>`}
+    ${full?heisSpark(x.hist):''}<span class="hs-od">${x.won!=null?(x.won||x.fin?`<em>${x.won?'Trophy':'Finalist'}</em><b>${x.won?'Winner':x.fin}</b>`:''):`<em>Odds</em><b>${heisML(x.pr)}</b>`}</span></div>`}
 /* ---------- segments ---------- */
 function ssGames(){const lw=LG.lastWeek,me=T(LG.user);if(!lw)return [];const rk=id=>rankOf(id);
   const pri=g=>(g.h===LG.user||g.a===LG.user?500:0)+(g.upset?60:0)+(g.rh?30-g.rh:0)+(g.ra?30-g.ra:0)+(rk(g.h)?10:0)+(rk(g.a)?10:0)+(g.tag?25:0)+(T(g.h).conf===me.conf||T(g.a).conf===me.conf?8:0)+(T(g.h).div==='FBS'?4:0);
@@ -54,7 +56,7 @@ function ssBox(g){const a=T(g.a),h=T(g.h),aw=g.as>g.hs,row=(t,sc,w,r)=>`<div cla
 function ssTicker(){return ssGames().slice(0,30).map(g=>{const a=T(g.a),h=T(g.h),aw=g.as>g.hs;return `<span class="tk"><span class="${aw?'w':''}">${ssRk(g.ra)}${esc(a.abbr)} ${g.as}</span><span class="${!aw?'w':''}">${ssRk(g.rh)}${esc(h.abbr)} ${g.hs}</span><em>F</em></span>`}).join('<i class="sep"></i>')}
 function ssSegOpen(){const lw=LG.lastWeek,ug=ssLastUser(),up=lw.games.filter(g=>g.upset),hw=heismanTop(LG,1)[0];
   const heads=[];if(ug){const u=ug.h===LG.user,us=u?ug.hs:ug.as,th=u?ug.as:ug.hs,o=T(u?ug.a:ug.h);heads.push(`${us>th?'Win':'Loss'}: ${T(LG.user).city} ${us}–${th} ${us>th?'over':'to'} ${o.city}`)}
-  if(up.length){const g=up[0],w=T(winner(g)),l=T(loser(g)),lr=g.h===l.id?g.rh:g.ra;heads.push(`Upset alert: ${w.city} stuns ${lr?'#'+lr+' ':''}${l.city}`)}
+  if(up.length){const lrk=g=>(g.h===loser(g)?g.rh:g.ra)||99,g=up.slice().sort((a,b)=>(T(loser(b)).div==='FBS')-(T(loser(a)).div==='FBS')||lrk(a)-lrk(b))[0],w=T(winner(g)),l=T(loser(g)),lr=g.h===l.id?g.rh:g.ra;heads.push(`Upset alert: ${w.city} stuns ${lr?'#'+lr+' ':''}${l.city}`)}
   if(hw)heads.push(`Heisman: ${fullName(hw.p)} (${hw.t.abbr}) leads the race`);
   return {k:'open',n:'Open',h:`<div class="ss-open"><small>${esc(LG.season)} · ${esc(lw.label)}</small><b>Saturday<br>Studio</b><ul>${heads.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}}
 function ssSegScores(){const gs=ssGames().slice(0,12);return {k:'scores',n:'Scores',h:`<div class="ss-band">Scores around the country</div><div class="ss-grid">${gs.map(ssBox).join('')}</div>`}}
@@ -97,7 +99,7 @@ function ssOpen(o){o=o||{};if(!LG||!LG.lastWeek||typeof HLP!=='undefined'&&HLP.o
   SS.segs=[ssSegOpen,ssSegScores,ssSegUpsets,ssSegMovers,ssSegRecap,ssSegPOTW,ssSegHeis,ssSegNext].map(f=>{try{return f()}catch(e){console.warn('studio segment',e);return null}}).filter(Boolean);
   SS.i=-1;SS.auto=!!o.auto;SS.paused=false;
   const el=document.createElement('section');el.id='ssShow';el.className='ssw';el.setAttribute('role','dialog');el.setAttribute('aria-label','Saturday Studio');
-  el.innerHTML=`<header class="ss-hd"><div class="ss-brand">${typeof netWM==='function'?netWM('gln','ss'):''}<b>Saturday Studio</b></div><span class="ss-live"><i class="onair"></i>${esc(LG.lastWeek.label)}</span><button class="btn ghost sm" id="ssSkip" type="button">${SS.auto?'Skip show':'Close'}</button></header>
+  el.innerHTML=`<header class="ss-hd"><div class="ss-brand">${typeof netWM==='function'?netWM('gln','ss'):''}<b>Saturday Studio</b></div><span class="ss-live"><i class="onair"></i>${esc(LG.lastWeek.label)}</span><button class="btn ghost sm" id="ssSkip" type="button">${SS.auto?'Skip':'Close'}</button></header>
     <nav class="ss-segs">${SS.segs.map((s,i)=>`<button type="button" data-seg="${i}">${esc(s.n)}</button>`).join('')}</nav>
     <main class="ss-stage" id="ssStage"></main>
     <footer class="ss-ft"><div class="ss-tick"><span class="lab">Scores</span><div class="win"><div class="run">${ssTicker()}</div></div></div>
@@ -135,12 +137,12 @@ function ssCeremony(o){o=o||{};const h=LG&&LG.heisman;if(!h)return false;ssCerCl
   const card=(f,i)=>{const t=T(f.team),p=t.roster.find(q=>q.id===f.pid);return `<div class="hc-f${f.pid===h.pid?' is-w':''}" data-pid="${f.pid}" style="--c:${tvCol(t)};--i:${i}">${p&&typeof photoHTML==='function'?photoHTML(p,72,'',t):(typeof awPh==='function'?awPh(f,72,''):'')}<b>${esc(f.name)}</b><small>${ssMark(t,'xs')}${esc(f.pos)} · ${esc(t.city)}</small><span>${esc(p?statLine(p):'')}</span></div>`};
   const el=document.createElement('section');el.id='hcer';el.className='hcer';el.setAttribute('role','dialog');el.setAttribute('aria-label','Heisman Trophy ceremony');el.style.setProperty('--w',tvCol(wt));
   el.innerHTML=`<div class="hc-bg" aria-hidden="true"><i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i></div>
-    <header class="hc-hd">${typeof netWM==='function'?netWM('gln','ss'):''}<span><i class="onair"></i>Live · New York</span><button class="btn ghost sm" id="hcSkip" type="button">Skip</button></header>
+    <header class="hc-hd">${typeof netWM==='function'?netWM('gln','ss'):''}<span class="hc-live"><i class="onair"></i>Live · New York</span><button class="btn ghost sm" id="hcSkip" type="button">Skip</button></header>
     <div class="hc-ttl"><small>The ${esc(String(h.season))}</small><b>Heisman Trophy</b><span>Presentation</span></div>
     <div class="hc-fins">${order.map(card).join('')}</div>
     <div class="hc-say"><span>And the ${esc(String(h.season))} Heisman Trophy goes to…</span></div>
     <div class="hc-win"><canvas aria-hidden="true"></canvas><div class="hc-wt"><em>Heisman Trophy winner</em><b>${esc(h.name)}</b><small>${ssMark(wt,'sm')}${esc(h.pos)} · ${esc(wt.city)} ${esc(wt.name)}</small><span>${esc(wp?statLine(wp):h.line||'')}</span>
-      <div class="hc-votes">${F.map((f,i)=>`<div class="${f.pid===h.pid?'w':''}"><i>${i+1}</i><span>${esc(f.name)}</span><b>${f.pts?f.pts.toLocaleString():'—'}</b></div>`).join('')}</div></div></div>
+      <div class="hc-votes">${F.slice().sort((a,b)=>(b.pid===h.pid)-(a.pid===h.pid)||(b.pts||0)-(a.pts||0)).map((f,i)=>`<div class="${f.pid===h.pid?'w':''}"><i>${i+1}</i><span>${esc(f.name)}</span><b>${f.pts?f.pts.toLocaleString():'—'}</b></div>`).join('')}</div></div></div>
     <div class="hc-reel" hidden></div>
     <div class="hc-act"><button class="btn" id="hcReel" type="button" hidden></button><button class="btn ghost" id="hcDone" type="button">Done</button></div>
     <div class="hc-cf" aria-hidden="true">${Array.from({length:36},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%9)*.13}s;--r:${(i*53)%360}deg;--k:${i%3}"></i>`).join('')}</div>`;
@@ -174,7 +176,7 @@ function ssStatReel(el,p,t){const box=el.querySelector('.hc-reel');if(!p){box.hi
 function ssCerClose(quiet){HC.t.forEach(clearTimeout);HC.t=[];cancelAnimationFrame(HC.raf);if(HC.st)try{HC.st.free()}catch(e){}HC.st=null;HC.stage='';const el=$('#hcer');if(el)el.remove();
   if(!quiet&&$('#ssShow')&&SS.auto)SS.t=setTimeout(()=>ssGo(SS.i+1),1200)}
 /* ---------- Home: the show card; the week's auto-play ---------- */
-function ssHomeHTML(){if(!LG||LG.rtg||!LG.lastWeek||!LG.lastWeek.games||!LG.lastWeek.games.length)return '';const cer=LG.heisman&&LG.heisman.season===LG.season&&LG.heisSeen!==LG.season;
+function ssHomeHTML(){if(!LG||!LG.lastWeek||!LG.lastWeek.games||!LG.lastWeek.games.length)return '';const cer=LG.heisman&&LG.heisman.season===LG.season&&LG.heisSeen!==LG.season;
   return `<div class="card ss-card"><div class="ssc-t">${typeof netWM==='function'?netWM('gln','ss'):''}<div><b>Saturday Studio</b><span class="note">${esc(LG.lastWeek.label)} · scores, upsets, Top 25 movers, your highlights, the Heisman race</span></div></div>
     <div class="btns"><button class="btn sm" id="ssWatch" type="button">Watch the show</button><button class="btn ghost sm" id="ssRace" type="button">Heisman race</button>${cer?'<button class="btn ghost sm" id="ssCerH" type="button">Heisman ceremony</button>':''}</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ssWatch,#ssRace,#ssCerH');if(!b||!LG)return;if(typeof ac==='function')try{ac()}catch(_){}
