@@ -21,6 +21,8 @@ await p.evaluate(()=>{for(let i=0;i<5;i++){const m=document.querySelector('#moda
 const both=async(name,prep)=>{for(const [w,h,o] of [[390,844,'portrait'],[844,390,'landscape']]){await p.setViewportSize({width:w,height:h});if(prep)await p.evaluate(prep);await p.waitForTimeout(250);if(OUT)await p.screenshot({path:path.join(OUT,`${name}-${o}.png`)})}};
 /* in-page helpers: a season of weeks by the game's own functions, FBS head-coach snapshots */
 await p.evaluate(()=>{
+  window.__to=(e,sc,off)=>{if(!e)return;sc=sc||document.querySelector('#hubScroll');sc.scrollTop+=e.getBoundingClientRect().top-sc.getBoundingClientRect().top-(off||8)};
+  window.__card=t=>{const h=[...document.querySelectorAll('#hubBody .h2')].find(h=>h.textContent===t);return h&&h.closest('.card')};
   window.__fbsHC=()=>{const m={};for(const t of LG.teams)if(t.div==='FBS'&&t.id!==LG.user){const c=t.staff&&t.staff.hc;m[t.id]=c?c.name+(c.int?'*':''):'—'}return m};
   window.__simRegular=()=>{let n=0;while(LG.phase==='regular'&&n++<40){LG.event=null;const g=userGameThisWeek();
       if(g){const [hs,as]=simScore(g.h,g.a,g.neutral);g.hs=hs;g.as=as;recordGame(LG,g);const home=g.h===LG.user,us=home?hs:as,them=home?as:hs;processUserGame(LG,g,{us,them,won:us>them,simmed:true})}
@@ -50,7 +52,7 @@ for(let yr=0;yr<3;yr++){
         offerBtns:document.querySelectorAll('[id^="offer-"]').length,stay:!!document.querySelector('#stayPut'),next:!!document.querySelector('#offNext'),badges:document.querySelectorAll('#hubBody .cbadge').length}});
       Object.assign(st,c);
       if(yr===0){if(!c.offers||c.why!=='up'||!c.stay)bad.push('year 1: no success offers to decline '+JSON.stringify(c));
-        if(OUT){await both('carousel-offers');await both('carousel-full',()=>{$('#hubScroll').scrollTop=99999})}
+        if(OUT){await both('carousel-offers');await both('carousel-full',()=>{__to(document.querySelector('.car-sum'))})}
         const u0=await p.evaluate(()=>LG.user);await p.click('#stayPut');await p.waitForTimeout(150);if(await p.evaluate(()=>LG.user)!==u0)bad.push('declining moved the dynasty');continue}
       if(yr===1){if(!c.offers)bad.push('year 2: no offers to accept');
         const before=await p.evaluate(()=>({u:LG.user,w:LG.coach.w,l:LG.coach.l,h:LG.history.length,sch:LG.coach.schools.length,oc:LG.staff.oc.name,dc:LG.staff.dc.name,perks:LG.coach.perks.length}));
@@ -148,8 +150,6 @@ if(!sv.same)bad.push('save round trip changed the staffs');if(!sv.mig)bad.push('
 
 /* screenshots: skill tree, staff badges on the Program tab, team page, pregame coaching matchup, news */
 if(OUT){
-  await p.evaluate(()=>{window.__to=(e,sc,off)=>{if(!e)return;sc=sc||document.querySelector('#hubScroll');sc.scrollTop+=e.getBoundingClientRect().top-sc.getBoundingClientRect().top-(off||8)};
-    window.__card=t=>{const h=[...document.querySelectorAll('#hubBody .h2')].find(h=>h.textContent===t);return h&&h.closest('.card')}});
   await both('skill-tree',()=>{TREE_BR='o';TREE_SEL=null;showHub('program');__to(document.querySelector('.tr-card .tr-chips'),null,70)});
   await both('staff-badges',()=>{showHub('program');__to(__card('Coordinators'))});
   await both('team-page',()=>{showHub('home');const t=LG.teams.filter(t=>t.div==='FBS'&&t.id!==LG.user).sort((a,b)=>b.prestige-a.prestige)[2];openTeamPage(t.id);const m=document.querySelector('#modal');__to(m.querySelector('.ts-list'),m,40)});
@@ -159,4 +159,10 @@ if(OUT){
   await both('news-badges',()=>{showHub('feed');document.querySelector('#hubScroll').scrollTop=0});
   await both('news-carousel',()=>{showHub('feed');__to(__card('Coaching carousel'))});
 }
+/* the studio pregame show (08b BC.pregame) carries the coaching matchup with badges */
+const studio=await p.evaluate(async()=>{closeModal();showHub('home');let g=userGameThisWeek();for(let i=0;!g&&i<4;i++){finishWeek(LG);showHub('home');g=userGameThisWeek()}if(!g)return 'no game';
+  LG.settings.pregame=true;startUserGame(g);for(let i=0;i<150;i++){await new Promise(r=>setTimeout(r,100));const s=document.querySelector('#studio');if(s&&!s.hidden)return document.querySelectorAll('#studioBody .pg-coach .cbadge').length}return 'no studio'});
+console.log('STUDIO',studio);
+if(typeof studio!=='number'||studio<2)bad.push('studio pregame has no coaching matchup: '+studio);
+else if(OUT)await both('studio-pregame',()=>{const s=document.querySelector('#studio'),e=s.querySelector('.pg-coach');if(e)s.scrollTop+=e.getBoundingClientRect().top-s.getBoundingClientRect().top-10});
 console.log('ERRORS',errs.length||bad.length?[...bad,...errs].slice(0,20):'none');await b.close();process.exit(errs.length||bad.length?1:0)})();
