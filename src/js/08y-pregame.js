@@ -91,7 +91,7 @@ function pgWeather(){const g=S.game||{},ind=!S.neutral&&typeof stdIndoor==='func
   if(wx==='Snow')fx.push('Snow on the field: footing is everything. Speed is down; the run game and short passes take over.');
   if(tp<=32&&wx!=='Snow')fx.push(`${tp}°F: a cold ball is hard to catch and harder to kick.`);else if(tp>=86)fx.push(`${tp}°F: the heat tests depth and conditioning in the second half.`);
   if(!fx.length)fx.push('Ideal football weather: no excuses on either side.');
-  return {kt,wx,cond,temp:tp,feels,wind:mph<3?'Calm':`${dir} ${mph} mph${along?' (end to end)':' (crosswind)'}`,prec:prec+'%',fx}}
+  return {kt,wx,cond,temp:tp,feels,wind:mph<3?'Calm':`${dir} ${mph} mph${mph>=8?(along?' · end to end':' · crosswind'):''}`,prec:prec+'%',fx}}
 /* ---------- series history ---------- */
 function pgSeries(u,o){const k=typeof seriesKey==='function'?seriesKey(u,o):'',s=LG.series&&LG.series[k],txt=typeof seriesText==='function'?seriesText(u,o):'';
   const ms=(s&&s.m||[]).slice(-4).reverse().map(([yr,h,hs,as,tag])=>{const H=LG.teams[h],Aw=LG.teams[h===u.id?o.id:u.id],win=hs>as?H:Aw,lo=win===H?Aw:H;

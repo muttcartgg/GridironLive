@@ -28,6 +28,7 @@ function cerStart(sh){
   sh.t=0;sh.f=0;sh.done=false;sh.objs=[];sh.own=[];
   try{sh.grp=new THREE.Group();sh.grp.name='cer-'+sh.kind;G3.scene.add(sh.grp);if(sh.build)sh.build(sh)}catch(e){console.warn('show '+sh.kind,e);cerFree(sh);if(sh.cb)sh.cb();return false}
   sh.p0=P;if(sh.P)P=sh.P;
+  cerClean();
   CER.on=sh;document.documentElement.dataset.est='cer';
   const ov=cerOverlay();ov.className='k-'+sh.kind;ov.querySelector('.cer-body').innerHTML=sh.html||'';ov.hidden=false;void ov.offsetWidth;ov.classList.add('on');
   sh.wall=performance.now();sh.fc=-1;const chk=()=>{if(CER.on!==sh)return;if(sh.f===sh.fc)return cerEnd();sh.fc=sh.f;sh.to=setTimeout(chk,2500)};sh.to=setTimeout(chk,2500);   /* no frame at all for 2.5 s: nobody is watching */sh.to2=setTimeout(()=>{if(CER.on===sh)cerEnd()},(sh.dur+10)*1000);
@@ -44,6 +45,12 @@ function cerEnd(quiet){const sh=CER.on;if(!sh||sh.done)return;sh.done=true;CER.o
   if(!G3.est&&document.documentElement.dataset.est==='cer')delete document.documentElement.dataset.est;
   G3.mode='est';S.cutA=Math.max(S.cutA||0,.7);   /* the TV camera comes back on a cut */
   if(!quiet&&sh.cb)try{sh.cb()}catch(e){console.error(e)}}
+/* a clean screen for a show: the gameplay controls, tips, sheets and the play bar come down (85-ceremony.css also keeps
+   them hidden while data-est is 'cer'), the stick lets go and the play clock stops */
+function cerClean(){try{if(typeof hint==='function')hint('');if(typeof ctlTipHide==='function')ctlTipHide();if(typeof hideActs==='function')hideActs();
+    for(const s of ['#call','#opt','#kick','#card','#snapBar','#celebSheet','#celebBtn','#toBtn','#bulletBtn','#replayBtn','#replayBar','#kickBtn','#hotBar','#photoBar']){const e=$(s);if(e)e.hidden=true}
+    for(const s of ['#qcard','#rcard','#sit','#lower']){const e=$(s);if(e)e.classList.remove('on')}
+    if(typeof stick!=='undefined')stick=null;if(typeof touch!=='undefined')touch=null;if(typeof aim!=='undefined')aim=null;S.clockRun=false}catch(e){console.warn('clean',e)}}
 /* camera: position, target, horizontal field of view (portrait keeps the width, within reason) */
 function cerCam(px,py,pz,tx,ty,tz,hf){if(CER.dbg)[px,py,pz,tx,ty,tz,hf]=CER.dbg;   /* QA: a fixed camera on a running show */
   const c=G3.cam,a=G3.w/Math.max(1,G3.h);let v=2*Math.atan(Math.tan(hf*Math.PI/360)/a)*180/Math.PI;v=clamp(v,14,74);
@@ -121,7 +128,8 @@ function cerMVP(win){const user=win===S.home,ps=(user?S.pst:S.opst)||{},ros=win.
   else if(s.ra&&s.ry>=(s.recy||0))line=`${s.ra} car · ${s.ry} yds${s.rtd?' · '+s.rtd+' TD':''}`;
   else if(s.rec)line=`${s.rec} rec · ${s.recy} yds${s.rectd?' · '+s.rectd+' TD':''}`;
   else if(d.tkl||d.sck||d.dint)line=`${d.tkl||0} tkl${d.sck?' · '+d.sck+' sck':''}${d.dint?' · '+d.dint+' INT':''}`;
-  return {p:best,line:line||`${best.pos} · ${win.abbr}`}}
+  if(!line&&typeof pgLine==='function'){const sl=pgLine(best);if(!/first game/.test(sl))line='Season: '+sl}
+  return {p:best,line}}
 /* lathe profile of a two-handled cup (bowls) */
 function cerCupGeo(sc){const pts=[[0,0],[.5,0],[.5,.07],[.3,.1],[.16,.18],[.1,.42],[.09,.6],[.14,.66],[.34,.8],[.46,1.02],[.5,1.22],[.53,1.3],[.49,1.3],[.43,1.06],[.3,.84],[.05,.72],[0,.72]].map(([r,y])=>new THREE.Vector2(r*sc,y*sc));return new THREE.LatheGeometry(pts,40)}
 function cerTrophy(sh,b,win){const G=new THREE.Group(),env=typeof g3EnvTex==='function'?g3EnvTex(G3.env?G3.env.stage:'day'):null;
@@ -167,14 +175,17 @@ function cerTrophyGo(g,done){
   const sx=60,sz=CEN-3,ros=(win.roster||[]).slice().sort((a,c)=>ovr99(c)-ovr99(a)).slice(0,18);
   const ring=ros.map((pl,i)=>{const n=ros.length,a=Math.PI*(.12+.76*(i/(n-1||1))),R=8.4+(i%2)*1.6,x=sx-Math.cos(a)*R,y=sz-Math.sin(a)*R*.62-1.2;
     return {side:'o',role:pl.pos==='OL'||pl.pos==='DL'?pl.pos:pl.pos==='QB'?'QB':'WR',key:'T'+i,team:win,user:win===S.home,x,y:y-5,vx:0,vy:0,z:0,pl,num:pl.num,face:1,phase:i,fallen:false,fallP:0,stun:0,_tx:x,_ty:y,_d:.15*i}});
-  const sh={kind:'trophy',dur:title?12.5:11,cb:done,P:ring,noChains:true,
+  const lose=win===S.home?S.away:S.home,lr=cerRng((lose.id|0)*7+3),walk=(lose.roster||[]).slice().sort((a,c)=>ovr99(c)-ovr99(a)).slice(0,9).map((pl,i)=>{const sd=i%2?1:-1,x=sx+sd*(15+lr()*16),y=sz-1-lr()*8;
+    return {side:'o',role:pl.pos==='OL'||pl.pos==='DL'?pl.pos:'WR',key:'L'+i,team:lose,user:lose===S.home,x,y,vx:0,vy:0,z:0,pl,num:pl.num,face:1,phase:i,fallen:false,fallP:0,stun:0,_x0:x,_y0:y,_v:1.15+lr()*.4,_lose:1}});
+  const sh={kind:'trophy',dur:title?12.5:11,cb:done,P:ring.concat(walk),noChains:true,
     html:`<div class="cer-tro" style="--c1:${win.c1};--c2:${c2};--k:${inkOn(win.c1)}"><em>${esc(b.kind==='title'?String(b.year)+' '+b.name:b.kind==='cfp'?b.name+' · playoff '+b.round.toLowerCase():b.name)}</em><b>${title?'National champions':'Champions'}</b><span>${tvLogo(win,'sm')}${esc(win.city)} ${esc(win.name)}</span></div>
-      ${mvp?`<div class="cer-mvp" style="--c1:${win.c1};--c2:${c2}">${photoHTML(mvp.p,54,'',win,true)}<div><em>${title?'Championship':esc(b.kind==='bowl'?b.name:'Game')} MVP</em><b>${esc(fullName(mvp.p))}</b><small>${esc(mvp.p.pos)} · ${esc(win.abbr)} · ${esc(mvp.line)}</small></div></div>`:''}`,
+      ${mvp?`<div class="cer-mvp" style="--c1:${win.c1};--c2:${c2}">${photoHTML(mvp.p,54,'',win,true)}<div><em>${title?'Championship':esc(b.kind==='bowl'?b.name:'Game')} MVP</em><b>${esc(fullName(mvp.p))}</b><small>${esc(mvp.p.pos)} · ${esc(win.abbr)}${mvp.line?' · '+esc(mvp.line):''}</small></div></div>`:''}`,
     build(sh){const st=cerStage(sh,win,b);st.G.position.set(sx,0,sz);sh.grp.add(st.G);const tr=cerTrophy(sh,b,win);tr.position.set(sx,st.top,sz);tr.scale.setScalar(title?1.15:1.25);sh.grp.add(tr);sh.tr=tr;
       const cols=[win.c1,c2,'#FFFFFF',win.c1];if(title)cols.push('#E8C25A','#E8C25A');sh.cf=cerConfetti(sh,cols,title?1500:900,sx,sz,46,30,26);
       if(typeof crowdShot==='function')try{crowdShot('yay',.55,{attack:.3,len:5,rel:1.4})}catch(e){}},
     frame(sh,dt){const t=sh.t;
-      for(const p of sh.P){const k=cerSeg(t,p._d,p._d+1.8),ox=p.x,oy=p.y;p.x=p._tx;p.y=cerLerp(p._ty-5,p._ty,k);p.vx=dt>0?(p.x-ox)/dt:0;p.vy=dt>0?(p.y-oy)/dt:0;
+      for(const p of sh.P){if(p._lose){const ox=p.x,oy=p.y;p.y=p._y0-t*p._v;p.x=p._x0+Math.sin(t*.4+p.phase)*.3;p.vx=dt>0?(p.x-ox)/dt:0;p.vy=dt>0?(p.y-oy)/dt:0;continue}   /* heads down, off to their sideline (away from the camera) */
+        const k=cerSeg(t,p._d,p._d+1.8),ox=p.x,oy=p.y;p.x=p._tx;p.y=cerLerp(p._ty-5,p._ty,k);p.vx=dt>0?(p.x-ox)/dt:0;p.vy=dt>0?(p.y-oy)/dt:0;
         if(k>=1&&typeof A3!=='undefined'){const f=A3.figs.get(p.pl);if(f){f.a.yaw=Math.PI/2;f.a.yi=true;p.vx=p.vy=0}}   /* in place: face the camera */
         p.z=t>2.4?Math.max(0,Math.sin((t+p.phase*.37)*7.5))*(.18+(p.phase%3)*.08)*(t<sh.dur-1?1:0):0}
       if(sh.tr)sh.tr.rotation.y=Math.sin(t*.5)*.25;

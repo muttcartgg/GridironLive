@@ -48,7 +48,7 @@ function entSmoke(sh,n){const pg=new THREE.PlaneGeometry(1,1),geo=new THREE.Inst
   const me=new THREE.Mesh(geo,m);me.frustumCulled=false;me.renderOrder=5;sh.grp.add(me);
   const st=new Float32Array(n*8);for(let i=0;i<n;i++)st[i*8+7]=-1;   /* x y z vx vy vz age life */
   let next=0,acc=0;const r=cerRng(97),C=new THREE.Color();
-  return {me,emit(x,y,z,col,sp){const i=next;next=(next+1)%n;const k=i*8;st[k]=x;st[k+1]=y;st[k+2]=z;st[k+3]=(sp||1.6)*(.6+r()*.8);st[k+4]=.6+r()*.7;st[k+5]=(r()-.5)*1.6;st[k+6]=0;st[k+7]=2.8+r()*1.6;C.set(col);aC.setXYZ(i,C.r,C.g,C.b)},
+  return {me,emit(x,y,z,col,sp){const i=next;next=(next+1)%n;const k=i*8;st[k]=x;st[k+1]=y;st[k+2]=z;st[k+3]=(sp||1.6)*(.6+r()*.8);st[k+4]=1.05+r()*1.1;st[k+5]=(r()-.5)*1.8;st[k+6]=0;st[k+7]=3+r()*1.8;C.set(col);aC.setXYZ(i,C.r,C.g,C.b)},
     tick(dt,rate,x,y,z,cols){acc+=dt*rate;while(acc>=1){acc-=1;this.emit(x,y+r()*.8,z+(r()-.5)*2.4,cols[(r()*cols.length)|0])}
       for(let i=0;i<n;i++){const k=i*8;if(st[k+7]<0){aA.setX(i,0);continue}st[k+6]+=dt;const u=st[k+6]/st[k+7];if(u>=1){st[k+7]=-1;aA.setX(i,0);continue}
         st[k]+=st[k+3]*dt;st[k+1]+=st[k+4]*dt;st[k+2]+=st[k+5]*dt;st[k+3]*=1-dt*.5;aP.setXYZ(i,st[k],st[k+1],st[k+2]);aS.setX(i,1.8+u*6.4);aA.setX(i,.7*Math.min(1,u*6)*(1-u)*(1-u))}
@@ -118,7 +118,7 @@ function entStart(cb){
         const ox=p.x,oy=p.y,x=Math.min(c.xs,-3+(T-c.t0)*6.4),u=clamp((x+2.5)/(bx+1.5),0,1);p.x=x;p.y=cz+c.s*(1.2+(c.zs-1.2)*Math.sin(u*Math.PI/2));
         p.vx=dt>0?(p.x-ox)/dt:0;p.vy=dt>0?(p.y-oy)/dt:0;c.look=[p.x,cz];entSig(p,'up',now);c.flag.tick(T,x<c.xs?6.4:2.5)}
       entSolve(sh,sh.sq,dt);entSolve(sh,sh.fl.filter(c=>c.f.body.visible),dt);sh.poms.instanceMatrix.needsUpdate=true;
-      if(sh.smoke){sh.smoke.tick(dt,T<5.4?(T>1.1&&T<3.4?48:26):0,sty.tunnel?-1.3:-2.5,.6,cz,sh.cols);   /* the tunnel mouth, then CO2 jets on the banner poles as it tears */
+      if(sh.smoke){sh.smoke.tick(dt,T<5.4?(T>1.1&&T<3.4?50:26):T<7?10:0,sty.tunnel?-1.3:-2.5,.6,cz,sh.cols);   /* the tunnel mouth, then CO2 jets on the banner poles as it tears */
         if(sh.tear&&T-sh.tear<1.1&&sh.halves)for(const sd of [-1,1])for(let q=0;q<2;q++)sh.smoke.emit(bx+.3,.5+q*.8,cz+sd*6.3,'#F4F5F7',2.6)}
       /* cameras: on the banner from the field side, a tracking shot beside the team, a high crane to finish */
       let cut=0;if(T<3.7){const k=cerSeg(T,0,3.7);cerCam(cerLerp(22.5,19.5,k),cerLerp(1.45,1.7,k),cz-cerLerp(4.2,3.3,k),2,2.3,cz+.4,58)}
