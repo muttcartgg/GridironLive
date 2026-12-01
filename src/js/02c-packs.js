@@ -74,7 +74,7 @@ function packAddCustom(L,list,keepUser){
   for(const t of touched){t.dco=null;assignNumbers(t)}return n;
 }
 /* coaches from a pack: teams[].coaches {hc,oc,dc: {name, rating 1–5, traits (names or keys), age?, interim?}} */
-const packTrait=v=>{const s=String(v||'').trim();if(TRAITS[s.toUpperCase()])return s.toUpperCase();const k=Object.keys(TRAITS).find(k=>TRAITS[k].n.toLowerCase()===s.toLowerCase());return k||null};
+const packTrait=v=>{const s=String(v||'').trim();if(TRAITS[s.toUpperCase()])return s.toUpperCase();const k=Object.keys(TRAITS).find(k=>TRAITS[k].n.toLowerCase()===s.toLowerCase());return k||OLD_TRAIT[s]||null};   /* renamed traits (04c OLD_TRAIT) still import */
 function packCoaches(L,t,co,keepUser){
   if(!co||typeof co!=='object'||!t.staff)return 0;let n=0;
   for(const role of ['hc','oc','dc']){const e=co[role];if(!e||!e.name)continue;if(L.user===t.id&&(role==='hc'||keepUser))continue;

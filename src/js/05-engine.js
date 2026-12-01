@@ -120,7 +120,7 @@ function add(side,role,x,y,pl0,team,key){
   const p={side,role,key,team,user,x,y,vx:0,vy:0,z:0,pl,num:pl.num,spd:speedOf(role,pl,user),acc:ACC[role],route:null,rpath:null,cont:null,wi:0,stop:false,stun:0,bt:0,immune:false,shed:0,cov:null,homeX:x,homeY:y,blocker:false,face:side==='o'?1:-1,phase:Math.random()*6.28,fallen:false,fallP:0,lunge:0,lungeCD:0,stiff:0,throwT:0,react:0,engaged:false,eng:null,tgt:null,dirt:(S.dirt&&S.dirt[pl.id])||0,ovr:ovr99(pl0),settle:0};
   if(!user&&side==='d'&&uOff()&&role!=='DL')p.spd*=Math.sqrt(SL('cov'));
   if(side==='o'&&['WR','TE','RB'].includes(role))p.spd*=1+(user&&LG.staff?.01*(LG.staff.oc.r-3):0)+(coachMod(team,'sep')-1)+(role==='RB'?coachMod(team,'brk')-1:0);   /* coordinator rating + traits (04c) */
-  if(side==='d'&&role==='DL')p.spd*=coachMod(team,'rush');
+  if(side==='d'&&role==='DL')p.spd*=coachMod(team,'rush')/(1+(coachMod(team===S.home?S.away:S.home,'prot')-1)*.15);   /* Trench Builder: the other line holds up longer */
   phyInit(p);P.push(p);(side==='o'?OFF:DEF).push(p);return p;
 }
 function setRoute(p,name,inD){
