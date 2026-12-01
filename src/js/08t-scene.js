@@ -30,7 +30,7 @@ function t3Turf(o){
   /* sideline apron stripes continue faintly past the border (the mower does not stop at the paint) */
   g.globalAlpha=.35;for(let i=-3;i<27;i++){g.fillStyle=A[(i+40)%2];g.fillRect(X(-5+i*5),0,5*p+1,Y(-2));g.fillRect(X(-5+i*5),Y(FW+2),5*p+1,h-Y(FW+2))}g.globalAlpha=1;
   /* end zones: the host colour, or a v:3 model's colour and style (a green colour leaves the turf showing) */
-  const ezs=sd&&sd.ez||'',ezc=sd&&sd.ezc||'',grn=!!ezc&&t3Green(ezc),ez=ezc&&!grn?ezc:o.host.c1;
+  const ezs=sd&&sd.ez||'',ezc=sd&&sd.ezc||'',grn=!o.bowl&&!!ezc&&t3Green(ezc),ez=o.bowl?o.bowl.ez:ezc&&!grn?ezc:o.host.c1;
   if(!grn){g.fillStyle=ez;g.fillRect(X(0),Y(0),10*p,FW*p);g.fillRect(X(110),Y(0),10*p,FW*p)}
   if(ezs==='diagonal')for(const x0 of [0,110]){g.save();g.beginPath();g.rect(X(x0),Y(0),10*p,FW*p);g.clip();g.strokeStyle=lum(ez)>.7?shade(o.host.c1,-.1):'rgba(244,242,234,.9)';g.lineWidth=.45*p;
     for(let k=-12;k<FW+12;k+=3.2){g.beginPath();g.moveTo(X(x0),Y(k));g.lineTo(X(x0+10),Y(k+(x0?-10:10)));g.stroke()}g.restore()}
@@ -78,7 +78,8 @@ function t3Atlas(o){
   const ezc=o.sd&&o.sd.ezc||'',onG=!!ezc&&t3Green(ezc),zb=ezc&&!onG?ezc:o.host.c1;
   let ink=t3Dark(zb)||lum(zb)<.45?'#FFFFFF':'#0B0E14',edge=o.host.c2&&Math.abs(lum(o.host.c2)-lum(ink))>.25?o.host.c2:shade(zb,-.5);
   if(onG||lum(zb)>.8&&lum(o.host.c1)<.6){ink=t3Green(o.host.c1)?o.host.c2||'#FFFFFF':o.host.c1;edge=onG?'#FFFFFF':shade(o.host.c1,-.45)}
-  const words=[String(o.host.city||o.host.name||'HOME').toUpperCase(),String(o.host.name||o.host.city||'').toUpperCase()];
+  let words=[String(o.host.city||o.host.name||'HOME').toUpperCase(),String(o.host.name||o.host.city||'').toUpperCase()];
+  if(o.bowl){words=o.bowl.words;ink=o.bowl.ink;edge=o.bowl.edge}
   words.forEach((wd,i)=>{const y0=T3A.words+i*T3A.wordH;g.save();g.font='400 260px "League Gothic",'+FFONT;const mw=g.measureText(wd).width||1000,asc2=g.measureText('H').actualBoundingBoxAscent||190;
     g.translate(1024,y0+T3A.wordH/2+asc2*.5*Math.min(1.08,236/asc2));g.scale(Math.min(1880/mw,1.15),Math.min(1.08,236/asc2));g.textAlign='center';g.lineJoin='round';g.lineWidth=22;g.strokeStyle=edge;g.strokeText(wd,0,0);g.fillStyle=ink;g.fillText(wd,0,0);g.restore();
     cells.push({word:i,u0:0,u1:1,v0:1-(y0+T3A.wordH)/T3A.h,v1:1-y0/T3A.h,tw:(mw*Math.min(1880/mw,1.15)+22)/T3A.w*44})});
@@ -313,6 +314,7 @@ function t3Build(){
   const h=hostT(),lk=t3LightKind(),st=lk==='pm'?'night':'day',wk=wxKind(),o={host:h,away:h===S.home?S.away:S.home,snow:wk==='snow',wet:wk==='wet',night:st==='night',dusk:false,kind:lk,neutral:!!S.neutral},E=new THREE.Group(),own=[];
   /* a real stadium design (08t-stadium3d) replaces the generic bowl below; its turf colour and end zones go into the turf */
   let sd=null;try{sd=typeof s3Design==='function'?s3Design(h,o):null}catch(e){console.warn('stadium3d',e);sd=null}o.sd=sd;
+  o.bowl=typeof cerBowlField==='function'?cerBowlField(o):null;   /* 08y: a neutral-site bowl or playoff game paints its own end zones */
   const keep=x=>{own.push(x);return x};
   /* turf */
   const turf=keep(t3Tex(t3Turf(o)));turf.generateMipmaps=true;turf.minFilter=THREE.LinearMipmapLinearFilter;

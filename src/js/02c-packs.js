@@ -92,6 +92,7 @@ function applyRosterPack(L,pk,opts){
     const lg=safeURL(e.logo),ld=safeURL(e.logoDark);if(opts.logos!==false&&(lg||ld)){t.logo=lg||ld;t.logoDark=ld||lg;logos++}
     if(e.espnId)t.espnId=String(e.espnId);
     if(opts.meta!==false&&e.stadium){t.stadium=String(e.stadium).slice(0,40);const c=parseInt(e.capacity);if(c>=1000&&c<=200000)t.cap=c}
+    if(opts.meta!==false&&typeof e.entrance==='string'&&e.entrance)t.entrance=e.entrance.toLowerCase().slice(0,40);   /* 08y team entrance traditions */
     if(Array.isArray(e.roster)&&e.roster.length&&!(opts.keepUser&&t.id===L.user)){t.roster=packRoster(e.roster,t);t.dco=null;players+=t.roster.length}
   }
   const custom=packAddCustom(L,pk.players,false);
@@ -201,7 +202,7 @@ function packPreview(L,pk){
 /* ---------- saved pack for new dynasties (compressed in KV; only the 60 players each team would use) ---------- */
 function packSave(pk){
   const A=ATTR_KEYS;const enc=e=>{const pos=packPos(e.pos);const a=A.map(k=>{const v=packAttr(e[k]);return v==null?'':Math.round(v*10)}).join('.');return [String(e.name||'').slice(0,40),pos,e.num==null?'':e.num,e.yr==null?'':e.yr,e.ht||'',e.wt||'',e.home||'',a,e.ovr||'',e.rs?1:0,e.espnId||'']};
-  const c={v:2,name:pk.name||'Imported pack',season:pk.season||null,teams:(pk.teams||[]).map(t=>({school:t.school,mascot:t.mascot,abbr:t.abbr,espnId:t.espnId,logo:safeURL(t.logo),logoDark:safeURL(t.logoDark),stadium:t.stadium,capacity:t.capacity,coaches:t.coaches&&typeof t.coaches==='object'?t.coaches:undefined,
+  const c={v:2,name:pk.name||'Imported pack',season:pk.season||null,teams:(pk.teams||[]).map(t=>({school:t.school,mascot:t.mascot,abbr:t.abbr,espnId:t.espnId,logo:safeURL(t.logo),logoDark:safeURL(t.logoDark),stadium:t.stadium,capacity:t.capacity,entrance:typeof t.entrance==='string'?t.entrance.slice(0,40):undefined,coaches:t.coaches&&typeof t.coaches==='object'?t.coaches:undefined,
     r:Array.isArray(t.roster)?packSelect(t.roster).map(x=>enc(x.e)):[]})),players:(pk.players||[]).slice(0,600)};
   const sc=pk.schedule;if(realSchedOK(sc))c.schedule={season:sc.season||pk.season||null,through:sc.through|0,updated:sc.updated||'',games:sc.games.slice(0,4000)};
   const raw='Z:'+LZString.compressToBase64(JSON.stringify(c));

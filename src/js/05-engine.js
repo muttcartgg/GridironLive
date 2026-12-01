@@ -990,7 +990,8 @@ function gameOver(){
     <button class="btn wide" id="postGo">Continue</button>`;
   if(LG.rtg&&typeof rtgPost==='function')rtgPost();
   const show=()=>{$('#post').hidden=false;$('#post .scroll').scrollTop=0;if(won)sfx('roar');if(storm){for(let i=0;i<6;i++)setTimeout(()=>sfx('roar'),i*300)}};
-  const fin=()=>{if((storm||trophy)&&!S.simmed&&typeof startStorm==='function'){startStorm(storm,trophy);setTimeout(show,storm?3600:2600)}else show()};
+  const fin0=()=>{if((storm||trophy)&&!S.simmed&&typeof startStorm==='function'){startStorm(storm,trophy);setTimeout(show,storm?3600:2600)}else show()};
+  const fin=()=>{if(!S.simmed&&typeof cerTrophyGo==='function'&&cerTrophyGo(g,fin0))return;fin0()};   // 08y: a bowl or playoff trophy presentation first
   if(!S.simmed&&typeof finalGraphic==='function'&&LG.settings.gfx!==false){finalGraphic(won,pog,g);setTimeout(fin,3000)}else fin();
   $('#postGo').onclick=()=>{S.simmed=false;S.stormT=0;if(LG.quick){LG=null;return showSlots()}showHub('home')};
   saveNow(true);
