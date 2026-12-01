@@ -24,7 +24,7 @@ const ssMark=(t,sz)=>typeof tvLogo==='function'?tvLogo(t,sz||'sm'):badge(t,'sm')
 const ssRk=(r)=>r?`<sup>${r}</sup>`:'';
 function ssLastUser(){const lw=LG.lastWeek;return lw&&lw.games.find(g=>g.h===LG.user||g.a===LG.user)||null}
 /* ---------- the Heisman race ---------- */
-function heisSnap(L,w){if(!w||!['reg','post0'].includes(w.kind)||L.heisman&&L.heisman.season===L.season)return;
+function heisSnap(L,w,was){if(!w||!['reg','post0'].includes(w.kind)||was&&was.season===L.season)return;
   const top=heismanTop(L,10);L.heisHist=(L.heisHist||[]).filter(h=>h.season===L.season);
   L.heisHist.push({season:L.season,l:w.label,r:top.map(x=>x.p.id),t:top.map(x=>x.t.id),s:top.map(x=>Math.round(x.s))});if(L.heisHist.length>20)L.heisHist.shift()}
 function heisFinTop(L){const F=L.heisFin;if(!F||F.season!==L.season)return null;
@@ -185,9 +185,9 @@ if(typeof showHub==='function'&&!showHub.ss){const s0=showHub;showHub=function(t
   return r};showHub.ss=1}
 /* the race after every week, the finalists after the regular season, the winner's reel kept once he is named */
 if(typeof finishWeek==='function'&&!finishWeek.ss){const f0=finishWeek;finishWeek=function(L){const w=L.weeks[L.week],was=L.heisman;const r=f0.apply(this,arguments);
-  try{heisSnap(L,w);
+  try{heisSnap(L,w,was);
     if(w&&w.kind==='reg'&&L.week===L.R&&(!L.heisFin||L.heisFin.season!==L.season)){L.heisFin={season:L.season,wk:L.week,list:heismanTop(L,4).map(x=>({pid:x.p.id,team:x.t.id,name:fullName(x.p),pos:x.p.pos,line:statLine(x.p)}))};
       L.news.unshift({t:`Heisman finalists: ${L.heisFin.list.map(f=>f.name).join(', ')}.`,good:L.heisFin.list.some(f=>f.team===L.user)})}
     if(L.heisman&&L.heisman!==was&&L.heisman.season===L.season&&typeof hlHeisKeep==='function')hlHeisKeep(L.heisman)}catch(e){console.warn('heisman race',e)}
   return r};finishWeek.ss=1}
-SETTINGS_EXTRA.push({card:'Broadcast',key:'ssShow',label:'Saturday Studio',opts:[[true,'Auto'],[false,'Off']],def:true,note:'The between-weeks studio show plays once each week when you return to Home. "Watch the show" on Home replays it.'});
+SETTINGS_EXTRA.push({card:'Broadcast',key:'ssShow',label:'Saturday Studio',opts:[[1,'Auto'],[0,'Off']],def:1,bool:true,note:'The between-weeks studio show plays once each week when you return to Home. "Watch the show" on Home replays it.'});

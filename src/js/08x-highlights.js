@@ -141,7 +141,9 @@ if(typeof simulate==='function'&&!simulate.hl){const s0=simulate;simulate=functi
 /* ---------- store: KV 'gl3.hl'+SLOT ---------- */
 const HLS={slot:null,d:null,t:0};
 const hlKey=()=>typeof SLOT!=='undefined'&&SLOT&&LG&&!LG.quick?'gl3.hl'+SLOT:'';
-function hlStore(){const k=hlKey()||'mem';if(k!=='mem'&&KV.lazy&&KV.lazy.has(k)){KV.need([k]);return {v:1,tmp:1,season:LG?LG.season:0,game:null,top:[],reels:{},heis:null,pool:{}}}if(HLS.slot!==k||!HLS.d){HLS.slot=k;let d=null;if(k!=='mem')try{d=JSON.parse(KV.get(k)||'null')}catch(e){}HLS.d=d&&d.v===1&&d.pool?d:{v:1,season:LG?LG.season:0,game:null,top:[],reels:{},heis:null,pool:{}}}return HLS.d}
+function hlStore(){const k=hlKey()||'mem';if(k!=='mem'&&KV.lazy&&KV.lazy.has(k)){KV.need([k]);return {v:1,tmp:1,season:LG?LG.season:0,game:null,top:[],reels:{},heis:null,pool:{}}}if(HLS.slot!==k||!HLS.d){HLS.slot=k;let d=null;if(k!=='mem')try{d=JSON.parse(KV.get(k)||'null')}catch(e){}const uid=hlUid();HLS.d=d&&d.v===1&&d.pool&&d.uid===uid?d:{v:1,uid,season:LG?LG.season:0,game:null,top:[],reels:{},heis:null,pool:{}}}return HLS.d}
+/* the dynasty the clips belong to (a restored or replaced save in the same slot starts clean) */
+const hlUid=()=>LG?[LG.user,LG.name||'',LG.coach&&LG.coach.name||''].join('|'):''
 function hlSaveSoon(){clearTimeout(HLS.t);HLS.t=setTimeout(()=>hlCommit(false),2500)}
 /* the game's clips into the store; at the final whistle (fin) they also compete for the season top 10 and the reels */
 function hlCommit(fin){clearTimeout(HLS.t);if(!LG||!HLC.gkey)return;const d=hlStore();
@@ -216,7 +218,7 @@ function hlShot(k){const c=HLP.c,D=(c.n-1)/HL.HZ,kt=c.ky/HL.HZ;HLP.shot=k;HLP.cs
 function hlRate2(){if(HLP.shot!=='iso')return 1;const d=Math.abs(HLP.t-HLP.key);return d<.45?.26:d<1.1?.26+.74*((d-.45)/.65)**1.4:1}
 function hlFrame(real,now){
   if(!HLP.on||!HLP.A){if(typeof draw==='function')draw(now);return}
-  const rt=hlRate2();S.ts=rt<.9?rt:1;HLP.t+=real*rt;
+  const rt=hlRate2();S.ts=rt<.9?rt:1;HLP.t+=HLP.hold?0:real*rt;   // HLP.hold: QA freezes the picture
   if(HLP.t>=HLP.end){if(HLP.shot==='tv'){hlShot('iso')}else{hlNextClip();if(!HLP.on)return}}
   hlApply(HLP.t);
   if(!is3D()&&typeof updateCam==='function')updateCam(real);
