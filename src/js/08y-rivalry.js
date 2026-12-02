@@ -32,7 +32,9 @@ if(typeof BC!=='undefined'){const _pre1=BC.pregame;BC.pregame=function(next){con
 
 /* ---------- the trophy presentation ---------- */
 function rivCerInfo(g){const L=LG,r=g&&L?rivOf(L,g):null;if(!r||!r.tr||!S||!S.score||!(S.score[0]>S.score[1]))return null;
-  const win=S.home,h=rivHolder(L,g.rv),kept=h&&h.id===win.id;
+  /* the holder before this game: the engine records the result (finishWeek) before the presentation runs */
+  const R=L.rivRec&&L.rivRec[g.rv],m=R&&R.m||[],mine=g._rvDone===L.season&&m.length&&m[m.length-1][0]===L.season,ph=mine?(m.length>1?m[m.length-2][1]:null):m.length?m[m.length-1][1]:null;
+  const win=S.home,h=ph!=null?L.teams[ph]:null,kept=h&&h.id===win.id;
   return {kind:'rivalry',name:r.tr,round:'',paint:[],ez:'#14171c',ink:'#FFFFFF',edge:'#E8BE5A',year:L.season,neutral:!!g.neutral,
     banner:`${r.tr.toUpperCase()} · ${String(win.city||'').toUpperCase()}`,head:kept?'The trophy stays home':h?'The trophy is back':'Trophy won'}}
 /* a generic trophy: walnut base, brass plate, silver column, gold ring and star */

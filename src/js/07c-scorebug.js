@@ -28,7 +28,7 @@ function sbTagText(){
   if(/^FCS Playoffs/i.test(tag))return ['FCS',rd(tag)];
   if(/championship$/i.test(tag)&&S.home)return [sbConf(S.home.conf),'Title'];
   if(g.post||/bowl/i.test(tag))return ['Bowl',''];
-  const wk=typeof LG!=='undefined'&&LG&&LG.phase!=='offseason'?'Wk '+(LG.week+1):'';
+  const wk=typeof LG!=='undefined'&&LG&&LG.phase!=='offseason'?'Wk '+(typeof calWeekNo==='function'?calWeekNo(LG,LG.week):LG.week+1):'';   /* 03c: a season with Week 0 counts from 0 */
   let conf='';try{conf=S.home&&S.away&&g.h!=null&&isConfGame(g)?sbConf(T(g.h).conf):''}catch(e){conf=''}
   return conf?[conf,wk]:[wk||'Live',''];
 }
