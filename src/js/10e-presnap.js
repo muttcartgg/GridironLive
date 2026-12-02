@@ -113,7 +113,7 @@ function moShift(form){
   setupFormation(pc,S.flip);
   let T=0;for(const p of P){if(p._gx==null)continue;const d=hyp(p._gx-p._g0x,p._gy-p._g0y);p._gT=p.side==='o'?clamp(.55+d*.085,.7,1.7):clamp(.5+d*.05,.6,1.3);T=Math.max(T,p._gT)}
   S.shift={at:S.preT||0,setAt:null,T,form,ok:false};haptic('light');
-  if(uOff()&&!S.ff)hint('Shift · everyone sets for a second before the snap');
+  if(uOff()&&!S.ff)hint('Shift · set a second, then snap');
   return true;
 }
 function shiftTick(){
@@ -231,7 +231,9 @@ function showHot(p){
   bar.innerHTML=`<div class="hb-h"><b>#${p.num} ${esc(p.pl.last)} <small>${p.role}</small></b><button class="hb-x" data-x="1" aria-label="Close">Done</button></div>`+
     (pass?`<div class="hb-l">Hot route</div><div class="hb-r">${rt}</div>`:`<div class="hb-l">Run call · he blocks</div>`)+
     `<div class="hb-l">Motion${moOn?' · someone is already moving':''}</div><div class="hb-r">${MOTIONS.map(([k,l])=>`<button data-m="${k}"${moOn?' disabled':''}>${l}</button>`).join('')}</div>`;
-  bar.hidden=false;hint('');fitPanel(bar);
+  bar.hidden=false;hint('');
+  {const sb=$('#snapBar'),ph=(bar.offsetParent||document.body).getBoundingClientRect();if(sb&&!sb.hidden){const r=sb.getBoundingClientRect();bar.style.bottom=Math.round(ph.bottom-r.top+8)+'px';bar.style.marginBottom='0px'}}   // just above the snap bar, never over it
+  fitPanel(bar);
   bar.querySelectorAll('[data-r]').forEach(btn=>btn.onclick=()=>{ac();setHot(p,btn.dataset.r);bar.hidden=true;haptic('light')});
   bar.querySelectorAll('[data-m]').forEach(btn=>btn.onclick=()=>{ac();bar.hidden=true;moStart(p,btn.dataset.m)});
   bar.querySelector('[data-x]').onclick=()=>{ac();bar.hidden=true};
