@@ -73,7 +73,7 @@ const RDC={check:0,flat:0,swing:0,arrow:0,bubble:0,screen:0,tunnel:0,slip:0,angl
 /* the progression, set once per dropback: quick and intermediate reads first, the deep routes after them and the
    checkdown last, unless the call or the situation says take a shot (then the deep read comes first) */
 function qbReads(pl){
-  const sit=sitInfo(),tg=S.firstDownX-S.los,blitz=(COV_FAM[S.cov]||'').includes('b')||(S.snapRush||0)>=5;   /* 05j: a pressure package reads as a blitz once the rush shows */
+  const sit=sitInfo(),tg=S.firstDownX-S.los,blitz=(COV_FAM[S.cov]||'').includes('b');
   pl.shot=!pl.screen&&!blitz&&(pl.pa&&Math.random()<.35||sit.lastPlay||sit.trailingLate&&S.clock<S.qlen*.12||S.down<=2&&tg<=3&&Math.random()<.25||S.down===1&&Math.random()<.06);
   pl.blitzRead=blitz;
   const rk=r=>{const c=RDC[r.rname]!=null?RDC[r.rname]:2;if(pl.screen)return r.key===pl.screen?-1:c;if(blitz)return c<=1?c:c+2;if(pl.shot)return c>=3?-c:c===0?9:c;return c===0?2.6:c};

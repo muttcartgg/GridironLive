@@ -144,8 +144,8 @@ onFx('throw',e=>{const x=play&&play._hx;if(x&&e.to&&e.to.pl&&x.tn==null)x.tn=`#$
 /* ---------- the CPU QB at the line (05 startPlay): reads the look, may check to a better play from the same formation ---------- */
 function cpuCheck(pc){
   const lk=S.dlook;if(!pc||pc.special||!lk||!Q||!Q.pl||S.conv||pc.hail||pc.goal)return pc;
-  const awr=Q.pl.awr||3,read=Math.random()<clamp(.15+.12*(awr-1),.12,.65),shell=read?lk.real:lk.show;
-  const blitz=read?lk.rush>=5:lk.mug>=2||lk.sb;
+  const awr=Q.pl.awr||3,read=Math.random()<clamp(.12+.1*(awr-1),.1,.55),shell=read?lk.real:lk.show;
+  const blitz=read?lk.rush>=5&&Math.random()<.6:lk.mug>=2||lk.sb;
   const cov=blitz?(shell==='1'?'blitz':'firezone'):shell==='2'?(lk.box>=7?'cover2':'cover4'):(lk.press?'man':'cover3');
   const sit=sitInfo(),team=offT(),sc=p=>{let s=rateCall(p,sit,team,cov)[0];if(p.cat==='run'){if(lk.box>=8)s*=.62;else if(lk.box<=5)s*=1.3}else if(blitz)s*=p.quick||p.screen?1.15:.6;return s};
   /* he checks out only of a play that is worse than usual against this look */
@@ -221,9 +221,9 @@ function dbarEnsure(){
 function dbarShow(){if(S.ff||S.auto&&!S.km&&playStyle()!=='coach')return;dbarEnsure();const dd=ddCur();$('#dsnapName').textContent=(COVS[S.cov]||COVS.cover3).n+(dd&&dd.pr!=='none'?' · '+PRESS[dd.pr].nm:'')+(dd&&dd.disg==='rot'&&S.disg?` · shows ${S.disg.show}-high`:dd&&dd.disg==='blitz'?' · shows blitz':'');$('#dsnapBar').hidden=false}
 function dbarHide(){const b=$('#dsnapBar');if(b)b.hidden=true;dadjClose(true)}
 /* the CPU offense waits while the menu is open; closing it gives a beat before the snap */
-function dadjOpen(){const m=$('#dadjMenu');S.dsel=null;S.dpick=null;S.dHold=1;aiSnapT=0;ddInit();dadjRender();m.hidden=false;$('#dsnapAdj').setAttribute('aria-expanded','true');
-  const r=$('#dsnapBar').getBoundingClientRect(),ph=(m.offsetParent||document.body).getBoundingClientRect();m.style.bottom=Math.round(ph.bottom-r.top+8)+'px';hint('Tap a defender to change his job')}
-function dadjClose(quiet){const m=$('#dadjMenu');if(!m||m.hidden&&!S.dHold)return;m.hidden=true;const b=$('#dsnapAdj');if(b)b.setAttribute('aria-expanded','false');S.dsel=null;S.dpick=null;
+function dadjOpen(){const m=$('#dadjMenu');S.dsel=null;S.dpick=null;S.dHold=1;aiSnapT=0;ddInit();m.hidden=false;dadjRender();$('#dsnapAdj').setAttribute('aria-expanded','true');
+  const r=$('#dsnapBar').getBoundingClientRect(),ph=(m.offsetParent||document.body).getBoundingClientRect();m.style.bottom=Math.round(ph.bottom-r.top+8)+'px';dCamRoom();hint('Tap a defender to change his job')}
+function dadjClose(quiet){const m=$('#dadjMenu');if(!m||m.hidden&&!S.dHold)return;m.hidden=true;if(typeof G3!=='undefined')G3.uiB=0;const b=$('#dsnapAdj');if(b)b.setAttribute('aria-expanded','false');S.dsel=null;S.dpick=null;
   if(S.dHold){S.dHold=0;if(!quiet&&S.phase==='presnap'&&!uOff()){aiSnapT=.9;hint('Get set…');dbarShow()}}}
 function dRe(){setupFormation(S.aiPlay,S.flip);dadjRender();dbarShow()}
 function dadjRender(){
@@ -235,6 +235,7 @@ function dadjRender(){
     `<div class="adj-h">DBs${best?` <small>best: #${best.num} ${esc(best.pl.last)}</small>`:''}</div><div class="adj-tools">${tb('sec','press','Press',dd.sec==='press')}${tb('sec','off','Off',dd.sec==='off')}${tb('sec','bail','Bail',dd.sec==='bail')}${best?tb('shade',1,'Shade safety',dd.shade)+tb('dbl',1,`Double #${best.num}`,dd.dbl):''}${tb('spy',1,'Spy the QB',dd.spy)}</div>`+
     `<div class="adj-h">Disguise</div><div class="adj-tools">${tb('disg','none','None',dd.disg==='none')}${tb('disg','rot',real==='1'?'Show 2-high · rotate to 1':'Show 1-high · rotate to 2',dd.disg==='rot')}${tb('disg','blitz','Show blitz · drop',dd.disg==='blitz')}</div>`+
     `<div class="adj-h">Jobs <small>tap a defender</small></div><div class="adj-tools">${tb('pr','cycle','Pressure: '+(dd.pr==='none'?'none':PRESS[dd.pr].nm),dd.pr!=='none')}${nAsg?tb('reset',1,`Reset ${nAsg} job${nAsg>1?'s':''}`,false):''}<button data-a="done" class="dadj-done">Done</button></div>`;
+  dRowFade(m);dCamRoom();
   m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ac();haptic('light');const a=b.dataset.a,v=b.dataset.v;
     if(a==='done')return dadjClose();
     if(a==='blz')dd.blz[v]=!dd.blz[v];else if(a==='reset')dd.asg={};
@@ -243,6 +244,10 @@ function dadjRender(){
     else if(a==='disg')dd.disg=dd.disg===v?'auto':v;else dd[a]=dd[a]===v?0:v;
     dRe()});
 }
+/* portrait: the 3D presnap camera frames the formation above the open sheet (08t G3.uiB) */
+function dCamRoom(){if(typeof G3==='undefined')return;const m=$('#dadjMenu'),on=m&&!m.hidden&&innerHeight>innerWidth;G3.uiB=on?Math.max(0,innerHeight-m.getBoundingClientRect().top-G3.h*.1):0}
+/* a row that scrolls on (landscape) fades at its right edge until it is scrolled to the end */
+function dRowFade(m){m.querySelectorAll('.adj-tools').forEach(r=>{const u=()=>r.classList.toggle('more',r.scrollWidth-r.scrollLeft-r.clientWidth>4);r.onscroll=u;u()})}
 function dasgRender(m,d,dd){
   const cv=d.cov||{},cur=cv.type==='man'?`Man on #${cv.tgt.num}`:cv.type==='zone'?ASG_N[cv.k]||'Zone':cv.type==='spy'?'Spy':cv.cont?'Contain':cv.type==='rush'?(d.role==='DL'?'Rush':'Blitz'):'—',a=dd.asg[d.key];
   m.innerHTML=`<div class="adj-h">#${d.num} ${esc(d.pl.last)} <small>${d.role} · now: ${esc(cur)}</small></div>`+

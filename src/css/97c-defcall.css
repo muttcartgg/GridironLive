@@ -60,3 +60,9 @@ body:has(#dsnapBar:not([hidden])) #hint{bottom:calc(env(safe-area-inset-bottom,0
   .dcs-row .chip{min-height:42px;padding:0 4px;font-size:15px;border-top:1px solid var(--c-rule)}.dcs-row .chip:nth-of-type(4n+1){border-left:0}
   .dcs-bar .cs-q{min-height:42px;flex-direction:row;align-items:center;gap:8px;white-space:nowrap}.dcs-bar .cs-q.dsim small{display:none}}
 #dadjMenu.dasg-on .adj-h small{display:inline!important;margin-left:8px}
+/* rows: wrap in portrait (there is room); landscape keeps one line per row with a fade where it scrolls on */
+@media (orientation:portrait){#dadjMenu{max-height:60%;grid-template-columns:62px minmax(0,1fr);gap:7px 6px;padding:10px 10px 11px}#dadjMenu .adj-tools{flex-wrap:wrap;overflow:visible;gap:5px}
+  #dadjMenu .adj-tools button{min-height:40px;padding:0 12px;font-size:12.5px}#dadjMenu .adj-h{font-size:10.5px}#dadjMenu .adj-h small{font-size:9.5px}}
+#dadjMenu .adj-tools.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+/* the coordinator's reasons take two lines in landscape too */
+@media (max-height:480px){.cs-picks.dcp .cp small{-webkit-line-clamp:2;white-space:normal}.cs-picks.dcp .cp{min-height:64px}}
