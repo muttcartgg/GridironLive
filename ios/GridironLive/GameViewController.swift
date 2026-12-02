@@ -1,6 +1,7 @@
 import UIKit
 import WebKit
 import GameController
+import CoreHaptics
 
 /// Hosts the game (web/index.html, bundled in the app) full-screen in a WKWebView.
 /// Saves live in UserDefaults through a small key-value bridge:
@@ -9,7 +10,8 @@ import GameController
 ///     `webkit.messageHandlers.kvget.postMessage({ id, keys })` is answered with `window.__kvReply(id, { key: value })`
 ///   - the game calls `webkit.messageHandlers.kv.postMessage({ k, v })` to write (empty v deletes)
 /// Also: `window.__DEVICE__` (model identifier, screen size, safe areas) for the camera fit, `export` (Back up to Files),
-/// `haptic`, and a GameController bridge that forwards controller state as `window.__NATIVE_PAD__`.
+/// `haptic`, and a GameController bridge that forwards controller state as `window.__NATIVE_PAD__`
+/// (plus `pad`: controller rumble on / off, the light bar colour, the DualSense R2 resistance).
 final class GameViewController: UIViewController, WKScriptMessageHandler {
     private var webView: WKWebView!
     private let prefix = "gl.kv."
@@ -19,6 +21,11 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
     private var padTimer: Timer?
     private var lastPad = ""
     private var lastSize = CGSize.zero
+    /// Controller extras, set by the game's "pad" messages (Settings › Controller).
+    private var padRumble = true
+    private var padEngine: CHHapticEngine?
+    private var padLight: GCColor?
+    private var padTrigger: Float = -1
 
     override func loadView() {
         let config = WKWebViewConfiguration()
@@ -37,6 +44,7 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
         content.add(WeakScriptHandler(self), name: "export")
         content.add(WeakScriptHandler(self), name: "device")
         content.add(WeakScriptHandler(self), name: "img")
+        content.add(WeakScriptHandler(self), name: "pad")
         let noSelect = "var s=document.createElement('style');s.textContent='html,body,canvas,div,span,button{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}input,textarea,select{-webkit-user-select:text!important;user-select:text!important}';document.documentElement.appendChild(s);document.addEventListener('contextmenu',function(e){e.preventDefault()},true);document.addEventListener('selectstart',function(e){var t=e.target;if(!(t&&t.closest&&t.closest('input,textarea')))e.preventDefault()},true);"
         content.addUserScript(WKUserScript(source: noSelect, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         config.userContentController = content
@@ -201,6 +209,8 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
     }
 
     private func fireHaptic(_ kind: String, intensity: CGFloat) {
+        // With a controller in your hands, it rumbles there instead of the phone.
+        if controllerPulse(kind, intensity: intensity) { return }
         switch kind {
         case "heavy": heavy.impactOccurred(intensity: intensity)
         case "medium": medium.impactOccurred(intensity: intensity)
@@ -228,6 +238,8 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
             pushDeviceInfo()
         case "img":
             fetchImage(message.body)
+        case "pad":
+            applyPadSettings(message.body)
         case "kv":
             guard let body = message.body as? [String: Any], let key = body["k"] as? String else { return }
             let value = body["v"] as? String ?? ""
@@ -354,6 +366,13 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
 
     @objc private func padsChanged() {
         let connected = GCController.controllers().contains { $0.extendedGamepad != nil }
+        // A different controller may have arrived: its haptics engine is made again on the next pulse.
+        padEngine?.stop(completionHandler: nil)
+        padEngine = nil
+        if connected {
+            applyPadLight()
+            applyPadTrigger()
+        }
         if connected && padTimer == nil {
             padTimer = Timer.scheduledTimer(timeInterval: 1.0 / 60.0, target: self, selector: #selector(pollPad), userInfo: nil, repeats: true)
         } else if !connected, let timer = padTimer {
@@ -364,21 +383,124 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
         }
     }
 
-    /// Buttons in the Web Gamepad "standard" order (A B X Y LB RB LT RT select start L3 R3 up down left right home), sticks with y down.
+    /// Buttons in the Web Gamepad "standard" order (A B X Y LB RB LT RT select start L3 R3 up down left right home),
+    /// then 17 = the touchpad click (DualSense / DualShock); sticks with y down; k = the product category ("DualSense", "Xbox One"…).
     @objc private func pollPad() {
-        guard let pad = GCController.controllers().first(where: { $0.extendedGamepad != nil })?.extendedGamepad else { return }
+        guard let controller = GCController.controllers().first(where: { $0.extendedGamepad != nil }),
+              let pad = controller.extendedGamepad else { return }
         func bit(_ b: GCControllerButtonInput?) -> String { return (b?.isPressed ?? false) ? "1" : "0" }
+        var touchpad: GCControllerButtonInput?
+        if let dualSense = pad as? GCDualSenseGamepad {
+            touchpad = dualSense.touchpadButton
+        } else if let dualShock = pad as? GCDualShockGamepad {
+            touchpad = dualShock.touchpadButton
+        }
         let buttons: [String] = [bit(pad.buttonA), bit(pad.buttonB), bit(pad.buttonX), bit(pad.buttonY),
                                  bit(pad.leftShoulder), bit(pad.rightShoulder), bit(pad.leftTrigger), bit(pad.rightTrigger),
                                  bit(pad.buttonOptions), bit(pad.buttonMenu), bit(pad.leftThumbstickButton), bit(pad.rightThumbstickButton),
-                                 bit(pad.dpad.up), bit(pad.dpad.down), bit(pad.dpad.left), bit(pad.dpad.right), bit(pad.buttonHome)]
+                                 bit(pad.dpad.up), bit(pad.dpad.down), bit(pad.dpad.left), bit(pad.dpad.right), bit(pad.buttonHome), bit(touchpad)]
         let sticks: [Float] = [pad.leftThumbstick.xAxis.value, -pad.leftThumbstick.yAxis.value,
                                pad.rightThumbstick.xAxis.value, -pad.rightThumbstick.yAxis.value]
         let axes: [String] = sticks.map { String(format: "%.2f", Double($0)) }
-        let state = "{b:[" + buttons.joined(separator: ",") + "],a:[" + axes.joined(separator: ",") + "]}"
+        var state = "{b:[" + buttons.joined(separator: ",") + "],a:[" + axes.joined(separator: ",") + "]"
+        state += ",k:" + Self.jsString(controller.productCategory) + "}"
         if state == lastPad { return }
         lastPad = state
         webView?.evaluateJavaScript("window.__NATIVE_PAD__=" + state, completionHandler: nil)
+    }
+
+    // MARK: - Controller extras: rumble, the light bar, the DualSense's adaptive R2
+
+    /// The game's "pad" messages: { rumble: Bool } turns controller vibration on or off, { light: "#RRGGBB" } colours the
+    /// light bar in your team's colour, { trig: 0...1 } sets R2's resistance while you sprint (a negative value turns it off).
+    private func applyPadSettings(_ body: Any) {
+        guard let request = body as? [String: Any] else { return }
+        if let rumble = request["rumble"] as? Bool {
+            padRumble = rumble
+            if !rumble {
+                padEngine?.stop(completionHandler: nil)
+                padEngine = nil
+            }
+        }
+        if let hex = request["light"] as? String, let color = Self.padColor(hex) {
+            padLight = color
+            applyPadLight()
+        }
+        if let level = request["trig"] as? NSNumber {
+            padTrigger = level.floatValue
+            applyPadTrigger()
+        }
+    }
+
+    private func applyPadLight() {
+        guard let color = padLight else { return }
+        for controller in GCController.controllers() {
+            controller.light?.color = color
+        }
+    }
+
+    /// R2 pushes back while you sprint, harder as your player tires (DualSense only).
+    private func applyPadTrigger() {
+        for controller in GCController.controllers() {
+            guard let dualSense = controller.extendedGamepad as? GCDualSenseGamepad else { continue }
+            if padTrigger < 0 {
+                dualSense.rightTrigger.setModeOff()
+            } else {
+                dualSense.rightTrigger.setModeFeedbackWithStartPosition(0.15, resistiveStrength: min(1, max(0, padTrigger)))
+            }
+        }
+    }
+
+    /// The controller's haptics engine, made on first use (nil when the controller has no haptics).
+    private func controllerEngine() -> CHHapticEngine? {
+        if let engine = padEngine { return engine }
+        guard let haptics = GCController.controllers().first(where: { $0.haptics != nil })?.haptics,
+              let engine = haptics.createEngine(withLocality: .default) else { return nil }
+        engine.stoppedHandler = { [weak self] _ in
+            DispatchQueue.main.async { self?.padEngine = nil }
+        }
+        engine.resetHandler = { [weak self] in
+            DispatchQueue.main.async { self?.padEngine = nil }
+        }
+        do {
+            try engine.start()
+        } catch {
+            return nil
+        }
+        padEngine = engine
+        return engine
+    }
+
+    /// One pulse on the controller; false when it cannot play there (the phone plays it instead).
+    private func controllerPulse(_ kind: String, intensity: CGFloat) -> Bool {
+        guard padRumble, let engine = controllerEngine() else { return false }
+        let strong = ["heavy", "rigid", "success", "warning", "error"].contains(kind)
+        let level = Float(min(1, max(0.05, intensity)))
+        let sharpness: Float = kind == "rigid" ? 0.9 : kind == "soft" ? 0.2 : strong ? 0.45 : 0.6
+        let parameters = [CHHapticEventParameter(parameterID: .hapticIntensity, value: level),
+                          CHHapticEventParameter(parameterID: .hapticSharpness, value: sharpness)]
+        let event: CHHapticEvent
+        if strong || kind == "medium" {
+            event = CHHapticEvent(eventType: .hapticContinuous, parameters: parameters, relativeTime: 0, duration: strong ? 0.16 : 0.08)
+        } else {
+            event = CHHapticEvent(eventType: .hapticTransient, parameters: parameters, relativeTime: 0)
+        }
+        do {
+            let pattern = try CHHapticPattern(events: [event], parameters: [])
+            let player = try engine.makePlayer(with: pattern)
+            try player.start(atTime: 0)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// "#RRGGBB" → the light bar's colour (nil for anything else).
+    private static func padColor(_ hex: String) -> GCColor? {
+        var text = hex.trimmingCharacters(in: .whitespaces)
+        if text.hasPrefix("#") { text.removeFirst() }
+        guard text.count == 6, let value = UInt32(text, radix: 16) else { return nil }
+        return GCColor(red: Float((value >> 16) & 0xFF) / 255, green: Float((value >> 8) & 0xFF) / 255, blue: Float(value & 0xFF) / 255)
     }
 
     override var prefersStatusBarHidden: Bool { true }

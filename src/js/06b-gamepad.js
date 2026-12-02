@@ -89,7 +89,7 @@ function padFocus(e,noScroll){if(PAD.focus&&PAD.focus!==e)PAD.focus.classList.re
 /* the button a layer starts on */
 const PAD_PREF={call:'#callRow .cp,#callRow [data-coach],#callRow [data-dc]',pausem:'#resume',opt:'#optRow button',post:'#postGo',hotBar:'[data-r],[data-m]',adjMenu:'[data-au]:not([disabled])',
   dadjMenu:'[data-a],[data-g]',snapBar:'#snapGo',dsnapBar:'#dsnapAdj',card:'#dcGo',pcx:'#pcxP button',hub:'#hubBody button,#hubBody select',cfpShow:'#cfpSkip',ssShow:'#ssNext',hsTrk:'#hsX',hcer:'#hcSkip'};
-function padDefault(L){const els=padEls(L),pref=PAD_PREF[L.id];if(pref)for(const e of L.querySelectorAll(pref))if(els.includes(e))return e;return els[0]||null}
+function padDefault(L){const els=padEls(L),pref=PAD_PREF[L.id];if(pref)for(const sel of pref.split(','))for(const e of L.querySelectorAll(sel))if(els.includes(e))return e;return els[0]||null}   // the preference order, then the page order
 /* d-pad: the nearest button in that direction (straight lines favoured), dir 0 up 1 down 2 left 3 right */
 function padMove(dir){
   const L=PAD.layer;if(!L)return;const els=padEls(L);if(!els.length)return;
@@ -374,7 +374,7 @@ const LEG={off:[['X','Audible'],['Y','Hot route'],['B','Motion'],['RB','Protecti
   run:[['RT','Sprint'],['RS','Juke · truck'],['B','Spin'],['Y','Hurdle'],['X','Dive'],['RB','Stiff arm'],['LB','Protect']],
   dl:[['B','Switch'],['A','Tackle'],['X','Dive'],['Y','Play ball'],['RB','Strip'],['RT','Sprint']]};
 function padLegKey(){
-  if(!PAD.act||S.paused||!S.home||S.ff||S.phase==='hub'||S.auto&&!(typeof autoSprite==='function'&&autoSprite()))return '';
+  if(!PAD.act||padVis($('#pausem'))||!S.home||S.ff||S.phase==='hub'||S.auto&&!(typeof autoSprite==='function'&&autoSprite()))return '';
   const open=['#adjMenu','#hotBar','#dadjMenu','#call','#modal','#pausem','#opt','#kick','#celebSheet'].some(s=>padVis($(s)));
   if(PAD.aud)return 'aud';if(PAD.pick)return 'pick';if(open)return '';
   if(S.phase==='presnap')return uOff()?(padVis($('#snapBar'))?'off':''):'def';
