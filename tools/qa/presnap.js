@@ -117,8 +117,14 @@ for(const [k,key,cov] of HR){
       if(i<4){__P.tick(500);if(S.phase==='live')o.snaps++}}}
   S.away.scheme=null;return out});
   console.log('  cpu',JSON.stringify(r));const all=Object.values(r);
-  ok(all.every(o=>o.plans>0)&&all.reduce((a,o)=>a+o.motions,0)>8&&r.Pro.shifts>0&&r.Spread.motions>r.Power.motions,`CPU offense: motion by scheme ${Object.entries(r).map(([k,o])=>`${k} ${o.motions}m/${o.shifts}s of 40`).join(', ')}`);
-  ok(all.every(o=>o.snaps>0),'CPU offense: snaps after its motion')}
+  ok(all.every(o=>o.plans>0&&o.moved>0)&&all.reduce((a,o)=>a+o.motions,0)>8&&all.reduce((a,o)=>a+o.shifts,0)>0,`CPU offense in motion: ${Object.entries(r).map(([k,o])=>`${k} ${o.motions}m/${o.shifts}s of 40`).join(', ')}`);
+  ok(all.every(o=>o.snaps>0),'CPU offense: snaps after its motion');
+  /* the plan by scheme, 400 draws each on one pass play: Spread / Air Raid jet it, Pro shifts most, Power stays put most */
+  const d=await p.evaluate(()=>{S.paused=true;play=null;S.phase='wait';startDefDrive(55);const pc=playByName('Mesh'),out={};
+    for(const sc of ['Spread','Air Raid','Pro','Power']){S.away.scheme=sc;S.aiPlay=pc;const o=out[sc]={jet:0,mo:0,sh:0};for(let i=0;i<400;i++){cpuMoPlan();const c=S.cpuMo;if(!c)continue;if(c.sh)o.sh++;else{o.mo++;if(c.k==='jet')o.jet++}}}
+    S.away.scheme=null;S.cpuMo=null;return out});
+  console.log('  cpu plan',JSON.stringify(d));
+  ok(d.Spread.jet>40&&d['Air Raid'].jet>40&&d.Pro.jet===0&&d.Power.jet===0&&d.Pro.sh>d.Spread.sh*2&&d.Spread.mo>d.Power.mo*1.5,`CPU motion by scheme: jets ${d.Spread.jet}/${d['Air Raid'].jet} (Spread/Air Raid), shifts Pro ${d.Pro.sh} vs Spread ${d.Spread.sh}, motion Spread ${d.Spread.mo} vs Power ${d.Power.mo} of 400`)}
 /* ---------- 9. audible slots: edit in the Adjust menu, persist, reload ---------- */
 {const r=await p.evaluate(()=>{__P.off(40,'Mesh');document.querySelector('#snapAdj').click();const m=document.querySelector('#adjMenu'),vis=!m.hidden,read=m.querySelector('.adj-read')&&[...m.querySelectorAll('.adj-read span')].map(e=>e.textContent).join(' · ');
   m.querySelector('[data-v="aud"]').click();m.querySelector('[data-slot="1"]').click();const st=[...m.querySelectorAll('[data-ap]')].find(b=>b.querySelector('b').textContent==='Stick');st.click();

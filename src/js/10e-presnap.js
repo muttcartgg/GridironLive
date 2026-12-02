@@ -225,12 +225,13 @@ function setHot(p,k){
   else{p.blocker=false;const inD=Math.abs(p.y-S.ballY)<.6?-S.flip:(p.y<S.ballY?1:-1);setRoute(p,k,inD)}
 }
 function showHot(p){
+  if(!p||S.phase!=='presnap'||!S.pc||!$('#call').hidden)return;   // only at the line, never over the call sheet
   const bar=$('#hotBar'),pc=S.pc,pass=pc&&(pc.cat==='pass'||pc.run&&pc.run.rpo),moOn=S.motion&&!S.motion.done,cur=p.rname||(p.blocker?'block':'');
   const rt=pass?HOT.filter(([k])=>hotOK(p,k)).map(([k,l])=>`<button data-r="${k}" aria-pressed="${cur===k}">${l}</button>`).join(''):'';
   bar.innerHTML=`<div class="hb-h"><b>#${p.num} ${esc(p.pl.last)} <small>${p.role}</small></b><button class="hb-x" data-x="1" aria-label="Close">Done</button></div>`+
     (pass?`<div class="hb-l">Hot route</div><div class="hb-r">${rt}</div>`:`<div class="hb-l">Run call · he blocks</div>`)+
     `<div class="hb-l">Motion${moOn?' · someone is already moving':''}</div><div class="hb-r">${MOTIONS.map(([k,l])=>`<button data-m="${k}"${moOn?' disabled':''}>${l}</button>`).join('')}</div>`;
-  bar.hidden=false;
+  bar.hidden=false;hint('');fitPanel(bar);
   bar.querySelectorAll('[data-r]').forEach(btn=>btn.onclick=()=>{ac();setHot(p,btn.dataset.r);bar.hidden=true;haptic('light')});
   bar.querySelectorAll('[data-m]').forEach(btn=>btn.onclick=()=>{ac();bar.hidden=true;moStart(p,btn.dataset.m)});
   bar.querySelector('[data-x]').onclick=()=>{ac();bar.hidden=true};
@@ -278,10 +279,17 @@ function presnapReset(){S.motion=null;S.moSnap=null;S.shift=null;S.prot={max:0,c
 {const sf=setupFormation;setupFormation=function(){if(S.phase==='presnap'){if(S.motion){S.motion=null;S.moRead=null}S.shift=null;S.moAuto=false}return sf.apply(this,arguments)}}
 
 /* ---------- the Adjust menu (one button on the snap bar) ---------- */
+/* panels over the field stop under the scorebug, the pause button and the other top HUD (and the safe area) */
+function safeTop(){const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.appendChild(d);const h=d.offsetHeight;d.remove();return h}
+function hudTop(el){const r=el.getBoundingClientRect();let top=safeTop();
+  for(const s of ['#sb','#pauseBtn','#wm','#wpG','#rcard','#toBtn']){const e=$(s);if(!e||e.hidden)continue;const q=e.getBoundingClientRect();if(!q.width||!q.height||q.top>innerHeight*.4)continue;if(q.right<=r.left||q.left>=r.right)continue;top=Math.max(top,q.bottom)}
+  return top+8}
+function fitPanel(el){if(!el||el.hidden)return;el.style.maxHeight='';const r=el.getBoundingClientRect(),t=hudTop(el);el.style.maxHeight=Math.max(110,Math.round(r.bottom-t))+'px'}
+{const at=adjToggle;adjToggle=function(){const r=at.apply(this,arguments);if(!$('#adjMenu').hidden){hint('');fitPanel($('#adjMenu'))}return r}}
 /* the quick look: men in the box, the safety shell, and what the motion showed */
 function preRead(){const L=S.los,b=S.ballY;let box=0,hi=0;for(const d of DEF){if(d.x<L+6.5&&Math.abs(d.y-b)<5.4)box++;if(d.role!=='DL'&&d.x>L+9.5)hi++}return {box,shell:hi>=2?'2-high':hi===1?'1-high':'0-high'}}
 function adjRender(){
-  const pc=S.pc,m=$('#adjMenu');if(!pc)return;if(S.adjV==='aud')return adjAud(m);
+  const pc=S.pc,m=$('#adjMenu');if(!pc)return;if(S.adjV==='aud'){adjAud(m);return fitPanel(m)}
   const pers=persOf(pc),slots=audSlots(pc),rd=preRead(),mr=S.moRead,pass=pc.cat==='pass'||!!(pc.run&&pc.run.rpo),pr=S.prot||(S.prot={max:0,chip:0,hot:''});
   const men=OFF.filter(p=>eligible(p)&&p!==Q),sel=men.find(p=>p.key===S.adjMan)||men.find(p=>p.key==='H')||men[0],moOn=!!(S.motion&&!S.motion.done),fs=shiftForms(pc);
   const recs=OFF.filter(p=>eligible(p)&&p!==Q&&!p.blocker),hotN=pr.hot==='auto'?'Auto':pr.hot&&KP[pr.hot]?`#${KP[pr.hot].num}`:'Off';
@@ -310,11 +318,12 @@ function adjRender(){
     else if(t==='hot'){const ks=['','auto',...OFF.filter(p=>eligible(p)&&p!==Q&&!p.blocker).map(p=>p.key)],i=ks.indexOf(pr.hot);pr.hot=ks[(i+1)%ks.length];
       toast(!pr.hot?'Hot read off':pr.hot==='auto'?'Hot read · the QB picks vs a blitz':`Hot read · #${KP[pr.hot].num} ${KP[pr.hot].pl.last} vs a blitz`)}
     haptic('light');adjRender()});
+  fitPanel(m);
 }
 /* Edit audibles: four slots for this personnel group, any play from the book (custom plays too) */
 function adjAud(m){
   const pc=S.pc,pers=persOf(pc),set=audSet(pers),i=S.adjSlot||0,pool=audPool(pers),tabs={pass:'Pass',run:'Run',rpo:'RPO',pa:'PA',screen:'Screen',trick:'Trick',goal:'Goal'};
-  m.innerHTML=`<div class="adj-h">Edit audibles <small>${esc(pers)} personnel · saved with this dynasty</small><button class="adj-edit" data-v="">Done</button></div>`+
+  m.innerHTML=`<div class="adj-h">Edit audibles <small>${esc(pers)} personnel · this dynasty</small><button class="adj-edit" data-v="">Done</button></div>`+
     `<div class="adj-slots">${[0,1,2,3].map(k=>`<button data-slot="${k}" aria-pressed="${k===i}"><em>${k+1}</em><b>${set[k]?esc(set[k]):'Coach’s pick'}</b></button>`).join('')}</div>`+
     `<div class="adj-h">Slot ${i+1} <small>tap a play</small>${set[i]?`<button class="adj-edit" data-clr="1">Use coach’s pick</button>`:''}</div>`+
     `<div class="adj-pool">${pool.map(p=>`<button data-ap="${p.id}" aria-pressed="${set[i]===p.name}"><b>${esc(p.name)}</b><small>${esc(p.form)} · ${tabs[p.tab]||p.tab}${p.custom?' · custom':''}</small></button>`).join('')}</div>`;
