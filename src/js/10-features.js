@@ -77,42 +77,7 @@ function settleInjuries(){
   for(const id of S.injured||[]){for(const t of [S.home,S.away]){const p=t.roster.find(x=>x.id===id);if(p){if(typeof plInjure==='function')plInjure(LG,t,p);else{p.inj=Math.max(p.inj||0,rint(1,3));p.injWhy='Injured in game';p.injNew=true}}}}
 }
 
-/* pre-snap motion: the slot (or flanker) runs across the formation before the snap */
-function startMotion(){
-  if(!S.pc||S.phase!=='presnap'||S.motion)return;formSnap();
-  const cand=[KP.H,KP.Z,KP.X].find(p=>p&&p.role==='WR'&&!p.blocker);if(!cand)return;
-  const b=S.ballY,side=Math.sign(cand.y-b)||1;
-  S.motion={p:cand,ty:clamp(b-side*Math.max(4,Math.abs(cand.y-b)*.45),3,FW-3),name:cand.rname,def:DEF.find(d=>d.cov&&d.cov.type==='man'&&d.cov.tgt===cand)};
-  cand.rpath=null;cand.cont=null;haptic('light');hint('Motion · tap SNAP while he is moving');
-}
-function motionTick(dt){
-  const m=S.motion;if(!m||m.done)return;const p=m.p,dy=m.ty-p.y;
-  if(Math.abs(dy)<.3){m.done=true;p.vy=0;return}
-  const v=Math.sign(dy)*Math.min(5.8,Math.abs(dy)*4+1);p.y+=v*dt;p.vy=v;p.phase+=Math.abs(v)*dt*1.85;p.face=1;
-  if(m.def)m.def.y+=(p.y-m.def.y)*Math.min(1,dt*3);
-}
-function applyMotion(){
-  const m=S.motion;if(!m)return;const p=m.p;
-  if(m.name&&ROUTES[m.name]){const inD=p.y<S.ballY?1:-1;setRoute(p,m.name,inD)}
-  p.vx=m.done?0:2.5;
-}
-
-/* hot routes: tap a receiver after picking a play */
-const HOT=[['go','Go'],['slant','Slant'],['out','Out'],['curl','Curl'],['drag','Drag'],['post','Post'],['corner','Corner'],['flat','Flat'],['block','Block']];
-function hotRouteAt(sx,sy){
-  if(!uOff()||S.phase!=='presnap'||!S.pc)return false;
-  const [wx,wy]=toWorld(sx,sy);let b=null,bd=2.6;for(const p of OFF){if(!eligible(p))continue;const d=hyp(p.x-wx,(p.y-wy)*.8);if(d<bd){bd=d;b=p}}
-  if(!b)return false;showHot(b);return true;
-}
-function showHot(p){
-  const bar=$('#hotBar');
-  bar.innerHTML=`<b>Hot route · #${p.num} ${esc(p.pl.last)}</b><div>${HOT.map(([k,l])=>`<button data-r="${k}" aria-pressed="${p.rname===k||(k==='block'&&p.blocker)}">${l}</button>`).join('')}</div>`;
-  bar.hidden=false;
-  bar.querySelectorAll('[data-r]').forEach(btn=>btn.onclick=()=>{ac();const k=btn.dataset.r;
-    if(k==='block'){p.blocker=true;p.route=null;p.rpath=null;p.cont=null;p.rname='block'}
-    else{p.blocker=false;const inD=Math.abs(p.y-S.ballY)<.6?-S.flip:(p.y<S.ballY?1:-1);setRoute(p,k,inD)}
-    bar.hidden=true;haptic('light')});
-}
+/* pre-snap motion, shifts and hot routes: 10e-presnap.js */
 
 /* the steered defender's ring: on defense, and on any live kick or turnover return the user is chasing (an
    interception or fumble the CPU returns keeps S.poss on your offense, so uOff() alone hid it) */

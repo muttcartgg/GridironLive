@@ -85,8 +85,7 @@ function dblTick(pl){
   if(!pl.dblPitched&&pl.t>.4&&pl.carrier===Q&&ball.state==='held'){pl.dblPitched=true;ballTo(Q,h.x+h.vx*.25,h.y+h.vy*.25,.34,h);return}
   if(pl.dblPitched&&!pl.dblDone&&ball.state==='held'&&pl.carrier===h){pl.dblDone=true;pl.handed=false;h.route=null;h.rpath=null;h.cont=null;h.blocker=true;Q=h;pl.nextRead=0;pl.hold=0;if(uOff())hint('Now throw it · drag back to aim');showActs()}
 }
-/* pass protection slide: the line turns toward one side (those rushers start the rep losing) */
-function slideSnap(pl){if(!uOff()||!S.slide||pl.type!=='pass')return;for(const d of DEF)if(d.cov&&d.cov.type==='rush'&&Math.sign(d.y-S.ballY)===S.slide)d.rep=-.5}
+/* pass protection (slide, max protect, RB chip, hot read): 10e slideSnap */
 /* hard count: sometimes draws the CPU defense offside; rarely your own line jumps */
 function hardCount(){
   S.hard=false;if(typeof penMul==='function'&&!penMul())return false;
@@ -300,20 +299,4 @@ function adjClose(){const m=$('#adjMenu');if(m)m.hidden=true;const b=$('#snapAdj
 function adjToggle(){const m=$('#adjMenu');if(!m.hidden)return adjClose();adjRender();m.hidden=false;$('#snapAdj').setAttribute('aria-expanded','true');
   /* sit just above the snap bar (it moves with the ticker / safe areas), never over SNAP */
   const r=$('#snapBar').getBoundingClientRect(),ph=(m.offsetParent||document.body).getBoundingClientRect();m.style.bottom=Math.round(ph.bottom-r.top+8)+'px';m.style.maxHeight=Math.max(120,Math.round(r.top-ph.top-12))+'px'}
-function adjRender(){
-  const pc=S.pc,m=$('#adjMenu');if(!pc)return;const g=FORMS[pc.form].g;
-  const aud=coachPicks(4,p=>p.id!==pc.id&&FORMS[p.form].g===g&&!p.hail&&p.tab!=='trick');
-  const recs=OFF.filter(p=>eligible(p)&&p!==Q);
-  m.innerHTML=`<div class="adj-h">Audible <small>${esc(pc.form)} · same personnel</small></div><div class="adj-aud">${aud.map(x=>`<button data-au="${x.p.id}"><b>${esc(x.p.name)}</b><small>${esc(x.why.split(' · ').slice(1).join(' · '))}</small></button>`).join('')||'<small class="adj-none">No other plays from this set</small>'}</div>`+
-    `<div class="adj-h">Tools</div><div class="adj-tools"><button data-t="flip">Flip</button><button data-t="motion"${S.motion?' disabled':''}>Motion</button><button data-t="hard" aria-pressed="${!!S.hard}">Hard count</button>`+
-    (pc.cat==='pass'?`<button data-t="slide" aria-pressed="${!!S.slide}">Slide ${S.slide<0?'left':S.slide>0?'right':'off'}</button>`:'')+`</div>`+
-    (pc.cat==='pass'||pc.run&&pc.run.rpo?`<div class="adj-h">Hot route <small>or tap a receiver on the field</small></div><div class="adj-tools">${recs.map(p=>`<button data-hr="${p.key}">${p.key==='R'?'RB':p.key} · ${esc(p.pl.last)}</button>`).join('')}</div>`:'');
-  m.querySelectorAll('[data-au]').forEach(b=>b.onclick=()=>{ac();haptic('light');pickPlay(PLAYBOOK[+b.dataset.au]);toast('Audible · '+S.pc.name)});
-  m.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{ac();const p=KP[b.dataset.hr];adjClose();if(p)showHot(p)});
-  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ac();const t=b.dataset.t;
-    if(t==='flip'){S.flip*=-1;setupFormation(S.pc,S.flip)}
-    else if(t==='motion'){adjClose();return startMotion()}
-    else if(t==='hard'){S.hard=!S.hard;toast(S.hard?'Hard count on this snap':'Normal cadence')}
-    else if(t==='slide'){S.slide=S.slide===0?-1:S.slide<0?1:0;toast(S.slide?`Slide protection ${S.slide<0?'left':'right'}`:'Base protection')}
-    haptic('light');adjRender()});
-}
+/* the menu itself (audibles, motion, shifts, protections, hot routes): 10e adjRender */
