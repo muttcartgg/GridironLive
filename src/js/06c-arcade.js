@@ -137,7 +137,7 @@ function arcHint(pl){
 /* ---------- overlay: receiver badges (openness), the sling pull, off-screen receivers ---------- */
 function arcDraw(c,s,now){
   if(!arcade()||S.phase!=='live'||!play||play.st)return;
-  if(arcQB()){
+  if(arcQB()&&!PAD.act){   // with a controller in use, 06b padDraw puts the button glyphs there instead
     c.save();c.font=`800 ${Math.round(clamp(s*.7,12,18))}px "Barlow Semi Condensed",-apple-system,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';
     for(const o of arcRcvs()){const [,nd]=nearest(DEF,o.x,o.y,d=>d.stun<=0),col=openCol(nd);let [bx,by]=arcBadge(o);const r=clamp(s*.62,11,17),off=bx>W-r-4||bx<r+4;bx=clamp(bx,r+4,W-r-4);by=clamp(by,r+4,H-r-4);
       const hi=aim&&aim.r===o;c.globalAlpha=1;c.fillStyle='rgba(22,23,24,.86)';c.beginPath();c.arc(bx,by,r+(hi?3:0),0,7);c.fill();c.lineWidth=hi?4:3;c.strokeStyle=col;c.stroke();

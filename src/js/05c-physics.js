@@ -222,6 +222,7 @@ function breakP(c,d){
   q+=c.user?(play.type==='run'&&!play.caught?.065:.02)+(focus('running')?.04:0):(S.aiSkill-.5)*.06;
   q-=d.user?(d.userLunge?.05:0):(S.diffMul-1)*1.2;
   if(c.user)q*=2-SL('tkl');
+  if(d.hitStick>0)q+=.07;if(d.strip>0)q+=.03;   /* 06b: the hit stick and the strip trade sure tackling for the big play */
   return q;
 }
 function evadeP(c,d,m){const a=c.pl,b=d.pl;
@@ -275,7 +276,7 @@ function tkPair(c,d,big,brk){
   return as.map((q,k)=>{q[1].tk={with:c,type:'pile',dir,hc,t:0,role:'a',k,how:''};return q[1]})}
 function tackled(c,d){
   const pl=play;c.fallen=true;d.fallen=true;dirty(c);dirty(d);setAnim(c,'tackled');setAnim(d,'tackle');pl.tackler=d;
-  const closing=hyp(d.vx-c.vx,d.vy-c.vy);const big=closing>9&&Math.random()<(d.pl.tkl>=4||d.pl.str>=4?.6:.25);
+  const closing=hyp(d.vx-c.vx,d.vy-c.vy),hs=d.hitStick>0;const big=(hs?closing>5:closing>9)&&Math.random()<(hs?.8:d.pl.tkl>=4||d.pl.str>=4?.6:.25);
   fx('tackle',{c,d,big,assists:tkPair(c,d,big)});
   S.shake=.12+d.pl.str*.05+(big?.25:0);spawnTurf(c.x,c.y,big?16:10);credit(d,'tkl',1,big?6:3);haptic(big?'bigHit':'hit');injuryCheck(c,d,big);
   /* forward progress: the carrier's forward momentum vs the tacklers' (a big back falls forward, a small one is stopped cold) */
@@ -285,7 +286,7 @@ function tackled(c,d){
   pl.fp=Math.max(0,fp);c.pile=d.pile=.4;c.pileV=d.pileV=fp/.4;
   if(!big&&(userCtl(c)||d===S.ctrl))hitStop(.035);   // a beat on every tackle you are part of: the hit reads
   if(big){hitStop(.075);slowMo(.28);toast('BIG HIT!');sfx('thump');pl.bigHit=true;if(typeof BC!=='undefined')BC.say('bighit',{d,c})}
-  const fumP=Math.max(.004,PHY.fum+(big?.03:0)+.005*(3-c.pl.car)+(help?.004:0)+(S.wx==='Rain'||S.wx==='Snow'?.005:0));
+  const fumP=Math.max(.004,PHY.fum+(big?.03:0)+.005*(3-c.pl.car)+(help?.004:0)+(S.wx==='Rain'||S.wx==='Snow'?.005:0))*(c.cover?.4:1)*(d.strip>0||hs?2.2:1);   /* 06b: L1 protects the ball; R1 strip / the hit stick jar it loose */
   if(Math.random()<fumP*coachMod(d.team,'fum')&&spotOf(c)+pl.fp<110){   /* Turnover Specialist (04c) */
     /* the booth's data: when the knee hit vs when the ball came out (a big hit pops it at once; falling forward or
        being dragged from behind keeps the knee up longer, a gang tackle puts him down sooner) */
