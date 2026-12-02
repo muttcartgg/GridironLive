@@ -144,14 +144,15 @@ onFx('throw',e=>{const x=play&&play._hx;if(x&&e.to&&e.to.pl&&x.tn==null)x.tn=`#$
 /* ---------- the CPU QB at the line (05 startPlay): reads the look, may check to a better play from the same formation ---------- */
 function cpuCheck(pc){
   const lk=S.dlook;if(!pc||pc.special||!lk||!Q||!Q.pl||S.conv||pc.hail||pc.goal)return pc;
-  const awr=Q.pl.awr||3,read=Math.random()<clamp(.2+.13*(awr-1),.15,.75),shell=read?lk.real:lk.show;
+  const awr=Q.pl.awr||3,read=Math.random()<clamp(.15+.12*(awr-1),.12,.65),shell=read?lk.real:lk.show;
   const blitz=read?lk.rush>=5:lk.mug>=2||lk.sb;
   const cov=blitz?(shell==='1'?'blitz':'firezone'):shell==='2'?(lk.box>=7?'cover2':'cover4'):(lk.press?'man':'cover3');
-  const sit=sitInfo(),team=offT(),sc=p=>{let s=rateCall(p,sit,team,cov)[0];if(p.cat==='run'){if(lk.box>=8)s*=.62;else if(lk.box<=5)s*=1.3}else if(blitz&&!(p.quick||p.screen))s*=.8;return s};
-  const cur=sc(pc);let best=null,bs=0;
+  const sit=sitInfo(),team=offT(),sc=p=>{let s=rateCall(p,sit,team,cov)[0];if(p.cat==='run'){if(lk.box>=8)s*=.62;else if(lk.box<=5)s*=1.3}else if(blitz)s*=p.quick||p.screen?1.15:.6;return s};
+  /* he checks out only of a play that is worse than usual against this look */
+  const cur=sc(pc),usual=(rateCall(pc,sit,team,'cover3')[0]+rateCall(pc,sit,team,'cover2')[0]+rateCall(pc,sit,team,'man')[0])/3;S.chkN=(S.chkN||0)+1;if(cur>=usual*.8)return pc;
+  let best=null,bs=0;
   for(const p of PLAYBOOK){if(p===pc||p.form!==pc.form||p.hail||p.special||p.goal||p.custom||p.dbl||p.flea)continue;const s=sc(p);if(s>bs){bs=s;best=p}}
-  S.chkN=(S.chkN||0)+1;
-  if(!best||bs<cur*1.3||Math.random()>=clamp(.3+.12*(awr-3),.12,.6))return pc;
+  if(!best||bs<cur*1.3||Math.random()>=clamp(.45+.12*(awr-3),.2,.75))return pc;
   S.chkA=(S.chkA||0)+1;dReroute(best);if(!uOff())S.aiPlay=best;
   if(!S.ff){toast(`Audible · ${offT().abbr} checks to ${best.name}`);if(typeof logPBP==='function')logPBP(`${offT().abbr} QB ${Q.pl.last} checks to ${best.name} at the line.`)}
   return best;
