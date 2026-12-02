@@ -198,7 +198,7 @@ function padLineOff(I,L){
   if(dn(PB.RT)){if(S.kill&&S.kill!==S.pc&&typeof killNow==='function'){padLog('kill');killNow()}else toast('No kill call · set one on the call sheet');return}
 }
 function padPickStart(k){if(!padMen(true).length)return;PAD.pick={k};padLog('pick:'+k);haptic('light');PAD.legK='';
-  hint(k==='hot'?'Hot route · press the receiver’s button':'Motion · press the receiver’s button')}
+  hint('')}   // the legend says it: press the receiver's button
 function padPickRcv(I){
   const {dn}=I;if(dn(PB.LT)||S.phase!=='presnap'||!S.pc){PAD.pick=null;hint('');return}
   for(const [p,k] of padMen(true)){if(!dn(PB[k]))continue;const kind=PAD.pick.k;PAD.pick=null;hint('');padLog((kind==='hot'?'hotman:':'moman:')+p.key);showHot(p);
@@ -397,7 +397,8 @@ function padLeg(k){
   const sig=k?k+padGS():'';if(sig!==PAD.legK){PAD.legK=sig;
     if(k&&LEG[k])el.innerHTML=LEG[k].map(([ks,l])=>`<span class="pl">${ks.split(',').map(pgHTML).join('')}<b>${l}</b></span>`).join('');el.hidden=!k;el.classList.toggle('live',k==='qb'||k==='run'||k==='dl')}
   document.documentElement.classList.toggle('pad-leg',!!k);
-  if(k){const bar=[$('#snapBar'),$('#dsnapBar')].find(padVis),ph=(el.offsetParent||document.body).getBoundingClientRect();el.style.bottom=bar?Math.round(ph.bottom-bar.getBoundingClientRect().top+6)+'px':''}
+  if(k){const bar=[$('#snapBar'),$('#dsnapBar')].find(padVis),ph=(el.offsetParent||document.body).getBoundingClientRect();el.style.bottom=bar?Math.round(ph.bottom-bar.getBoundingClientRect().top+6)+'px':'';
+    document.documentElement.style.setProperty('--legH',(el.offsetHeight+8)+'px')}   // the hint line steps up by the legend's own height
 }
 /* the shell's controller extras: rumble on / off, the light bar in your colours, R2 resistance (off: -1) */
 function padPost(o){try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.pad;if(h)h.postMessage(o)}catch(e){}if(window.__PADLOG__)window.__PADLOG__.push(JSON.stringify(o))}

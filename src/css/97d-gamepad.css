@@ -39,7 +39,7 @@
 :root[data-bug="bottom"] #padLeg{bottom:calc(var(--sbT) + 8px)}
 :root.ticker #padLeg{margin-bottom:24px}
 :root[data-bug="bottom"].ticker #padLeg{margin-bottom:0}
-:root.pad-leg #hint{translate:0 -40px}
+:root.pad-leg #hint{translate:0 calc(-1 * var(--legH,40px))}
 :root.photo #padLeg{display:none!important}
 @media (max-width:540px){#padLeg{gap:4px 9px;padding:6px 11px;font-size:11.5px}}
 /* Settings › Controller: the button map */
