@@ -271,7 +271,7 @@ function pcSvg(){
   for(const dy of [-2.2,-1.1,0,1.1,2.2]){const [a,b]=pcTo(-.7,dy);s+=`<rect x="${a-.75}" y="${b-.75}" width="1.5" height="1.5" class="pcf-ol"/>`}
   {const [a,b]=pcTo(0,0);s+=`<ellipse cx="${a}" cy="${b}" rx="${land?.55:.38}" ry="${land?.38:.55}" class="pcf-ball"/>`}
   const car=m.c==='r'?pcCarrier():null;
-  for(const k of ['QB',...PB_ELIG]){const [x,y]=F[k],[a,b]=pcTo(x,y),on=k===sel&&k!=='QB',lbl=k==='R'?'RB':k;
+  for(const k of ['QB',...PB_ELIG]){const [x,y]=F[k],[a,b]=pcTo(x,y),on=k===sel&&k!=='QB'&&rk.includes(k),lbl=k==='R'?'RB':k;
     s+=`<g class="pcf-pl${on?' on':''}${k==='QB'?' qb':''}${car===k?' car':''}" data-k="${k}"><circle cx="${a}" cy="${b}" r="1.25"/><text x="${a}" y="${b+.5}">${lbl==='RB'?'R':lbl==='QB'?'Q':lbl}</text></g>`}
   /* waypoint handles (drawing) */
   const a=m.a[sel];if(a&&a.w&&rk.includes(sel)){const [x0,y0]=pcPos(sel),inD=pbInD(y0);a.w.forEach(([f,i],j)=>{const [hx,hy]=pcTo(x0+f,clamp(y0+i*inD,-25.6,25.6));s+=`<circle cx="${hx}" cy="${hy}" r="1.05" class="pcf-wp" data-wp="${j}"/><text x="${hx}" y="${hy+.42}" class="pcf-wpn">${j+1}</text>`})}
@@ -431,7 +431,7 @@ function prPresnap(){const pr=S.practice;
   if(pr.again){const pc=pr.again;pr.again=null;renderCall();pickPlay(pc)}else renderCall();
   if(typeof hud==='function')hud()}
 /* 05 applyResult → here: the whistle ends the rep (no downs, no score, no possession change) */
-function prAfter(){const pr=S.practice,r=play&&play.result||{kind:'tackle',x:S.los},pc=play&&play.pc;pr.n++;
+function prAfter(){const pr=S.practice,r=play&&play.result||{kind:'tackle',x:S.los},pc=play&&play.pc;pr.n++;S.clock=S.qlen;S.clockRun=false;
   S.celebrate=null;S.celebPose=null;S.celebFlag=false;S.phase='wait';$('#celebBtn').hidden=true;$('#celebSheet').hidden=true;$('#replayBtn').hidden=true;
   const g=Math.round((r.kind==='inc'||r.kind==='int'?S.los:r.x)-S.los),fd=!['inc','int'].includes(r.kind)&&!(r.kind==='fum'&&r.defRec)&&r.x>=S.firstDownX;
   pr.last={pc,fd,txt:{td:'Touchdown',inc:'Incomplete',int:'Intercepted',sack:`Sacked · ${g} yds`,fum:r.defRec?'Fumble · lost':'Fumble · recovered',safety:'Safety'}[r.kind]||`${g>=0?'+':''}${g} yds${r.kind==='oob'?' · out of bounds':''}`};

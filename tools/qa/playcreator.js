@@ -61,7 +61,11 @@ await p.evaluate(()=>{const x=PLAYBOOK.find(q=>q.custom&&q.name==='QA Cross');co
 const pr1=await p.evaluate(()=>({pr:!!S.practice,ph:S.phase,pc:S.pc&&S.pc.name,down:S.down,tg:S.firstDownX-S.los,los:S.los,cov:S.cov,front:S.front,qtr:$('#qtr').textContent,sb:!$('#sb').hidden,snap:!$('#snapBar').hidden,game:S.game}));
 console.log('practice',J(pr1));ok(pr1.pr&&pr1.ph==='presnap'&&pr1.pc==='QA Cross'&&pr1.snap,'practice starts with the play called');ok(pr1.down===3&&pr1.tg===5&&pr1.los===75,'practice situation (3rd & 5 at the opp 35)');
 ok(pr1.cov==='cover2'&&pr1.front==='43','scout look (Cover 2, 4-3): '+pr1.cov+' '+pr1.front);ok(/practice/i.test(pr1.qtr)&&pr1.sb,'score bug shows PRACTICE');
-const rep=async lbl=>{await p.evaluate(()=>{startPlay(S.pc)});await p.waitForFunction(()=>S.phase==='wait'&&!$('#opt').hidden,null,{timeout:30000}).catch(()=>{});
+const rep=async lbl=>{await p.evaluate(()=>{startPlay(S.pc)});
+  /* the user's QB holds the ball until told: throw to the most open man once the routes develop */
+  await p.waitForFunction(()=>S.phase!=='live'||play&&play.t>1.7,null,{timeout:15000}).catch(()=>{});
+  await p.evaluate(()=>{if(S.phase!=='live'||!play||play.type!=='pass'||play.thrown||play.carrier!==Q)return;let best=null,bs=-1;for(const r of OFF){if(!eligible(r)||r.blocker)continue;const [,dd]=nearest(DEF,r.x,r.y);const s=dd+Math.max(0,r.x-S.los)*.05;if(s>bs){bs=s;best=r}}if(best)aiThrow(best)});
+  await p.waitForFunction(()=>S.phase==='wait'&&!$('#opt').hidden,null,{timeout:30000}).catch(()=>{});
   return p.evaluate(l=>{const r={ph:S.phase,head:$('#optHead').textContent,n:S.practice&&S.practice.n,clock:S.clock,score:S.score.join('-'),down:S.down,btns:[...document.querySelectorAll('#optRow button b')].map(b=>b.textContent)};const b=[...document.querySelectorAll('#optRow button')].find(x=>x.textContent.includes(l));if(b)b.click();return r},lbl)};
 const r1=await rep('Run it again');console.log('rep1',J(r1));ok(r1.ph==='wait'&&r1.n===1&&/QA Cross/.test(r1.head),'rep ends on the practice card');ok(r1.clock===await p.evaluate(()=>S.qlen)&&r1.score==='0-0'&&r1.down===3,'no clock, no score, same down');
 await p.waitForTimeout(500);const ag=await p.evaluate(()=>({ph:S.phase,pc:S.pc&&S.pc.name,snap:!$('#snapBar').hidden,los:S.los,down:S.down}));ok(ag.ph==='presnap'&&ag.pc==='QA Cross'&&ag.snap&&ag.los===75&&ag.down===3,'run it again: same play, same spot '+J(ag));
