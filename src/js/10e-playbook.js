@@ -81,10 +81,11 @@ function pbDerive(p,m){
     if(vert>=3)L[3]+=2;if(c('curl')&&c('flat'))L[3]+=2;if(c('flat')&&(c('out')+c('corner')+c('deepout'))&&vert)L[3]+=2;if(c('hitch')&&vert>=2)L[3]+=1;if(c('deepout')+c('curl')>=2)L[3]+=1;
     if(c('hitch')&&c('corner'))L[2]+=2;if(c('corner')>=2)L[2]+=1;if(c('slant')&&c('flat')){L[2]+=1;L.b+=1}if(c('vert')>=2&&c('post'))L[2]+=1;
     if(c('dig')&&(c('vert')||c('post')))L[4]+=2;if(c('corner')&&c('post'))L[4]+=2;
+    if(c('slant')){L.m+=1;L.b+=1}if(c('post'))L[2]+=1;if(c('corner'))L[2]+=1;if(c('dig'))L[4]+=1;if(c('curl'))L[3]+=1;if(c('shallow')||c('fade'))L.m+=1;if(vert>=2)L[3]+=1;
     if(p.quick||p.screen)L.b+=2;if(p.pa)L[3]+=1;
     if(c('out')+c('deepout')+c('corner')>=2&&!p.pa&&!p.screen)p.two=1}
   else{const K=RUN_K[(m&&m.g||{}).k]||{v:'l'};for(const ch of K.v)L[ch]+=2;const rp=p.run.rpo&&p.r[p.run.rpo[0]];if(rp){const q=pbClass(rp,ROUTES[rp]||{w:[[1,0]]});if(/vert|post|slant|dig/.test(q))L[3]+=2;else L.b+=1}}
-  p.v=Object.keys(L).filter(k=>L[k]>=2).sort((a,b)=>L[b]-L[a]).slice(0,3).join('')||Object.keys(L).filter(k=>L[k]>=1).slice(0,1).join('');
+  p.v=Object.keys(L).filter(k=>L[k]>=2).sort((a,b)=>L[b]-L[a]).slice(0,3).join('')||Object.keys(L).filter(k=>L[k]>=1).sort((a,b)=>L[b]-L[a]).slice(0,2).join('');
   const g=m&&m.g||{};p.tag=p.cat==='run'?(RUN_K[g.k]||{n:'Run'}).n+(p.run.rpo?' · RPO':''):p.screen?'Screen':p.boot?'Rollout':p.pa?'Play-action':p.quick?'Quick game':p.depth>=20?'Shot play':'Dropback';
   if(m&&m.c==='r'&&g.k==='qk')p.v=p.v||'hl'}
 
@@ -152,7 +153,7 @@ function pbListHTML(){
   if(!list.length)return `<div class="card pbk-empty"><p class="note">${PBV.f==='mine'&&!q?'No custom plays yet. <b>Create play</b> builds one from scratch; any play’s <b>Duplicate &amp; edit</b> starts from it.':'No plays match.'}</p></div>`;
   const groups=[];for(const f of Object.keys(FORMS)){const g=FORMS[f].g;if(!groups.includes(g))groups.push(g)}
   return groups.map(g=>{const ps=list.filter(p=>FORMS[p.form].g===g);if(!ps.length)return '';
-    return `<section class="pbk-grp"><h3>${esc(g)} <small>${ps.length}</small></h3><div class="pbk-grid">${ps.map(p=>`<button class="pbk-card${p.custom?' mine':''}" data-pb="${p.id}">${playSVG(p)}<b>${esc(p.name)}</b><small>${esc(p.form)} · ${esc(pbKind(p))}</small>${p.custom?'<i class="pbk-tag">Mine</i>':''}</button>`).join('')}</div></section>`}).join('')}
+    return `<section class="pbk-grp"><h3>${esc(g)} <small>${ps.length}</small></h3><div class="pbk-grid">${ps.map(p=>`<button class="pbk-card${p.custom?' mine':''}" data-pb="${p.id}">${playSVG(p)}<b>${esc(p.name)}</b><small>${esc(p.form)}</small>${p.custom?'<i class="pbk-tag">Mine</i>':''}</button>`).join('')}</div></section>`}).join('')}
 function hubPlaybook(){pbSync();const mine=pbMine().length;
   return `<div class="pbk"><div class="card pbk-top"><div class="pbk-hd"><div><div class="eyebrow">${esc(T(LG.user).city)} offense</div><div class="h2">Playbook</div><small class="note">${PLAYBOOK.length} plays · ${mine} of ${PB_MAX} custom</small></div>
     <div class="pbk-act"><button class="btn" id="pbNew">${ICO_PB.plus}Create play</button><button class="btn ghost" id="pbPrac">Practice</button><button class="btn ghost" id="pbShare">Share</button></div></div>
@@ -233,7 +234,7 @@ const pcLand=()=>innerWidth>innerHeight;
 /* yards (x = toward the defense, y = across; FORMS units, ball at 0,0) ↔ diagram units */
 const pcTo=(x,y)=>pcLand()?[x,y]:[y,-x],pcFrom=(a,b)=>pcLand()?[a,b]:[-b,a];
 function pcPos(k){const F=FORMS[PCX.m.f];return k==='OL'?null:F[k]}
-function pcAbs(k,a){const [x0,y0]=pcPos(k),inD=pbInD(y0),def=typeof a==='string'?ROUTES[a]:a&&a.chip?ROUTES[a.chip]:a;if(!def||!def.w)return null;
+function pcAbs(k,a){const [x0,y0]=pcPos(k),inD=pbInD(y0),def=typeof a==='string'?ROUTES[a]:a&&a.chip?ROUTES[a.chip]:a;if(!def||!def.w||!def.w.length)return null;
   const pts=[[x0,y0],...def.w.map(([f,i])=>[x0+f,clamp(y0+i*inD,-25.6,25.6)])];
   if(!def.stop){const p=pts[pts.length-2],z=pts[pts.length-1],dx=z[0]-p[0],dy=z[1]-p[1],d=hyp(dx,dy)||1,ext=Math.min(9,Math.max(4,32-z[0]));pts.push([z[0]+dx/d*ext,clamp(z[1]+dy/d*ext,-25.8,25.8)])}
   return {pts,stop:!!def.stop,chip:!!(a&&a.chip),drawn:!!(a&&a.w)}}
@@ -307,7 +308,7 @@ function pcPanel(){
     else h+=`<p class="pcx-err">${esc(RUN_K[g.k].n)} needs a different formation.</p>`;
     if(RUN_RPO.has(g.k)){const rcv=PB_ELIG.filter(k=>k!==car&&role[k]!=='OL');h+=`<div class="pcx-h">RPO · pass read to one receiver</div><div class="pcx-row">${seg('rp',[['','Off'],...rcv.map(k=>[k,k==='R'?'RB':k])],g.rp||'')}</div>`}}
   if(rk.length){if(!rk.includes(PCX.sel))PCX.sel=rk[0];const k=PCX.sel,a=m.a[k],ty=!a||a==='block'?'block':typeof a==='string'?'route':a.chip?'chip':'draw',canChip=!run&&(role[k]==='RB'||role[k]==='TE');
-    if(!run)h+=`<div class="pcx-h">Player</div><div class="pcx-pl">${PB_ELIG.map(q=>{const x=m.a[q];return `<button data-sel="${q}" aria-pressed="${q===k}"><b>${q==='R'?'RB':q}</b><small>${esc(role[q])} · ${esc(!x||x==='block'?'Block':typeof x==='string'?PB_RNAME[x]||x:x.chip?'Chip':'Drawn')}</small></button>`}).join('')}</div>`;
+    if(!run)h+=`<div class="pcx-h">Player</div><div class="pcx-pl">${PB_ELIG.map(q=>{const x=m.a[q];return `<button data-sel="${q}" aria-pressed="${q===k}"><b>${q==='R'?'RB':q}<i>${esc(role[q])}</i></b><small>${esc(!x||x==='block'?'Block':typeof x==='string'?PB_RNAME[x]||x:x.chip?'Chip + '+(PB_RNAME[x.chip]||x.chip).toLowerCase():'Drawn')}</small></button>`}).join('')}</div>`;
     h+=`<div class="pcx-h">${k==='R'?'RB':k} · ${esc(role[k])} assignment</div><div class="pcx-row">${seg('ty',[['route','Route'],['draw','Draw'],...(run?[]:[['block','Block']]),...(canChip?[['chip','Chip']]:[])],ty)}</div>`;
     if(ty==='route'||ty==='block'&&!run&&PCX.tool==='route'){const lib=Object.keys(ROUTES).filter(r=>r!=='dblback').sort((x,y)=>(RDC[x]!=null?RDC[x]:2)-(RDC[y]!=null?RDC[y]:2));
       h+=`<div class="pcx-rts">${lib.map(r=>`<button data-rt="${r}" aria-pressed="${a===r}">${pcRouteIcon(r,F[k][1])}<span>${PB_RNAME[r]||r}</span></button>`).join('')}</div>`}
@@ -422,7 +423,7 @@ function prStart(pc){
 function prBug(){const t=$('#sbTag');if(t){const b=t.querySelector(':scope>b'),s=t.querySelector(':scope>small');if(b)b.textContent='Practice';if(s)s.textContent=''}const wk=document.querySelector('#wm .wk');if(wk)wk.textContent='Practice'}
 /* 05 toPresnap → here (after its per-snap resets): set the situation and the scout look, then the call sheet */
 function prPresnap(){const pr=S.practice;
-  S.clock=S.qlen;S.playClock=99;S.clockRun=false;S.clockHold=0;S.preRun=0;S.conv=false;S.score=[0,0];
+  S.clock=S.qlen;S.playClock=1e9;S.clockRun=false;S.clockHold=0;S.preRun=0;S.conv=false;S.score=[0,0];
   S.los=clamp(PR.spot+10,11,107);S.down=PR.dn;S.firstDownX=PR.tg>=99?110:Math.min(110,S.los+PR.tg);S.ballY=PR.hash<0?HASH1:PR.hash>0?HASH2:CEN;S.rzActive=S.los>=90;
   const ck=Object.keys(COVS).filter(k=>k!=='prevent'),fk=Object.keys(FRONTS);
   pr.cov=PR.cov==='rnd'?pick(ck):PR.cov==='cpu'?null:PR.cov;pr.front=PR.front==='rnd'?pick(fk):PR.front==='cpu'?null:PR.front;S.covLock=pr.cov;S.frontLock=null;

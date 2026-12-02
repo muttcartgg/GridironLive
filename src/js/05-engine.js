@@ -524,7 +524,7 @@ function simulate(dt){
   const pl=play;pl.t+=dt;pl.jukeT=Math.max(0,pl.jukeT-dt);pl.spinT=Math.max(0,pl.spinT-dt);pl.truckT=Math.max(0,pl.truckT-dt);pl.stiffT=Math.max(0,pl.stiffT-dt);pl.burstT=Math.max(0,(pl.burstT||0)-dt);pl.burstCD=(pl.burstCD||0)-dt;pl.jukeCD-=dt;if(pl.buf){pl.buf.t-=dt;if(pl.buf.t<=0)pl.buf=null;else if(pl.jukeCD<=0){const b=pl.buf;pl.buf=null;b.k==='juke'?doJuke(b.d):b.k==='spin'?doSpin():doTruck()}}for(const p of P)fatTick(p,dt);pl.slowT-=dt;pl.swat=Math.max(0,pl.swat-dt);
   rulesTick(pl);
   if(pl.st)return stSim(dt);
-  if(!S.ot&&!S.conv)S.clock=Math.max(0,S.clock-dt*CLK.play);
+  if(!S.ot&&!S.conv&&!S.practice)S.clock=Math.max(0,S.clock-dt*CLK.play);
   runMech(dt);if(pl.type==='pass'&&!pl.thrown&&Q)qbTick(dt);
   const runner=isRunner(),L=S.los;
   for(const p of OFF){
