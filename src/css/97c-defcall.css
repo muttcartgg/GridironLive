@@ -54,8 +54,10 @@ body:has(#dsnapBar:not([hidden])) #hint{bottom:calc(env(safe-area-inset-bottom,0
 #dadjMenu .dasg button{min-width:84px}
 #dadjMenu .dadj-pick{color:var(--c-acc);font:600 12.5px/1.2 var(--f-text)}
 @media (orientation:landscape) and (max-height:520px){
-  #dadjMenu{left:max(10px,env(safe-area-inset-left,0px));transform:none;top:58px;width:min(392px,47%);max-height:none!important;grid-template-columns:70px minmax(0,1fr);gap:5px 8px;padding:9px 9px 10px 11px}
-  #dadjMenu .adj-h small{display:none}#dadjMenu .adj-tools button{min-height:40px;padding:0 12px}}
+  #dadjMenu{left:max(64px,calc(env(safe-area-inset-left,0px) + 54px));transform:none;top:max(8px,env(safe-area-inset-top,0px));bottom:auto;width:min(612px,calc(100% - 234px));max-height:calc(100% - 18px - var(--sbT,64px))!important;
+    grid-template-columns:66px minmax(0,1fr);align-content:start;gap:6px 8px;padding:9px 10px 10px 11px}
+  #dadjMenu .adj-h small{display:none}#dadjMenu .adj-tools{flex-wrap:wrap;overflow:visible}#dadjMenu .adj-tools button{min-height:40px;padding:0 12px}
+  body:has(#dadjMenu:not([hidden])) #dsnapBar{visibility:hidden}}   /* the sheet's Done closes it; the pill comes back */
 @media (orientation:portrait){.dcs-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.dcs-row .cs-lbl{grid-column:1/-1;padding:8px 10px 6px}
   .dcs-row .chip{min-height:42px;padding:0 4px;font-size:15px;border-top:1px solid var(--c-rule)}.dcs-row .chip:nth-of-type(4n+1){border-left:0}
   .dcs-bar .cs-q{min-height:42px;flex-direction:row;align-items:center;gap:8px;white-space:nowrap}.dcs-bar .cs-q.dsim small{display:none}}

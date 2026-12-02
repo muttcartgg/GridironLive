@@ -222,7 +222,7 @@ function dbarShow(){if(S.ff||S.auto&&!S.km&&playStyle()!=='coach')return;dbarEns
 function dbarHide(){const b=$('#dsnapBar');if(b)b.hidden=true;dadjClose(true)}
 /* the CPU offense waits while the menu is open; closing it gives a beat before the snap */
 function dadjOpen(){const m=$('#dadjMenu');S.dsel=null;S.dpick=null;S.dHold=1;aiSnapT=0;ddInit();m.hidden=false;dadjRender();$('#dsnapAdj').setAttribute('aria-expanded','true');
-  const r=$('#dsnapBar').getBoundingClientRect(),ph=(m.offsetParent||document.body).getBoundingClientRect();m.style.bottom=Math.round(ph.bottom-r.top+8)+'px';dCamRoom();hint('Tap a defender to change his job')}
+  const r=$('#dsnapBar').getBoundingClientRect(),ph=(m.offsetParent||document.body).getBoundingClientRect();m.style.bottom=innerHeight>innerWidth?Math.round(ph.bottom-r.top+8)+'px':'';dCamRoom();dRowFade(m);hint('Tap a defender to change his job')}
 function dadjClose(quiet){const m=$('#dadjMenu');if(!m||m.hidden&&!S.dHold)return;m.hidden=true;if(typeof G3!=='undefined')G3.uiB=0;const b=$('#dsnapAdj');if(b)b.setAttribute('aria-expanded','false');S.dsel=null;S.dpick=null;
   if(S.dHold){S.dHold=0;if(!quiet&&S.phase==='presnap'&&!uOff()){aiSnapT=.9;hint('Get set…');dbarShow()}}}
 function dRe(){setupFormation(S.aiPlay,S.flip);dadjRender();dbarShow()}
