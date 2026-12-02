@@ -77,7 +77,7 @@ function settleInjuries(){
   for(const id of S.injured||[]){for(const t of [S.home,S.away]){const p=t.roster.find(x=>x.id===id);if(p){if(typeof plInjure==='function')plInjure(LG,t,p);else{p.inj=Math.max(p.inj||0,rint(1,3));p.injWhy='Injured in game';p.injNew=true}}}}
 }
 
-/* pre-snap motion, shifts and hot routes: 10e-presnap.js */
+/* pre-snap motion, shifts and hot routes: 10d-presnap.js */
 
 /* the steered defender's ring: on defense, and on any live kick or turnover return the user is chasing (an
    interception or fumble the CPU returns keeps S.poss on your offense, so uOff() alone hid it) */
