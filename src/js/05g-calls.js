@@ -115,7 +115,7 @@ const WHY_SHORT=[[/^vs (.+?) · (beats|attacks the)/,m=>'Beats '+m[1]],[/two dee
   [/^Change it up/,'Change it up'],[/^(.+ staple)/,m=>m[1]],[/reads the overhang/,'QB reads it'],[/make the end choose/,'Make the end choose'],[/rush run past/,'Let the rush run past'],[/hold the safeties/,'Holds the safeties']];
 function whyShort(t){t=String(t||'');for(const [re,r] of WHY_SHORT){const m=t.match(re);if(m)return typeof r==='function'?r(m):r}const s=t.split(' · ').pop();return s.charAt(0).toUpperCase()+s.slice(1)}
 function coachPicks(n,filter,pool){
-  const sit=sitInfo(),cov=readCov(),last=(S.uHist||[]).slice(-2).map(h=>h.id),out=[],tabs={};
+  if(typeof pbSync==='function')pbSync();const sit=sitInfo(),cov=readCov(),last=(S.uHist||[]).slice(-2).map(h=>h.id),out=[],tabs={};
   const list=(pool||PLAYBOOK).filter(p=>!(S.conv&&p.hail)&&(!filter||filter(p))).map(p=>{const [s,why]=rateCall(p,sit,S.home,cov);return {p,s:s*(last.includes(p.id)?.35:1)*(1+((p.id*37)%11)/60),why}}).filter(x=>x.s>0).sort((a,c)=>c.s-a.s);
   for(const x of list){if(out.length>=n)break;if((tabs[x.p.tab]||0)>=2)continue;if(out.length===n-1&&out.every(o=>o.p.cat===x.p.cat)&&list.some(y=>y.p.cat!==x.p.cat&&y.s>x.s*.5&&!out.includes(y)))continue;tabs[x.p.tab]=(tabs[x.p.tab]||0)+1;out.push(x)}
   /* each pick says why in its own words: the most specific reason whose angle (and text) no earlier pick used */
@@ -198,13 +198,14 @@ function callSpecials(){
   return out;
 }
 function renderCallCore(){
-  const fourth=S.down===4&&!S.conv,specials=callSpecials();
-  $('#callHead').innerHTML=`<span class="cs-sb">${esc(S.home.abbr)} ${S.score[0]}–${S.score[1]} ${esc(S.away.abbr)} · ${S.ot?'OT':ordQ(S.q)+' '+fmtClock(S.clock)} · </span><b>${esc(ddText())}</b> · ${S.conv?'from the 3':esc(spotLabel(S.los))}${fourth?` · <span class="tag gold">Go for it ${Math.round(convChance()*100)}%</span>`:''}${playStyle()!=='full'?modeTag():''}`;
-  if(!['run','pass','special'].includes(CALL_TAB))CALL_TAB={rpo:'run',pa:'pass',screen:'pass',goal:'special',trick:'special'}[CALL_TAB]||'pass';   // a Full tab keeps its kind
-  const g=CALL_TAB,list=CORE.filter(p=>p.core===g&&!(S.conv&&p.hail)),picks=coachPicks(3,null,CORE),nh=S.lastPc&&!S.conv&&S.down<4;
+  const fourth=S.down===4&&!S.conv&&!S.practice,specials=S.practice?[]:callSpecials(),mine=typeof pbMine==='function'?pbMine():[];
+  $('#callHead').innerHTML=S.practice?prHead():`<span class="cs-sb">${esc(S.home.abbr)} ${S.score[0]}–${S.score[1]} ${esc(S.away.abbr)} · ${S.ot?'OT':ordQ(S.q)+' '+fmtClock(S.clock)} · </span><b>${esc(ddText())}</b> · ${S.conv?'from the 3':esc(spotLabel(S.los))}${fourth?` · <span class="tag gold">Go for it ${Math.round(convChance()*100)}%</span>`:''}${playStyle()!=='full'?modeTag():''}`;
+  if(!['run','pass','special','mine'].includes(CALL_TAB))CALL_TAB={rpo:'run',pa:'pass',screen:'pass',goal:'special',trick:'special'}[CALL_TAB]||'pass';   // a Full tab keeps its kind
+  if(CALL_TAB==='mine'&&!mine.length)CALL_TAB='pass';
+  const g=CALL_TAB,list=g==='mine'?mine:CORE.filter(p=>p.core===g&&!(S.conv&&p.hail)),picks=coachPicks(3,null,CORE.concat(mine)),nh=S.lastPc&&!S.conv&&S.down<4;
   const kicks=g==='special'&&specials.length?`<div class="cs-kicks">${specials.map(([k,t,s])=>`<button class="play ${k.startsWith('fake')?'warn':'alt'}" data-sp="${k}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>`:'';
-  $('#callRow').innerHTML=`<div class="cs-bar core"><div class="cs-tabs cs-groups">${[['run','Run'],['pass','Pass'],['special','Special']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===g}">${l}</button>`).join('')}</div>`+
-    `<div class="cs-quick">${nh?`<button class="cs-q nh" data-nh="1" title="Run the last play again, straight to the snap">Repeat<small>${esc(S.lastPc.name)}</small></button>`:''}${toQuick()}</div></div>`+
+  $('#callRow').innerHTML=`<div class="cs-bar core"><div class="cs-tabs cs-groups">${[['run','Run'],['pass','Pass'],['special','Special'],...(mine.length?[['mine','My plays']]:[])].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===g}">${l}</button>`).join('')}</div>`+
+    `<div class="cs-quick">${nh?`<button class="cs-q nh" data-nh="1" title="Run the last play again, straight to the snap">Repeat<small>${esc(S.lastPc.name)}</small></button>`:''}${toQuick()}${S.practice?prQuick():''}</div></div>`+
     `<div class="cs-scroll"><div class="cs-picks core" aria-label="Coach's picks">${picks.map((x,i)=>`<button class="cp" data-pid="${x.p.id}"${i?'':' data-coach="1"'}><b><i>★</i> ${esc(x.p.name)}</b><small>${esc(x.short)}</small></button>`).join('')}</div>${kicks}`+
     `<div class="pbgrid core">${list.map(p=>`<button class="pcard" data-pid="${p.id}">${playSVG(p)}<b style="--n:${String(p.name).length}">${esc(p.name)}</b><small>${esc(p.tag)}</small></button>`).join('')}</div></div><div class="cs-more" aria-hidden="true">More ▾</div>`;
   const row=$('#callRow');
@@ -212,7 +213,7 @@ function renderCallCore(){
   const nb=row.querySelector('[data-nh]');if(nb)nb.onclick=()=>{ac();repeatLast()};
   row.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{ac();pickPlay(PLAYBOOK[+b.dataset.pid])});
   row.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ac();callSpecial(b.dataset.sp)});
-  bindToQuick(row,renderCall);
+  bindToQuick(row,renderCall);if(S.practice)prBindQuick(row);
   scrollHint(row);$('#call').hidden=false;
 }
 /* Core defense: eight one-tap calls in plain words; each sets the front and the coverage (Full: fronts × coverages) */
@@ -238,21 +239,21 @@ function renderDefCore(){
 /* ---------- offense call sheet ---------- */
 function renderCall(){
   if(coreMode())return renderCallCore();
-  const late=!S.ot&&S.q>=4&&S.clock<=S.qlen*.25&&S.score[0]>S.score[1],fourth=S.down===4&&!S.conv;
-  $('#callHead').innerHTML=`<span class="cs-sb">${esc(S.home.abbr)} ${S.score[0]}–${S.score[1]} ${esc(S.away.abbr)} · ${S.ot?'OT':ordQ(S.q)+' '+fmtClock(S.clock)} · </span><b>${esc(ddText())}</b> · ${S.conv?'from the 3':esc(spotLabel(S.los))} · QB ${esc(Q.pl.last)} <span class="ovr">${Q.ovr}</span>${S.wx!=='Clear'?' · '+WX_ICON[S.wx]+' '+S.wx:''}${fourth?` · <span class="tag gold">Go-for-it ${Math.round(convChance()*100)}%</span>`:''}${modeTag()}`;
+  const late=!S.ot&&S.q>=4&&S.clock<=S.qlen*.25&&S.score[0]>S.score[1]&&!S.practice,fourth=S.down===4&&!S.conv&&!S.practice,mine=typeof pbMine==='function'?pbMine():[];
+  $('#callHead').innerHTML=S.practice?prHead():`<span class="cs-sb">${esc(S.home.abbr)} ${S.score[0]}–${S.score[1]} ${esc(S.away.abbr)} · ${S.ot?'OT':ordQ(S.q)+' '+fmtClock(S.clock)} · </span><b>${esc(ddText())}</b> · ${S.conv?'from the 3':esc(spotLabel(S.los))} · QB ${esc(Q.pl.last)} <span class="ovr">${Q.ovr}</span>${S.wx!=='Clear'?' · '+WX_ICON[S.wx]+' '+S.wx:''}${fourth?` · <span class="tag gold">Go-for-it ${Math.round(convChance()*100)}%</span>`:''}${modeTag()}`;
   const specials=[];
   if(fourth){if(!S.ot)specials.push(['punt','Punt','Flip the field'],['fakepunt','Fake punt','Catch them napping']);const fd=fgDist();if(fd<=maxFG()+3)specials.push(['fg','Field goal',fd+' yd attempt'],['fakefg','Fake FG','Surprise run'])}
   if(late&&!S.conv)specials.push(['kneel','Kneel','Run clock · −1 yd']);
-  if(!S.conv&&S.clockRun&&!S.ot&&S.down<4)specials.push(['spike','Spike','Stop the clock · uses a down']);
-  if(CALL_TAB==='special'&&!specials.length)CALL_TAB='pass';
-  const tabs=CALL_TABS.concat(specials.length?[['special','Special']]:[]);
+  if(!S.conv&&S.clockRun&&!S.ot&&S.down<4&&!S.practice)specials.push(['spike','Spike','Stop the clock · uses a down']);
+  if(CALL_TAB==='special'&&!specials.length||CALL_TAB==='mine'&&!mine.length)CALL_TAB='pass';
+  const tabs=CALL_TABS.concat(mine.length?[['mine','My plays']]:[],specials.length?[['special','Special']]:[]);
   let body='',chips='';
   if(CALL_TAB==='special')body=specials.map(([k,t,s])=>`<button class="play ${k.startsWith('fake')?'warn':'alt'}" data-sp="${k}"><b>${t}</b><small>${s}</small></button>`).join('');
-  else{const list=PLAYBOOK.filter(p=>p.tab===CALL_TAB&&!(S.conv&&p.hail)),fams=[...new Set(list.map(p=>FORMS[p.form].g))];if(CALL_FORM&&!fams.includes(CALL_FORM))CALL_FORM='';
+  else{const list=CALL_TAB==='mine'?mine:PLAYBOOK.filter(p=>p.tab===CALL_TAB&&!(S.conv&&p.hail)),fams=[...new Set(list.map(p=>FORMS[p.form].g))];if(CALL_FORM&&!fams.includes(CALL_FORM))CALL_FORM='';
     if(fams.length>1)chips=`<button class="chip" data-fm="" aria-pressed="${!CALL_FORM}">All</button>`+fams.map(f=>`<button class="chip" data-fm="${f}" aria-pressed="${CALL_FORM===f}">${f}</button>`).join('');
-    body=list.filter(p=>!CALL_FORM||FORMS[p.form].g===CALL_FORM).map(p=>`<button class="pcard" data-pid="${p.id}">${playSVG(p)}<b style="--n:${String(p.name).length}">${esc(p.name)}</b><small>${esc(p.form)}${p.run&&p.run.rpo?' · RPO':p.run&&(p.run.read||p.run.triple||p.run.option)?' · option':p.two?' · 2-min':''}</small></button>`).join('')}
+    body=list.filter(p=>!CALL_FORM||FORMS[p.form].g===CALL_FORM).map(p=>`<button class="pcard" data-pid="${p.id}">${playSVG(p)}<b style="--n:${String(p.name).length}">${esc(p.name)}</b><small>${esc(p.custom?p.tag:p.form)}${p.custom?'':p.run&&p.run.rpo?' · RPO':p.run&&(p.run.read||p.run.triple||p.run.option)?' · option':p.two?' · 2-min':''}</small></button>`).join('')}
   const picks=coachPicks(3),nh=S.lastPc&&!S.conv&&S.down<4;
-  $('#callRow').innerHTML=`<div class="cs-bar"><div class="cs-tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===CALL_TAB}">${l}</button>`).join('')}</div><div class="cs-quick">${nh?`<button class="cs-q nh" data-nh="1" title="Repeat the last play at the line">No huddle<small>${esc(S.lastPc.name)}</small></button>`:''}<button class="cs-q coach" data-coach="1">Coach's pick<small>${esc(picks[0]?picks[0].p.name:'')}</small></button>${toQuick()}</div></div>`+
+  $('#callRow').innerHTML=`<div class="cs-bar"><div class="cs-tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===CALL_TAB}">${l}</button>`).join('')}</div><div class="cs-quick">${nh?`<button class="cs-q nh" data-nh="1" title="Repeat the last play at the line">No huddle<small>${esc(S.lastPc.name)}</small></button>`:''}<button class="cs-q coach" data-coach="1">Coach's pick<small>${esc(picks[0]?picks[0].p.name:'')}</small></button>${toQuick()}${S.practice?prQuick():''}</div></div>`+
     (chips?`<div class="cs-chips">${chips}</div>`:'')+
     `<div class="cs-scroll"><div class="cs-picks">${picks.map(x=>`<button class="cp" data-pid="${x.p.id}"><em>Coach's pick</em><b>${esc(x.p.name)}</b><small>${esc(x.short)}</small></button>`).join('')}</div><div class="pbgrid ${CALL_TAB==='special'?'sp':''}">${body}</div></div><div class="cs-more" aria-hidden="true">Swipe up · more plays ▾</div>`;
   const row=$('#callRow');
@@ -262,7 +263,7 @@ function renderCall(){
   row.querySelector('[data-coach]').onclick=()=>{ac();const p=picks[0]?picks[0].p:aiPickPlay(S.home,sitInfo());pickPlay(p)};
   row.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{ac();pickPlay(PLAYBOOK[+b.dataset.pid])});
   row.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ac();callSpecial(b.dataset.sp)});
-  bindToQuick(row,renderCall);
+  bindToQuick(row,renderCall);if(S.practice)prBindQuick(row);
   scrollHint(row);$('#call').hidden=false;
 }
 /* the "more below" pill fades once the list is scrolled to the end (or fits) */

@@ -108,6 +108,7 @@ function toPresnap(){
   S.motion=null;$('#hotBar').hidden=true;adjClose();S.flip=Math.random()<.5?1:-1;S.covLock=null;S.frontLock=null;S.readCov=null;S.dcPick=null;S.hard=false;S.slide=0;gameMeans();CALL_TAB=S.down===4&&!S.conv?'special':CALL_TAB==='special'?'pass':CALL_TAB;
   /* Key moments (05h kmCheck) may hand the user the ball here, or resume simming (S.ff: the AI calls it, no sheets) */
   /* Road to Glory (05i rtgCheck/rtgSnap): the AI calls both sides; snaps without the user's player are simmed */
+  if(S.practice)return prPresnap();   /* practice (10e): its own situation and call sheet, no snapshot */
   const rtg=playStyle()==='rtg';
   if(uOff()){kmCheck(null);setupFormation(null,S.flip);if(!S.ff)rtg?rtgSnap():showCall()}
   else{const pc=aiChoosePlay();S.aiPlay=pc;kmCheck(pc);if(pc.special){S.phase='wait';return aiSpecial(pc.special)}if(S.ff||rtg){S.defCall='auto';S.defFront='auto'}setupFormation(pc,S.flip);if(!S.ff)rtg?rtgSnap():showDefCall()}
@@ -124,8 +125,8 @@ function add(side,role,x,y,pl0,team,key){
   phyInit(p);P.push(p);(side==='o'?OFF:DEF).push(p);return p;
 }
 function setRoute(p,name,inD){
-  const r=ROUTES[name];if(!r)return;
-  p.stop=!!r.stop;p.wi=0;p.settle=0;p.rname=name;p.route=r.w.map(([a,b])=>[Math.min(119.4,p.x+a),clamp(p.y+b*inD,1,FW-1)]);
+  const r=name&&typeof name==='object'?name:ROUTES[name];if(!r||!r.w)return;   /* a library name, a hidden custom key (10e) or a {w,stop,chip} object */
+  p.stop=!!r.stop;p.wi=0;p.settle=0;p.rname=typeof name==='string'?name:r.k||'custom';p.chipT=r.chip?1.05:0;p.chipped=false;p.route=r.w.map(([a,b])=>[Math.min(119.4,p.x+a),clamp(p.y+b*inD,1,FW-1)]);
   const pts=[[p.x,p.y],...p.route];const a=pts[pts.length-2],z=pts[pts.length-1];const ddx=z[0]-a[0],ddy=z[1]-a[1],d=hyp(ddx,ddy)||1;
   p.cont=p.stop?null:[clamp(z[0]+ddx/d*40,0,119.4),clamp(z[1]+ddy/d*40,1.2,FW-1.2)];p.rpath=pts;
 }
@@ -403,6 +404,7 @@ function assignRunBlocks(ck){
 }
 function runRoute(p,dt){
   if(play.scramble){const dirY=Math.sign(Q.vy)||1;steer(p,Math.max(p.x,S.los+3)+1.5,clamp(p.y+dirY*3,2,FW-2),p.spd*.8,dt);return}
+  if(p.chipT>0&&play.t<p.chipT&&typeof chipStep==='function'){chipStep(p,dt);return}   /* chip-and-release (10e) */
   let t=p.wi<p.route.length?p.route[p.wi]:null,sp=p.spd;if(p.jamT>0){p.jamT-=dt;sp*=.35}
   if(t&&hyp(t[0]-p.x,t[1]-p.y)<.9){p.wi++;t=p.wi<p.route.length?p.route[p.wi]:(p.stop?null:p.cont);
     /* a real break (not just the end of a stem): man defenders react late by rte vs cov (05d routeBreak) */
@@ -503,7 +505,7 @@ function qbMove(dt){
     if(pl.flea&&!pl.fleaDone){if(pl.t<.3)steer(Q,L-3,b,4,dt);else steer(Q,L-6.5,b,3,dt);return}
     if(pl.dblDone){steer(Q,Q.x-.3,Q.y,2.2,dt);return}if(pl.dbl&&!pl.dblDone&&pl.t<.4){steer(Q,L-2.5,b,4,dt);return}
     if(pl.pa&&pl.t<.55){steer(Q,L-3.4,lerp(b,RB.y,.6),3.4,dt);return}
-    let tx=L-7,ty=b;
+    let tx=L-7,ty=b;if(pl.pc&&pl.pc.boot){tx=L-6;ty=clamp(b+pl.pc.boot*S.flip*(pl.t<.6?2:8.5),3,FW-3)}   /* rollout (custom plays, 10e) */
     if(!uOff()||autoQBOn()){const [d,dd]=nearest(DEF,Q.x,Q.y,o=>!o.engaged&&o.stun<=0);if(d&&dd<4){ty=clamp(Q.y-Math.sign(d.y-Q.y)*2,b-4,b+4);tx=L-5.5}}
     steer(Q,tx,ty,5.4,dt);return;
   }
@@ -643,6 +645,7 @@ $('#celebBtn').onclick=()=>{ac();$('#celebBtn').hidden=true;deadT=Math.max(deadT
 
 /* ---------- after the whistle: penalties (05f), booth review, score, possession, down and distance, clock ---------- */
 function applyResult(){
+  if(S.practice)return prAfter();   /* practice (10e): the whistle ends the rep */
   if(play.fouls&&play.fouls.length&&!play.penDone)return play.st&&(play.st.kind==='ko'||play.st.kind==='punt')?penResolveKick():penResolve();
   if(play.st)return stApply();
   if(!play.revDone&&reviewCheck(play))return;

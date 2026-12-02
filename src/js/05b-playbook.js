@@ -267,8 +267,9 @@ function aiPickPlay(team,sit){
   if(sit.margin<=-17&&S.q>=3)pPass+=.15;if(sit.margin>=17&&S.q>=3)pPass-=.15;
   /* self-scout: a tendency the defense can read gets broken */
   const recent=hist.slice(-6);if(recent.length>=4){const pr=recent.filter(h=>h.p).length/recent.length;if(pr>.8)pPass-=.15;else if(pr<.2)pPass+=.15}
-  const pass=Math.random()<clamp(pPass,.04,.96),pool=[];
-  for(const p of PLAYBOOK){if((p.cat==='pass')!==pass&&!(p.screen&&!pass&&Math.random()<.12))continue;if(p.hail&&!sit.lastPlay)continue;
+  const pass=Math.random()<clamp(pPass,.04,.96),pool=[];if(typeof pbSync==='function')pbSync();
+  for(const p of PLAYBOOK){if(p.custom&&team!==S.home)continue;   /* custom plays (10e) are the user's */
+    if((p.cat==='pass')!==pass&&!(p.screen&&!pass&&Math.random()<.12))continue;if(p.hail&&!sit.lastPlay)continue;
     let [w]=rateCall(p,sit,team,cov);if(w<=0)continue;
     const n=recent.filter(h=>h.id===p.id).length;if(n)w*=Math.pow(.3,n);
     pool.push([p,w])}
@@ -314,7 +315,7 @@ function playSVG(p){
   for(const dy of [-2.2,-1.1,0,1.1,2.2])s+=`<rect x="${Xp(-.7)-1.6}" y="${Y(dy)-1.6}" width="3.2" height="3.2" fill="#A7A49D"/>`;
   const rp=p.run&&p.run.rpo||[];
   const draw=(k,pos)=>{const [x,y]=pos;const px=Xp(x),py=Y(y);s+=`<circle cx="${px}" cy="${py}" r="2.2" fill="${k==='QB'?'#fff':'var(--team)'}"/>`;
-    const rt=p.r&&p.r[k];if(rt&&ROUTES[rt]){const inD=y<0?1:y>0?-1:1;let pts=[[px,py]];for(const [a,b] of ROUTES[rt].w){pts.push([Xp(x+a),Y(clamp(y+b*inD,-26,26))])}
+    const rt=p.r&&p.r[k];if(rt&&ROUTES[rt]){const inD=y<0?1:y>0?-1:-1;let pts=[[px,py]];for(const [a,b] of ROUTES[rt].w){pts.push([Xp(x+a),Y(clamp(y+b*inD,-26,26))])}
       if(!ROUTES[rt].stop){const a=pts[pts.length-2],z=pts[pts.length-1],dx=z[0]-a[0],dy=z[1]-a[1],d=hyp(dx,dy)||1;pts.push([z[0]+dx/d*6,z[1]+dy/d*6])}
       s+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${p.screen===k||p.dbl===k?'#F2C230':'#fff'}" stroke-width="1.4" stroke-linejoin="round" opacity=".9"${rp.includes(k)?' stroke-dasharray="2.5 1.6"':''}/>`}
     if(p.run&&p.run.carrier===k){const g=p.run.gap;s+=`<path d="M${px},${py} L${Xp(2)},${Y(g)} L${Xp(9)},${Y(g)}" fill="none" stroke="#F2C230" stroke-width="1.6"/>`}
