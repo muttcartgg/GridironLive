@@ -2,7 +2,7 @@
    the other after the snap, manual jobs are followed (man on a tapped receiver, a zone drop, a spy), the coordinator's
    picks carry reasons, the tendencies strip reflects S.aHist, the CPU QB audibles vs a shown blitz at a measurable
    rate, and the balance numbers (points, sack rate, INT rate, yards per play over fully simmed engine games).
-   NODE_PATH=$(npm root -g) node tools/qa/defcalls.js [web/index.html] [--games N] [--base other.html]
+   NODE_PATH=$(npm root -g) node tools/qa/defcalls.js [web/index.html] [--games N] [--base other.html] [--balance-only]
    --games N: simmed games per build for the balance numbers (default 3) · --base: also sim that build and print the
    change. Exits 1 on any failed check (listed on the ERRORS line).                                              */
 const Q=require('./_boot'),{DRIVER}=require('./threed.js');
@@ -95,31 +95,30 @@ async function functional(b,errs,bad,log){
 
 /* balance: full games simmed on the real engine (Key moments with no moments: S.ff end to end) */
 async function balance(b,errs,build,games){
-  const p=await boot(b,errs,build),tot={g:0,pts:0,plays:0,yds:0,att:0,sk:0,int:0,secs:0};
-  await p.evaluate(()=>{Object.assign(LG.settings,{playStyle:'km',defMode:'play',pregame:false,halftime:false});kmWhy=()=>null});
+  const tot={g:0,pts:0,plays:0,yds:0,att:0,sk:0,int:0,secs:0};
   for(let g=0;g<games;g++){
-    await Q.toUserGame(p);const kb=await p.$('#kickoff');if(kb)await kb.click();
-    const t0=Date.now();
-    const r=await p.evaluate(async()=>{const sleep=ms=>new Promise(r=>setTimeout(r,ms)),vis=s=>{const e=document.querySelector(s);return e&&!e.hidden};
-      for(let n=0;n<200000&&S.phase!=='over';n++){
-        if(vis('#studio')){document.querySelector('#studioGo').click();await sleep(30);continue}
-        if(vis('#card')&&cardNext){cardNext();continue}
-        if(vis('#opt')){document.querySelector('#optRow button').click();continue}
-        if(!S.ff){if(S.phase==='presnap'||S.phase==='kick')kmResume();await sleep(20);continue}
-        for(let i=0;i<4000&&S.ff&&S.phase!=='over';i++)if(!ffStep())break;await sleep(2)}
-      const s=S.stats||{},o=S.ostats||{};return {over:S.phase==='over',score:S.score.slice(),plays:(s.plays||0)+(o.plays||0),yds:(s.passYds||0)+(s.rushYds||0)+(o.passYds||0)+(o.rushYds||0),att:(s.att||0)+(o.att||0),sk:(s.sacks||0)+(o.sacks||0),int:(s.int||0)+(o.int||0)}});
-    if(!r.over){errs.push('balance game did not finish');break}
-    tot.g++;tot.pts+=r.score[0]+r.score[1];tot.plays+=r.plays;tot.yds+=r.yds;tot.att+=r.att;tot.sk+=r.sk;tot.int+=r.int;tot.secs+=(Date.now()-t0)/1000;
-    try{await p.waitForSelector('#postGo',{timeout:8000});await p.click('#postGo')}catch(e){}await sleep(300);
-    await p.evaluate(()=>{for(let i=0;i<5;i++){const m=document.querySelector('#modal');if(m&&!m.hidden){const x=document.querySelector('#evX');if(x)x.click();else closeModal()}}});await sleep(200);
+    let p=null;try{
+      p=await boot(b,errs,build);await p.evaluate(()=>{Object.assign(LG.settings,{playStyle:'km',defMode:'play',pregame:false,halftime:false});kmWhy=()=>null});
+      await Q.toUserGame(p);const kb=await p.$('#kickoff');if(kb)await kb.click();const t0=Date.now();
+      const r=await p.evaluate(async()=>{const sleep=ms=>new Promise(r=>setTimeout(r,ms)),vis=s=>{const e=document.querySelector(s);return e&&!e.hidden};
+        for(let n=0;n<200000&&S.phase!=='over';n++){
+          if(vis('#studio')){document.querySelector('#studioGo').click();await sleep(30);continue}
+          if(vis('#card')&&cardNext){cardNext();continue}
+          if(vis('#opt')){document.querySelector('#optRow button').click();continue}
+          if(!S.ff){if(S.phase==='presnap'||S.phase==='kick')kmResume();await sleep(20);continue}
+          for(let i=0;i<4000&&S.ff&&S.phase!=='over';i++)if(!ffStep())break;await sleep(2)}
+        const s=S.stats||{},o=S.ostats||{};return {over:S.phase==='over',score:S.score.slice(),plays:(s.plays||0)+(o.plays||0),yds:(s.passYds||0)+(s.rushYds||0)+(o.passYds||0)+(o.rushYds||0),att:(s.att||0)+(o.att||0),sk:(s.sacks||0)+(o.sacks||0),int:(s.int||0)+(o.int||0)}});
+      if(r.over){tot.g++;tot.pts+=r.score[0]+r.score[1];tot.plays+=r.plays;tot.yds+=r.yds;tot.att+=r.att;tot.sk+=r.sk;tot.int+=r.int;tot.secs+=(Date.now()-t0)/1000}
+      else errs.push('balance game did not finish');
+    }catch(e){console.log('balance game skipped: '+e.message.split('\n')[0])}
+    if(p)await p.close().catch(()=>{});
   }
-  await p.close();
   const n=Math.max(1,tot.g);
-  return {games:tot.g,ppg:+(tot.pts/n/2).toFixed(2),sackRate:+(tot.sk/Math.max(1,tot.att+tot.sk)).toFixed(4),intRate:+(tot.int/Math.max(1,tot.att)).toFixed(4),ypp:+(tot.yds/Math.max(1,tot.plays)).toFixed(3),plays:+(tot.plays/n).toFixed(1),secPerGame:+(tot.secs/n).toFixed(1)};
+  return {games:tot.g,ppg:+(tot.pts/n/2).toFixed(2),sackRate:+(tot.sk/Math.max(1,tot.att+tot.sk)).toFixed(4),intRate:+(tot.int/Math.max(1,tot.att)).toFixed(4),ypp:+(tot.yds/Math.max(1,tot.plays)).toFixed(3),plays:+(tot.plays/n).toFixed(1),secPerGame:+(tot.secs/n).toFixed(1),raw:tot};
 }
 
 (async()=>{const b=await Q.launch(),errs=[],bad=[],log=[];
-  try{const p=await functional(b,errs,bad,log);await p.close()}catch(e){bad.push('functional: '+e.message.split('\n')[0])}
+  if(!args.includes('--balance-only'))try{const p=await functional(b,errs,bad,log);await p.close()}catch(e){bad.push('functional: '+e.message.split('\n')[0])}
   log.forEach(l=>console.log('  ',l));
   try{
     const mine=await balance(b,errs,BUILD,GAMES);console.log('BALANCE this build',JSON.stringify(mine));

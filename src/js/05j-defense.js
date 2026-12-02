@@ -218,7 +218,7 @@ function dbarEnsure(){
   $('#dsnapBack').onclick=()=>{ac();if(S.phase!=='presnap'||uOff())return;dadjClose(true);dbarHide();aiSnapT=0;renderDefCall()};
   $('#dsnapAdj').onclick=()=>{ac();if(S.phase!=='presnap'||uOff())return;$('#dadjMenu').hidden?dadjOpen():dadjClose()};
 }
-function dbarShow(){if(S.ff||S.auto&&!S.km&&playStyle()!=='coach')return;dbarEnsure();const dd=ddCur();$('#dsnapName').textContent=(COVS[S.cov]||COVS.cover3).n+(dd&&dd.pr!=='none'?' · '+PRESS[dd.pr].nm:'');$('#dsnapBar').hidden=false}
+function dbarShow(){if(S.ff||S.auto&&!S.km&&playStyle()!=='coach')return;dbarEnsure();const dd=ddCur();$('#dsnapName').textContent=(COVS[S.cov]||COVS.cover3).n+(dd&&dd.pr!=='none'?' · '+PRESS[dd.pr].nm:'')+(dd&&dd.disg==='rot'&&S.disg?` · shows ${S.disg.show}-high`:dd&&dd.disg==='blitz'?' · shows blitz':'');$('#dsnapBar').hidden=false}
 function dbarHide(){const b=$('#dsnapBar');if(b)b.hidden=true;dadjClose(true)}
 /* the CPU offense waits while the menu is open; closing it gives a beat before the snap */
 function dadjOpen(){const m=$('#dadjMenu');S.dsel=null;S.dpick=null;S.dHold=1;aiSnapT=0;ddInit();dadjRender();m.hidden=false;$('#dsnapAdj').setAttribute('aria-expanded','true');
