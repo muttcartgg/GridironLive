@@ -209,8 +209,8 @@ function hud(){
     e.innerHTML=S.ot?'':[0,1,2].map(i=>`<i class="${i<n?'':'u'}${i>=n&&i<was?' go':''}"></i>`).join('')});
   [h,a].forEach((el,i)=>sbScore(el,S.score[i],S.score[i]>lastScore[i]));
   lastScore=S.score.slice();h.classList.toggle('has',S.poss==='home');a.classList.toggle('has',S.poss==='away');
-  sbSet($('#qtr'),sbOrd(S.ot?(S.otRound>1?S.otRound:'')+'OT':qName(S.q)));$('#gclk').textContent=S.ot?'—':fmtClock(S.clock);
-  const pc=$('#pclk'),show=S.phase==='presnap'&&!S.conv&&uOff(),pcs=Math.ceil(S.playClock);pc.textContent=show?':'+String(pcs).padStart(2,'0'):':--';pc.classList.toggle('low',show&&pcs<=5);pc.classList.toggle('off',!show);
+  sbSet($('#qtr'),S.practice?'Practice':sbOrd(S.ot?(S.otRound>1?S.otRound:'')+'OT':qName(S.q)));$('#gclk').textContent=S.practice?'Scout D':S.ot?'—':fmtClock(S.clock);
+  const pc=$('#pclk'),show=S.phase==='presnap'&&!S.conv&&uOff()&&!S.practice,pcs=Math.ceil(S.playClock);pc.textContent=show?':'+String(pcs).padStart(2,'0'):':--';pc.classList.toggle('low',show&&pcs<=5);pc.classList.toggle('off',!show);
   {const t=ddText(),e=$('#dd');if(sbSet(e,sbOrd(t)))e.classList.toggle('long',t.length>7&&!/^\d\w\w & \d+$/.test(t))}$('#spot').textContent=S.conv?'Conversion':spotLabel(S.los);sb.classList.toggle('rz',!S.conv&&S.los>=90&&S.phase!=='over');sb.classList.toggle('late',!S.conv&&S.down>=3);
   $('#gclk').classList.toggle('run',!!S.clockRun&&!S.ot);$('#toBtn').hidden=!(S.phase==='presnap'&&S.clockRun&&!S.ot&&S.to[0]>0&&S.clock>0&&$('#call').hidden);   // an open call sheet carries its own Timeout button (05g)
   {const lv=S.phase==='live';if(lv!==hud.lv){hud.lv=lv;document.documentElement.classList.toggle('lv',lv)}}   // ball live: only the score bug (10-ui)

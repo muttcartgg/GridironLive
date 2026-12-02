@@ -240,8 +240,8 @@ function startDynasty(id){
 
 /* ---------- hub ---------- */
 /* Six destinations (the tab bar), each with its own sub-tabs. Every screen keeps its old key, so showHub('rankings') still works. */
-const VIEWS={home:'Home',team:'Roster',stats:'Stats',medical:'Medical',dev:'Training',schedule:'Schedule',rankings:'Rankings',playoff:'Playoff',feed:'News',league:'League',recruit:'Recruiting',program:'Program',history:'History',records:'Records',hof:'Hall of Fame',settings:'Settings',help:'How to play'};
-const NAV=[['home','Home',['home']],['team','Team',['team','stats','medical','dev']],['season','Season',['schedule','rankings','playoff','feed','league']],['recruit','Recruiting',['recruit']],['program','Program',['program','history','records','hof']],['more','More',['settings','help']]];
+const VIEWS={home:'Home',team:'Roster',stats:'Stats',medical:'Medical',dev:'Training',playbook:'Playbook',practice:'Practice',schedule:'Schedule',rankings:'Rankings',playoff:'Playoff',feed:'News',league:'League',recruit:'Recruiting',program:'Program',history:'History',records:'Records',hof:'Hall of Fame',settings:'Settings',help:'How to play'};
+const NAV=[['home','Home',['home']],['team','Team',['team','stats','medical','dev','playbook']],['season','Season',['schedule','rankings','playoff','feed','league']],['recruit','Recruiting',['recruit']],['program','Program',['program','history','records','hof']],['more','More',['settings','practice','help']]];
 const TABS=NAV.flatMap(n=>n[2].map(v=>[v,VIEWS[v]]));
 const NAV_LAST={};
 const NAV_ICO={home:'<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
@@ -277,7 +277,7 @@ function showHub(tab){
   sub.innerHTML=cur[2].length<2?'':cur[2].map(v=>`<button role="tab" id="sub-${v}" aria-selected="${TAB===v}">${VIEWS[v]}</button>`).join('');
   sub.querySelectorAll('button').forEach(b=>b.onclick=()=>tabGo(b.id.slice(4)));
   const hb=$('#hubBody');
-  hb.innerHTML=({home:hubHome,schedule:hubSchedule,rankings:hubRankings,playoff:hubPlayoff,feed:hubFeed,team:hubTeam,medical:hubMedical,dev:hubDev,recruit:hubRecruit,program:hubProgram,history:hubHistory,records:hubRecords,hof:hubHof,stats:hubStats,league:hubLeague,settings:hubSettings,help:hubHelp})[TAB]();
+  hb.innerHTML=({home:hubHome,schedule:hubSchedule,rankings:hubRankings,playoff:hubPlayoff,feed:hubFeed,team:hubTeam,medical:hubMedical,dev:hubDev,recruit:hubRecruit,program:hubProgram,history:hubHistory,records:hubRecords,hof:hubHof,stats:hubStats,league:hubLeague,settings:hubSettings,help:hubHelp,playbook:hubPlaybook,practice:hubPractice})[TAB]();
   bindHub();$('#hub').hidden=false;applyAccess();
   const sb=$('#sub-'+TAB);if(sb)sub.scrollLeft=sb.offsetLeft-sub.offsetLeft-(sub.clientWidth-sb.offsetWidth)/2;
   /* tab changes slide in from the side they come from; same-tab refreshes (settings toggles, upgrades) don't animate */
@@ -658,6 +658,7 @@ function bindHub(){
   if(TAB==='program'){bindCareer();bindUniCard()}
   if(['program','history','records','hof','stats'].includes(TAB)&&typeof rbBind==='function')rbBind();   /* 04k */
   if(TAB==='medical')bindMedical();if(TAB==='dev')bindDev();   /* 04i */
+  if((TAB==='playbook'||TAB==='practice')&&typeof pbBind==='function')pbBind();   /* 10e */
   if(TAB==='rankings'&&RANK_MODE==='cfp'&&typeof cfpBind==='function')cfpBind();
   if(TAB==='home'&&!LG.rtg){bindDecision();bindTour();if(typeof cfpHomeBind==='function')cfpHomeBind();on('homeNews',()=>{showHub('feed');$('#hubScroll').scrollTop=0})}
   document.querySelectorAll('details.more').forEach(d=>d.ontoggle=()=>{d.open?SET_OPEN.add(d.dataset.k):SET_OPEN.delete(d.dataset.k)});
