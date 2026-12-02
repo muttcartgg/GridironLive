@@ -148,3 +148,14 @@
 .prc .pcx-seg.wrap{display:flex}
 .prc .pbk-grid{margin-top:10px}
 .pbk-q input::-webkit-search-decoration,.pbk-q input::-webkit-search-cancel-button{-webkit-appearance:none}
+/* landscape: the diagram on the left and the assignments beside it, so the details sheet fits the short screen */
+@media (orientation:landscape) and (max-height:540px){
+  #modal>.panel:has(.pbk-det){width:min(860px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));max-width:none;max-height:calc(100vh - 16px);overflow:auto;padding:14px 18px}
+  .pbk-det{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:18px;align-items:start}
+  .pbk-det>.pbk-art{grid-column:1;grid-row:1/span 6;position:sticky;top:0}
+  .pbk-det>:not(.pbk-art){grid-column:2;min-width:0}
+  .pbk-art svg{margin-bottom:0}
+  .pbk-det .h2{font-size:24px}
+  .pbk-asg{margin:6px 0 8px}.pbk-asg .lrow{min-height:32px}
+  .pbk-btns{margin-top:6px}.pbk-btns .btn{min-height:40px;padding:0 12px}
+}
