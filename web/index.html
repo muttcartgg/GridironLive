@@ -705,6 +705,14 @@ body{font-family:var(--f-text);font-size:var(--fs-t2);font-variant-numeric:tabul
 .ng-t .tx small i{font-style:normal;color:var(--gold)}
 .ng-t .tx b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:var(--dstyle) var(--dw) clamp(22px,6.4vw,34px)/.92 var(--disp);text-transform:uppercase;text-wrap:balance;text-shadow:0 2px 12px rgba(0,0,0,.45)}
 .ng-t .tx em{font:600 12.5px/1.15 var(--body);font-style:normal;color:rgba(255,255,255,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ng-t .tx em .ov::before{content:" · "}
+/* portrait: the nickname and the rating take a line each, and the site drops out of the bar (AT/VS already says it) */
+@media (max-width:599px){
+  .ng-t .tx em{display:flex;flex-direction:column;align-items:center;gap:3px;white-space:normal}
+  .ng-t .tx em>span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ng-t .tx em .ov{font-size:.92em;opacity:.85}.ng-t .tx em .ov::before{content:none}
+  .ng-wk .st{display:none}
+}
 .ng-mid{display:flex;flex-direction:column;align-items:center;gap:9px;padding:0 6px}
 .ng-mid .at{font:800 30px/1 var(--tv);color:rgba(255,255,255,.6)}
 .ng-mid .ln{font:700 12.5px/1 var(--body);letter-spacing:0;text-transform:none;white-space:nowrap;padding:6px 9px 5px;border-radius:2px;background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
@@ -1424,6 +1432,30 @@ body.ff #ctlTip{visibility:hidden}
 .rba-s{padding:5px 12px 6px;border-top:1px solid rgba(255,255,255,.1);font:700 11.5px/1.2 var(--body);color:var(--mute,#9a9a9a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root.photo #rbAlert{display:none!important}
 @media (prefers-reduced-motion:reduce){#rbAlert.on::after{animation:none}}
+
+/* step 6A: schedule dates and kickoffs, rivalry tags, trophy case, rivalry pregame card */
+table.sched th:first-child,table.sched td:first-child{width:96px;white-space:normal;vertical-align:top}
+table.sched .sd{display:block;font-size:11px;line-height:1.25;color:var(--muted,#9aa4b2);margin-top:2px;font-weight:500}
+table.sched .sk{display:block;font-size:10.5px;opacity:.85}
+table.sched .ss{font-size:11px;margin-top:2px}
+table.sched .sx{white-space:nowrap}
+table.sched td.n{vertical-align:top}
+.riv-case{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.riv-tro{position:relative;border-radius:12px;padding:10px 10px 9px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);min-width:0}
+.riv-tro.won{border-color:rgba(232,190,90,.55);background:linear-gradient(160deg,rgba(232,190,90,.2),rgba(232,190,90,.04))}
+.riv-tro svg{width:34px;height:34px;display:block;margin-bottom:4px;color:#8a93a0}
+.riv-tro.won svg{color:#E8BE5A}
+.riv-tro b{display:block;font-size:13px;line-height:1.2}
+.riv-tro small{display:block;font-size:11px;color:var(--muted,#9aa4b2);line-height:1.3;margin-top:2px}
+.riv-tro em{font-style:normal;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#E8BE5A}
+.riv-tro .vs{display:flex;gap:4px;align-items:center;font-size:11px;margin-top:4px}
+.riv-wk{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(232,190,90,.22),rgba(232,190,90,.04));border:1px solid rgba(232,190,90,.4);margin-bottom:8px;font-size:13px}
+.riv-wk b{color:#E8BE5A;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+.pg-riv{border:1px solid rgba(232,190,90,.45)!important;background:linear-gradient(150deg,rgba(232,190,90,.16),rgba(0,0,0,0))!important}
+.pg-riv .rt{display:flex;gap:12px;align-items:center}
+.pg-riv .rt svg{width:46px;height:46px;flex:0 0 46px;color:#E8BE5A}
+.pg-riv .rt b{display:block;font-size:17px}
+.pg-riv .rt small{display:block;color:var(--muted,#9aa4b2);font-size:12px}
 
 /* 50 · roster & logo packs (02c-packs.js): import modal, logo badges, scorebug logos */
 .ri-file{position:relative;cursor:pointer}
@@ -2818,9 +2850,9 @@ body:has(#snapBar:not([hidden])) #hint{bottom:calc(env(safe-area-inset-bottom,0p
 .ss-box{background:linear-gradient(180deg,#232428,#17181a);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 14px rgba(0,0,0,.35);padding:6px 8px 5px;display:flex;flex-direction:column;gap:3px;animation:ssIn .4s var(--ease-out) both}
 .ss-box.me{box-shadow:inset 0 0 0 2px var(--c-acc),0 6px 14px rgba(0,0,0,.35)}
 .ss-box.up{background:linear-gradient(180deg,#3a1c1e,#1b1213)}
-.sb-r{display:flex;align-items:center;gap:6px;font:700 15px/1 var(--f-disp);color:var(--c-mute);border-left:3px solid var(--c);padding-left:6px}
-.sb-r span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb-r b{font:800 18px/1 var(--f-disp)}
-.sb-r.w{color:var(--c-chalk)}.ss-box sup,.ss-nx sup{color:var(--c-acc);font-size:10px;margin-right:2px}
+.ssb-r{display:flex;align-items:center;gap:6px;font:700 15px/1 var(--f-disp);color:var(--c-mute);border-left:3px solid var(--c);padding-left:6px}
+.ssb-r span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ssb-r b{font:800 18px/1 var(--f-disp)}
+.ssb-r.w{color:var(--c-chalk)}.ss-box sup,.ss-nx sup{color:var(--c-acc);font-size:10px;margin-right:2px}
 .ss-box em{font:700 10px/1 var(--f-text);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--c-faint);text-align:right}
 .ss-box em i{font-style:normal;color:#fff;background:var(--c-loss);padding:1px 4px;margin-right:6px}
 /* upsets */
@@ -8695,7 +8727,10 @@ function applyRosterPack(L,pk,opts){
     if(opts.meta!==false&&e.stadium){t.stadium=String(e.stadium).slice(0,40);const c=parseInt(e.capacity);if(c>=1000&&c<=200000)t.cap=c}
     if(opts.meta!==false&&typeof e.entrance==='string'&&e.entrance)t.entrance=e.entrance.toLowerCase().slice(0,40);   /* 08y team entrance traditions */
     if(Array.isArray(e.roster)&&e.roster.length&&!(opts.keepUser&&t.id===L.user)){t.roster=packRoster(e.roster,t);t.dco=null;players+=t.roster.length}
+    if(Array.isArray(e.loc)&&e.loc.length>=4&&Number.isFinite(+e.loc[0])&&Number.isFinite(+e.loc[1]))t.loc=[+e.loc[0],+e.loc[1],+e.loc[2]||0,String(e.loc[3]).slice(0,40),['dome','retractable'].includes(e.loc[4])?e.loc[4]:'open'];   /* 03c climate */
   }
+  /* 03c: the pack's rivalries, sites and protected opponents; a league that has not started yet gets a schedule on those rules */
+  if(typeof rivApplyPack==='function'&&L.kind==='ncaa')try{if(rivApplyPack(L,pk)&&L.phase==='regular'&&L.week===0&&!(L.weeks||[]).some(w=>w.games.some(g=>g.hs!=null)))buildSchedule(L)}catch(err){console.error(err)}
   const custom=packAddCustom(L,pk.players,false);
   if(L.user!=null&&L.teams[L.user]&&Array.isArray(L.captains)){const u=L.teams[L.user];const ids=new Set(u.roster.map(p=>p.id));if(!L.captains.every(id=>ids.has(id)))L.captains=u.roster.filter(p=>p.yr>=3).sort((a,b)=>ovr(b)-ovr(a)).slice(0,2).map(p=>p.id)}
   invalidate();if(typeof updateRankings==='function'&&L.weeks)try{updateRankings(L)}catch(err){console.error(err)}
@@ -8804,18 +8839,20 @@ function packPreview(L,pk){
 function packSave(pk){
   const A=ATTR_KEYS;const enc=e=>{const pos=packPos(e.pos);const a=A.map(k=>{const v=packAttr(e[k]);return v==null?'':Math.round(v*10)}).join('.');return [String(e.name||'').slice(0,40),pos,e.num==null?'':e.num,e.yr==null?'':e.yr,e.ht||'',e.wt||'',e.home||'',a,e.ovr||'',e.rs?1:0,e.espnId||'']};
   const c={v:2,name:pk.name||'Imported pack',season:pk.season||null,teams:(pk.teams||[]).map(t=>({school:t.school,mascot:t.mascot,abbr:t.abbr,espnId:t.espnId,logo:safeURL(t.logo),logoDark:safeURL(t.logoDark),stadium:t.stadium,capacity:t.capacity,entrance:typeof t.entrance==='string'?t.entrance.slice(0,40):undefined,coaches:t.coaches&&typeof t.coaches==='object'?t.coaches:undefined,
-    r:Array.isArray(t.roster)?packSelect(t.roster).map(x=>enc(x.e)):[]})),players:(pk.players||[]).slice(0,600)};
-  const sc=pk.schedule;if(realSchedOK(sc))c.schedule={season:sc.season||pk.season||null,through:sc.through|0,updated:sc.updated||'',games:sc.games.slice(0,4000)};
+    loc:Array.isArray(t.loc)?t.loc.slice(0,5):undefined,r:Array.isArray(t.roster)?packSelect(t.roster).map(x=>enc(x.e)):[]})),players:(pk.players||[]).slice(0,600)};
+  const sc=pk.schedule;if(realSchedOK(sc)){c.schedule={season:sc.season||pk.season||null,through:sc.through|0,updated:sc.updated||'',games:sc.games.slice(0,4000)};
+    if((sc.fmt|0)>=2)Object.assign(c.schedule,{fmt:sc.fmt|0,cal:Array.isArray(sc.cal)?sc.cal.slice(0,20):undefined,sites:Array.isArray(sc.sites)?sc.sites.slice(0,60):undefined,rules:sc.rules&&typeof sc.rules==='object'?sc.rules:undefined})}
+  if(Array.isArray(pk.rivalries))c.rivalries=pk.rivalries.slice(0,400);
   const raw='Z:'+LZString.compressToBase64(JSON.stringify(c));
   if(raw.length>6e6)throw new Error('This pack is too big to keep for new dynasties.');
   if(stdList(pk))stdSave(stdList(pk));
   if(typeof fsList==='function'&&fsList(pk))fsSave(fsList(pk));
-  KV.set(PACK_KEY,raw);KV.set(PACK_ON,'1');KV.set(REAL_KEY,c.schedule?JSON.stringify({season:c.schedule.season||2026,through:c.schedule.through,n:c.schedule.games.length}):null);return raw.length;
+  KV.set(PACK_KEY,raw);KV.set(PACK_ON,'1');KV.set(REAL_KEY,c.schedule?JSON.stringify({season:c.schedule.season||2026,through:c.schedule.through,n:c.schedule.games.length,fmt:c.schedule.fmt||1}):null);return raw.length;
 }
 function packLoadSaved(){
   try{const raw=KV.get(PACK_KEY);if(!raw)return null;const c=unpack(raw);if(!c||!Array.isArray(c.teams))return null;
     const dec=r=>{const e={name:r[0],pos:r[1],num:r[2]===''?null:r[2],yr:r[3],ht:r[4],wt:r[5],home:r[6],ovr:r[8],rs:!!r[9],espnId:r[10]};String(r[7]).split('.').forEach((v,i)=>{if(v!=='')e[ATTR_KEYS[i]]=v/10});return e};
-    return {format:'gridiron-live-pack',version:2,name:c.name,season:c.season,teams:c.teams.map(t=>({...t,roster:(t.r||[]).map(dec)})),players:c.players||[],schedule:c.schedule||null}}
+    return {format:'gridiron-live-pack',version:2,name:c.name,season:c.season,teams:c.teams.map(t=>({...t,roster:(t.r||[]).map(dec)})),players:c.players||[],schedule:c.schedule||null,rivalries:Array.isArray(c.rivalries)?c.rivalries:undefined}}
   catch(e){console.error(e);return null}
 }
 const packSavedOn=()=>KV.has(PACK_KEY)&&KV.get(PACK_ON)!=='0';
@@ -8890,12 +8927,15 @@ function packSetupHTML(st){
 /* the real-season option: only with a saved pack that carries season data, applied to this NCAA setup league */
 const realSetupOn=st=>!!(st&&st.league==='ncaa'&&packSavedOn()&&st.L&&st.L.pack&&realSeasonSummary());
 function realSetupHTML(st){
-  if(!realSetupOn(st))return '';const s=realSeasonSummary(),wk=realStartWeek(s);
-  return `<div class="setrow"><span class="eyebrow">Season</span><span class="seg" id="realSeg">${[['0','New schedule'],['1',`Real ${s.season||2026} · ${wk}`]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${!!st.real===(v==='1')}">${l}</button>`).join('')}</span></div>
-    ${st.real?`<p class="note">${esc(realSeasonNote(s))}: the real schedule, with results, standings and polls through week ${s.through}. Your season picks up in ${wk} on the real remaining schedule, then title games, bowls and the Playoff.</p>`:''}`;
+  if(!realSetupOn(st))return '';const s=realSeasonSummary(),wk=realStartWeek(s),yr=s.season||2026,m=realSetupMode(st);
+  return `<div class="setrow"><span class="eyebrow">Season</span><span class="seg" id="realSeg">${[['0','New schedule'],['2',`Real ${yr} schedule`],['1',`Real ${yr} · ${wk}`]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${m===+v}">${l}</button>`).join('')}</span></div>
+    ${m===1?`<p class="note">${esc(realSeasonNote(s))}: the real schedule, with results, standings and polls through week ${s.through}. Your season picks up in ${wk} on the real remaining schedule, then title games, bowls and the Playoff.</p>`
+      :m===2?`<p class="note">The real ${yr} schedule from its first week, nothing played yet: every real game on its real date and kickoff${(s.fmt|0)>=2?' (Week 0, Thursday and Friday nights, neutral sites, Army–Navy on its own Saturday)':''}, then title games, bowls and the Playoff. Later seasons follow the real scheduling rules.</p>`:''}`;
 }
+/* 0 a generated schedule, 1 the real season with its results so far, 2 the real schedule from its first week (the default) */
+const realSetupMode=st=>st.real==null?2:st.real===true?1:+st.real||0;
 function packSetupBind(st){
-  document.querySelectorAll('#realSeg button').forEach(b=>b.onclick=()=>{st.real=b.dataset.v==='1';renderSetupKeep()});
+  document.querySelectorAll('#realSeg button').forEach(b=>b.onclick=()=>{st.real=+b.dataset.v;renderSetupKeep()});
   on('packImp',()=>openRosterImport(st.L,r=>{if(r&&r.saved&&st.league==='ncaa'){st.L=genNCAALeague();packAutoApply(st.L)}renderSetupKeep()},{setup:true}));
   document.querySelectorAll('#packOnSeg button').forEach(b=>b.onclick=()=>{KV.set(PACK_ON,b.dataset.v);st.L=genNCAALeague();if(b.dataset.v==='1')packAutoApply(st.L);renderSetupKeep()});
 }
@@ -9054,8 +9094,25 @@ function buildSchedule(L){
   const drop=g=>{g.dead=true;cnt.set(key(g.h,g.a),met(g.h,g.a)-1);deg[g.h]--;deg[g.a]--};
   const cf=t=>C[t.conf]||{},ind=t=>!!cf(t).ind,fcs=t=>t.div==='FCS',P=p4Set(L);
   const maxG=t=>fcs(t)?cf(t).games||12:12,minG=t=>fcs(t)?cf(t).games||11:12,tier=t=>fcs(t)?0:P.has(t.conf)||isND(L,t)?2:1;
+  /* the pack's rules (03c, L.rivalries): Week 0, rivalries on their traditional weeks, protected opponents, last season's
+     home/away flipped, home-and-home series returning, neutral-site kickoff classics */
+  const PK=Array.isArray(L.rivalries)&&L.kind==='ncaa'&&typeof calMake==='function',cal=typeof calMake==='function'?calMake(L.season||2026,PK):null;
+  const R=PK?clamp(cal.n,14,15):13,prev=new Map();
+  if(PK&&Array.isArray(L.weeks))for(const w of L.weeks)if(w&&(w.kind==='reg'||w.kind==='post0'))for(const g of w.games)if(!g.post&&TT[g.h]&&TT[g.a])prev.set(key(g.h,g.a),{h:g.h,n:!!g.neutral,nc:TT[g.h].conf!==TT[g.a].conf||ind(TT[g.h])});
+  const lgPair=(a,b)=>TT[a].conf===TT[b].conf&&!ind(TT[a])&&!NC_RIVAL.has(TT[a].abbr+'|'+TT[b].abbr);
+  if(!PK){
   /* Rivalry Week: protected rivalries (a same-conference rivalry is a league game unless it's Army–Navy) */
-  for(const t of TT){const r=TT[t.rival];if(r&&t.id<r.id&&r.rival===t.id)add(t.id,r.id,{rival:true,tag:t.trophy,fix:true,lg:t.conf===r.conf&&!ind(t)&&!NC_RIVAL.has(t.abbr+'|'+r.abbr)})}
+  for(const t of TT){const r=TT[t.rival];if(r&&t.id<r.id&&r.rival===t.id)add(t.id,r.id,{rival:true,tag:t.trophy,fix:true,fw:R-1,lg:t.conf===r.conf&&!ind(t)&&!NC_RIVAL.has(t.abbr+'|'+r.abbr)})}
+  }else{
+    /* annual rivalries on their weeks (Thanksgiving weekend, a fixed Saturday, or Army–Navy's own after championship weekend),
+       a team's fixed weeks never collide (the later-listed one floats); then the protected conference opponents */
+    const fixed=new Map(),busy=(id,w)=>fixed.has(id+':'+w);
+    L.rivalries.forEach((r,k)=>{if(!r.ann||met(r.a,r.b)||!TT[r.a]||!TT[r.b])return;if(fcs(TT[r.a])!==fcs(TT[r.b])&&r.when!=='w')return;
+      let fw=r.when==='last'||r.when==='any'?R-1:r.when==='late'?-2:clamp(r.wk|0,0,R-2);if(fw>=0&&(busy(r.a,fw)||busy(r.b,fw)))fw=null;
+      const g=add(r.a,r.b,{rv:k,rival:TT[r.a].rival===r.b&&TT[r.b].rival===r.a,tag:r.n,fix:fw!=null,fw:fw!=null&&fw>=0?fw:null,late:fw===-2,lg:lgPair(r.a,r.b)});
+      if(r.sl){g.neutral=true;g.site=r.site;g.sl=r.sl}if(fw!=null&&fw>=0){fixed.set(r.a+':'+fw,1);fixed.set(r.b+':'+fw,1)}});
+    for(const [a,b] of (L.protect||[]))if(TT[a]&&TT[b]&&!met(a,b)&&lgPair(a,b))add(a,b,{lg:true,prot:true});
+  }
   /* league schedules */
   C.forEach((c,ci)=>{if(c.ind)return;const ids=TT.filter(t=>t.conf===ci).map(t=>t.id),m=ids.length;if(m<2)return;
     const lg={};for(const id of ids)lg[id]=0;for(const g of games)if(g.lg&&lg[g.h]!=null){lg[g.h]++;lg[g.a]++}
@@ -9068,6 +9125,15 @@ function buildSchedule(L){
     /* flex week: a rematch, so the league meeting goes early in the season and the flex game is at the other stadium */
     if(c.flex){const fl=shuffle(ids.filter(id=>!games.some(g=>g.fix&&!g.dead&&(g.h===id||g.a===id))));
       for(let k=0;k+1<fl.length;k+=2){const [a,b]=[fl[k],fl[k+1]],x=games.find(g=>g.lg&&!g.dead&&(g.h===a||g.a===a)&&(g.h===b||g.a===b));if(x)x.early=true;add(a,b,{fix:true,tag:c.name+' Flex Week',rm:x})}}});
+  if(PK){
+    /* home-and-home series: last season's non-conference game between peers comes back at the other stadium (most of them) */
+    for(const [k,p] of prev){if(!p.nc||p.n)continue;const a=p.h,b=Math.floor(k/8192)===a?k%8192:Math.floor(k/8192),x=TT[a],y=TT[b];
+      if(!x||!y||fcs(x)||fcs(y)||met(a,b)||deg[a]>=12||deg[b]>=12||lgPair(a,b)||tier(x)!==tier(y)||Math.random()>.7)continue;add(b,a,{ret:true})}
+    /* neutral-site kickoff classics at the pack's big stadiums: Power 4 / Notre Dame pairs from different leagues, Week 1 (one in Week 0) */
+    const sites=(L.sites||[]).filter(s=>s[6]!=='retractable'),big=shuffle(TT.filter(t=>tier(t)===2&&deg[t.id]<11));
+    for(let i=0,made=0;i<sites.length&&made<5;i++){const s=sites[i],a=big.find(t=>deg[t.id]<11),b=a&&big.find(t=>t!==a&&deg[t.id]<11&&t.conf!==a.conf&&!met(a.id,t.id));if(!a||!b)break;
+      const fw=made===0&&/Ireland|England/.test(s[1])?0:1;add(a.id,b.id,{neutral:true,site:`${s[0]}, ${s[1]}`,sl:[s[2],s[3],s[4],s[5],s[6]],tag:`${String(s[1]).split(',')[0]} Kickoff Classic`,fix:true,fw});made++;big.splice(big.indexOf(a),1);big.splice(big.indexOf(b),1)}
+  }
   /* an FCS opponent for most FBS teams (an FCS team plays at most two FBS teams; the Ivy League doesn't) */
   const pool=TT.filter(t=>fcs(t)&&maxG(t)>=11),fbsG={};
   for(const t of shuffle(TT.filter(t=>!fcs(t)))){if(deg[t.id]>=12||isND(L,t)||Math.random()>=(FCS_OPP[cf(t).name]||.7))continue;
@@ -9087,26 +9153,40 @@ function buildSchedule(L){
   /* home and away */
   const gs=games.filter(g=>!g.dead),home=new Array(n).fill(0);
   for(const g of shuffle(gs.slice())){const x=TT[g.h],y=TT[g.a],tx=tier(x),ty=tier(y);let h;
-    if(tx!==ty&&!g.fix&&Math.random()<(Math.min(tx,ty)===0?1:.85))h=tx>ty?g.h:g.a;
+    const pv=PK&&!g.neutral?prev.get(key(g.h,g.a)):null;   /* alternation: last season's visitor hosts (league games, rivalries, series) */
+    if(g.ret)h=g.h;
+    else if(pv&&!pv.n&&(tx===ty||lgPair(g.h,g.a)||g.rv!=null))h=pv.h===g.h?g.a:g.h;
+    else if(tx!==ty&&!g.fix&&Math.random()<(Math.min(tx,ty)===0?1:.85))h=tx>ty?g.h:g.a;
     else h=home[g.h]!==home[g.a]?(home[g.h]<home[g.a]?g.h:g.a):pick([g.h,g.a]);
     if(h!==g.h){g.a=g.h;g.h=h}home[h]++}
   for(const g of gs)if(g.rm&&g.rm.h===g.h){g.h=g.a;g.a=g.rm.h}
-  /* weeks: Rivalry Week fixed, non-conference games take the earliest open week, league games the latest */
-  const R=13,up=[...Array(R).keys()],down=up.slice().reverse();let left=[];
+  /* a few early openers join the kickoff classics in Week 0 (non-conference games of Group of 6 teams, Hawaii at home) */
+  if(PK){let k0=gs.filter(g=>g.fw===0).length;for(const g of shuffle(gs.filter(g=>!g.fix&&!g.lg&&!g.late&&!fcs(TT[g.h])&&(tier(TT[g.h])===1||TT[g.h].abbr==='HAW')))){if(k0>=7)break;
+    if(gs.some(x=>x.fw===0&&(x.h===g.h||x.a===g.h||x.h===g.a||x.a===g.a)))continue;g.fix=true;g.fw=0;k0++}}
+  /* weeks: fixed games on their weeks (Rivalry Week, traditional Saturdays, Week 0), non-conference games take the earliest
+     open week, league games the latest; Week 0 is closed to everyone without a game there; Army–Navy waits for its own Saturday */
+  const late=gs.filter(g=>g.late),gw=gs.filter(g=>!g.late);
+  const up=[...Array(R).keys()],down=up.slice().reverse();let left=[];
+  const w0=PK?new Set(gw.filter(g=>g.fw===0).flatMap(g=>[g.h,g.a])):null;
   for(let at=0;at<12;at++){
     const S=Array.from({length:n},()=>new Array(R).fill(null)),put=(g,w)=>{g.w=w;S[g.h][w]=S[g.a][w]=g},lift=g=>{S[g.h][g.w]=S[g.a][g.w]=null;g.w=-1};
-    for(const g of gs){g.w=-1;if(g.fix)put(g,R-1)}
-    const q=shuffle(gs.filter(g=>!g.fix&&!g.lg)).concat(shuffle(gs.filter(g=>!g.fix&&g.lg)));
+    if(w0)for(let id=0;id<n;id++)if(!w0.has(id))S[id][0]={fix:true,w:0,h:id,a:id};
+    for(const g of gw){g.w=-1;if(g.fix)put(g,g.fw!=null?g.fw:R-1)}
+    const q=shuffle(gw.filter(g=>!g.fix&&!g.lg)).concat(shuffle(gw.filter(g=>!g.fix&&g.lg)));
     for(let step=0;q.length&&step<30000;step++){const g=q.shift(),wk=g.lg&&!g.early?down:up;
       const w=wk.find(k=>!S[g.h][k]&&!S[g.a][k]);if(w!=null){put(g,w);continue}
       if(kempe(S,g,g.h,g.a,R,put,lift)||kempe(S,g,g.a,g.h,R,put,lift))continue;
       const fv=up.filter(k=>!S[g.a][k]&&S[g.h][k]&&!S[g.h][k].fix);if(!fv.length){q.push(g);continue}
       const e=S[g.h][pick(fv)],k=e.w;lift(e);put(g,k);q.push(e)}
     left=q;if(!q.length)break}
-  L.R=R;
-  L.weeks=Array.from({length:R},(_,i)=>({label:i===R-1?'Rivalry Week':'Week '+(i+1),kind:'reg',games:[]}));
-  for(const g of gs)if(g.w>=0&&!left.includes(g)){const nc=TT[g.h].conf===TT[g.a].conf&&!ind(TT[g.h])&&!g.lg;
-    L.weeks[g.w].games.push(Object.assign({h:g.h,a:g.a,hs:null,as:null,wx:weatherFor(g.w),slot:pick(['Noon','Afternoon','Afternoon','Primetime']),tag:g.tag||null,rival:!!g.rival},nc?{nc:true}:null))}
+  L.R=R;if(cal)L.cal=cal;
+  const wn=i=>i+(cal&&cal.w0?0:1);
+  L.weeks=Array.from({length:R},(_,i)=>({label:i===R-1?'Rivalry Week':'Week '+wn(i),kind:'reg',games:[]}));
+  const mk=g=>{const nc=TT[g.h].conf===TT[g.a].conf&&!ind(TT[g.h])&&!g.lg,o=Object.assign({h:g.h,a:g.a,hs:null,as:null,wx:weatherFor(Math.max(0,g.w)),slot:pick(['Noon','Afternoon','Afternoon','Primetime']),tag:g.tag||null,rival:!!g.rival},nc?{nc:true}:null);
+    if(g.neutral){o.neutral=true;if(g.site)o.site=g.site;if(g.sl)o.sl=g.sl}if(g.rv!=null)o.rv=g.rv;return o};
+  for(const g of gw)if(g.w>=0&&!left.includes(g))L.weeks[g.w].games.push(mk(g));
+  if(PK){for(const w of L.weeks)for(const g of w.games)rivTag(L,g);L.lateGames=late.length?calLate(L,late.map(g=>{g.w=R+1;return mk(g)})):null}
+  if(cal)calSeason(L);
   L.cfp=null;L.fcsp=null;L.champ=null;L.champF=null;
   if(L.user!=null)setHomecoming(L);
 }
@@ -9114,8 +9194,9 @@ function setHomecoming(L){const ws=[];L.weeks.forEach((w,i)=>{if(i>=1&&i<L.R-3&&
 function seniorDayWeek(L){let last=null;L.weeks.forEach((w,i)=>{if(w.kind==='reg'&&w.games.some(g=>g.h===L.user))last=i});return last}
 const isConfGame=g=>{const a=T(g.h),b=T(g.a);return a.conf===b.conf&&!g.post&&!g.nc&&!isInd(LG,a)};
 function gameFlags(L,g,wi){
-  const f=[];const u=L.user;const home=g.h===u&&!g.neutral;
-  if(g.rival)f.push(['gold','Rivalry · '+g.tag]);
+  const f=[];const u=L.user;const home=g.h===u&&!g.neutral,rv=typeof rivOf==='function'?rivOf(L,g):null;
+  if(rv)f.push(['gold',rv.tr?'Trophy game · '+rv.tr:'Rivalry']);   /* one chip a game; Rivalry Week has its own banner (08y-rivalry) */
+  else if(g.rival)f.push(['gold','Rivalry · '+g.tag]);
   else if(g.tag)f.push(['gold',g.tag]);
   if(home&&wi===L.hcWeek)f.push(['blue','Homecoming']);
   if(home&&wi===seniorDayWeek(L)&&L.weeks[wi].kind==='reg')f.push(['blue','Senior Day']);
@@ -9725,46 +9806,64 @@ function realSeasonSummary(){try{if(!KV.get(PACK_KEY))return null;const v=KV.get
 const realStartWeek=s=>(s.through|0)>=13?'Championship Week':'week '+((s.through|0)+1);
 function realSeasonNote(s){s=s||realSeasonSummary();return s?`Start from the real ${s.season||2026} season (${realStartWeek(s)})`:''}
 
-/* L: a fresh NCAA league with the pack applied and the user's team set (startDynasty). pk: the pack (default: the saved one) */
-function realSeasonStart(L,pk){
+/* L: a fresh NCAA league with the pack applied and the user's team set (startDynasty). pk: the pack (default: the saved one).
+   opt.fresh: the whole real schedule from its first week with nothing played (no results replayed).
+   Pack schedule fmt 2 (tools/data/build_schedule.py): row[10] the real week number with Week 0 (week index = real week,
+   Week 13 is Rivalry Week, later weeks wait for their own Saturday after championship weekend), local dates, ET kickoffs
+   and sites; row[0] stays CFBD's week so older builds read the same pack. `through`: the last week whose games are all final
+   (the same number in both numberings). fmt 1 (older saved packs): CFBD weeks 1-13, index = week - 1. */
+function realSeasonStart(L,pk,opt){
   pk=pk||packLoadSaved();const S=pk&&pk.schedule;if(!L||!realSchedOK(S))return false;
+  const F2=(S.fmt|0)>=2,fresh=!!(opt&&opt.fresh);
   const {pairs}=packMatch(L,pk),ids={};for(const [t,e] of pairs)if(e.abbr)ids[String(e.abbr).toUpperCase()]=t.id;
   const tid=k=>{if(typeof k!=='string'||!k||k[0]==='?')return null;const v=ids[k.toUpperCase()];if(v!=null)return v;const t=packTeamFor(L,k);return t?t.id:null};
+  if(F2){if(!Array.isArray(L.rivalries)&&typeof rivApplyPack==='function')rivApplyPack(L,pk);if(!Array.isArray(L.rivalries))L.rivalries=[]}
   buildSchedule(L);
-  const R=L.R,through=clamp(S.through|0,0,R),TT=L.teams;
+  const R=L.R,through=fresh?0:F2?clamp((S.through|0)+1,0,R):clamp(S.through|0,0,R),TT=L.teams,sites=F2&&Array.isArray(S.sites)?S.sites:[];
   const weeks=L.weeks.map(w=>({label:w.label,kind:'reg',games:[]})),busy=weeks.map(()=>new Set());
   const put=(g,w)=>{weeks[w].games.push(g);busy[w].add(g.h);busy[w].add(g.a)};
   const free=(a,b,from)=>{for(let k=from;k<R;k++)if(!busy[k].has(a)&&!busy[k].has(b))return k;return -1};
-  const late=[],ghost=[];let real=0,skipped=0;
+  const late=[],ghost=[],standin=[];let real=0,skipped=0;
   for(const r of S.games){if(!Array.isArray(r))continue;
-    const w=(parseInt(r[0])||0)-1,h=tid(r[1]),a=tid(r[2]),hs=parseInt(r[3]),as=parseInt(r[4]),fl=parseInt(r[5])||0;
+    const w=F2&&r.length>10&&Number.isFinite(parseInt(r[10]))?parseInt(r[10]):(parseInt(r[0])||0)-1,h=tid(r[1]),a=tid(r[2]),hs=parseInt(r[3]),as=parseInt(r[4]),fl=parseInt(r[5])||0;   /* fmt 2: the real week (row[10]); row[0] stays CFBD's week */
     const done=w<through&&(fl&4||r[3]!=null)&&hs>=0&&as>=0&&hs!==as;
-    if(h==null||a==null||h===a){if(done&&(h!=null)!==(a!=null))ghost.push({w,id:h!=null?h:a,pf:h!=null?hs:as,pa:h!=null?as:hs});else skipped++;continue}
+    if(h==null||a==null||h===a){if(done&&(h!=null)!==(a!=null))ghost.push({w,id:h!=null?h:a,pf:h!=null?hs:as,pa:h!=null?as:hs});
+      else if(F2&&(h!=null)!==(a!=null)&&w>=0&&w<R)standin.push({w,id:h!=null?h:a,home:h!=null,r});   /* a school outside the game (FCS): an FCS stand-in on the real date */
+      else skipped++;continue}
     if(w<0){skipped++;continue}
     const H=TT[h],A=TT[a],rival=H.rival===a&&A.rival===h,tag=typeof r[7]==='string'&&r[7]?r[7].slice(0,44):null;
     const g={h,a,hs:null,as:null,wx:done?'Clear':weatherFor(Math.min(w,R-1)),slot:pick(['Noon','Afternoon','Afternoon','Primetime']),tag:rival?(H.trophy||A.trophy||tag):tag,rival};
     if(fl&1)g.neutral=true;
     if(H.conf===A.conf&&!isInd(L,H)&&(!(fl&2)||NC_RIVAL.has(H.abbr+'|'+A.abbr)))g.nc=true;   /* same league in the game but not a league game (Army–Navy never counts) */
+    if(F2){if(typeof r[6]==='string'&&/^\d\d-\d\d$/.test(r[6]))g.d=r[6];const ko=parseInt(r[8]);g.ko=ko>=0?ko:-1;
+      const s=sites[parseInt(r[9])];if(Array.isArray(s)&&s.length>=7){g.sl=[+s[2],+s[3],+s[4]||0,String(s[5]),String(s[6])];if(fl&1)g.site=`${s[0]}, ${s[1]}`}
+      if(typeof rivTag==='function')rivTag(L,g)}
     if(done)g.pre={hs,as};
     if(w>=R){late.push(g);continue}
     /* a future week where one of them already plays (a moved game): the first week ahead both have open */
     let wk=w;if(w>=through&&(busy[w].has(h)||busy[w].has(a))){const k=free(h,a,through);if(k>=0)wk=k}
     put(g,wk);real++}
+  /* stand-ins: an open FCS team of the same region plays the real game of a school the game does not have */
+  for(const x of standin){const t=TT[x.id],o=shuffle(TT.filter(f=>isFCS(f)&&!busy[x.w].has(f.id)&&f.id!==x.id)).sort((p,q)=>Math.abs((p.loc||[37,-90])[1]-(t.loc||[37,-90])[1])-Math.abs((q.loc||[37,-90])[1]-(t.loc||[37,-90])[1]))[0];
+    if(!o||busy[x.w].has(x.id)){skipped++;continue}const [h,a]=x.home?[x.id,o.id]:[o.id,x.id],r=x.r,ko=parseInt(r[8]);
+    put({h,a,hs:null,as:null,wx:'Clear',slot:'Afternoon',tag:null,rival:false,d:typeof r[6]==='string'?r[6]:null,ko:ko>=0?ko:-1},x.w);real++}
   /* the generated schedule's FCS vs FCS games: their week when both teams are open, else the nearest open week */
-  let fcsG=0;
+  let fcsG=0;const k0=F2?1:0;   /* fmt 2: Week 0 holds only its real games */
   for(let w0=0;w0<R;w0++)for(const g of L.weeks[w0].games){if(!isFCS(TT[g.h])||!isFCS(TT[g.a]))continue;
-    let wk=!busy[w0].has(g.h)&&!busy[w0].has(g.a)?w0:-1;
-    for(let d=1;wk<0&&d<R;d++)for(const k of [w0+d,w0-d])if(wk<0&&k>=0&&k<R&&!busy[k].has(g.h)&&!busy[k].has(g.a))wk=k;
-    if(wk<0)continue;put(Object.assign({},g,{hs:null,as:null,wx:weatherFor(wk)}),wk);fcsG++}
+    let wk=w0>=k0&&!busy[w0].has(g.h)&&!busy[w0].has(g.a)?w0:-1;
+    for(let d=1;wk<0&&d<R;d++)for(const k of [w0+d,w0-d])if(wk<0&&k>=k0&&k<R&&!busy[k].has(g.h)&&!busy[k].has(g.a))wk=k;
+    if(wk<0)continue;put(Object.assign({},g,{hs:null,as:null,wx:weatherFor(wk),d:null,ko:null}),wk);fcsG++}
   /* FCS teams that lost generated FBS games: extra FCS non-league games up to their usual count where a week is open */
   const cnt={},met=new Set(),mk=(a,b)=>a<b?a+'-'+b:b+'-'+a;for(const w of weeks)for(const g of w.games){cnt[g.h]=(cnt[g.h]||0)+1;cnt[g.a]=(cnt[g.a]||0)+1;met.add(mk(g.h,g.a))}
   const fcs=TT.filter(isFCS),tgt=t=>Math.min(11,(L.confs[t.conf]&&L.confs[t.conf].games)||11);
   for(const t of shuffle(fcs.slice())){
     for(const o of shuffle(fcs.slice())){if((cnt[t.id]||0)>=tgt(t))break;if(o===t||(cnt[o.id]||0)>=tgt(o)||met.has(mk(t.id,o.id))||(o.conf===t.conf&&!isInd(L,t)))continue;
-      const k=free(t.id,o.id,0);if(k<0)continue;const [h,a]=Math.random()<.5?[t.id,o.id]:[o.id,t.id];
+      const k=free(t.id,o.id,k0);if(k<0)continue;const [h,a]=Math.random()<.5?[t.id,o.id]:[o.id,t.id];
       put({h,a,hs:null,as:null,wx:weatherFor(k),slot:pick(['Noon','Afternoon']),tag:null,rival:false,nc:false},k);cnt[h]=(cnt[h]||0)+1;cnt[a]=(cnt[a]||0)+1;met.add(mk(h,a));fcsG++}}
   for(const w of weeks)for(const g of w.games)if(!g.nc)delete g.nc;
   L.weeks=weeks;L.lateGames=late.length?late:null;L.week=0;
+  /* dates, kickoffs (the real ones where set) and the weather at each stadium; Army–Navy on its own Saturday */
+  if(typeof calSeason==='function')try{calSeason(L);if(F2&&L.lateGames)for(const g of L.lateGames)gameKick(L,g,R+1)}catch(e){console.error(e)}
   /* homecoming: a home game still to come */
   if(L.user!=null){const ws=[];weeks.forEach((w,i)=>{if(i>=through&&i<R-1&&w.games.some(g=>g.h===L.user&&!g.neutral))ws.push(i)});L.hcWeek=ws.length?pick(ws):null}
   /* replay the finished weeks: the real final scores, and simulated results for the generated FCS games */
@@ -9772,11 +9871,172 @@ function realSeasonStart(L,pk){
     for(const x of ghost)if(x.w===w){const t=TT[x.id];t.rec.pf+=x.pf;t.rec.pa+=x.pa;if(x.pf>x.pa)t.rec.w++;else t.rec.l++}
     finishWeek(L)}
   L.event=null;
-  L.realSeason={season:S.season||2026,through,games:real,fcs:fcsG,updated:String(S.updated||'').slice(0,10)};
-  const u=L.user!=null?TT[L.user]:null;
-  if(u&&Array.isArray(L.news))L.news.unshift({t:`The real ${L.realSeason.season} season: ${through?`results through week ${through} are in the books and ${teamName(u)} ${u.rec.w+u.rec.l?`is ${recStr(u)}`:'has not played yet'}`:'nothing has been played yet'}. Your season picks up in ${weekLabel(L)}.`,good:true});
+  L.realSeason={season:S.season||2026,through,games:real,fcs:fcsG,updated:String(S.updated||'').slice(0,10),fmt:F2?2:1,fresh};
+  const u=L.user!=null?TT[L.user]:null,lastWk=F2?through-1:through;
+  if(u&&Array.isArray(L.news))L.news.unshift({t:fresh?`The real ${L.realSeason.season} schedule: ${teamName(u)} plays its real ${L.realSeason.season} games on their real dates, from ${weekLabel(L)} to Rivalry Week.`:`The real ${L.realSeason.season} season: ${through?`results through week ${lastWk} are in the books and ${teamName(u)} ${u.rec.w+u.rec.l?`is ${recStr(u)}`:'has not played yet'}`:'nothing has been played yet'}. Your season picks up in ${weekLabel(L)}.`,good:true});
   return true;
 }
+
+/* =========================================================
+   03c · Calendar, kickoff times, climate and rivalries (step 6A)
+   Calendar: Week 1 is the Saturday before Labor Day, Rivalry Week the Saturday after Thanksgiving, Championship Week the
+   Saturday after that and Army–Navy its own Saturday a week later. A dynasty on the pack's rules (L.rivalries) also has
+   Week 0 (the Saturday before Week 1), open only to designated games (kickoff classics, a few early openers).
+   Games carry d 'MM-DD' (local date), ko (kickoff, minutes after midnight ET; -1 time not set), tz (local hours from ET),
+   slot (Noon / Afternoon / Primetime, from the local kickoff against sunset at that stadium: 08t-light), and the weather
+   at kickoff: wx (Clear / Rain / Snow / Wind), tf (°F), wm (wind mph), pp (precipitation chance %), in (1 under a roof).
+   Kickoff windows: noon, 3:30 and 7–8 PM ET (West Coast home games 12:30 / 4 / 7:30 local), Thursday and Friday nights,
+   Black Friday in Rivalry Week, the MAC on Tuesday and Wednesday nights in November, Labor Day weekend openers.
+   Climate: daily high and low by latitude, month, elevation and region (marine West Coast, desert Southwest, mountains,
+   Plains, Gulf, Great Lakes snow belt, Hawaii, Europe), the hour of kickoff and a daily swing; precipitation and wind by
+   region and month; snow when it is 33°F or colder at kickoff. Domes have no weather; a retractable roof closes for rain
+   or cold. Locations come from the pack (team loc, schedule sites); a dynasty without them keeps the old random weather.
+   Rivalries (pack "rivalries"): L.rivalries [{a,b,n name,tr trophy,ann annual,wk week,when,site}], games between a pair
+   carry g.rv (the index); L.rivRec[k] keeps the series in this dynasty (wins, holder, streak, last meetings).
+   ========================================================= */
+const CAL_DAY=864e5,MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW3=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const calLaborSat=y=>{const d=new Date(Date.UTC(y,8,1)).getUTCDay();return Date.UTC(y,8,1+((1-d+7)%7)-2)};
+const calThxSat=y=>{const d=new Date(Date.UTC(y,10,1)).getUTCDay();return Date.UTC(y,10,1+((4-d+7)%7)+23)};
+/* {y, s0 Saturday (UTC ms) of week index 0, w0 1 when index 0 is Week 0, last the Saturday of Rivalry Week, n weeks} */
+function calMake(y,w0){const s1=calLaborSat(y),last=calThxSat(y),n=Math.round((last-s1)/(7*CAL_DAY))+1;return {y,s0:s1-(w0?7*CAL_DAY:0),w0:w0?1:0,last,n:n+(w0?1:0)}}
+function calOf(L){return L&&L.cal&&L.cal.y===L.season?L.cal:calMake(L&&L.season||2026,0)}
+/* the Saturday of week index wi (post-season: Championship Week, then a week per round) */
+function calSat(L,wi){const c=calOf(L),R=L.R||13;if(wi>=R)return c.last+(wi-R+1)*7*CAL_DAY;if(wi===R-1)return Math.max(c.last,c.s0+wi*7*CAL_DAY);return c.s0+wi*7*CAL_DAY}
+const calWeekNo=(L,wi)=>wi+(calOf(L).w0?0:1);
+const calMD=ms=>{const d=new Date(ms);return String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
+/* the game's local date (UTC ms) */
+function gDate(L,g,wi){if(g&&typeof g.d==='string'&&/^\d\d-\d\d$/.test(g.d)){const [m,d]=g.d.split('-').map(Number);return Date.UTC((L.season||2026)+(m<7?1:0),m-1,d)}return wi!=null?calSat(L,wi):null}
+const dateStr=(ms,long)=>{if(ms==null)return '';const d=new Date(ms);return `${DOW3[d.getUTCDay()]}${long?',':''} ${MON3[d.getUTCMonth()]} ${d.getUTCDate()}`};
+const koFmt=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return `${((h+11)%12)+1}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const TZN={'0':'ET','-1':'CT','-2':'MT','-3':'PT','-5':'HT','-6':'HT'};
+/* "7:30 PM ET" (local: "6:30 PM CT"); old games without ko keep their slot's window */
+function koStr(g,local){if(!g)return '';if(g.ko==null)return ({Noon:'12:00 PM',Afternoon:'3:30 PM',Primetime:'7:30 PM'}[g.slot]||'3:30 PM')+' ET';if(g.ko<0)return 'Time TBA';
+  if(local&&g.tz)return koFmt(g.ko+g.tz*60)+' '+(TZN[String(g.tz)]||'local');return koFmt(g.ko)+' ET'}
+function gWhen(L,g,wi){const ms=gDate(L,g,wi);return dateStr(ms)+(g&&!g.post?' · '+koStr(g):'')}
+
+/* ---------- time zones (US daylight time ends the first Sunday of November; Europe the last Sunday of October) ---------- */
+const TZSTD={'America/New_York':-5,'America/Detroit':-5,'America/Indiana/Indianapolis':-5,'America/Kentucky/Louisville':-5,'America/Chicago':-6,'America/Denver':-7,'America/Boise':-7,'America/Phoenix':-7,'America/Los_Angeles':-8,'Pacific/Honolulu':-10,'Europe/Dublin':0,'Europe/London':0};
+function tzUTC(tz,ms){const s=TZSTD[tz],std=s!=null?s:-5;if(tz==='America/Phoenix'||tz==='Pacific/Honolulu')return std;const y=new Date(ms).getUTCFullYear();
+  if(/^Europe/.test(tz)){const o=Date.UTC(y,9,31);return ms<o-new Date(o).getUTCDay()*CAL_DAY?std+1:std}
+  const n1=Date.UTC(y,10,1);return ms<n1+((7-new Date(n1).getUTCDay())%7)*CAL_DAY?std+1:std}
+const tzET=(tz,ms)=>tzUTC(tz,ms)-tzUTC('America/New_York',ms);
+/* local clock minutes of sunset */
+function sunsetAt(lat,lon,tz,ms){const y=new Date(ms).getUTCFullYear(),N=(ms-Date.UTC(y,0,1))/CAL_DAY+1,dec=23.44*Math.sin(2*Math.PI*(284+N)/365)*Math.PI/180;
+  const w=Math.acos(clamp(-Math.tan(lat*Math.PI/180)*Math.tan(dec),-1,1))*180/Math.PI;return 720+(tzUTC(tz,ms)*15-lon)*4+w*4+4}
+
+/* ---------- where a game is played: [lat, lon, elevation ft, tz, roof] or null ---------- */
+const locOK=a=>Array.isArray(a)&&a.length>=4&&Number.isFinite(+a[0])&&Number.isFinite(+a[1]);
+function gLoc(L,g){if(g&&locOK(g.sl))return g.sl;const H=L.teams[g.h];if(g.neutral&&!g.sl)return null;return H&&locOK(H.loc)?H.loc:null}
+
+/* ---------- climate ---------- */
+const CLM={A:[94,90,82,71,64,63],B:[.87,1.2,1.6,2.05,2.4,2.67],MA:[84,83,78,72,67,67],MB:[.8,.9,1.15,1.5,1.5,1.5],DS:[15,14,12,11,10,10],HI:[88,88,87,84,81,80],EU:[67,62,56,50,46,45]};
+const clmAt=(arr,f)=>{const i=Math.min(arr.length-2,Math.floor(f));return arr[i]+(arr[i+1]-arr[i])*(f-i)};
+function clmRegion(lat,lon,el){
+  if(lon>-30)return 'eu';if(lon<-150)return 'hi';
+  if((lat>=36.5&&lon<=-121.5)||(lat<36.5&&lat>=32&&lon<=-116.9))return lat>42?'pnw':lat>=36.5?'nca':'sca';
+  if(lon>-118&&lon<-103.5&&lat<37.5)return 'des';if(el>=4000)return 'mtn';
+  if(lon>=-104&&lon<-96.5)return 'pla';if(lat<31.5)return 'gulf';if(lat>41&&lon>-88&&lon<-75)return 'lake';return 'east'}
+const CLM_PR={hi:[.15,.15,.15,.18,.2,.2],eu:[.3,.3,.33,.38,.4,.4],pnw:[.05,.1,.25,.45,.5,.5],nca:[.01,.03,.08,.18,.25,.28],sca:[.01,.02,.04,.07,.12,.15],des:[.12,.07,.05,.05,.08,.08],
+  mtn:[.12,.1,.1,.12,.12,.12],pla:[.13,.12,.1,.08,.08,.08],gulf:[.25,.2,.12,.12,.15,.15],lake:[.14,.15,.17,.24,.3,.32],east:[.15,.13,.12,.15,.17,.18]};
+const CLM_WIND={hi:12,eu:12,pnw:8,nca:9,sca:7,des:7,mtn:11,pla:13,gulf:8,lake:12,east:8};
+/* normals for a place and date: {hi, lo, pr chance of rain or snow during a game, wind mean mph, rg region} */
+function climate(lat,lon,el,ms){
+  const d=new Date(ms),doy=(ms-Date.UTC(d.getUTCFullYear(),0,1))/CAL_DAY,f=clamp((doy<120?doy+365:doy)-227,0,152.5)/30.5,rg=clmRegion(lat,lon,el||0),m=Math.min(5,Math.round(f));
+  let hi;if(rg==='eu')hi=clmAt(CLM.EU,f);else if(rg==='hi')hi=clmAt(CLM.HI,f);else if(rg==='pnw'||rg==='nca'||rg==='sca')hi=clmAt(CLM.MA,f)-clmAt(CLM.MB,f)*(lat-34);
+  else{hi=clmAt(CLM.A,f)-clmAt(CLM.B,f)*(lat-30);if(rg==='des')hi+=clmAt(CLM.DS,f)}
+  hi-=1.5*Math.max(0,(el||0)-1000)/1000;
+  const rng=rg==='des'||rg==='mtn'?27:rg==='pla'?22:rg==='pnw'||rg==='nca'||rg==='sca'?14:rg==='hi'||rg==='eu'?11:19-f;
+  let wind=CLM_WIND[rg];if(rg==='mtn'&&el>6000)wind+=4;
+  return {hi,lo:hi-rng,pr:clmAt(CLM_PR[rg],f),wind,rg}}
+const CLM_HR=[[0,.3],[6,0],[9,.35],[12,.8],[15,1],[16.5,.97],[18,.8],[19.5,.62],[21,.48],[23,.35],[24,.3]];
+const clmHour=h=>{h=((h%24)+24)%24;for(let i=1;i<CLM_HR.length;i++)if(h<=CLM_HR[i][0]){const [x0,y0]=CLM_HR[i-1],[x1,y1]=CLM_HR[i];return y0+(y1-y0)*(h-x0)/(x1-x0)}return .3};
+const clmGauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+/* the weather at kickoff for a game whose date and kickoff are set (g.d, g.ko, g.tz) */
+function gameWx(L,g,wi){
+  const loc=gLoc(L,g);if(!loc){if(!g.wx)g.wx=weatherFor(Math.min(wi||0,12));return g}
+  const [lat,lon,el,,roof]=loc,ms=gDate(L,g,wi),c=climate(+lat,+lon,+el||0,ms);
+  const kl=(g.ko!=null&&g.ko>=0?g.ko:930)+(g.tz||0)*60,t=c.lo+(c.hi-c.lo)*clmHour(kl/60)+clamp(clmGauss()*5.5,-10,10);   /* a day's swing: within 10°F of normal */
+  const wet=Math.random()<c.pr,snow=wet&&(t<=33||(t<=35&&Math.random()<.4)),mph=Math.max(0,c.wind+clmGauss()*4.5);
+  const inside=roof==='dome'||(roof==='retractable'&&(wet||t<48||t>90));
+  if(inside)Object.assign(g,{wx:'Clear',tf:72,wm:0,pp:0,in:1});
+  else{delete g.in;const tf=Math.round(snow?Math.min(t,33):t),wx=wet?(snow?'Snow':'Rain'):mph>=17?'Wind':'Clear';
+    Object.assign(g,{wx,tf,wm:Math.round(wx==='Wind'?Math.max(mph,17):Math.min(mph,16)),pp:wet?Math.round(60+Math.random()*35):Math.round(c.pr*100*.6)})}
+  return g}
+
+/* ---------- kickoff times ---------- */
+const P4N=['SEC','Big Ten','Big 12','ACC'];
+/* sets g.d (unless the real date is known), g.ko (unless known), g.tz and g.slot; then the weather */
+function gameKick(L,g,wi){
+  const loc=gLoc(L,g),tz=loc?loc[3]:'America/New_York',sat=calSat(L,wi),H=L.teams[g.h],A=L.teams[g.a],cf=L.confs[H.conf]||{},R=L.R||13;
+  const lg=H.conf===A.conf&&!g.nc&&!cf.ind,fcs=isFCS(H),p4=P4N.includes(cf.name)||(typeof isND==='function'&&isND(L,H)),wk1=wi===(calOf(L).w0?1:0);
+  if(!(typeof g.d==='string'&&/^\d\d-\d\d$/.test(g.d))){let dw=0;const r=Math.random(),nov=new Date(sat).getUTCMonth()===10;
+    if((cf.name==='MAC'||cf.name==='Mid-American')&&lg&&nov&&wi<R-1&&r<.75)dw=r<.4?-4:-3;            /* MACtion */
+    else if(wi===R-1&&!fcs&&r<.12)dw=-1;                                             /* Black Friday */
+    else if(wk1&&!fcs){if(r<.09)dw=-2;else if(r<.15)dw=-1;else if(r<.17)dw=1;else if(r<.18)dw=2}   /* Labor Day weekend */
+    else if(!fcs&&r<.035)dw=-2;else if(!fcs&&r<.085)dw=-1;
+    g.d=calMD(sat+dw*CAL_DAY)}
+  const ms=gDate(L,g,wi),dow=new Date(ms).getUTCDay(),off=tzET(tz,ms);g.tz=off;
+  if(g.ko==null||g.ko<0){const loc0=(local)=>local-off*60;let ko;
+    if(off<=-4)ko=loc0(pick([1080,1140,1140,1170]));                                  /* Hawaii: evening local */
+    else if(dow!==6&&dow!==0)ko=off<=-2?loc0(pick([1140,1170])):pick([1140,1170,1170,1200,1200]);   /* weeknights */
+    else if(off<=-2){const w=pick(fcs?[780,840,900,1080]:[750,750,780,960,1050,1110,1170,1170]);ko=loc0(w)}   /* West: 12:30 / 4 / 7:30 local */
+    else{const r=Math.random();ko=fcs?(r<.3?720:r<.75?(off===-1?840:900):1080+(off===-1?60:0)):r<(p4?.3:.24)?720:r<(p4?.62:.5)?930:pick([1140,1170,1170,1200,1215])}
+    g.ko=ko}
+  const kl=g.ko+off*60,ss=loc?sunsetAt(+loc[0],+loc[1],tz,ms):1110;
+  g.slot=kl+215<=ss-10?'Noon':kl>=ss-55?'Primetime':'Afternoon';
+  return gameWx(L,g,wi)}
+/* every regular-season game of the season: date, kickoff, weather (games already played keep theirs) */
+function calSeason(L){L.weeks.forEach((w,wi)=>{if(w.kind!=='reg')return;w.date=calMD(calSat(L,wi));for(const g of w.games)if(g.hs==null)try{gameKick(L,g,wi)}catch(e){console.error(e)}})}
+function calLate(L,games){const ms=calThxSat(L.season||2026)+14*CAL_DAY,R=L.R||13;for(const g of games){g.d=calMD(ms);try{gameKick(L,g,R+1)}catch(e){}}return games}
+
+/* ---------- rivalries ---------- */
+function rivKey(a,b){return a<b?a+'-'+b:b+'-'+a}
+function rivIdx(L){if(!Array.isArray(L.rivalries))return null;if(L._rivIx&&L._rivIx.n===L.rivalries.length)return L._rivIx.m;
+  const m=new Map();L.rivalries.forEach((r,k)=>{if(!m.has(rivKey(r.a,r.b)))m.set(rivKey(r.a,r.b),k)});Object.defineProperty(L,'_rivIx',{value:{n:L.rivalries.length,m},enumerable:false,configurable:true,writable:true});return m}
+function rivFor(L,a,b){const m=rivIdx(L);if(!m)return -1;const k=m.get(rivKey(a,b));return k==null?-1:k}
+const rivOf=(L,g)=>g&&g.rv!=null&&Array.isArray(L.rivalries)?L.rivalries[g.rv]||null:null;
+function rivTag(L,g){const k=g.post?-1:rivFor(L,g.h,g.a);if(k>=0){g.rv=k;const r=L.rivalries[k];if(!g.tag||g.tag===g.rvTag)g.tag=r.n}else delete g.rv;return g}
+/* the pack's rivalries on a league (by the pack's team matching), its sites and protected conference opponents; each school's
+   Thanksgiving-weekend rivalry becomes its designated rival (t.rival / t.trophy: Rivalry Week in the old scheduler) */
+function rivApplyPack(L,pk){
+  const list=pk&&Array.isArray(pk.rivalries)?pk.rivalries:null;if(!L||L.kind!=='ncaa'||!list||!list.length)return 0;
+  const ids={};try{for(const [t,e] of packMatch(L,pk).pairs)if(e.abbr)ids[String(e.abbr).toUpperCase()]=t.id}catch(e){}
+  const tid=k=>{const v=ids[String(k||'').toUpperCase()];if(v!=null)return v;const t=typeof packTeamFor==='function'?packTeamFor(L,k):null;return t?t.id:null};
+  const S=pk.schedule||{},sites=Array.isArray(S.sites)?S.sites:[],out=[];
+  for(const r of list){if(!r||typeof r!=='object')continue;const a=tid(r.a),b=tid(r.b);if(a==null||b==null||a===b)continue;
+    const e={a,b,n:String(r.name||'Rivalry').slice(0,48),tr:r.trophy?String(r.trophy).slice(0,48):'',ann:!!r.annual,wk:Number.isFinite(r.week)?r.week:null,when:['w','last','late','any'].includes(r.when)?r.when:'any'};
+    const s=Number.isFinite(r.site)?sites[r.site]:null;if(Array.isArray(s)&&s.length>=7){e.site=`${String(s[0]).slice(0,40)}, ${String(s[1]).slice(0,30)}`;e.sl=[+s[2],+s[3],+s[4]||0,String(s[5]),String(s[6])]}
+    out.push(e)}
+  L.rivalries=out;L.rivRec=L.rivRec||{};delete L._rivIx;
+  L.sites=sites.filter(s=>Array.isArray(s)&&s.length>=7).slice(0,40).map(s=>[String(s[0]).slice(0,40),String(s[1]).slice(0,30),+s[2],+s[3],+s[4]||0,String(s[5]),String(s[6])]);
+  L.protect=(S.rules&&Array.isArray(S.rules.protected)?S.rules.protected:[]).map(p=>Array.isArray(p)?[tid(p[0]),tid(p[1])]:[null,null]).filter(([x,y])=>x!=null&&y!=null&&x!==y);
+  const inPk=new Set();for(const r of out){inPk.add(r.a);inPk.add(r.b)}
+  for(const t of L.teams)if(inPk.has(t.id)||(t.rival!=null&&inPk.has(t.rival))){t.rival=null;t.trophy=null;t.holder=null}
+  for(const r of out){if(r.when!=='last'||!r.ann)continue;const x=L.teams[r.a],y=L.teams[r.b];if(x.rival!=null||y.rival!=null)continue;x.rival=y.id;y.rival=x.id;x.trophy=y.trophy=r.tr||r.n;x.holder=y.holder=null}
+  return out.length}
+/* series results in this dynasty for the rivalry games of a finished week */
+function rivRecord(L,games){
+  if(!Array.isArray(L.rivalries))return;L.rivRec=L.rivRec||{};
+  for(const g of games){const r=rivOf(L,g);if(!r||g.hs==null||g.as==null||g.hs===g.as||g._rvDone===L.season)continue;g._rvDone=L.season;
+    const w=g.hs>g.as?g.h:g.a,ws=Math.max(g.hs,g.as),ls=Math.min(g.hs,g.as),R=L.rivRec[g.rv]||(L.rivRec[g.rv]={w:{},h:null,s:0,m:[]});
+    R.w[w]=(R.w[w]||0)+1;R.s=R.m.length&&R.m[R.m.length-1][1]===w?R.s+1:1;R.h=w;R.m.push([L.season,w,ws,ls]);if(R.m.length>12)R.m.shift()}}
+/* "Iowa leads 3–1 in this dynasty" */
+function rivSeries(L,k){const r=L.rivalries&&L.rivalries[k],R=L.rivRec&&L.rivRec[k];if(!r)return '';if(!R||!R.m.length)return 'First meeting in this dynasty';
+  const a=R.w[r.a]||0,b=R.w[r.b]||0,A=L.teams[r.a],B=L.teams[r.b];return a===b?`Series tied ${a}–${b} in this dynasty`:`${(a>b?A:B).city} leads ${Math.max(a,b)}–${Math.min(a,b)} in this dynasty`}
+function rivHolder(L,k){const R=L.rivRec&&L.rivRec[k];return R&&R.h!=null?L.teams[R.h]:null}
+/* postseason games on a campus (title games hosted by the top seed, Playoff first round, FCS playoffs) or at a known site
+   (the pack's sites: a title game in Charlotte or Atlanta) get their date, kickoff and the weather there */
+if(typeof buildPost==='function'){const _bp0=buildPost;buildPost=function(L){const r=_bp0.apply(this,arguments);
+  try{const w=L.weeks[L.week];if(w&&w.kind!=='reg')for(const g of w.games){if(g.hs!=null||g.ko!=null)continue;
+    if(g.neutral&&g.site&&!g.sl&&Array.isArray(L.sites)){const s=L.sites.find(x=>String(g.site).startsWith(x[0]));if(s)g.sl=[s[2],s[3],s[4],s[5],s[6]];else continue}
+    else if(g.neutral&&!g.sl)continue;
+    const m=/^(\w{3}) (\d+)/.exec(g.date||'');if(g.ccg)g.d=calMD(calSat(L,L.week));else if(m&&MON3.includes(m[1]))g.d=String(MON3.indexOf(m[1])+1).padStart(2,'0')+'-'+m[2].padStart(2,'0');
+    if(!g.post&&!g.d)continue;gameKick(L,g,L.week)}}catch(e){console.error(e)}return r}}
+/* the finished week's rivalry results; a user with a second game this week (Army–Navy after a title game) plays it before the week ends */
+if(typeof finishWeek==='function'){const _fw0=finishWeek;finishWeek=function(L){
+  const w=L&&L.weeks&&L.weeks[L.week],gs=w?w.games.slice():[];
+  if(w&&L.user!=null&&L.phase==='regular'){const mine=gs.filter(g=>g.h===L.user||g.a===L.user);if(mine.some(g=>g.hs!=null)&&mine.some(g=>g.hs==null&&!g.pre))return}
+  const r=_fw0.apply(this,arguments);try{rivRecord(L,gs)}catch(e){console.error(e)}return r}}
 
 /* =========================================================
    04 · Hub UI: save slots, team picker, dynasty hub, offseason
@@ -9822,7 +10082,7 @@ const cfpOf=id=>{const i=(LG.cfpRank||[]).indexOf(id);return i>=0&&i<25?i+1:null
 const ordinal=n=>n+(['st','nd','rd'][((n+90)%100-10)%10-1]||'th');
 const KICK={Noon:'12:00 PM',Afternoon:'3:30 PM',Primetime:'7:30 PM'};
 /* forecast high for a game (same curve the broadcast uses on game day, without the random part) */
-const fcTemp=(g,wk)=>{const b=84-(wk||0)*3.2-(g.slot==='Primetime'?7:g.slot==='Noon'?-3:0);return Math.round(g.wx==='Snow'?27:g.wx==='Rain'?Math.max(38,b-6):Math.max(30,b))};
+const fcTemp=(g,wk)=>{if(g&&g.tf!=null)return g.tf;const b=84-(wk||0)*3.2-(g.slot==='Primetime'?7:g.slot==='Noon'?-3:0);return Math.round(g.wx==='Snow'?27:g.wx==='Rain'?Math.max(38,b-6):Math.max(30,b))};
 const lineStr=(a,b,s)=>{const v=Math.round(Math.abs(s)*2)/2;return v<.5?'Pick ’em':`${(s>0?a:b).abbr} −${v}`};
 const ICO={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
   code:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
@@ -10013,7 +10273,8 @@ function startDynasty(id){
   L.news=[{t:`${L.coach.name} is introduced as head coach of ${teamName(t)} on a 5-year deal. The AD expects ${adTarget(t)}+ wins. Player budget: ${money(L.budget.total)}.`,good:true}];
   LG=L;SLOT=st.slot;SETUP=null;const go=()=>{applyStyle();saveNow(true);showHub('home')};
   /* real-season mode (03b): replaying the finished weeks takes a few seconds on a phone, so say so first */
-  if(st.real&&typeof realSetupOn==='function'&&realSetupOn(st)){showLoading('Loading the real season…');setTimeout(()=>{try{realSeasonStart(L)}catch(e){console.error(e);toast('The real season could not be loaded')}go()},60);return}
+  const rm=typeof realSetupMode==='function'?realSetupMode(st):0;   /* 02c: 1 real season with results, 2 the real schedule from its first week */
+  if(rm&&typeof realSetupOn==='function'&&realSetupOn(st)){showLoading(rm===1?'Loading the real season…':'Loading the real schedule…');setTimeout(()=>{try{realSeasonStart(L,null,{fresh:rm===2})}catch(e){console.error(e);toast('The real season could not be loaded')}go()},60);return}
   go();
 }
 
@@ -10070,9 +10331,9 @@ function rerender(){const y=$('#hubScroll').scrollTop;showHub();$('#hubScroll').
 function gameHero(g,wi,extra,link){
   const u=T(LG.user),opp=T(g.h===LG.user?g.a:g.h),home=g.h===LG.user&&!g.neutral,site=home?1:g.neutral?0:-1,w=LG.weeks[wi];
   const wp=winProb(u,opp,site),sp=pointSpread(u,opp,site),venue=g.neutral?g.site||'Neutral site':(home?u:opp).stadium;
-  const side=(t,c)=>{const r=rankOf(t.id);return `<div class="ng-t ${c}"${link?` data-team="${t.id}"`:''}>${badge(t,'xl')}<div class="tx"><small>${r?`<i>#${r}</i> · `:''}${recStr(t)} · ${t.rec.cw}–${t.rec.cl} ${esc(confName(t.conf))}</small><b>${esc(t.city)}</b><em>${esc(t.name)} · OVR ${tOvr99(teamOvr(t))}</em></div></div>`};
+  const side=(t,c)=>{const r=rankOf(t.id);return `<div class="ng-t ${c}"${link?` data-team="${t.id}"`:''}>${badge(t,'xl')}<div class="tx"><small>${r?`<i>#${r}</i> · `:''}${recStr(t)} · ${t.rec.cw}–${t.rec.cl} ${esc(confName(t.conf))}</small><b>${esc(t.city)}</b><em><span class="nk">${esc(t.name)}</span><span class="ov">OVR ${tOvr99(teamOvr(t))}</span></em></div></div>`};
   return `<div class="card ng" style="--a:${deepC(u)};--b:${deepC(opp)};--a1:${u.c1};--b1:${opp.c1}">
-    <div class="ng-bar">${netWM(netFor(g),'ng')}<span class="ng-wk">${esc(w?w.label:'')} · ${g.neutral?'Neutral':home?'Home':'Away'}</span><span class="ng-ko">${esc(KICK[g.slot]||g.slot||'')} <small>ET</small></span></div>
+    <div class="ng-bar">${netWM(netFor(g),'ng')}<span class="ng-wk">${esc(w?w.label:'')}<span class="st"> · ${g.neutral?'Neutral':home?'Home':'Away'}</span></span><span class="ng-ko">${typeof gDate==='function'&&!g.post?`<small>${esc(dateStr(gDate(LG,g,wi)))} · </small>${esc(koStr(g).replace(/ ET$/,''))}`:esc(KICK[g.slot]||g.slot||'')} <small>ET</small></span></div>
     <div class="ng-mu">${side(u,'a')}<div class="ng-mid"><span class="at">${home||g.neutral?'VS':'AT'}</span><span class="ln">${esc(lineStr(u,opp,sp))}</span></div>${side(opp,'b')}</div>
     <div class="ng-wp" style="--w:${(wp*100).toFixed(1)}%"><b>${wpP(wp)}%</b><span class="bar"><i></i><i></i></span><b>${100-wpP(wp)}%</b><em>Win odds</em></div>
     <div class="ng-meta"><span>${WX_ICON[g.wx]||''} ${esc(g.wx||'Clear')} · ${fcTemp(g,wi)}°</span><span>${esc(venue||'')}</span>${gameFlags(LG,g,wi).map(([c,l])=>`<span class="tag ${c}">${esc(l)}</span>`).join('')}</div>
@@ -10094,7 +10355,7 @@ function hubHome(){
   const tgt=adTarget(u),R=LG.R||13,[hsN,hsC]=hotSeat(LG.coach.security);
   const cs=confStandings(LG,u.conf),cpos=cs.findIndex(t=>t.id===LG.user)+1,ap=rankOf(u.id),cfp=u.div==='FBS'?cfpOf(u.id):null;
   const track=LG.weeks.slice(0,R).map((wk,i)=>{const x=wk.games.find(z=>z.h===LG.user||z.a===LG.user);const c=!x?'bye':x.hs==null?'':((x.h===LG.user?x.hs>x.as:x.as>x.hs)?'w':'l');return `<i class="${c}${i===LG.week?' now':''}"></i>`}).join('');
-  const season=`<div class="card sp"><div class="sp-top"><div><div class="eyebrow">${LG.season} season</div><div class="sp-wk">${LG.week<R?`Week ${LG.week+1}<small>of ${R}</small>`:esc(w?w.label:'Postseason')}</div></div>
+  const season=`<div class="card sp"><div class="sp-top"><div><div class="eyebrow">${LG.season} season</div><div class="sp-wk">${LG.week<R?`${esc(w&&w.label||'Week '+(LG.week+1))}<small>${LG.week+1} of ${R}</small>`:esc(w?w.label:'Postseason')}</div></div>
     <div class="sp-k"><div><em>Record</em><b>${recStr(u)}</b></div>${cpos?`<div><em>${esc(confName(u.conf))}</em><b>${ordinal(cpos)}</b></div>`:''}<div class="${ap?'g':''}"><em>${u.div==='FCS'?'FCS':'AP'}</em><b>${ap?'#'+ap:'NR'}</b></div>${cfp?`<div class="g"><em>CFP</em><b>#${cfp}</b></div>`:''}</div></div>
     <div class="sp-track" aria-hidden="true">${track}</div><div class="sp-foot"><span>AD expects ${tgt}+ wins</span><span class="${hsC==='hot'?'res-l':''}">Hot seat: ${esc(hsN.toLowerCase())}</span></div></div>`;
   const news=LG.news.length?`<div class="card news"><div class="news-h"><span class="eyebrow">This week</span><button class="linkbtn" id="homeNews">All news</button></div><div class="list">${LG.news.slice(0,3).map((n,i)=>`<div class="lrow${i?'':' lead'}"><span>${esc(n.t)}${newsBadge(n)}</span></div>`).join('')}</div></div>`:'';
@@ -10132,12 +10393,22 @@ function leagueNewsHTML(){
   const conf=`<div class="card"><div class="eyebrow">${confName(u.conf)} standings</div><div class="tw"><table><thead><tr><th>Team</th><th class="n">Conf</th><th class="n">All</th></tr></thead><tbody>${cs.map(t=>`<tr class="${t.id===LG.user?'me':''}"><td class="tn">${tcell(t)}</td><td class="n">${t.rec.cw}–${t.rec.cl}</td><td class="n">${recStr(t)}</td></tr>`).join('')}</tbody></table></div></div>`;
   return `<div class="grid2">${news}${lw||conf}</div>`+gameOfWeek()+`<div class="grid2">${heis}${potw}${lw?conf:''}</div>`;
 }
+/* the schedule: week, real date and kickoff (ET), opponent and site, flags, then the result or the forecast */
+const wkShort=(w,i)=>w.kind!=='reg'?'Post':w.label==='Rivalry Week'?'Rivalry':String(w.label||'').replace(/^Week /,'Wk ')||'Wk '+(i+1);
 function hubSchedule(){
-  const rows=LG.weeks.map((w,i)=>{const g=w.games.find(x=>x.h===LG.user||x.a===LG.user);if(!g)return w.kind==='reg'?`<tr class="${i===LG.week?'me':''}"><td>Wk ${i+1}</td><td class="note">Bye week</td><td></td></tr>`:'';const home=g.h===LG.user,opp=T(home?g.a:g.h);
-    let res='';if(g.hs!=null){const us=home?g.hs:g.as,them=home?g.as:g.hs;res=`<span class="${us>them?'res-w':'res-l'}">${us>them?'W':'L'} ${us}–${them}</span>`}else res=i===LG.week?'<span class="tag blue">Next</span>':`<span class="note">${WX_ICON[g.wx]}</span>`;
-    const fl=gameFlags(LG,g,i).filter(f=>f[1]!=='Conference game').map(([c,l])=>`<span class="tag ${c}">${esc(l)}</span>`).join(' ');
-    return `<tr class="${i===LG.week?'me':''}"><td>${esc(w.kind==='reg'?'Wk '+(i+1):'Post')}</td><td><div class="tname">${g.neutral?'vs':home?'vs':'at'} ${badge(opp,'sm')}<span>${esc(rankTag(opp.id)+teamName(opp))}</span></div>${fl?`<div class="tags" style="margin-top:4px">${fl}</div>`:''}</td><td class="n">${res}</td></tr>`}).join('');
-  return `<div class="card"><div class="h2">${LG.season} schedule</div><div class="tw"><table class="sched"><thead><tr><th>Week</th><th>Opponent</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  const dt=(g,i)=>typeof gDate==='function'?dateStr(gDate(LG,g,i)):'';
+  const all=LG.weeks.map((w,i)=>[w,i]);if(Array.isArray(LG.lateGames))for(const g of LG.lateGames)if(g.h===LG.user||g.a===LG.user)all.push([{label:'Army–Navy',kind:'late',games:[g]},-1]);
+  const rows=all.map(([w,i])=>{const mine=w.games.filter(x=>x.h===LG.user||x.a===LG.user);
+    if(!mine.length)return w.kind==='reg'?`<tr class="${i===LG.week?'me':''}"><td>${esc(wkShort(w,i))}<small class="sd">${typeof calSat==='function'?esc(dateStr(calSat(LG,i))):''}</small></td><td class="note">Bye week</td><td></td></tr>`:'';
+    return mine.map(g=>{const home=g.h===LG.user,opp=T(home?g.a:g.h);
+    let res='';if(g.hs!=null){const us=home?g.hs:g.as,them=home?g.as:g.hs;res=`<span class="${us>them?'res-w':'res-l'}">${us>them?'W':'L'} ${us}–${them}</span>`}
+    else res=`${i===LG.week?'<span class="tag blue">Next</span> ':''}<span class="note sx">${WX_ICON[g.wx]||''}${g.tf!=null?` ${g.tf}°`:''}</span>`;
+    const fl=gameFlags(LG,g,i<0?LG.week:i).filter(f=>f[1]!=='Conference game'&&!(g.post&&f[1].startsWith(g.date||'~'))).map(([c,l])=>`<span class="tag ${c}">${esc(l)}</span>`).join(' ');
+    const when=g.post?esc(g.date||''):`${esc(dt(g,i))}${g.ko!=null||!g.post?`<small class="sk">${esc(typeof koStr==='function'?koStr(g):'')}</small>`:''}`;
+    const site=g.neutral?(g.site||'Neutral site'):'';
+    return `<tr class="${i===LG.week?'me':''}"><td>${esc(i<0?'Late':wkShort(w,i))}<small class="sd">${when}</small></td><td><div class="tname">${g.neutral?'vs':home?'vs':'at'} ${badge(opp,'sm')}<span>${esc(rankTag(opp.id)+teamName(opp))}</span></div>${site?`<div class="note ss">${esc(site)}</div>`:''}${fl?`<div class="tags" style="margin-top:4px">${fl}</div>`:''}</td><td class="n">${res}</td></tr>`}).join('')}).join('');
+  const c=typeof calOf==='function'?calOf(LG):null;
+  return `<div class="card"><div class="h2">${LG.season} schedule</div>${c?`<p class="note">${LG.realSeason?`The real ${LG.realSeason.season} schedule · `:''}${esc(dateStr(c.s0,true))} to ${esc(dateStr(c.last,true))} · kickoffs in Eastern time</p>`:''}<div class="tw"><table class="sched"><thead><tr><th>Week</th><th>Opponent</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 let RANK_DIV=null;
 let RANK_MODE='top',RES_WEEK=null,RES_FILTER='all';
@@ -10502,7 +10773,8 @@ function openPregame(g){
   if(wr>ocb+.2)keys.push('Your receivers have the edge on their corners. Take shots downfield.');else keys.push('Their secondary is sticky. Lead receivers carefully and hit them in stride.');
   if(olb>3.6)keys.push('Their linebackers tackle well. Attack the edges and juke in space.');
   if(g.wx==='Rain')keys.push('Rain makes the ball slick: shorter throws, and protect it.');if(g.wx==='Wind')keys.push('The wind will push deep balls and kicks off line.');if(g.wx==='Snow')keys.push('Snow slows everyone down a step. Lean on the run.');
-  if(g.rival)keys.push(`${u.trophy} is on the line.`);
+  const rv=typeof rivOf==='function'?rivOf(LG,g):null;
+  if(rv)keys.unshift(rv.tr?`The ${rv.tr} is on the line.`:`It's the ${rv.n}: throw out the records.`);else if(g.rival)keys.push(`${u.trophy} is on the line.`);
   const ck=pgCoachKey(u,opp);if(ck)keys.splice(Math.min(2,keys.length),0,ck);   /* 04h: the other sideline's signature trait */
   const watch=[...starters(opp,'QB'),...starters(opp,'WR').slice(0,1),...starters(opp,'DL').slice(0,4).sort((a,b)=>ovr(b)-ovr(a)).slice(0,1)];
   openModal(`<div class="pg-head"><span class="eyebrow">Pregame show</span><span class="eyebrow">${esc(g.neutral?g.site||'Neutral site':home?u.stadium:opp.stadium)}</span>${!home&&!g.neutral?'<span class="tag hot">Hostile crowd</span>':''}</div>
@@ -11568,7 +11840,7 @@ function heisRow(x,full){const tr=x.vote?`<i class="tr ${x.vote.won?'gd':''}">${
 function ssGames(){const lw=LG.lastWeek,me=T(LG.user);if(!lw)return [];const rk=id=>rankOf(id);
   const pri=g=>(g.h===LG.user||g.a===LG.user?500:0)+(g.upset?60:0)+(g.rh?30-g.rh:0)+(g.ra?30-g.ra:0)+(rk(g.h)?10:0)+(rk(g.a)?10:0)+(g.tag?25:0)+(T(g.h).conf===me.conf||T(g.a).conf===me.conf?8:0)+(T(g.h).div==='FBS'?4:0);
   return lw.games.filter(g=>g.hs!=null).slice().sort((a,b)=>pri(b)-pri(a))}
-function ssBox(g){const a=T(g.a),h=T(g.h),aw=g.as>g.hs,row=(t,sc,w,r)=>`<div class="sb-r${w?' w':''}" style="--c:${tvCol(t)}">${ssMark(t,'xs')}<span>${ssRk(r)}${esc(t.abbr)}</span><b>${sc}</b></div>`;
+function ssBox(g){const a=T(g.a),h=T(g.h),aw=g.as>g.hs,row=(t,sc,w,r)=>`<div class="ssb-r${w?' w':''}" style="--c:${tvCol(t)}">${ssMark(t,'xs')}<span>${ssRk(r)}${esc(t.abbr)}</span><b>${sc}</b></div>`;
   return `<div class="ss-box${g.h===LG.user||g.a===LG.user?' me':''}${g.upset?' up':''}">${row(a,g.as,aw,g.ra)}${row(h,g.hs,!aw,g.rh)}<em>${g.upset?'<i>Upset</i>':''}Final${g.tag?' · '+esc(String(g.tag).replace(/^CFP\s*/,'')):''}</em></div>`}
 function ssTicker(){return ssGames().slice(0,30).map(g=>{const a=T(g.a),h=T(g.h),aw=g.as>g.hs;return `<span class="tk"><span class="${aw?'w':''}">${ssRk(g.ra)}${esc(a.abbr)} ${g.as}</span><span class="${!aw?'w':''}">${ssRk(g.rh)}${esc(h.abbr)} ${g.hs}</span><em>F</em></span>`}).join('<i class="sep"></i>')}
 function ssSegOpen(){const lw=LG.lastWeek,ug=ssLastUser(),up=lw.games.filter(g=>g.upset),hw=heismanTop(LG,1)[0];
@@ -17681,7 +17953,7 @@ function sbTagText(){
   if(/^FCS Playoffs/i.test(tag))return ['FCS',rd(tag)];
   if(/championship$/i.test(tag)&&S.home)return [sbConf(S.home.conf),'Title'];
   if(g.post||/bowl/i.test(tag))return ['Bowl',''];
-  const wk=typeof LG!=='undefined'&&LG&&LG.phase!=='offseason'?'Wk '+(LG.week+1):'';
+  const wk=typeof LG!=='undefined'&&LG&&LG.phase!=='offseason'?'Wk '+(typeof calWeekNo==='function'?calWeekNo(LG,LG.week):LG.week+1):'';   /* 03c: a season with Week 0 counts from 0 */
   let conf='';try{conf=S.home&&S.away&&g.h!=null&&isConfGame(g)?sbConf(T(g.h).conf):''}catch(e){conf=''}
   return conf?[conf,wk]:[wk||'Live',''];
 }
@@ -18256,7 +18528,7 @@ const BC={
     if(g.hs!=null&&!g.pre)return [g.hs,g.as,'FINAL'];
     const fg=this.gameF(g,f);let h=0,a=0;for(const e of g.pre.ev){if(e.t>fg)break;if(e.h)h+=e.p;else a+=e.p}
     if(fg>=1)return [g.pre.hs,g.pre.as,'FINAL'];
-    if(fg<=0){const mins=Math.round(-fg*210/5)*5;const base={Noon:12*60,Afternoon:15*60+30,Primetime:19*60+30}[S.slot]||15*60+30;const t=base+mins;return [0,0,`${((Math.floor(t/60)+11)%12)+1}:${String(t%60).padStart(2,'0')} ${Math.floor(t/60)>=12?'PM':'AM'}`]}
+    if(fg<=0){const mins=Math.round(-fg*210/5)*5;const base=S.game&&S.game.ko>=0?S.game.ko%1440:{Noon:12*60,Afternoon:15*60+30,Primetime:19*60+30}[S.slot]||15*60+30;const t=base+mins;return [0,0,`${((Math.floor(t/60)+11)%12)+1}:${String(t%60).padStart(2,'0')} ${Math.floor(t/60)>=12?'PM':'AM'}`]}
     if(fg>.485&&fg<.515)return [h,a,'HALF'];
     const q=Math.min(4,Math.floor(fg*4)+1),rem=(1-((fg*4)%1))*15;return [h,a,`${ordQ(q)} ${Math.floor(rem)}:${String(Math.floor((rem%1)*60)).padStart(2,'0')}`];
   },
@@ -18437,6 +18709,7 @@ const BC={
   conditions(){
     const wk=LG.week||0,base=84-wk*3.2-(S.slot==='Primetime'?7:S.slot==='Noon'?-3:0)+R(-6,6);
     S.temp=Math.round(S.wx==='Snow'?R(18,31):S.wx==='Rain'?Math.max(38,base-6):base);
+    const gg=S.game||{};if(gg.in)S.temp=72;else if(gg.tf!=null)S.temp=S.wx==='Snow'?Math.min(gg.tf,33):gg.tf;   /* 03c: the climate at this stadium on this date */
     const host=hostT(),cap=host.div==='FCS'?R(9000,24000):Math.round(30000+host.prestige*15000+R(-4000,6000));
     S.att=Math.round(cap*(S.game.rival?1.03:1)*(1-crowdEmpty()*.4)*(S.neutral?.9:1));
   },
@@ -23176,7 +23449,7 @@ function cerTrophy(sh,b,win){const G=new THREE.Group(),env=typeof g3EnvTex==='fu
   return G}
 function cerStage(sh,win,b){const G=new THREE.Group(),c1=win.c1,c2=cerOn(win.c1,win.c2),Wd=12,Dp=6,Ht=.8;
   const [cv,g]=cerCv(1024,128);g.fillStyle=c1;g.fillRect(0,0,1024,128);g.fillStyle=c2;g.fillRect(0,0,1024,10);g.fillRect(0,118,1024,10);
-  cerText(g,`${b.kind==='title'?'NATIONAL CHAMPIONS':b.name.toUpperCase()+' CHAMPIONS'} · ${String(win.city||'').toUpperCase()}`,512,66,92,960,c2);
+  cerText(g,b.banner||`${b.kind==='title'?'NATIONAL CHAMPIONS':b.name.toUpperCase()+' CHAMPIONS'} · ${String(win.city||'').toUpperCase()}`,512,66,92,960,c2);   /* b.banner: a rivalry trophy (08y-rivalry) */
   const front=cerMat(sh,{map:cerTex(sh,cv),roughness:.7}),top=cerMat(sh,{color:shade(c1,-.15),roughness:.55}),side=cerMat(sh,{color:shade(c1,-.35),roughness:.7});
   const box=new THREE.Mesh(new THREE.BoxGeometry(Wd,Ht,Dp),[side,side,top,side,front,side]);box.position.y=Ht/2;box.castShadow=box.receiveShadow=true;G.add(box);
   const tm=cerMat(sh,{color:c2,roughness:.4});for(const [w,d,x,z] of [[Wd+.2,.16,0,Dp/2],[Wd+.2,.16,0,-Dp/2],[.16,Dp,Wd/2,0],[.16,Dp,-Wd/2,0]]){const e=new THREE.Mesh(new THREE.BoxGeometry(w,.1,d),tm);e.position.set(x,Ht+.03,z);G.add(e)}
@@ -23205,7 +23478,7 @@ function cerTrophyGo(g,done){
   const lose=win===S.home?S.away:S.home,lr=cerRng((lose.id|0)*7+3),walk=(lose.roster||[]).slice().sort((a,c)=>ovr99(c)-ovr99(a)).slice(0,9).map((pl,i)=>{const sd=i%2?1:-1,x=sx+sd*(15+lr()*16),y=sz-1-lr()*8;
     return {side:'o',role:pl.pos==='OL'||pl.pos==='DL'?pl.pos:'WR',key:'L'+i,team:lose,user:lose===S.home,x,y,vx:0,vy:0,z:0,pl,num:pl.num,face:1,phase:i,fallen:false,fallP:0,stun:0,_x0:x,_y0:y,_v:1.15+lr()*.4,_lose:1}});
   const sh={kind:'trophy',dur:title?12.5:11,cb:done,P:ring.concat(walk),noChains:true,
-    html:`<div class="cer-tro" style="--c1:${win.c1};--c2:${c2};--k:${inkOn(win.c1)}"><em>${esc(b.kind==='title'?String(b.year)+' '+b.name:b.kind==='cfp'?b.name+' · playoff '+b.round.toLowerCase():b.name)}</em><b>${title?'National champions':'Champions'}</b><span>${tvLogo(win,'sm')}${esc(win.city)} ${esc(win.name)}</span></div>
+    html:`<div class="cer-tro" style="--c1:${win.c1};--c2:${c2};--k:${inkOn(win.c1)}"><em>${esc(b.kind==='title'?String(b.year)+' '+b.name:b.kind==='cfp'?b.name+' · playoff '+b.round.toLowerCase():b.name)}</em><b>${esc(b.head||(title?'National champions':'Champions'))}</b><span>${tvLogo(win,'sm')}${esc(win.city)} ${esc(win.name)}</span></div>
       ${mvp?`<div class="cer-mvp" style="--c1:${win.c1};--c2:${c2}">${photoHTML(mvp.p,54,'',win,true)}<div><em>${title?'Championship':esc(b.kind==='bowl'?b.name:'Game')} MVP</em><b>${esc(fullName(mvp.p))}</b><small>${esc(mvp.p.pos)} · ${esc(win.abbr)}${mvp.line?' · '+esc(mvp.line):''}</small></div></div>`:''}`,
     build(sh){const st=cerStage(sh,win,b);st.G.position.set(sx,0,sz);sh.grp.add(st.G);const tr=cerTrophy(sh,b,win);tr.position.set(sx,st.top,sz);tr.scale.setScalar(title?1.15:1.25);sh.grp.add(tr);sh.tr=tr;
       const cols=[win.c1,c2,'#FFFFFF',win.c1];if(title)cols.push('#E8C25A','#E8C25A');sh.cf=cerConfetti(sh,cols,title?1500:900,sx,sz,46,30,26);
@@ -23444,9 +23717,9 @@ function pgWatch(t){const ros=(t.roster||[]).filter(p=>!(p.inj>0)),s=p=>p.ss||{}
   const bo=ros.filter(p=>['QB','RB','WR','TE'].includes(p.pos)).sort((a,b)=>off(b)-off(a)||ovr99(b)-ovr99(a))[0],bd=ros.filter(p=>['DL','LB','CB','S'].includes(p.pos)).sort((a,b)=>def(b)-def(a)||ovr99(b)-ovr99(a))[0];
   return [bo,bd].filter(Boolean).map(p=>({p,line:pgLine(p)}))}
 /* ---------- weather report ---------- */
-function pgWeather(){const g=S.game||{},ind=!S.neutral&&typeof stdIndoor==='function'&&stdIndoor(),kt={Noon:'12:00 PM',Afternoon:'3:30 PM',Primetime:'7:30 PM'}[S.slot]||'3:30 PM',wx=S.wx||'Clear',tp=S.temp!=null?S.temp:60,w=S.wind||{mph:0,ang:0};
+function pgWeather(){const g=S.game||{},ind=g.in||!S.neutral&&typeof stdIndoor==='function'&&stdIndoor(),kt=g.ko!=null&&typeof koStr==='function'?koStr(g,true):({Noon:'12:00 PM',Afternoon:'3:30 PM',Primetime:'7:30 PM'}[S.slot]||'3:30 PM'),wx=S.wx||'Clear',tp=S.temp!=null?S.temp:60,w=S.wind||{mph:0,ang:0};
   if(ind)return {kt,wx:'Clear',cond:'Indoors, roof closed',temp:72,feels:72,wind:'None',prec:'0%',fx:['No weather in play: a fast track for both offenses and the kickers.']};
-  const r=cerRng(((g.h|0)*7+(LG.week|0)*3+tp)>>>0),prec=wx==='Rain'?62+Math.round(r()*33):wx==='Snow'?70+Math.round(r()*25):wx==='Wind'?Math.round(r()*15):Math.round(r()*10);
+  const r=cerRng(((g.h|0)*7+(LG.week|0)*3+tp)>>>0),prec=g.pp!=null&&(wx==='Rain'||wx==='Snow')===(g.pp>=50)?g.pp:wx==='Rain'?62+Math.round(r()*33):wx==='Snow'?70+Math.round(r()*25):wx==='Wind'?Math.round(r()*15):Math.round(r()*10);
   const cond=wx==='Rain'?(prec>80?'Steady rain':'Showers'):wx==='Snow'?(tp<26?'Snow, sticking':'Snow showers'):wx==='Wind'?'Breezy, partly cloudy':S.slot==='Primetime'?'Clear skies under the lights':tp>=80?'Sunny and warm':'Partly cloudy';
   const mph=w.mph|0,along=Math.abs(Math.cos(w.ang||0))>.7,dir=['N','NE','E','SE','S','SW','W','NW'][(Math.round((w.ang||0)/(Math.PI/4))%8+8)%8];
   const feels=tp<50&&mph>3?Math.round(35.74+.6215*tp-35.75*Math.pow(mph,.16)+.4275*tp*Math.pow(mph,.16)):tp;
@@ -23487,6 +23760,61 @@ function pgInject(){const body=$('#studioBody');if(!body||!S.home||!S.away)retur
   for(const c of body.querySelectorAll('.stv-card')){const e=c.querySelector('.eyebrow');if(e&&e.textContent==='Series')c.remove()}
   const grid=body.querySelector('.stv-grid');if(grid)grid.insertAdjacentHTML('afterend',html);else go.insertAdjacentHTML('beforebegin',html)}
 if(typeof BC!=='undefined'){const _pre=BC.pregame;BC.pregame=function(next){const r=_pre.apply(this,arguments);try{pgInject()}catch(e){console.warn('pregame extras',e)}return r}}
+
+/* =========================================================
+   08y · Rivalry trophies (step 6A): the pack's rivalries (03c L.rivalries / L.rivRec) on screen.
+     Pregame: a trophy-game card in the studio show (trophy, who holds it, the series in this dynasty, the last meetings)
+              and the "Rivalry · …" / "Trophy game · …" tags on the hub's game card (03 gameFlags).
+     Home:    a Rivalry Week banner in the week after Thanksgiving.
+     After a win in a trophy game: the 08y-ceremony stage (winner's colours, confetti, the MVP) with a generic trophy
+              (a walnut base, a brass plate, a silver column and a gold star; never a real trophy's design or a logo),
+              its name on the banner: cerTrophyGo is wrapped and hands the stage a {kind:'rivalry'} show.
+     Program: the Trophy Case: every rivalry of the user's school, the trophies held, the series in this dynasty.
+   ========================================================= */
+const RIV_SVG='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 44h20M17 44v-6h14v6"/><path d="M21 38v-8h6v8"/><path d="M24 6l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor" fill-opacity=".25"/><path d="M16 30h16l-2-6H18z"/></svg>';
+/* the user's rivalries, Thanksgiving-weekend and trophy games first */
+function rivMine(L){if(!L||!Array.isArray(L.rivalries)||L.user==null)return [];
+  return L.rivalries.map((r,k)=>({r,k})).filter(({r})=>r.a===L.user||r.b===L.user).sort((x,y)=>(y.r.tr?2:0)+(y.r.when==='last'?1:0)-(x.r.tr?2:0)-(x.r.when==='last'?1:0))}
+function rivCardHTML(L,k){const r=L.rivalries[k],u=L.user,o=L.teams[r.a===u?r.b:r.a],h=rivHolder(L,k),R=L.rivRec&&L.rivRec[k];
+  const held=h&&h.id===u,last=R&&R.m.length?R.m[R.m.length-1]:null,us=R&&R.w[u]||0,them=R&&R.w[o.id]||0;
+  return `<div class="riv-tro${held?' won':''}">${RIV_SVG}<em>${esc(r.tr?'Trophy':'Rivalry')}</em><b>${esc(r.tr||r.n)}</b><div class="vs">${badge(o,'xs')}<span>vs ${esc(o.city)}</span></div>
+    <small>${h?(held?'In your case':`Held by ${esc(h.city)}`):'Up for grabs'}${R&&R.m.length?` · you ${us}–${them}`:''}</small>${last?`<small>${last[0]}: ${esc(L.teams[last[1]].abbr)} ${last[2]}–${last[3]}${R.s>1?` · ${R.s} straight`:''}</small>`:''}</div>`}
+/* the Trophy Case card (Program tab) */
+function rivCaseHTML(){const L=LG;const mine=rivMine(L);if(!mine.length)return '';
+  const held=mine.filter(({k})=>{const h=rivHolder(L,k);return h&&h.id===L.user&&L.rivalries[k].tr}).length,tro=mine.filter(({r})=>r.tr).length;
+  return `<div class="card" id="rivCase"><div class="h2">Trophy Case</div><p class="note">${tro?`${held} of ${tro} rivalry trophies in your case.`:'Your rivalries.'} Series records count games in this dynasty.</p><div class="riv-case">${mine.map(({k})=>rivCardHTML(L,k)).join('')}</div></div>`}
+if(typeof trophyCase==='function'){const _tc0=trophyCase;trophyCase=function(){let x='';try{x=rivCaseHTML()}catch(e){console.error(e)}return _tc0.apply(this,arguments)+x}}
+/* Home: the Rivalry Week banner */
+if(typeof hubHome==='function'){const _hh0=hubHome;hubHome=function(){const h=_hh0.apply(this,arguments);try{const L=LG;if(L&&L.phase==='regular'&&!L.rtg&&L.week===(L.R||13)-1&&L.weeks[L.week]&&L.weeks[L.week].kind==='reg'){
+  const g=userGameThisWeek(),r=g?rivOf(L,g):null;return `<div class="riv-wk">${RIV_SVG.replace('<svg','<svg width="22" height="22"')}<span><b>Rivalry Week</b> · ${r?esc(r.tr?`the ${r.tr} is on the line`:r.n):'Thanksgiving weekend across the country'}</span></div>`+h}}catch(e){console.error(e)}return h}}
+/* the studio pregame: a trophy-game card */
+function rivPregameCard(){const g=S.game,L=LG,r=g&&L?rivOf(L,g):null;if(!r)return '';const k=g.rv,h=rivHolder(L,k),R=L.rivRec&&L.rivRec[k];
+  const ms=R?R.m.slice(-3).reverse().map(([yr,w,ws,ls])=>`<div class="lrow"><span class="l"><span class="num">${yr}</span><span><b>${esc(L.teams[w].abbr)}</b> ${ws}–${ls}</span></span></div>`).join(''):'';
+  return `<div class="card stv-card pg4 pg-riv"><div class="eyebrow">${r.tr?'Trophy game':'Rivalry game'}</div><div class="rt">${RIV_SVG}<div><b>${esc(r.tr||r.n)}</b><small>${esc(r.tr?r.n+' · ':'')}${h?esc(h.city)+' holds it':'Up for grabs'} · ${esc(rivSeries(L,k))}</small></div></div>${ms?`<div class="list" style="margin-top:6px">${ms}</div>`:''}</div>`}
+if(typeof BC!=='undefined'){const _pre1=BC.pregame;BC.pregame=function(next){const r=_pre1.apply(this,arguments);try{const body=$('#studioBody'),c=rivPregameCard();if(body&&c&&!body.querySelector('.pg-riv')){const go=body.querySelector('.stv-grid');if(go)go.insertAdjacentHTML('beforebegin',c);else{const b=body.querySelector('#studioGo');if(b)b.insertAdjacentHTML('beforebegin',c)}}}catch(e){console.warn('rivalry pregame',e)}return r}}
+
+/* ---------- the trophy presentation ---------- */
+function rivCerInfo(g){const L=LG,r=g&&L?rivOf(L,g):null;if(!r||!r.tr||!S||!S.score||!(S.score[0]>S.score[1]))return null;
+  /* the holder before this game: the engine records the result (finishWeek) before the presentation runs */
+  const R=L.rivRec&&L.rivRec[g.rv],m=R&&R.m||[],mine=g._rvDone===L.season&&m.length&&m[m.length-1][0]===L.season,ph=mine?(m.length>1?m[m.length-2][1]:null):m.length?m[m.length-1][1]:null;
+  const win=S.home,h=ph!=null?L.teams[ph]:null,kept=h&&h.id===win.id;
+  return {kind:'rivalry',name:r.tr,round:'',paint:[],ez:'#14171c',ink:'#FFFFFF',edge:'#E8BE5A',year:L.season,neutral:!!g.neutral,
+    banner:`${r.tr.toUpperCase()} · ${String(win.city||'').toUpperCase()}`,head:kept?'The trophy stays home':h?'The trophy is back':'Trophy won'}}
+/* a generic trophy: walnut base, brass plate, silver column, gold ring and star */
+function rivTrophyModel(sh,b,win){const G=new THREE.Group(),env=typeof g3EnvTex==='function'?g3EnvTex(G3.env?G3.env.stage:'day'):null;
+  const wood=cerMat(sh,{color:'#4a2c1a',roughness:.55,metalness:.05}),brass=cerMat(sh,{color:'#c9a24b',metalness:.85,roughness:.3,envMap:env,emissive:'#6b4f12',emissiveIntensity:.4}),
+    silver=cerMat(sh,{color:'#dfe4ea',metalness:.8,roughness:.22,envMap:env,emissive:'#5d636b',emissiveIntensity:.35}),gold=cerMat(sh,{color:'#E7B94E',metalness:.85,roughness:.25,envMap:env,emissive:'#7a5314',emissiveIntensity:.45}),
+    col=cerMat(sh,{color:win.c1,roughness:.45,metalness:.2});
+  const add=(geo,m,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;o.receiveShadow=true;G.add(o);return o};
+  add(new THREE.BoxGeometry(1.1,.28,.8),wood,0,.14);add(new THREE.BoxGeometry(.9,.24,.62),wood,0,.4);add(new THREE.BoxGeometry(.56,.13,.02),brass,0,.4,.315);
+  add(new THREE.BoxGeometry(.92,.05,.64),col,0,.545);
+  add(new THREE.CylinderGeometry(.13,.2,1.05,6),silver,0,1.1);add(new THREE.TorusGeometry(.3,.045,10,36),gold,0,1.72,0,Math.PI/2);
+  const sp=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,rr=i%2?.13:.32;sp[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}sp.closePath();
+  const st=add(new THREE.ExtrudeGeometry(sp,{depth:.08,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1}),gold,0,2.1,-.05);st.userData.spin=1;
+  return G}
+if(typeof cerTrophy==='function'){const _ct0=cerTrophy;cerTrophy=function(sh,b,win){return b&&b.kind==='rivalry'?rivTrophyModel(sh,b,win):_ct0.apply(this,arguments)}}
+if(typeof cerTrophyGo==='function'){const _ctg0=cerTrophyGo;cerTrophyGo=function(g,done){let b=null;try{b=rivCerInfo(g)}catch(e){b=null}if(!b)return _ctg0.apply(this,arguments);
+  const bi=cerBowlInfo;cerBowlInfo=x=>x===g||x==null?b:bi(x);try{return _ctg0(g,done)}finally{cerBowlInfo=bi}}}
 
 /* =========================================================
    09 · Main loop + boot
@@ -23574,7 +23902,7 @@ function haptic(k){
 }
 
 /* wind: speed and direction for the whole game; pushes passes and kicks */
-function initWind(){S.wind={mph:S.wx==='Wind'?Math.round(R(12,24)):Math.round(R(0,8)),ang:R(0,Math.PI*2)}}
+function initWind(){const g=S.game||{};S.wind={mph:g.in?0:g.wm!=null?(S.wx==='Wind'?Math.max(12,g.wm):Math.min(g.wm,S.wx==='Clear'?11:16)):S.wx==='Wind'?Math.round(R(12,24)):Math.round(R(0,8)),ang:R(0,Math.PI*2)}}   /* 03c: the game's forecast wind */
 const windX=()=>S.wind?Math.cos(S.wind.ang)*(uOff()?1:-1):0,windY=()=>S.wind?Math.sin(S.wind.ang):0;
 function windHTML(){
   const w=S.wind;if(!w||w.mph<4)return `${WX_ICON[S.wx]} ${S.wx}`;
