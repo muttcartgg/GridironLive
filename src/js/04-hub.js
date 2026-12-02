@@ -42,7 +42,7 @@ const cfpOf=id=>{const i=(LG.cfpRank||[]).indexOf(id);return i>=0&&i<25?i+1:null
 const ordinal=n=>n+(['st','nd','rd'][((n+90)%100-10)%10-1]||'th');
 const KICK={Noon:'12:00 PM',Afternoon:'3:30 PM',Primetime:'7:30 PM'};
 /* forecast high for a game (same curve the broadcast uses on game day, without the random part) */
-const fcTemp=(g,wk)=>{const b=84-(wk||0)*3.2-(g.slot==='Primetime'?7:g.slot==='Noon'?-3:0);return Math.round(g.wx==='Snow'?27:g.wx==='Rain'?Math.max(38,b-6):Math.max(30,b))};
+const fcTemp=(g,wk)=>{if(g&&g.tf!=null)return g.tf;const b=84-(wk||0)*3.2-(g.slot==='Primetime'?7:g.slot==='Noon'?-3:0);return Math.round(g.wx==='Snow'?27:g.wx==='Rain'?Math.max(38,b-6):Math.max(30,b))};
 const lineStr=(a,b,s)=>{const v=Math.round(Math.abs(s)*2)/2;return v<.5?'Pick ’em':`${(s>0?a:b).abbr} −${v}`};
 const ICO={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
   code:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
@@ -233,7 +233,8 @@ function startDynasty(id){
   L.news=[{t:`${L.coach.name} is introduced as head coach of ${teamName(t)} on a 5-year deal. The AD expects ${adTarget(t)}+ wins. Player budget: ${money(L.budget.total)}.`,good:true}];
   LG=L;SLOT=st.slot;SETUP=null;const go=()=>{applyStyle();saveNow(true);showHub('home')};
   /* real-season mode (03b): replaying the finished weeks takes a few seconds on a phone, so say so first */
-  if(st.real&&typeof realSetupOn==='function'&&realSetupOn(st)){showLoading('Loading the real season…');setTimeout(()=>{try{realSeasonStart(L)}catch(e){console.error(e);toast('The real season could not be loaded')}go()},60);return}
+  const rm=typeof realSetupMode==='function'?realSetupMode(st):0;   /* 02c: 1 real season with results, 2 the real schedule from its first week */
+  if(rm&&typeof realSetupOn==='function'&&realSetupOn(st)){showLoading(rm===1?'Loading the real season…':'Loading the real schedule…');setTimeout(()=>{try{realSeasonStart(L,null,{fresh:rm===2})}catch(e){console.error(e);toast('The real season could not be loaded')}go()},60);return}
   go();
 }
 
@@ -292,7 +293,7 @@ function gameHero(g,wi,extra,link){
   const wp=winProb(u,opp,site),sp=pointSpread(u,opp,site),venue=g.neutral?g.site||'Neutral site':(home?u:opp).stadium;
   const side=(t,c)=>{const r=rankOf(t.id);return `<div class="ng-t ${c}"${link?` data-team="${t.id}"`:''}>${badge(t,'xl')}<div class="tx"><small>${r?`<i>#${r}</i> · `:''}${recStr(t)} · ${t.rec.cw}–${t.rec.cl} ${esc(confName(t.conf))}</small><b>${esc(t.city)}</b><em>${esc(t.name)} · OVR ${tOvr99(teamOvr(t))}</em></div></div>`};
   return `<div class="card ng" style="--a:${deepC(u)};--b:${deepC(opp)};--a1:${u.c1};--b1:${opp.c1}">
-    <div class="ng-bar">${netWM(netFor(g),'ng')}<span class="ng-wk">${esc(w?w.label:'')} · ${g.neutral?'Neutral':home?'Home':'Away'}</span><span class="ng-ko">${esc(KICK[g.slot]||g.slot||'')} <small>ET</small></span></div>
+    <div class="ng-bar">${netWM(netFor(g),'ng')}<span class="ng-wk">${esc(w?w.label:'')} · ${g.neutral?'Neutral':home?'Home':'Away'}</span><span class="ng-ko">${typeof gDate==='function'&&!g.post?`<small>${esc(dateStr(gDate(LG,g,wi)))} · </small>${esc(koStr(g).replace(/ ET$/,''))}`:esc(KICK[g.slot]||g.slot||'')} <small>ET</small></span></div>
     <div class="ng-mu">${side(u,'a')}<div class="ng-mid"><span class="at">${home||g.neutral?'VS':'AT'}</span><span class="ln">${esc(lineStr(u,opp,sp))}</span></div>${side(opp,'b')}</div>
     <div class="ng-wp" style="--w:${(wp*100).toFixed(1)}%"><b>${wpP(wp)}%</b><span class="bar"><i></i><i></i></span><b>${100-wpP(wp)}%</b><em>Win odds</em></div>
     <div class="ng-meta"><span>${WX_ICON[g.wx]||''} ${esc(g.wx||'Clear')} · ${fcTemp(g,wi)}°</span><span>${esc(venue||'')}</span>${gameFlags(LG,g,wi).map(([c,l])=>`<span class="tag ${c}">${esc(l)}</span>`).join('')}</div>
@@ -314,7 +315,7 @@ function hubHome(){
   const tgt=adTarget(u),R=LG.R||13,[hsN,hsC]=hotSeat(LG.coach.security);
   const cs=confStandings(LG,u.conf),cpos=cs.findIndex(t=>t.id===LG.user)+1,ap=rankOf(u.id),cfp=u.div==='FBS'?cfpOf(u.id):null;
   const track=LG.weeks.slice(0,R).map((wk,i)=>{const x=wk.games.find(z=>z.h===LG.user||z.a===LG.user);const c=!x?'bye':x.hs==null?'':((x.h===LG.user?x.hs>x.as:x.as>x.hs)?'w':'l');return `<i class="${c}${i===LG.week?' now':''}"></i>`}).join('');
-  const season=`<div class="card sp"><div class="sp-top"><div><div class="eyebrow">${LG.season} season</div><div class="sp-wk">${LG.week<R?`Week ${LG.week+1}<small>of ${R}</small>`:esc(w?w.label:'Postseason')}</div></div>
+  const season=`<div class="card sp"><div class="sp-top"><div><div class="eyebrow">${LG.season} season</div><div class="sp-wk">${LG.week<R?`${esc(w&&w.label||'Week '+(LG.week+1))}<small>${LG.week+1} of ${R}</small>`:esc(w?w.label:'Postseason')}</div></div>
     <div class="sp-k"><div><em>Record</em><b>${recStr(u)}</b></div>${cpos?`<div><em>${esc(confName(u.conf))}</em><b>${ordinal(cpos)}</b></div>`:''}<div class="${ap?'g':''}"><em>${u.div==='FCS'?'FCS':'AP'}</em><b>${ap?'#'+ap:'NR'}</b></div>${cfp?`<div class="g"><em>CFP</em><b>#${cfp}</b></div>`:''}</div></div>
     <div class="sp-track" aria-hidden="true">${track}</div><div class="sp-foot"><span>AD expects ${tgt}+ wins</span><span class="${hsC==='hot'?'res-l':''}">Hot seat: ${esc(hsN.toLowerCase())}</span></div></div>`;
   const news=LG.news.length?`<div class="card news"><div class="news-h"><span class="eyebrow">This week</span><button class="linkbtn" id="homeNews">All news</button></div><div class="list">${LG.news.slice(0,3).map((n,i)=>`<div class="lrow${i?'':' lead'}"><span>${esc(n.t)}${newsBadge(n)}</span></div>`).join('')}</div></div>`:'';
@@ -352,12 +353,22 @@ function leagueNewsHTML(){
   const conf=`<div class="card"><div class="eyebrow">${confName(u.conf)} standings</div><div class="tw"><table><thead><tr><th>Team</th><th class="n">Conf</th><th class="n">All</th></tr></thead><tbody>${cs.map(t=>`<tr class="${t.id===LG.user?'me':''}"><td class="tn">${tcell(t)}</td><td class="n">${t.rec.cw}–${t.rec.cl}</td><td class="n">${recStr(t)}</td></tr>`).join('')}</tbody></table></div></div>`;
   return `<div class="grid2">${news}${lw||conf}</div>`+gameOfWeek()+`<div class="grid2">${heis}${potw}${lw?conf:''}</div>`;
 }
+/* the schedule: week, real date and kickoff (ET), opponent and site, flags, then the result or the forecast */
+const wkShort=(w,i)=>w.kind!=='reg'?'Post':w.label==='Rivalry Week'?'Rivalry':String(w.label||'').replace(/^Week /,'Wk ')||'Wk '+(i+1);
 function hubSchedule(){
-  const rows=LG.weeks.map((w,i)=>{const g=w.games.find(x=>x.h===LG.user||x.a===LG.user);if(!g)return w.kind==='reg'?`<tr class="${i===LG.week?'me':''}"><td>Wk ${i+1}</td><td class="note">Bye week</td><td></td></tr>`:'';const home=g.h===LG.user,opp=T(home?g.a:g.h);
-    let res='';if(g.hs!=null){const us=home?g.hs:g.as,them=home?g.as:g.hs;res=`<span class="${us>them?'res-w':'res-l'}">${us>them?'W':'L'} ${us}–${them}</span>`}else res=i===LG.week?'<span class="tag blue">Next</span>':`<span class="note">${WX_ICON[g.wx]}</span>`;
-    const fl=gameFlags(LG,g,i).filter(f=>f[1]!=='Conference game').map(([c,l])=>`<span class="tag ${c}">${esc(l)}</span>`).join(' ');
-    return `<tr class="${i===LG.week?'me':''}"><td>${esc(w.kind==='reg'?'Wk '+(i+1):'Post')}</td><td><div class="tname">${g.neutral?'vs':home?'vs':'at'} ${badge(opp,'sm')}<span>${esc(rankTag(opp.id)+teamName(opp))}</span></div>${fl?`<div class="tags" style="margin-top:4px">${fl}</div>`:''}</td><td class="n">${res}</td></tr>`}).join('');
-  return `<div class="card"><div class="h2">${LG.season} schedule</div><div class="tw"><table class="sched"><thead><tr><th>Week</th><th>Opponent</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  const dt=(g,i)=>typeof gDate==='function'?dateStr(gDate(LG,g,i)):'';
+  const all=LG.weeks.map((w,i)=>[w,i]);if(Array.isArray(LG.lateGames))for(const g of LG.lateGames)if(g.h===LG.user||g.a===LG.user)all.push([{label:'Army–Navy',kind:'late',games:[g]},-1]);
+  const rows=all.map(([w,i])=>{const mine=w.games.filter(x=>x.h===LG.user||x.a===LG.user);
+    if(!mine.length)return w.kind==='reg'?`<tr class="${i===LG.week?'me':''}"><td>${esc(wkShort(w,i))}<small class="sd">${typeof calSat==='function'?esc(dateStr(calSat(LG,i))):''}</small></td><td class="note">Bye week</td><td></td></tr>`:'';
+    return mine.map(g=>{const home=g.h===LG.user,opp=T(home?g.a:g.h);
+    let res='';if(g.hs!=null){const us=home?g.hs:g.as,them=home?g.as:g.hs;res=`<span class="${us>them?'res-w':'res-l'}">${us>them?'W':'L'} ${us}–${them}</span>`}
+    else res=`${i===LG.week?'<span class="tag blue">Next</span> ':''}<span class="note sx">${WX_ICON[g.wx]||''}${g.tf!=null?` ${g.tf}°`:''}</span>`;
+    const fl=gameFlags(LG,g,i<0?LG.week:i).filter(f=>f[1]!=='Conference game'&&!(g.post&&f[1].startsWith(g.date||'~'))).map(([c,l])=>`<span class="tag ${c}">${esc(l)}</span>`).join(' ');
+    const when=g.post?esc(g.date||''):`${esc(dt(g,i))}${g.ko!=null||!g.post?`<small class="sk">${esc(typeof koStr==='function'?koStr(g):'')}</small>`:''}`;
+    const site=g.neutral?(g.site||'Neutral site'):'';
+    return `<tr class="${i===LG.week?'me':''}"><td>${esc(i<0?'Late':wkShort(w,i))}<small class="sd">${when}</small></td><td><div class="tname">${g.neutral?'vs':home?'vs':'at'} ${badge(opp,'sm')}<span>${esc(rankTag(opp.id)+teamName(opp))}</span></div>${site?`<div class="note ss">${esc(site)}</div>`:''}${fl?`<div class="tags" style="margin-top:4px">${fl}</div>`:''}</td><td class="n">${res}</td></tr>`}).join('')}).join('');
+  const c=typeof calOf==='function'?calOf(LG):null;
+  return `<div class="card"><div class="h2">${LG.season} schedule</div>${c?`<p class="note">${LG.realSeason?`The real ${LG.realSeason.season} schedule · `:''}${esc(dateStr(c.s0,true))} to ${esc(dateStr(c.last,true))} · kickoffs in Eastern time</p>`:''}<div class="tw"><table class="sched"><thead><tr><th>Week</th><th>Opponent</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 let RANK_DIV=null;
 let RANK_MODE='top',RES_WEEK=null,RES_FILTER='all';
@@ -722,7 +733,8 @@ function openPregame(g){
   if(wr>ocb+.2)keys.push('Your receivers have the edge on their corners. Take shots downfield.');else keys.push('Their secondary is sticky. Lead receivers carefully and hit them in stride.');
   if(olb>3.6)keys.push('Their linebackers tackle well. Attack the edges and juke in space.');
   if(g.wx==='Rain')keys.push('Rain makes the ball slick: shorter throws, and protect it.');if(g.wx==='Wind')keys.push('The wind will push deep balls and kicks off line.');if(g.wx==='Snow')keys.push('Snow slows everyone down a step. Lean on the run.');
-  if(g.rival)keys.push(`${u.trophy} is on the line.`);
+  const rv=typeof rivOf==='function'?rivOf(LG,g):null;
+  if(rv)keys.unshift(rv.tr?`The ${rv.tr} is on the line.`:`It's the ${rv.n}: throw out the records.`);else if(g.rival)keys.push(`${u.trophy} is on the line.`);
   const ck=pgCoachKey(u,opp);if(ck)keys.splice(Math.min(2,keys.length),0,ck);   /* 04h: the other sideline's signature trait */
   const watch=[...starters(opp,'QB'),...starters(opp,'WR').slice(0,1),...starters(opp,'DL').slice(0,4).sort((a,b)=>ovr(b)-ovr(a)).slice(0,1)];
   openModal(`<div class="pg-head"><span class="eyebrow">Pregame show</span><span class="eyebrow">${esc(g.neutral?g.site||'Neutral site':home?u.stadium:opp.stadium)}</span>${!home&&!g.neutral?'<span class="tag hot">Hostile crowd</span>':''}</div>

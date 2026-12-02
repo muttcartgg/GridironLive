@@ -94,7 +94,10 @@ function applyRosterPack(L,pk,opts){
     if(opts.meta!==false&&e.stadium){t.stadium=String(e.stadium).slice(0,40);const c=parseInt(e.capacity);if(c>=1000&&c<=200000)t.cap=c}
     if(opts.meta!==false&&typeof e.entrance==='string'&&e.entrance)t.entrance=e.entrance.toLowerCase().slice(0,40);   /* 08y team entrance traditions */
     if(Array.isArray(e.roster)&&e.roster.length&&!(opts.keepUser&&t.id===L.user)){t.roster=packRoster(e.roster,t);t.dco=null;players+=t.roster.length}
+    if(Array.isArray(e.loc)&&e.loc.length>=4&&Number.isFinite(+e.loc[0])&&Number.isFinite(+e.loc[1]))t.loc=[+e.loc[0],+e.loc[1],+e.loc[2]||0,String(e.loc[3]).slice(0,40),['dome','retractable'].includes(e.loc[4])?e.loc[4]:'open'];   /* 03c climate */
   }
+  /* 03c: the pack's rivalries, sites and protected opponents; a league that has not started yet gets a schedule on those rules */
+  if(typeof rivApplyPack==='function'&&L.kind==='ncaa')try{if(rivApplyPack(L,pk)&&L.phase==='regular'&&L.week===0&&!(L.weeks||[]).some(w=>w.games.some(g=>g.hs!=null)))buildSchedule(L)}catch(err){console.error(err)}
   const custom=packAddCustom(L,pk.players,false);
   if(L.user!=null&&L.teams[L.user]&&Array.isArray(L.captains)){const u=L.teams[L.user];const ids=new Set(u.roster.map(p=>p.id));if(!L.captains.every(id=>ids.has(id)))L.captains=u.roster.filter(p=>p.yr>=3).sort((a,b)=>ovr(b)-ovr(a)).slice(0,2).map(p=>p.id)}
   invalidate();if(typeof updateRankings==='function'&&L.weeks)try{updateRankings(L)}catch(err){console.error(err)}
@@ -203,18 +206,20 @@ function packPreview(L,pk){
 function packSave(pk){
   const A=ATTR_KEYS;const enc=e=>{const pos=packPos(e.pos);const a=A.map(k=>{const v=packAttr(e[k]);return v==null?'':Math.round(v*10)}).join('.');return [String(e.name||'').slice(0,40),pos,e.num==null?'':e.num,e.yr==null?'':e.yr,e.ht||'',e.wt||'',e.home||'',a,e.ovr||'',e.rs?1:0,e.espnId||'']};
   const c={v:2,name:pk.name||'Imported pack',season:pk.season||null,teams:(pk.teams||[]).map(t=>({school:t.school,mascot:t.mascot,abbr:t.abbr,espnId:t.espnId,logo:safeURL(t.logo),logoDark:safeURL(t.logoDark),stadium:t.stadium,capacity:t.capacity,entrance:typeof t.entrance==='string'?t.entrance.slice(0,40):undefined,coaches:t.coaches&&typeof t.coaches==='object'?t.coaches:undefined,
-    r:Array.isArray(t.roster)?packSelect(t.roster).map(x=>enc(x.e)):[]})),players:(pk.players||[]).slice(0,600)};
-  const sc=pk.schedule;if(realSchedOK(sc))c.schedule={season:sc.season||pk.season||null,through:sc.through|0,updated:sc.updated||'',games:sc.games.slice(0,4000)};
+    loc:Array.isArray(t.loc)?t.loc.slice(0,5):undefined,r:Array.isArray(t.roster)?packSelect(t.roster).map(x=>enc(x.e)):[]})),players:(pk.players||[]).slice(0,600)};
+  const sc=pk.schedule;if(realSchedOK(sc)){c.schedule={season:sc.season||pk.season||null,through:sc.through|0,updated:sc.updated||'',games:sc.games.slice(0,4000)};
+    if((sc.fmt|0)>=2)Object.assign(c.schedule,{fmt:sc.fmt|0,cal:Array.isArray(sc.cal)?sc.cal.slice(0,20):undefined,sites:Array.isArray(sc.sites)?sc.sites.slice(0,60):undefined,rules:sc.rules&&typeof sc.rules==='object'?sc.rules:undefined})}
+  if(Array.isArray(pk.rivalries))c.rivalries=pk.rivalries.slice(0,400);
   const raw='Z:'+LZString.compressToBase64(JSON.stringify(c));
   if(raw.length>6e6)throw new Error('This pack is too big to keep for new dynasties.');
   if(stdList(pk))stdSave(stdList(pk));
   if(typeof fsList==='function'&&fsList(pk))fsSave(fsList(pk));
-  KV.set(PACK_KEY,raw);KV.set(PACK_ON,'1');KV.set(REAL_KEY,c.schedule?JSON.stringify({season:c.schedule.season||2026,through:c.schedule.through,n:c.schedule.games.length}):null);return raw.length;
+  KV.set(PACK_KEY,raw);KV.set(PACK_ON,'1');KV.set(REAL_KEY,c.schedule?JSON.stringify({season:c.schedule.season||2026,through:c.schedule.through,n:c.schedule.games.length,fmt:c.schedule.fmt||1}):null);return raw.length;
 }
 function packLoadSaved(){
   try{const raw=KV.get(PACK_KEY);if(!raw)return null;const c=unpack(raw);if(!c||!Array.isArray(c.teams))return null;
     const dec=r=>{const e={name:r[0],pos:r[1],num:r[2]===''?null:r[2],yr:r[3],ht:r[4],wt:r[5],home:r[6],ovr:r[8],rs:!!r[9],espnId:r[10]};String(r[7]).split('.').forEach((v,i)=>{if(v!=='')e[ATTR_KEYS[i]]=v/10});return e};
-    return {format:'gridiron-live-pack',version:2,name:c.name,season:c.season,teams:c.teams.map(t=>({...t,roster:(t.r||[]).map(dec)})),players:c.players||[],schedule:c.schedule||null}}
+    return {format:'gridiron-live-pack',version:2,name:c.name,season:c.season,teams:c.teams.map(t=>({...t,roster:(t.r||[]).map(dec)})),players:c.players||[],schedule:c.schedule||null,rivalries:Array.isArray(c.rivalries)?c.rivalries:undefined}}
   catch(e){console.error(e);return null}
 }
 const packSavedOn=()=>KV.has(PACK_KEY)&&KV.get(PACK_ON)!=='0';
@@ -289,12 +294,15 @@ function packSetupHTML(st){
 /* the real-season option: only with a saved pack that carries season data, applied to this NCAA setup league */
 const realSetupOn=st=>!!(st&&st.league==='ncaa'&&packSavedOn()&&st.L&&st.L.pack&&realSeasonSummary());
 function realSetupHTML(st){
-  if(!realSetupOn(st))return '';const s=realSeasonSummary(),wk=realStartWeek(s);
-  return `<div class="setrow"><span class="eyebrow">Season</span><span class="seg" id="realSeg">${[['0','New schedule'],['1',`Real ${s.season||2026} · ${wk}`]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${!!st.real===(v==='1')}">${l}</button>`).join('')}</span></div>
-    ${st.real?`<p class="note">${esc(realSeasonNote(s))}: the real schedule, with results, standings and polls through week ${s.through}. Your season picks up in ${wk} on the real remaining schedule, then title games, bowls and the Playoff.</p>`:''}`;
+  if(!realSetupOn(st))return '';const s=realSeasonSummary(),wk=realStartWeek(s),yr=s.season||2026,m=realSetupMode(st);
+  return `<div class="setrow"><span class="eyebrow">Season</span><span class="seg" id="realSeg">${[['0','New schedule'],['2',`Real ${yr} schedule`],['1',`Real ${yr} · ${wk}`]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${m===+v}">${l}</button>`).join('')}</span></div>
+    ${m===1?`<p class="note">${esc(realSeasonNote(s))}: the real schedule, with results, standings and polls through week ${s.through}. Your season picks up in ${wk} on the real remaining schedule, then title games, bowls and the Playoff.</p>`
+      :m===2?`<p class="note">The real ${yr} schedule from its first week, nothing played yet: every real game on its real date and kickoff${(s.fmt|0)>=2?' (Week 0, Thursday and Friday nights, neutral sites, Army–Navy on its own Saturday)':''}, then title games, bowls and the Playoff. Later seasons follow the real scheduling rules.</p>`:''}`;
 }
+/* 0 a generated schedule, 1 the real season with its results so far, 2 the real schedule from its first week (the default) */
+const realSetupMode=st=>st.real==null?2:st.real===true?1:+st.real||0;
 function packSetupBind(st){
-  document.querySelectorAll('#realSeg button').forEach(b=>b.onclick=()=>{st.real=b.dataset.v==='1';renderSetupKeep()});
+  document.querySelectorAll('#realSeg button').forEach(b=>b.onclick=()=>{st.real=+b.dataset.v;renderSetupKeep()});
   on('packImp',()=>openRosterImport(st.L,r=>{if(r&&r.saved&&st.league==='ncaa'){st.L=genNCAALeague();packAutoApply(st.L)}renderSetupKeep()},{setup:true}));
   document.querySelectorAll('#packOnSeg button').forEach(b=>b.onclick=()=>{KV.set(PACK_ON,b.dataset.v);st.L=genNCAALeague();if(b.dataset.v==='1')packAutoApply(st.L);renderSetupKeep()});
 }
