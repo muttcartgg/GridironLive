@@ -282,7 +282,7 @@ function presnapReset(){S.motion=null;S.moSnap=null;S.shift=null;S.prot={max:0,c
 /* panels over the field stop under the scorebug, the pause button and the other top HUD (and the safe area) */
 function safeTop(){const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.appendChild(d);const h=d.offsetHeight;d.remove();return h}
 function hudTop(el){const r=el.getBoundingClientRect();let top=safeTop();
-  for(const s of ['#sb','#pauseBtn','#wm','#wpG','#rcard','#toBtn']){const e=$(s);if(!e||e.hidden)continue;const q=e.getBoundingClientRect();if(!q.width||!q.height||q.top>innerHeight*.4)continue;if(q.right<=r.left||q.left>=r.right)continue;top=Math.max(top,q.bottom)}
+  for(const s of ['#sb','#pauseBtn','#wm','#wpG','#rcard','#toBtn']){const e=$(s);if(!e||e.hidden)continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.05)continue;const q=e.getBoundingClientRect();if(!q.width||!q.height||q.top>innerHeight*.4)continue;if(q.right<=r.left||q.left>=r.right)continue;top=Math.max(top,q.bottom)}
   return top+8}
 function fitPanel(el){if(!el||el.hidden)return;el.style.maxHeight='';const r=el.getBoundingClientRect(),t=hudTop(el);el.style.maxHeight=Math.max(110,Math.round(r.bottom-t))+'px'}
 {const at=adjToggle;adjToggle=function(){const r=at.apply(this,arguments);if(!$('#adjMenu').hidden){hint('');fitPanel($('#adjMenu'))}return r}}
