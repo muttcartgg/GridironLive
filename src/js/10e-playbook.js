@@ -311,7 +311,7 @@ function pcPanel(){
     h+=`<div class="pcx-h">${k==='R'?'RB':k} · ${esc(role[k])} assignment</div><div class="pcx-row">${seg('ty',[['route','Route'],['draw','Draw'],...(run?[]:[['block','Block']]),...(canChip?[['chip','Chip']]:[])],ty)}</div>`;
     if(ty==='route'||ty==='block'&&!run&&PCX.tool==='route'){const lib=Object.keys(ROUTES).filter(r=>r!=='dblback').sort((x,y)=>(RDC[x]!=null?RDC[x]:2)-(RDC[y]!=null?RDC[y]:2));
       h+=`<div class="pcx-rts">${lib.map(r=>`<button data-rt="${r}" aria-pressed="${a===r}">${pcRouteIcon(r,F[k][1])}<span>${PB_RNAME[r]||r}</span></button>`).join('')}</div>`}
-    else if(ty==='draw')h+=`<p class="note pcx-note">Tap the field to add up to 4 points (1-yard grid), drag a point to move it.</p><div class="pcx-row"><button class="pcx-b" id="pcxWpU"${a.w.length?'':' disabled'}>Remove last point</button><button class="pcx-b" id="pcxWpC">Clear route</button>${seg('end',[[0,'Keep running'],[1,'Sit']],a.stop?1:0)}</div>`;
+    else if(ty==='draw')h+=`<p class="note pcx-note">${a.w.length<4?`Tap the field to add point ${a.w.length+1} of 4 (1-yard grid)`:'Four points placed'} · drag a point to move it.</p><div class="pcx-row"><button class="pcx-b" id="pcxWpU"${a.w.length?'':' disabled'}>Remove last point</button><button class="pcx-b" id="pcxWpC">Clear route</button>${seg('end',[[0,'Keep running'],[1,'Sit']],a.stop?1:0)}</div>`;
     else if(ty==='chip')h+=`<p class="note pcx-note">Chips the edge rusher for a beat, then releases.</p><div class="pcx-rts">${PB_CHIPR.map(r=>`<button data-chip="${r}" aria-pressed="${a.chip===r}">${pcRouteIcon(r,F[k][1])}<span>${PB_RNAME[r]}</span></button>`).join('')}</div>`;
     else h+=`<p class="note pcx-note">Stays in to block.</p>`}
   if(!run){const recv=PB_ELIG.filter(k=>m.a[k]&&m.a[k]!=='block');
@@ -322,7 +322,7 @@ function pcPanel(){
 function pcSummary(){const p=pbBuild(Object.assign({},PCX.m,{i:'s'}));if(!p)return '';pbUnreg(p);const b=[...new Set([...(p.v||'')])].map(c=>PB_BEATS[c]).filter(Boolean);return (p.tag||'')+(b.length?' · beats '+b.join(', '):'')}
 function pcRouteIcon(r,sy){const d=ROUTES[r];if(!d)return '';const inD=pbInD(sy||-10),pts=[[0,0],...d.w.map(([f,i])=>[f,i*inD])];if(!d.stop){const a=pts[pts.length-2],z=pts[pts.length-1],dx=z[0]-a[0],dy=z[1]-a[1],n=hyp(dx,dy)||1;pts.push([z[0]+dx/n*5,z[1]+dy/n*5])}
   const xs=pts.map(p=>p[1]),ys=pts.map(p=>-p[0]),x0=Math.min(...xs)-2,x1=Math.max(...xs)+2,y0=Math.min(...ys)-2,y1=Math.max(...ys)+2,w=Math.max(x1-x0,y1-y0);
-  return `<svg viewBox="${(x0+x1-w)/2} ${(y0+y1-w)/2} ${w} ${w}" aria-hidden="true"><polyline points="${pts.map(p=>p[1]+','+(-p[0])).join(' ')}" fill="none" stroke="currentColor" stroke-width="${w/11}" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+  return `<svg viewBox="${(x0+x1-w)/2} ${(y0+y1-w)/2} ${w} ${w}" aria-hidden="true"><polyline points="${pts.map(p=>p[1]+','+(-p[0])).join(' ')}" fill="none" stroke="currentColor" stroke-width="${w/9}" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
 function pcBindPanel(){const el=$('#pcxP'),m=PCX.m,b=(sel,f)=>el.querySelectorAll(sel).forEach(x=>x.onclick=()=>{ac();f(x)});
   b('[data-mode]',x=>{if(m.c===x.dataset.mode)return;pcPush();m.c=x.dataset.mode;if(m.c==='r'){if(!pbCarriers(m.g.k,m.f).length)m.g.k=Object.keys(RUN_K).find(k=>pbCarriers(k,m.f).length)||'iz'}PCX.sel=m.c==='r'?(m.g.rp||'X'):'X';pcDraw()});
   on('pcxFm',()=>{ac();PCX.fm=!PCX.fm;pcPanel()});
