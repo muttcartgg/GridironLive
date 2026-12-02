@@ -27,7 +27,7 @@ if(typeof hubHome==='function'){const _hh0=hubHome;hubHome=function(){const h=_h
 /* the studio pregame: a trophy-game card */
 function rivPregameCard(){const g=S.game,L=LG,r=g&&L?rivOf(L,g):null;if(!r)return '';const k=g.rv,h=rivHolder(L,k),R=L.rivRec&&L.rivRec[k];
   const ms=R?R.m.slice(-3).reverse().map(([yr,w,ws,ls])=>`<div class="lrow"><span class="l"><span class="num">${yr}</span><span><b>${esc(L.teams[w].abbr)}</b> ${ws}–${ls}</span></span></div>`).join(''):'';
-  return `<div class="card stv-card pg4 pg-riv"><div class="eyebrow">${r.tr?'Trophy game':'Rivalry game'}${L.week===(L.R||13)-1?' · Rivalry Week':''}</div><div class="rt">${RIV_SVG}<div><b>${esc(r.tr||r.n)}</b><small>${esc(r.tr?r.n+' · ':'')}${h?esc(h.city)+' holds it':'Up for grabs'} · ${esc(rivSeries(L,k))}</small></div></div>${ms?`<div class="list" style="margin-top:6px">${ms}</div>`:''}</div>`}
+  return `<div class="card stv-card pg4 pg-riv"><div class="eyebrow">${r.tr?'Trophy game':'Rivalry game'}</div><div class="rt">${RIV_SVG}<div><b>${esc(r.tr||r.n)}</b><small>${esc(r.tr?r.n+' · ':'')}${h?esc(h.city)+' holds it':'Up for grabs'} · ${esc(rivSeries(L,k))}</small></div></div>${ms?`<div class="list" style="margin-top:6px">${ms}</div>`:''}</div>`}
 if(typeof BC!=='undefined'){const _pre1=BC.pregame;BC.pregame=function(next){const r=_pre1.apply(this,arguments);try{const body=$('#studioBody'),c=rivPregameCard();if(body&&c&&!body.querySelector('.pg-riv')){const go=body.querySelector('.stv-grid');if(go)go.insertAdjacentHTML('beforebegin',c);else{const b=body.querySelector('#studioGo');if(b)b.insertAdjacentHTML('beforebegin',c)}}}catch(e){console.warn('rivalry pregame',e)}return r}}
 
 /* ---------- the trophy presentation ---------- */

@@ -149,10 +149,9 @@ function seniorDayWeek(L){let last=null;L.weeks.forEach((w,i)=>{if(w.kind==='reg
 const isConfGame=g=>{const a=T(g.h),b=T(g.a);return a.conf===b.conf&&!g.post&&!g.nc&&!isInd(LG,a)};
 function gameFlags(L,g,wi){
   const f=[];const u=L.user;const home=g.h===u&&!g.neutral,rv=typeof rivOf==='function'?rivOf(L,g):null;
-  if(rv){f.push(['gold','Rivalry · '+rv.n]);if(rv.tr)f.push(['gold','Trophy game · '+rv.tr])}
+  if(rv)f.push(['gold',rv.tr?'Trophy game · '+rv.tr:'Rivalry']);   /* one chip a game; Rivalry Week has its own banner (08y-rivalry) */
   else if(g.rival)f.push(['gold','Rivalry · '+g.tag]);
   else if(g.tag)f.push(['gold',g.tag]);
-  if(!g.post&&L.weeks[wi]&&L.weeks[wi].kind==='reg'&&wi===(L.R||13)-1)f.push(['gold','Rivalry Week']);
   if(home&&wi===L.hcWeek)f.push(['blue','Homecoming']);
   if(home&&wi===seniorDayWeek(L)&&L.weeks[wi].kind==='reg')f.push(['blue','Senior Day']);
   if(!g.post&&isConfGame(g))f.push(['','Conference game']);

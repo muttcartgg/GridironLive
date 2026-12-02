@@ -17,9 +17,10 @@ function realSeasonNote(s){s=s||realSeasonSummary();return s?`Start from the rea
 
 /* L: a fresh NCAA league with the pack applied and the user's team set (startDynasty). pk: the pack (default: the saved one).
    opt.fresh: the whole real schedule from its first week with nothing played (no results replayed).
-   Pack schedule fmt 2 (tools/data/build_schedule.py): real week numbers with Week 0 (week index = week number, Week 13 is
-   Rivalry Week, later weeks wait for their own Saturday after championship weekend), local dates, ET kickoffs and sites;
-   `through` is the last week number whose games are all final. fmt 1 (older saved packs): CFBD weeks 1-13, index = week - 1. */
+   Pack schedule fmt 2 (tools/data/build_schedule.py): row[10] the real week number with Week 0 (week index = real week,
+   Week 13 is Rivalry Week, later weeks wait for their own Saturday after championship weekend), local dates, ET kickoffs
+   and sites; row[0] stays CFBD's week so older builds read the same pack. `through`: the last week whose games are all final
+   (the same number in both numberings). fmt 1 (older saved packs): CFBD weeks 1-13, index = week - 1. */
 function realSeasonStart(L,pk,opt){
   pk=pk||packLoadSaved();const S=pk&&pk.schedule;if(!L||!realSchedOK(S))return false;
   const F2=(S.fmt|0)>=2,fresh=!!(opt&&opt.fresh);
@@ -33,7 +34,7 @@ function realSeasonStart(L,pk,opt){
   const free=(a,b,from)=>{for(let k=from;k<R;k++)if(!busy[k].has(a)&&!busy[k].has(b))return k;return -1};
   const late=[],ghost=[],standin=[];let real=0,skipped=0;
   for(const r of S.games){if(!Array.isArray(r))continue;
-    const w=(parseInt(r[0])||0)-(F2?0:1),h=tid(r[1]),a=tid(r[2]),hs=parseInt(r[3]),as=parseInt(r[4]),fl=parseInt(r[5])||0;
+    const w=F2&&r.length>10&&Number.isFinite(parseInt(r[10]))?parseInt(r[10]):(parseInt(r[0])||0)-1,h=tid(r[1]),a=tid(r[2]),hs=parseInt(r[3]),as=parseInt(r[4]),fl=parseInt(r[5])||0;   /* fmt 2: the real week (row[10]); row[0] stays CFBD's week */
     const done=w<through&&(fl&4||r[3]!=null)&&hs>=0&&as>=0&&hs!==as;
     if(h==null||a==null||h===a){if(done&&(h!=null)!==(a!=null))ghost.push({w,id:h!=null?h:a,pf:h!=null?hs:as,pa:h!=null?as:hs});
       else if(F2&&(h!=null)!==(a!=null)&&w>=0&&w<R)standin.push({w,id:h!=null?h:a,home:h!=null,r});   /* a school outside the game (FCS): an FCS stand-in on the real date */

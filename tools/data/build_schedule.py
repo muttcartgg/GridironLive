@@ -10,9 +10,10 @@ pack (NOT shipped with the app).
 Inputs (cfbfastR-data): schedules/parquet/cfb_schedules_2026.parquet (every 2026 game with an FBS team, CFBD) and
 team_info/parquet/cfb_team_info_2026.parquet (home venue latitude/longitude/elevation/time zone/dome).
 
-schedule (fmt 2) rows: [week, home, away, homePts|null, awayPts|null, flags, 'MM-DD', tag, ko, site]
-  week   the real week number: 0 = Week 0 (Aug 29), 1 = Labor Day weekend ... 13 = Thanksgiving weekend, 15 = Army-Navy.
-         CFBD files Week 0 games under week 1; here the week comes from the local date (Tuesday..Monday around a Saturday).
+schedule (fmt 2) rows: [week, home, away, homePts|null, awayPts|null, flags, 'MM-DD', tag, ko, site, realWeek]
+  week   CFBD's week (1-15; week 1 holds Week 0 and Labor Day weekend): unchanged from fmt 1, so older app builds still read it.
+  realWeek the real week number: 0 = Week 0 (Aug 29), 1 = Labor Day weekend ... 13 = Thanksgiving weekend, 15 = Army-Navy,
+         from the local date (Tuesday..Monday around a Saturday). fmt 2 builds index weeks by it.
   flags  1 neutral site, 2 conference game, 4 final
   'MM-DD' the local date at the stadium; ko the kickoff in minutes after midnight ET on that date (-1: time not set yet)
   site   index into schedule.sites ([name, place, lat, lon, elevation ft, time zone, roof]) for a game away from the home
@@ -252,22 +253,25 @@ def schedule_section(teams_out, locs):
         note = r.notes if isinstance(r.notes, str) and not SLOT_NOTE.match(r.notes) else ''
         if not note and r.neutral_site and isinstance(r.venue, str):
             note = r.venue
-        rows.append([wk, h, a, int(r.home_points) if done else None, int(r.away_points) if done else None,
-                     (1 if r.neutral_site else 0) | (2 if r.conference_game else 0) | (4 if done else 0), day.strftime('%m-%d'), note.strip()[:44], ko, site])
+        rows.append([int(r.week), h, a, int(r.home_points) if done else None, int(r.away_points) if done else None,
+                     (1 if r.neutral_site else 0) | (2 if r.conference_game else 0) | (4 if done else 0), day.strftime('%m-%d'), note.strip()[:44], ko, site, wk])
         if done:
             last = max(last, day.isoformat())
-    rows.sort(key=lambda g: (g[0], g[6], g[8] if g[8] >= 0 else 9999))
-    through = -1
+    rows.sort(key=lambda g: (g[10], g[6], g[8] if g[8] >= 0 else 9999))
+    # through: the last CFBD week whose games are all final (CFBD week 1 = real Weeks 0 and 1, so the number means the same
+    # in both numberings: older app builds read row[0], fmt 2 builds row[10])
+    through = 0
     for w in sorted({g[0] for g in rows}):
         if w <= 13 and all(g[5] & 4 for g in rows if g[0] == w):
             through = w
         else:
             break
+    assert all(g[5] & 4 for g in rows if g[10] <= through), 'a real week up to "through" has a game that is not final'
     cal = [(SAT0 + dt.timedelta(days=7 * k)).isoformat() for k in range(16)]
-    wk0 = sum(1 for g in rows if g[0] == 0)
-    print(f'schedule: {len(rows)} games, Week 0 {wk0} games, weeks {min(g[0] for g in rows)}-{max(g[0] for g in rows)}, final through week {through}, '
+    wk0 = sum(1 for g in rows if g[10] == 0)
+    print(f'schedule: {len(rows)} games, Week 0 {wk0} games, real weeks {min(g[10] for g in rows)}-{max(g[10] for g in rows)}, final through week {through}, '
           f'{sum(1 for g in rows if g[8] < 0)} kickoffs TBD, {len(sites)} sites; week differs from CFBD: {moved}; not in the game: {sorted(unknown)}')
-    return {'season': 2026, 'fmt': 2, 'through': through, 'weeks': 14, 'updated': last, 'cal': cal, 'sites': sites,
+    return {'season': 2026, 'fmt': 2, 'through': through, 'weeks': 13, 'realWeeks': 14, 'updated': last, 'cal': cal, 'sites': sites,
             'rules': {'protected': [p.split('-') for c in PROTECTED.values() for p in c.split()]},
             'source': 'CFBD schedule via cfbfastR-data (schedules/parquet/cfb_schedules_2026.parquet); kickoffs in ET, dates local; '
                       'Week 0 split out of CFBD week 1 by date', 'games': rows}
@@ -287,8 +291,8 @@ def rivalries_section(sched, teams_out):
         e['annual'] = bool(annual)
         e['conf'] = abbrs[a].get('conference') == abbrs[b].get('conference') and abbrs[a].get('conference') not in (None, '', 'FBS Independents', 'FCS Independents')
         if g:
-            e['week'] = g[0]
-            e['when'] = 'late' if g[0] >= 14 else 'last' if g[0] == 13 else 'w'
+            e['week'] = g[10]
+            e['when'] = 'late' if g[10] >= 14 else 'last' if g[10] == 13 else 'w'
             if g[5] & 1:
                 e['site'] = g[9]
                 e['home'] = g[1]

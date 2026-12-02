@@ -959,8 +959,8 @@ def main():
         pack['schedule'] = sched
         pack['notes'] += (f" Schedule: the real 2026 FBS schedule (Week 0 to Army-Navy, local dates, ET kickoffs) with results through week {sched['through']} "
                           f"(CFBD via cfbfastR-data, games through {sched['updated']}). Rivalries: public series and trophy names; the game draws generic trophies.")
-    pack['rivalries'] = BS.rivalries_section(sched, teams_out)
         print('records through week', sched['through'], ':', record_check(sched, ['MIA', 'OSU', 'UGA', 'IU', 'ND', 'UTAH', 'UCLA', 'ALA', 'TEX']))
+    pack['rivalries'] = BS.rivalries_section(sched, teams_out)
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, 'gridiron-live-2026-rosters.json')
     write_pack(path, pack)
