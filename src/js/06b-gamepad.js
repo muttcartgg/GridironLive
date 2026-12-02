@@ -160,6 +160,7 @@ function padMenu(I,L){
   let held=-1;[PB.UP,PB.DOWN,PB.LEFT,PB.RIGHT].forEach((k,i)=>{if(b[k])held=i});
   if(held<0&&lm>.55)held=Math.abs(ly)>Math.abs(lx)?(ly<0?0:1):(lx<0?2:3);
   const f=PAD.focus;
+  if(L.id==='dadjMenu'&&padDadj(I))return;
   if(held>=0){const first=held!==PAD.rep;if(first||now>PAD.repT){PAD.repT=now+(first?380:120);PAD.rep=held;
       if(f&&f.matches('input[type=range]')&&held>=2)padRange(f,held===3?1:-1);
       else if(f&&f.tagName==='SELECT'&&held>=2)padSelect(f,held===3?1:-1);
@@ -245,6 +246,16 @@ function padSwitchPre(I){
   if(I.lm>.45&&cur){let bs=1e9;for(const d of DEF){if(d===cur)continue;const dx=d.x-cur.x,dy=d.y-cur.y,dist=hyp(dx,dy)||1,c=(dx*I.lx+dy*I.ly)/dist;if(c<.45)continue;const s=dist*(2.2-c);if(s<bs){bs=s;best=d}}}
   if(!best){const l=DEF.slice().sort((a,b)=>hyp(a.x-S.los,a.y-S.ballY)-hyp(b.x-S.los,b.y-S.ballY)),i=l.indexOf(cur);best=now-PAD.cyc>2200&&l[0]!==cur?l[0]:l[(i+1)%l.length]}
   PAD.cyc=now;if(best&&best!==cur){switchDefender(best);padLog('switch')}
+}
+/* the defensive Adjust menu (05j): □ opens your man's job menu, L1 / R1 switch the man; after "Man…" the receivers wear
+   their buttons and pressing one is the man to cover (L2 backs out) — the controller's version of the taps */
+function padDadj(I){
+  const {dn}=I;
+  if(S.dpick){for(const [p,k] of padMen(true)){if(!dn(PB[k]))continue;const dd=ddInit();dd.asg[S.dpick]={k:'man',tgt:p.key};S.dpick=null;haptic('light');toast(`Man on #${p.num} ${p.pl.last}`);padLog('dman:'+p.key);dRe();return true}
+    if(dn(PB.LT)){S.dpick=null;dadjRender();return true}return dn(PB.UP)||dn(PB.DOWN)||dn(PB.LEFT)||dn(PB.RIGHT)?false:true}
+  if(dn(PB.X)&&S.ctrl){S.dsel=S.ctrl.key;S.dpick=null;padLog('djob');dadjRender();PAD.focus=null;return true}
+  if(dn(PB.LB)||dn(PB.RB)){padSwitchPre(I);if(S.dsel&&S.ctrl){S.dsel=S.ctrl.key;dadjRender()}return true}
+  return false;
 }
 /* R1 line: base → shift strong → shift weak → pinch → spread · L1 linebackers: base → crash → walk up → back off (05j) */
 function padDShift(k){
@@ -351,7 +362,7 @@ function padLive(I){
 
 /* ---------- the receiver icons (QB after the snap, and while picking a man at the line); 08c drawStick → 2D and the 3D overlay ---------- */
 function padDraw(c){
-  if(!PAD.act)return;const pre=!!PAD.pick&&S.phase==='presnap',qb=padQB();if(!pre&&!qb)return;
+  if(!PAD.act)return;const pre=S.phase==='presnap'&&(!!PAD.pick||!uOff()&&!!S.dpick),qb=padQB();if(!pre&&!qb)return;
   const s=scE(),r=clamp(s*.62,12,17),hi=PAD.thr&&PAD.thr.p;
   for(const [o,k] of padMen(pre)){let [bx,by]=typeof arcBadge==='function'?arcBadge(o):[X(o.x),Y(o.y)-s*2.8];const off=bx>W-r-4||bx<r+4;bx=clamp(bx,r+4,W-r-4);by=clamp(by,r+4,H-r-4);
     const [,nd]=nearest(DEF,o.x,o.y,d=>d.stun<=0),ring=pre?'rgba(255,210,63,.95)':typeof openCol==='function'?openCol(nd):'#fff';
@@ -384,7 +395,7 @@ function padLegKey(){
 function padLeg(k){
   let el=$('#padLeg');if(!el){el=document.createElement('div');el.id='padLeg';el.setAttribute('aria-hidden','true');el.hidden=true;($('#app')||document.body).appendChild(el)}
   const sig=k?k+padGS():'';if(sig!==PAD.legK){PAD.legK=sig;
-    if(k&&LEG[k])el.innerHTML=LEG[k].map(([ks,l])=>`<span class="pl">${ks.split(',').map(pgHTML).join('')}<b>${l}</b></span>`).join('');el.hidden=!k}
+    if(k&&LEG[k])el.innerHTML=LEG[k].map(([ks,l])=>`<span class="pl">${ks.split(',').map(pgHTML).join('')}<b>${l}</b></span>`).join('');el.hidden=!k;el.classList.toggle('live',k==='qb'||k==='run'||k==='dl')}
   document.documentElement.classList.toggle('pad-leg',!!k);
   if(k){const bar=[$('#snapBar'),$('#dsnapBar')].find(padVis),ph=(el.offsetParent||document.body).getBoundingClientRect();el.style.bottom=bar?Math.round(ph.bottom-bar.getBoundingClientRect().top+6)+'px':''}
 }

@@ -28,10 +28,10 @@ const PM_ORD=['LT','LB','RT','RB','UP','DPAD','Y','B','X','A','LS','RS','TP'];
 const PM_NUM={LT:[84,30],LB:[88,44],RT:[276,30],RB:[272,44],UP:[90,80],DPAD:[90,80],Y:[250,67],B:[280,96],X:[220,96],A:[250,125],LS:[146,147],RS:[214,147],TP:[180,47]};
 /* the picture: a generic controller, the keys this view uses lit, each with its number */
 function padMapSVG(v){
-  const V=PMAP[v]||PMAP.pre,on=k=>V[k]!=null?' on':'',T=PG_T[padGS()]||PG_T.ps,keys=PM_ORD.filter(k=>V[k]!=null);
+  const V=PMAP[v]||PMAP.pre,on=k=>V[k]!=null?' on':'',keys=PM_ORD.filter(k=>V[k]!=null);
   let s=`<svg class="pm" viewBox="44 14 272 180" role="img" aria-label="Controller map, ${esc(V.n)}">`;
   s+=`<path class="body" d="M120 52C140 42 220 42 240 52L258 60C284 66 298 92 306 128C314 166 300 186 284 186C270 186 262 176 252 160L240 142C214 136 146 136 120 142L108 160C98 176 90 186 76 186C60 186 46 166 54 128C62 92 76 66 102 60Z"/>`;
-  for(const k in PM_POS){const [x,y,w,h]=PM_POS[k];s+=`<rect class="key${on(k)}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h>9?5:3}"/><text class="k" x="${x+w/2}" y="${y+h/2}" style="font-size:${h>9?8.5:7}px">${T[k]}</text>`}
+  for(const k in PM_POS){const [x,y,w,h]=PM_POS[k];s+=`<rect class="key${on(k)}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h>9?5:3}"/>`}
   s+=`<rect class="key${on('TP')}" x="152" y="56" width="56" height="30" rx="5"/><rect class="key" x="214" y="58" width="10" height="6" rx="2"/><rect class="key" x="136" y="58" width="10" height="6" rx="2"/>`;
   s+=`<path class="key${V.UP||V.DPAD?' on':''}" d="M105 80h10v11h11v10h-11v11h-10v-11h-11v-10h11z"/>${V.UP&&!V.DPAD?'<path d="M107 82h6v7h-6z" fill="#F2C230"/>':''}`;
   for(const k in PM_FACE){const [x,y]=PM_FACE[k];s+=`<circle class="key${on(k)}" cx="${x}" cy="${y}" r="6.6"/>${pmGlyph(k,x,y)}`}

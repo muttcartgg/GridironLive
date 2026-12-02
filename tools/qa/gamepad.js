@@ -52,7 +52,7 @@ await p.evaluate(()=>{Object.assign(LG.settings,{defMode:'play',pregame:false,ha
   console.log('  modal',JSON.stringify(r));ok(r.f&&r.f2==='mB'&&!r.open,'modal: focus starts inside, the d-pad moves it, ○ closes it');}
 /* Settings › Controller: the map draws, its tabs switch, the glyph setting changes the glyphs */
 {const r=await p.evaluate(async()=>{showHub('settings');await new Promise(r=>setTimeout(r,200));const o={sec:!!document.querySelector('#padMap svg.pm'),rows:['padGlyph','padRumble','padTrig','padDz','padPass'].filter(k=>document.getElementById('sx-'+k)).length};
-  const t=document.querySelector('#padMap [data-pm="run"]');PAD.layer=document.querySelector('#hub');padFocus(t);__G.press('A');o.view=PAD.mapV;o.runTxt=document.querySelector('#padMap svg').textContent.includes('Sprint');
+  const t=document.querySelector('#padMap [data-pm="run"]');PAD.layer=document.querySelector('#hub');padFocus(t);__G.press('A');o.view=PAD.mapV;o.runTxt=document.querySelector('#padMap .pmap-list').textContent.includes('Sprint');
   const x=document.querySelector('#sx-padGlyph [data-v="xb"]');padFocus(x);__G.press('A');await new Promise(r=>setTimeout(r,100));o.set=LG.settings.padGlyph;o.kind=padGS();
   return o});
   console.log('  settings',JSON.stringify(r));
@@ -152,6 +152,9 @@ const snapPass=`__G.off('Mesh');__G.press('A');__G.step(40);`;
   aiSnapT=0;const c0=S.ctrl;__G.press('B');o.sw=S.ctrl!==c0&&!!S.ctrl;const c1=S.ctrl;__G.press('B');o.cyc=S.ctrl!==c1;
   __G.press('RB');o.sh=ddInit().sh;__G.press('LB');o.lb=ddInit().lb;
   __G.press('Y');o.dadj=__G.vis('#dadjMenu');__G.poll();o.dring=!!document.querySelector('#dadjMenu .padfocus');const f=PAD.focus;o.fa=f&&f.dataset.a;const st0=JSON.stringify(ddInit());__G.press('A');o.chg=JSON.stringify(ddInit())!==st0;o.after=JSON.stringify({sh:ddInit().sh,w:ddInit().w});
+  __G.press('X');o.job=!!S.ctrl&&S.dsel===S.ctrl.key&&!!document.querySelector('#dadjMenu [data-g="man"]');
+  const mb=document.querySelector('#dadjMenu [data-g="man"]');if(mb){padFocus(mb);__G.press('A')}o.dpick=!!S.dpick;const who=S.dpick,xm=padMen(true).find(m=>m[1]==='A');
+  __G.press('A');const asg=ddInit().asg[who];o.man=!!asg&&asg.k==='man'&&!!xm&&asg.tgt===xm[0].key;__G.press('B');
   __G.press('B');o.dclose=!__G.vis('#dadjMenu');
   __G.press('X');o.picks=__G.vis('#call')&&!!document.querySelector('#callRow .dcp .cp');__G.press('B');o.back=!__G.vis('#call')&&__G.vis('#dsnapBar');
   aiSnapT=0;S.aiPlay=playByName('Curl Flat')||S.aiPlay;startPlay(S.aiPlay);o.live=S.phase==='live';__G.step(20);
@@ -166,6 +169,7 @@ const snapPass=`__G.off('Mesh');__G.press('A');__G.step(40);`;
   ok(r.sw&&r.cyc,'○ switches to the man nearest the ball, then cycles');
   ok(r.sh===1&&r.lb==='crash','R1 line shift, L1 linebacker shift');
   ok(r.dadj&&r.dring&&r.chg&&r.dclose,`△ opens the defensive Adjust with the focus ring (✕ on ${r.fa}: ${r.after}), ○ closes it`);
+  ok(r.job&&r.dpick&&r.man,'□ opens your man’s job menu; Man…, then the ✕ receiver’s button, is the man he covers');
   ok(r.picks&&r.back,'□ opens the coordinator’s picks, ○ returns to the line');
   ok(r.live&&r.tackle,'✕ tackles');ok(r.air&&r.ball,'△ plays the ball (goes for the pick)');}
 
