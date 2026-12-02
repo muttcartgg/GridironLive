@@ -59,7 +59,7 @@ function heisRow(x,full){const tr=x.vote?`<i class="tr ${x.vote.won?'gd':''}">${
 function ssGames(){const lw=LG.lastWeek,me=T(LG.user);if(!lw)return [];const rk=id=>rankOf(id);
   const pri=g=>(g.h===LG.user||g.a===LG.user?500:0)+(g.upset?60:0)+(g.rh?30-g.rh:0)+(g.ra?30-g.ra:0)+(rk(g.h)?10:0)+(rk(g.a)?10:0)+(g.tag?25:0)+(T(g.h).conf===me.conf||T(g.a).conf===me.conf?8:0)+(T(g.h).div==='FBS'?4:0);
   return lw.games.filter(g=>g.hs!=null).slice().sort((a,b)=>pri(b)-pri(a))}
-function ssBox(g){const a=T(g.a),h=T(g.h),aw=g.as>g.hs,row=(t,sc,w,r)=>`<div class="sb-r${w?' w':''}" style="--c:${tvCol(t)}">${ssMark(t,'xs')}<span>${ssRk(r)}${esc(t.abbr)}</span><b>${sc}</b></div>`;
+function ssBox(g){const a=T(g.a),h=T(g.h),aw=g.as>g.hs,row=(t,sc,w,r)=>`<div class="ssb-r${w?' w':''}" style="--c:${tvCol(t)}">${ssMark(t,'xs')}<span>${ssRk(r)}${esc(t.abbr)}</span><b>${sc}</b></div>`;
   return `<div class="ss-box${g.h===LG.user||g.a===LG.user?' me':''}${g.upset?' up':''}">${row(a,g.as,aw,g.ra)}${row(h,g.hs,!aw,g.rh)}<em>${g.upset?'<i>Upset</i>':''}Final${g.tag?' · '+esc(String(g.tag).replace(/^CFP\s*/,'')):''}</em></div>`}
 function ssTicker(){return ssGames().slice(0,30).map(g=>{const a=T(g.a),h=T(g.h),aw=g.as>g.hs;return `<span class="tk"><span class="${aw?'w':''}">${ssRk(g.ra)}${esc(a.abbr)} ${g.as}</span><span class="${!aw?'w':''}">${ssRk(g.rh)}${esc(h.abbr)} ${g.hs}</span><em>F</em></span>`}).join('<i class="sep"></i>')}
 function ssSegOpen(){const lw=LG.lastWeek,ug=ssLastUser(),up=lw.games.filter(g=>g.upset),hw=heismanTop(LG,1)[0];
