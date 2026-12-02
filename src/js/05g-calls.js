@@ -21,7 +21,8 @@ function gview(pl,side){
 }
 
 /* ---------- defensive fronts: re-align the re-staffed slots (05 setupFormation) ---------- */
-function alignFront(fk,cov,D,K){
+function alignFront(fk,cov,D,K){alignFront0(fk,cov,D,K);if(typeof defApply==='function')defApply(fk,cov,D,K)}   /* 05j: pressure, adjustments, jobs */
+function alignFront0(fk,cov,D,K){
   const F=FRONTS[fk];if(!F||fk==='nickel')return;const L=S.los,b=S.ballY,str=K.Y.y>b?1:-1,set=(p,x,y)=>{if(p){p.x=p.homeX=Math.min(119,x);p.y=p.homeY=clamp(y,1.5,FW-1.5)}};
   const Z=(k,x,y)=>Object.assign({type:'zone',k,x:Math.min(L+x,117),y:clamp(y,2,FW-2)},ZK[k]),press=['blitz','agap','firezone','cblitz'].includes(cov);
   if(F.odd){set(D.DL0,L+1,b-2.7);set(D.DL1,L+1,b);set(D.DL2,L+1,b+2.7)}
@@ -215,25 +216,13 @@ function renderCallCore(){
   bindToQuick(row,renderCall);
   scrollHint(row);$('#call').hidden=false;
 }
-/* Core defense: eight one-tap calls in plain words; each sets the front and the coverage (Full: fronts × coverages) */
+/* Core defense: one-tap calls in plain words; each sets the front and the coverage (Full: fronts × coverages). Both
+   sheets add the pressure row, the coordinator's picks and the opponent's tendencies (05j) */
 const DEF_CORE=[['base','Base','Three linebackers · stop the run',()=>[S.home.oddLean?'34':'43','cover3']],['cover3','Cover 3','Three deep · keep it in front',()=>['auto','cover3']],
-  ['cover2','Cover 2','Two deep · guard the sidelines',()=>['auto','cover2']],['man','Man','Stick to every receiver',()=>['auto','man']],['blitz','Blitz','Send five · three deep behind',()=>['auto','firezone']],
+  ['cover2','Cover 2','Two deep · guard the sidelines',()=>['auto','cover2']],['quarters','Quarters','Four deep · take away verticals',()=>['auto','cover4']],['man','Man','Stick to every receiver',()=>['auto','man']],
+  ['spy','Spy','Man · a backer shadows the QB',()=>['auto','spy']],['blitz','Fire zone','Send five · three deep behind',()=>['auto','firezone']],
   ['prevent','Prevent','Everyone deep · no big play',()=>['dime','prevent']],['goal','Goal line','Load the box · stop the run',()=>['goal','man']]];
-function renderDefCore(){
-  defHead();const sit=sitInfo(),pc=S.aiPlay;
-  if(!S.dcPick)S.dcPick=[aiPickFront(S.home,sit,pc),aiPickCoverage(S.home,sit)];
-  const [pf,pv]=S.dcPick,why=sit.twoMin?'Two-minute':sit.redzone?'Red zone':sit.toGo<=2?'Run down':sit.down>=2&&sit.toGo>=7?'Passing down':'Best fit';
-  $('#callRow').innerHTML=`<div class="cs-bar core"><div class="cs-quick"><button class="cs-q" data-dc="sim" title="Sim this drive">Sim drive<small>Skip to the result</small></button>${toQuick()}</div></div>`+
-    `<div class="cs-scroll"><div class="pbgrid dcore"><button class="play dcard cp ${S.defCore==='auto'?'sel':''}" data-dc="auto"><b><i>★</i> Coach's call</b><small>${esc(why)} · ${esc(COVS[pv].n)}</small></button>`+
-    `${DEF_CORE.map(([k,t,s])=>`<button class="play dcard ${k===S.defCore?'sel':''}" data-dc="${k}"><b>${t}</b><small>${s}</small></button>`).join('')}</div></div><div class="cs-more" aria-hidden="true">More ▾</div>`;
-  const row=$('#callRow');
-  row.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{ac();const k=b.dataset.dc;
-    if(k==='sim'){$('#call').hidden=true;S.phase='wait';return oppDrive(110-S.los,'Drive continues')}
-    const c=DEF_CORE.find(x=>x[0]===k),[fr,cv]=c?c[3]():['auto','auto'];S.defCore=k;S.defCall=cv;S.defFront=fr;
-    setupFormation(S.aiPlay,S.flip);$('#call').hidden=true;S.phase='presnap';aiSnapT=.75+.5*crowdNoise();if(typeof BC!=='undefined')BC.presnap();hint(crowdNoise()>.5?'Get set… it is loud in here':'Get set…')});
-  bindToQuick(row,renderDefCall);
-  scrollHint(row);$('#call').hidden=false;
-}
+function renderDefCore(){return renderDefCall()}
 
 /* ---------- offense call sheet ---------- */
 function renderCall(){
@@ -276,21 +265,24 @@ function defHead(){
   $('#callHead').innerHTML=`<span class="cs-sb">${esc(S.home.abbr)} ${S.score[0]}–${S.score[1]} ${esc(S.away.abbr)} · ${S.ot?'OT':ordQ(S.q)+' '+fmtClock(S.clock)} · </span><b>${esc(S.away.abbr)} ball</b> · ${esc(ddText())} · ${esc(spotLabelFor(S.los,'away'))} · <span class="tag">${esc(pc?pc.form:'')} · ${f?f.pers:'11'} personnel</span>${S.auto?' · the AI plays it out':S.ctrl?` · you control <b>#${S.ctrl.num} ${esc(S.ctrl.pl.last)}</b> <span class="ovr">${S.ctrl.ovr}</span>`:''}${modeTag()}`;
 }
 function renderDefCall(){
-  if(coreMode())return renderDefCore();
-  defHead();const sit=sitInfo(),pc=S.aiPlay;
-  if(!S.dcPick)S.dcPick=[aiPickFront(S.home,sit,pc),aiPickCoverage(S.home,sit)];
-  const [pf,pv]=S.dcPick,f=pc&&FORMS[pc.form],why=`${ddShort()} · ${f?f.pers:'11'} personnel${sit.down>=2&&sit.toGo>=7?' · passing down':sit.toGo<=2?' · run down':sit.redzone?' · red zone':''}`;
-  const fr=S.defFront||'auto';
-  const fronts=[['auto','Auto'],...Object.entries(FRONTS).map(([k,v])=>[k,v.n])].map(([k,l])=>`<button class="chip" data-fr="${k}" aria-pressed="${fr===k}">${l}</button>`).join('');
-  const tq=toQuick();
-  $('#callRow').innerHTML=`<div class="cs-bar"><div class="cs-tabs cs-fronts"><span class="cs-lbl">Front</span>${fronts}</div>${tq?`<div class="cs-quick">${tq}</div>`:''}</div>`+
-    `<div class="cs-scroll"><div class="cs-picks one"><button class="cp" data-dc="auto"><em>Coach's call</em><b>${esc(FRONTS[pf].n)} · ${esc(COVS[pv].n)}</b><small>${esc(why)}</small></button></div>`+
-    `<div class="pbgrid sp">${DEF_CALLS.map(([k,t,s])=>`<button class="play dcard ${k===S.defCall?'sel':''}" data-dc="${k}"><b>${t}</b><small>${s}</small><i class="shell s${COVS[k].shell}">${COVS[k].shell==='1'?'1-high':'2-high'}${COV_FAM[k].includes('b')?' · pressure':''}</i></button>`).join('')}<button class="play alt" data-dc="sim"><b>Sim the drive</b><small>Skip to the result</small></button></div></div><div class="cs-more" aria-hidden="true">Swipe up · more calls ▾</div>`;
+  defHead();const core=coreMode(),dd=ddInit(),picks=dcPicks(4),fr=S.defFront||'auto',tq=toQuick();
+  const chips=(k,l,on)=>`<button class="chip" data-${k}" aria-pressed="${on}">${l}</button>`;
+  const prc=Object.entries(PRESS).map(([k,v])=>chips(`pr="${k}`,v.n,dd.pr===k)).join('');
+  const frc=[['auto','Auto'],...Object.entries(FRONTS).map(([k,v])=>[k,v.n])].map(([k,l])=>chips(`fr="${k}`,l,fr===k)).join('');
+  const cards=core?DEF_CORE.map(([k,t,s])=>`<button class="play dcard ${k===S.defCore?'sel':''}" data-dc="${k}"><b>${t}</b><small>${s}</small></button>`).join('')
+    :DEF_CALLS.map(([k,t,s])=>`<button class="play dcard ${k===S.defCall&&S.defCore!=='cp'?'sel':''}" data-dc="${k}"><b>${t}</b><small>${s}</small><i class="shell s${COVS[k].shell}">${COVS[k].shell==='1'?'1-high':'2-high'}${COV_FAM[k].includes('b')?' · pressure':''}</i></button>`).join('');
+  $('#callRow').innerHTML=`<div class="cs-bar dcs-bar">${tendHTML()}<div class="cs-quick"><button class="cs-q dsim" data-dc="sim" title="Sim this drive">Sim drive<small>Skip to the result</small></button>${tq}</div></div>`+
+    `<div class="cs-scroll"><div class="cs-picks dcp" aria-label="Coordinator's picks">${picks.map((x,i)=>`<button class="cp" data-dc="${i?'cp'+i:'auto'}"><em>${i?'':'★ '}${esc(FRONTS[x.fr].n)}</em><b>${esc(x.t)}</b><small>${esc(x.why)}</small></button>`).join('')}</div>`+
+    `<div class="cs-tabs dcs-row" role="group" aria-label="Pressure"><span class="cs-lbl">Pressure</span>${prc}</div>`+(core?'':`<div class="cs-tabs dcs-row" role="group" aria-label="Front"><span class="cs-lbl">Front</span>${frc}</div>`)+
+    `<div class="pbgrid ${core?'dcore':'sp dfull'}">${cards}</div></div><div class="cs-more" aria-hidden="true">More ▾</div>`;
   const row=$('#callRow');
+  row.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{ac();dd.pr=b.dataset.pr;renderDefCall()});
   row.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{ac();S.defFront=b.dataset.fr;renderDefCall()});
   row.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{ac();const k=b.dataset.dc;
     if(k==='sim'){$('#call').hidden=true;S.phase='wait';return oppDrive(110-S.los,'Drive continues')}
-    S.defCall=k;if(k==='auto'&&S.defFront&&S.defFront!=='auto')S.dcPick=[S.defFront,S.dcPick[1]];setupFormation(S.aiPlay,S.flip);$('#call').hidden=true;S.phase='presnap';aiSnapT=.75+.5*crowdNoise();if(typeof BC!=='undefined')BC.presnap();hint(crowdNoise()>.5?'Get set… it is loud in here':'Get set…')});
+    if(k==='auto'||k.startsWith('cp')){const x=picks[k==='auto'?0:+k.slice(2)]||picks[0];S.defCore='cp';return dcCommit(x.fr,x.cov,x.pr)}
+    const c=core&&DEF_CORE.find(x=>x[0]===k);if(c){const [f2,cv]=c[3]();S.defCore=k;return dcCommit(f2,cv,null)}
+    S.defCore=k;dcCommit(null,k,null)});
   bindToQuick(row,renderDefCall);
   scrollHint(row);$('#call').hidden=false;
 }

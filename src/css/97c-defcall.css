@@ -1,0 +1,62 @@
+/* 7C · the defensive call sheet (tendencies strip, coordinator's picks, pressure / front rows) and the defensive
+   presnap: the pill (#dsnapBar, the offense's snap pill without SNAP) and its Adjust menu (#dadjMenu) */
+.dcs-bar{align-items:stretch}
+.dtend{flex:1 1 auto;min-width:0;min-height:48px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;padding:6px 12px;background:var(--c-raise);border:1px solid var(--c-rule);border-left:3px solid var(--c-acc);font:400 11.5px/1.25 var(--f-text);color:var(--c-mute);overflow:hidden}
+.dtend .dt-k{font:800 15px/1 var(--f-disp);letter-spacing:.03em;text-transform:uppercase;color:var(--c-acc);white-space:nowrap}
+.dtend .dt-v{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.dtend .dt-v b{font:800 16px/1 var(--f-disp);letter-spacing:.01em;color:var(--c-chalk)}
+.dtend .dt-v small{font:500 10.5px/1 var(--f-text);color:var(--c-mute)}
+.dtend .dt-s{flex:1 1 220px;min-width:0;color:#CECDCA;font:500 12px/1.3 var(--f-text)}
+.dtend .dt-scout{flex-basis:100%;font-size:11px;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-picks.dcp{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cs-picks.dcp .cp em{font:700 10px/1 var(--f-text);color:var(--c-acc);text-transform:uppercase;letter-spacing:.04em}
+.cs-picks.dcp .cp b{font-size:17px}
+.cs-picks.dcp .cp:first-child{border-color:var(--c-acc);box-shadow:inset 0 0 0 1px rgba(242,194,48,.35)}
+.dcs-row{flex:none;width:100%;margin-bottom:7px;align-items:center}
+.dcs-row .cs-lbl{padding:0 10px 0 10px;font:700 12px/1 var(--f-text);color:var(--c-acc);text-transform:uppercase;letter-spacing:.05em}
+.dcs-row .chip{flex:none;min-height:42px;padding:0 14px;border:0;border-left:1px solid var(--c-rule);border-radius:0;background:none;color:var(--c-mute);font:800 16px/1 var(--f-disp);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.dcs-row .chip[aria-pressed="true"]{background:var(--c-chalk);color:#0E0E0F}
+#callRow .pbgrid.dfull{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+@media (orientation:portrait){.cs-picks.dcp{grid-template-columns:repeat(2,minmax(0,1fr))}.dtend{gap:2px 12px}.dtend .dt-scout{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+@media (max-width:540px){.dcs-bar .cs-quick{display:flex}.dcs-bar .cs-q{flex:1 1 0}}
+@media (max-height:480px){.dtend{min-height:44px;padding:4px 10px}.dtend .dt-scout{display:none}.cs-picks.dcp .cp{min-height:50px}.dcs-row{margin-bottom:5px}.dcs-row .chip{min-height:40px}}
+
+/* the defensive presnap pill */
+#dsnapBar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:2px;max-width:calc(100% - 20px);
+  border-radius:999px;background:var(--hud-bar,rgba(14,15,17,.92));box-shadow:0 8px 22px rgba(0,0,0,.36);padding:5px 5px 5px 20px}
+#dsnapBar[hidden]{display:none}
+#dsnapName{font:800 18px/1 var(--f-disp);letter-spacing:.015em;padding:0 10px 0 0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#dsnapBar .btn{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;box-shadow:none;text-shadow:none;letter-spacing:0;text-transform:none}
+#dsnapBar .btn.sm{background:none;color:rgba(242,241,236,.72);font:600 14.5px/1 var(--f-text)}
+#dsnapBar #dsnapAdj{min-width:104px;margin-left:6px;padding:0 24px;font:800 20px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 2px 8px rgba(0,0,0,.3)}
+#dsnapBar #dsnapAdj[aria-expanded="true"]{background:var(--c-chalk);color:#0E0E0F}
+:root[data-bug="bottom"] #dsnapBar{bottom:calc(var(--sbT) + 8px)}
+:root.ticker #dsnapBar{margin-bottom:24px}
+body:has(#dsnapBar:not([hidden])) #hint{bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}
+@media (max-width:540px){#dsnapBar{padding:5px 5px 5px 14px}#dsnapName{font-size:16px}#dsnapBar .btn.sm{padding:0 12px;font-size:14px}}
+
+/* its Adjust menu: the offense's popover look, one scrolling line per section so the field (and the marks) stay in view.
+   Portrait: a bottom sheet over the pill; landscape: docked on the left, over the offense's backfield */
+#dadjMenu{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 88px);z-index:10;width:min(600px,calc(100% - 20px));max-height:44%;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:6px 8px;
+  border-radius:16px;padding:10px 10px 11px 12px;background:linear-gradient(180deg,rgba(29,30,34,.95),rgba(14,15,17,.95));box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#dadjMenu[hidden]{display:none}
+#dadjMenu .adj-h{font:700 11.5px/1.1 var(--f-text);letter-spacing:.05em;text-transform:uppercase;color:var(--c-acc)}
+#dadjMenu .adj-h small{display:block;margin:3px 0 0;font:500 10px/1.15 var(--f-text);letter-spacing:0;text-transform:none;color:var(--c-mute)}
+#dadjMenu .adj-tools{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;min-width:0}
+#dadjMenu .adj-tools::-webkit-scrollbar{display:none}
+#dadjMenu .adj-tools button{flex:none;min-height:42px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:none;color:var(--c-chalk);font:600 13px/1 var(--f-text);white-space:nowrap}
+#dadjMenu .adj-tools button[aria-pressed="true"]{background:var(--team,#F2C230);color:var(--btn-ink,#111)}
+#dadjMenu .adj-tools .dadj-done{margin-left:auto;background:var(--c-chalk);color:#0E0E0F;font-weight:700}
+#dadjMenu.dasg-on{display:flex;flex-direction:column;align-items:stretch}
+#dadjMenu.dasg-on .adj-h{font-size:13px}
+#dadjMenu .dasg{flex-wrap:wrap;overflow:visible}
+#dadjMenu .dasg button{min-width:84px}
+#dadjMenu .dadj-pick{color:var(--c-acc);font:600 12.5px/1.2 var(--f-text)}
+@media (orientation:landscape) and (max-height:520px){
+  #dadjMenu{left:max(10px,env(safe-area-inset-left,0px));transform:none;top:58px;width:min(392px,47%);max-height:none!important;grid-template-columns:70px minmax(0,1fr);gap:5px 8px;padding:9px 9px 10px 11px}
+  #dadjMenu .adj-h small{display:none}#dadjMenu .adj-tools button{min-height:40px;padding:0 12px}}
+@media (orientation:portrait){.dcs-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.dcs-row .cs-lbl{grid-column:1/-1;padding:8px 10px 6px}
+  .dcs-row .chip{min-height:42px;padding:0 4px;font-size:15px;border-top:1px solid var(--c-rule)}.dcs-row .chip:nth-of-type(4n+1){border-left:0}
+  .dcs-bar .cs-q{min-height:42px;flex-direction:row;align-items:center;gap:8px;white-space:nowrap}.dcs-bar .cs-q.dsim small{display:none}}
+#dadjMenu.dasg-on .adj-h small{display:inline!important;margin-left:8px}

@@ -73,7 +73,7 @@ const RDC={check:0,flat:0,swing:0,arrow:0,bubble:0,screen:0,tunnel:0,slip:0,angl
 /* the progression, set once per dropback: quick and intermediate reads first, the deep routes after them and the
    checkdown last, unless the call or the situation says take a shot (then the deep read comes first) */
 function qbReads(pl){
-  const sit=sitInfo(),tg=S.firstDownX-S.los,blitz=(COV_FAM[S.cov]||'').includes('b');
+  const sit=sitInfo(),tg=S.firstDownX-S.los,blitz=(COV_FAM[S.cov]||'').includes('b')||(S.snapRush||0)>=5;   /* 05j: a pressure package reads as a blitz once the rush shows */
   pl.shot=!pl.screen&&!blitz&&(pl.pa&&Math.random()<.35||sit.lastPlay||sit.trailingLate&&S.clock<S.qlen*.12||S.down<=2&&tg<=3&&Math.random()<.25||S.down===1&&Math.random()<.06);
   pl.blitzRead=blitz;
   const rk=r=>{const c=RDC[r.rname]!=null?RDC[r.rname]:2;if(pl.screen)return r.key===pl.screen?-1:c;if(blitz)return c<=1?c:c+2;if(pl.shot)return c>=3?-c:c===0?9:c;return c===0?2.6:c};
@@ -239,7 +239,7 @@ function assignCoverage(cov,D,K){
 /* pre-snap look: press or off corners, the safety shell (sometimes a disguise that rotates at the snap), mugged LBs */
 function alignDefense(cov,D,K){
   const C=COVS[cov]||COVS.cover3,L=S.los,b=S.ballY,set=(p,x,y)=>{p.x=p.homeX=Math.min(119,x);p.y=p.homeY=clamp(y,1.5,FW-1.5)};
-  const shell=C.shell==='1'?(Math.random()<.42?'2':'1'):(Math.random()<.18?'1':'2');
+  const shell=typeof defShell==='function'?defShell(cov,C):C.shell==='1'?(Math.random()<.42?'2':'1'):(Math.random()<.18?'1':'2');   /* 05j: the call's disguise / the coordinator's habit; S.disg */
   for(const k of ['CB0','CB1','CB2']){const d=D[k],cv=d.cov,t=cv.type==='man'?cv.tgt:null;d.press=false;
     if(t&&C.press&&k!=='CB2'&&pressOK(d)&&t.x>S.los-2){d.press=true;set(d,L+1.2,t.y+(t.y<CEN?.5:-.5))}
     else if(t)set(d,L+(k==='CB2'?R(3,5):R(5,7)),t.y+(t.y<CEN?.8:-.8));
@@ -276,8 +276,8 @@ function covTarget(d,cv,dt){
     const a=cv.tgt;
     if(a.blocker&&!a.route){if(cv.dog&&pl.type==='pass'&&!pl.thrown&&pl.t>.5){d.cov={type:'rush'};return [Q.x,Q.y,1]}return [L+4.5,lerp(d.y,a.y,.5),.8]}
     if(d.lagT>0){d.lagT-=dt;return [d.x+d.lvx*.5,d.y+d.lvy*.5,1,6]}
-    const look=.3+.06*(d.pl.cov-3),inside=a.y<CEN?1:-1,lev=cv.tight?.35:cv.trail?.6:.45;
-    const cush=cv.trail?-.8:Math.max(.25,(d.role==='CB'?1.6:1.1)-pl.t*.7);
+    const look=.3+.06*(d.pl.cov-3),inside=a.y<CEN?1:-1,lev=cv.lev!=null?cv.lev:cv.tight?.35:cv.trail?.6:.45;   /* 05j: shade / bracket leverage, bail / over-the-top cushion */
+    const cush=(cv.trail?-.8:Math.max(.25,(d.role==='CB'?1.6:1.1)-pl.t*.7))+(cv.cush||0);
     return [a.x+a.vx*look+cush,a.y+a.vy*look+inside*lev,1,7+1.2*d.pl.cov];
   }
   return zoneAI(d,cv);
