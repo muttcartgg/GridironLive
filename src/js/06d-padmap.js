@@ -25,7 +25,7 @@ const PM_POS={LT:[96,24,40,12],RT:[224,24,40,12],LB:[100,40,36,8],RB:[224,40,36,
 const PM_FACE={Y:[250,82],B:[264,96],X:[236,96],A:[250,110]};
 /* the order of the list under the picture, and where each key's numbered callout sits on the picture */
 const PM_ORD=['LT','LB','RT','RB','UP','DPAD','Y','B','X','A','LS','RS','TP'];
-const PM_NUM={LT:[84,30],LB:[88,44],RT:[276,30],RB:[272,44],UP:[90,80],DPAD:[90,80],Y:[250,67],B:[280,96],X:[220,96],A:[250,125],LS:[146,147],RS:[214,147],TP:[180,47]};
+const PM_NUM={LT:[82,28],LB:[86,47],RT:[278,28],RB:[274,47],UP:[88,79],DPAD:[88,79],Y:[250,66],B:[281,96],X:[219,96],A:[250,126],LS:[146,148],RS:[214,148],TP:[180,47]};
 /* the picture: a generic controller, the keys this view uses lit, each with its number */
 function padMapSVG(v){
   const V=PMAP[v]||PMAP.pre,on=k=>V[k]!=null?' on':'',keys=PM_ORD.filter(k=>V[k]!=null);
@@ -36,7 +36,7 @@ function padMapSVG(v){
   s+=`<path class="key${V.UP||V.DPAD?' on':''}" d="M105 80h10v11h11v10h-11v11h-10v-11h-11v-10h11z"/>${V.UP&&!V.DPAD?'<path d="M107 82h6v7h-6z" fill="#F2C230"/>':''}`;
   for(const k in PM_FACE){const [x,y]=PM_FACE[k];s+=`<circle class="key${on(k)}" cx="${x}" cy="${y}" r="6.6"/>${pmGlyph(k,x,y)}`}
   s+=`<circle class="key${on('LS')}" cx="146" cy="124" r="12"/><circle class="key" cx="146" cy="124" r="6"/><circle class="key${on('RS')}" cx="214" cy="124" r="12"/><circle class="key" cx="214" cy="124" r="6"/>`;
-  keys.forEach((k,i)=>{const [x,y]=PM_NUM[k];s+=`<circle class="num" cx="${x}" cy="${y}" r="6.4"/><text class="n" x="${x}" y="${y+.4}">${i+1}</text>`});
+  keys.forEach((k,i)=>{const [x,y]=PM_NUM[k];s+=`<circle class="num" cx="${x}" cy="${y}" r="7.8"/><text class="n" x="${x}" y="${y+.4}">${i+1}</text>`});
   return s+'</svg>';
 }
 /* the list: number, the key's glyph, what it does (readable at phone size) */

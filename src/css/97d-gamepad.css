@@ -52,7 +52,7 @@
 .pm .key{fill:#0D0E10;stroke:rgba(236,233,226,.5);stroke-width:1.2}
 .pm .key.on{stroke:var(--c-acc,#F2C230);stroke-width:1.8}
 .pm .num{fill:#F2C230}
-.pm text.n{font:800 9.5px var(--f-disp);fill:#191402;text-anchor:middle;dominant-baseline:central}
+.pm text.n{font:800 11.5px var(--f-disp);fill:#191402;text-anchor:middle;dominant-baseline:central}
 .pm .gl{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .pmap-b{display:grid;gap:10px 18px;align-items:center}
 .pmap-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
@@ -62,8 +62,10 @@
 .pmap-list .pmt{min-width:0;display:flex;flex-direction:column;gap:2px}
 .pmap-list .pmt b{font:600 14px/1.2 var(--f-text);color:var(--c-chalk,#ECE9E2)}
 .pmap-list .pmt small{font:500 12px/1.25 var(--f-text);color:var(--c-mute,#A19E97)}
-@media (min-width:700px){.pmap-b{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.pmap-b .pmap-list{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:360px){.pmap-list{grid-template-columns:minmax(0,1fr)}}
+/* the card's own width decides (in landscape the Settings cards sit two abreast): picture beside a one-column list only when there is room */
+.pmap{container-type:inline-size}
+@container (min-width:600px){.pmap-b{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.pmap-b .pmap-list{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:320px){.pmap-list{grid-template-columns:minmax(0,1fr)}}
 .pmap-note{margin:8px 0 0;font:500 12.5px/1.45 var(--f-text);color:var(--c-mute,#A19E97)}
 .pmap-st{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font:600 13px/1.3 var(--f-text);color:var(--c-chalk,#ECE9E2)}
 .pmap-st i.dot{width:8px;height:8px;border-radius:50%;background:#6F6D68;flex:none}.pmap-st i.dot.on{background:#5BE37D;box-shadow:0 0 8px rgba(91,227,125,.6)}
