@@ -1,0 +1,38 @@
+/* 10e · offensive pre-snap: the Adjust menu's read line, audible editor, motion/shift rows, the hot-route bar,
+   the kill button on the snap bar and the motion read tag beside the QB. Same soft pills as 95-components. */
+#adjMenu .adj-h{display:flex;align-items:center;gap:6px;min-height:22px}
+#adjMenu .adj-h small{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adjMenu .adj-edit{flex:none;min-height:40px;padding:0 14px;border-radius:999px;font:600 12.5px/1 var(--f-text);color:var(--c-acc,#F2C230);background:rgba(242,194,48,.1)}
+.adj-read{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}
+.adj-read span{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,.07);font:500 12.5px/1 var(--f-text);color:rgba(242,241,236,.74)}
+.adj-read b{font:700 15px/1 var(--f-disp);letter-spacing:.02em;color:#fff}
+.adj-read .mr.man b{color:#FF9F8A}.adj-read .mr.zone b{color:#8CC4FF}
+.adj-read .wait{color:#F2C230}.adj-read .ok{color:#7BE0A6}
+#adjMenu .adj-men button{min-height:40px;padding:0 12px;font-size:12.5px}
+#adjMenu .adj-tools button.kill,.cs-q.kill[aria-pressed="true"]{background:rgba(242,194,48,.16);color:var(--c-acc,#F2C230)}
+.adj-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.adj-slots button{min-height:48px;padding:6px 8px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left}
+.adj-slots em{font:700 10.5px/1 var(--f-text);font-style:normal;color:rgba(242,241,236,.55)}
+.adj-slots b{font:700 13.5px/1.05 var(--f-disp);letter-spacing:.02em;text-transform:uppercase;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adj-pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
+.adj-pool button{min-height:44px;padding:5px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left}
+.adj-pool b{font:700 14px/1.05 var(--f-disp);letter-spacing:.02em;text-transform:uppercase}
+.adj-pool small{font:500 10.5px/1.15 var(--f-text);color:rgba(242,241,236,.55)}
+@media (max-width:540px){.adj-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.adj-pool{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* the hot-route bar: a header with Done, labelled rows of pills */
+#hotBar{max-height:calc(100% - 170px);overflow-y:auto;overscroll-behavior:contain;width:min(560px,calc(100% - 24px))}
+#hotBar .hb-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#hotBar .hb-h b small{font:500 11px/1 var(--f-text);color:rgba(242,241,236,.55);margin-left:4px}
+#hotBar .hb-l{font:600 11px/1 var(--f-text);color:rgba(242,241,236,.55);padding:2px 6px 0}
+#hotBar .hb-r{display:flex;flex-wrap:wrap;gap:5px}
+#hotBar button{min-height:40px}
+#hotBar .hb-x{min-height:40px;padding:0 16px;color:#fff;background:rgba(255,255,255,.12)}
+#hotBar button:disabled{opacity:.4}
+@media (max-height:480px){#hotBar{bottom:calc(env(safe-area-inset-bottom,0px) + 72px);max-height:calc(100% - 128px)}#hotBar button{padding:0 11px}}
+/* the kill button on the snap bar; SNAP pulses gold while a jet man is in the window */
+#snapBar #snapKill{color:var(--c-acc,#F2C230)}
+#snapBar #snapGo.mo-now{box-shadow:0 0 0 3px rgba(242,194,48,.85),0 2px 8px rgba(0,0,0,.3)}
+/* the motion read beside the QB: a small, quiet tag */
+#moTag{position:fixed;left:0;top:0;z-index:6;pointer-events:none;padding:4px 9px 3px;border-radius:999px;background:rgba(12,13,15,.72);font:700 11.5px/1 var(--f-disp);letter-spacing:.08em;text-transform:uppercase;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#moTag[hidden]{display:none}
+#moTag.man{box-shadow:inset 0 0 0 1.5px #FF9F8A,0 2px 8px rgba(0,0,0,.35)}#moTag.zone{box-shadow:inset 0 0 0 1.5px #8CC4FF,0 2px 8px rgba(0,0,0,.35)}

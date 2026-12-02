@@ -236,7 +236,7 @@ function startPlay(pc,o){
   $('#call').hidden=true;$('#toBtn').hidden=true;$('#snapBar').hidden=true;adjClose();
   if(uOff()&&S.hard&&!o&&hardCount())return;
   /* pre-snap fouls (05f): false starts (crowd noise against the visiting offense), encroachment... */
-  if(rulesPreSnap())return;
+  if(moFoul()||rulesPreSnap())return;   // 10e: a shift not set, a man moving toward the line
   PEN_ST0=penSnap();
   if(!uOff()||S.auto){const si=sitInfo();S.inb=si.leadingLate;S.oob=si.twoMin||si.trailingLate}
   if(uOff()&&!o)S.lastPc=pc;if(!o&&!S.conv){const h=uOff()?'uHist':'aHist';S[h]=(S[h]||[]).concat({id:pc.id,p:pc.cat==='pass'}).slice(-12)}applyMotion();play=newPlay(pc,o);const pl=play;if(!uOff()||S.auto){pl.inb=S.inb;pl.oob=S.oob}
@@ -245,7 +245,7 @@ function startPlay(pc,o){
     const ck=pl.run.carrier;pl.ckey=ck;
     for(const p of OFF)if(p.key!==ck&&p.key!=='QB'&&p.role!=='OL'&&!(pl.run.rpo&&pl.run.rpo.includes(p.key))){p.route=null;p.rpath=null;p.blocker=true;if(pl.run.lead===p.key)p.lead=true}
     if(ck==='QB'){pl.qbCarry=true}
-    if(pl.run.jet||pl.run.reverse){const c=KP[ck];const side=Math.sign(c.y-S.ballY)||1;pl.gapY=clamp(S.ballY-side*10,3,FW-3);if(pl.run.jet){c.x=Q.x+1.2;c.y=S.ballY+side*3.2;c.vy=-side*c.spd*.9}}
+    if(pl.run.jet||pl.run.reverse){const c=KP[ck],mo=pl.run.jet&&S.moSnap&&S.moSnap.p===c&&S.moSnap.moving;const side=mo?-(Math.sign(c.vy)||1):Math.sign(c.y-S.ballY)||1;pl.gapY=clamp(S.ballY-side*10,3,FW-3);if(pl.run.jet&&!mo){c.x=Q.x+1.2;c.y=S.ballY+side*3.2;c.vy=-side*c.spd*.9}}   /* 10e: a jet man already in motion takes it on the move */
     if(pl.run.option)pl.pitchMan=ck==='QB'?RB:null;
     runSnap(pl);assignRunBlocks(ck);
     if(!S.conv){tstat().rushAtt++}

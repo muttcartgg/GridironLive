@@ -646,7 +646,7 @@ function hubSettings(){
 function hubHelp(){
   const sec=(t,rows)=>`<section class="card help"><div class="h2">${t}</div><ul class="help-l">${rows.map(r=>`<li>${r}</li>`).join('')}</ul></section>`;
   return `<div class="grid2">`
-  +sec('Calling plays',[`Pick from ${PLAYBOOK.length} plays by category or formation, or take a Coach’s pick.`,'Tap <b>Snap</b>. <b>Adjust</b> holds audibles, flips, motion, hard counts, slide protection and hot routes.'])
+  +sec('Calling plays',[`Pick from ${PLAYBOOK.length} plays by category or formation, or take a Coach’s pick.`,'Tap <b>Snap</b>. <b>Adjust</b> holds your audibles (four per personnel group), motion (jet, orbit, across, return), shifts, protections and hot routes; tap a receiver for his hot route or motion. <b>Kill call</b> on the sheet takes two plays, one tap at the line.'])
   +sec('Passing',['Drag back from anywhere and let go to throw. The circle shows how accurate it will be.','A second finger or <b>Bullet</b> throws a fast, low ball. <b>Run</b> scrambles.'])
   +sec('Running',['Touch anywhere and drag: it’s a floating joystick.','<b>Juke</b>, <b>Spin</b>, <b>Truck</b>, <b>Hurdle</b> and <b>Dive</b>. Jukes keep your speed; a quick flick jukes or dives too.'])
   +sec('Defense',['Pick a coverage, then drag to move your player (gold ring). Tap any defender before the snap to take him.','<b>Tackle</b> dives at the ball carrier or plays the ball in the air. <b>Switch</b> jumps to the defender nearest the ball.'])
