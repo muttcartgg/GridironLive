@@ -222,7 +222,7 @@ function g3Camera(dt){
   if(mode==='tv'){if(cut||cs.lw==null){cs.lw=w;cs.lwv=0}else g3Damp(cs,'lw',w,wst,dt)}
   /* fit: helmets of the far row below the score bug, the near row above the bottom UI */
   const Pr=pitch*Math.PI/180;let tz=cs.z;
-  if(far!=null){G3.bot=G3.h-Math.max(SAFE.b||0,22,G3.bugB||0)-(S.phase==='presnap'?G3.h*(port?.12:.2):G3.h*(port?.08:.04));
+  if(far!=null){G3.bot=G3.h-Math.max(SAFE.b||0,22,G3.bugB||0,G3.uiB||0)-(S.phase==='presnap'?G3.h*(port?.12:.2):G3.h*(port?.08:.04));
     const f=g3Fit(w,Math.max(w,wMax),far-2.15/Math.tan(Pr),near,Pr,dist,bias,port?-3:-5);w=f[0];tz=f[1];G3.dbg=[+far.toFixed(1),+near.toFixed(1),+w.toFixed(1),+tz.toFixed(1),+f[2].toFixed(1),+f[3].toFixed(1)]}
   else if(!live)tz=lerp(CEN,S.ballY,.45);
   fx=clamp(fx,-6+w*.4,126-w*.4);tz=clamp(tz,port?6:4,port?47:44);

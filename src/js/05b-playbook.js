@@ -282,6 +282,8 @@ function covWeights(team,sit){
   sit=sit||{};const tg=sit.toGo!=null?sit.toGo:10,dn=sit.down||1,oi=offIdx(),lead=S.score[1-oi]-S.score[oi],late=S.q>=4&&S.clock<S.qlen*.3&&!S.ot;
   if(team.manLean==null)team.manLean=Math.random();const ml=team.manLean;
   const w={blitz:.6,man:2+ml*2,spy:0,'2man':.8+ml,cover2:1.6,tampa2:1,cover3:3-ml,cover4:1.4,cover6:1.1,firezone:1.2,agap:.6,cblitz:.7,prevent:0};
+  /* 05j: pressure packages (aiPress) ride on top of the base coverages, so the built-in pressure calls come a little less often */
+  for(const k of ['blitz','firezone','agap','cblitz'])w[k]*=.85;
   if(dn>=3&&tg>=7){w['2man']+=3;w.cover4+=2.5;w.cover6+=1;w.firezone+=.8;w.blitz*=.4;w.cover2*=.7}
   else if(dn===2&&tg>=8){w.cover4+=1;w['2man']+=.8}
   if(tg<=3){w.blitz+=1.2;w.agap+=1.4;w.man+=1.2;w.cblitz+=.6;w.cover4*=.5}

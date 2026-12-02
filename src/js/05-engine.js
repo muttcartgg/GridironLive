@@ -230,6 +230,7 @@ function newPlay(pc,o){
 }
 function startPlay(pc,o){
   if(S.phase!=='presnap')return;formStop();
+  if((!uOff()||S.ff)&&!o&&typeof cpuCheck==='function')pc=cpuCheck(pc);   /* 05j: the CPU QB checks out of a bad look */
   /* the CPU offense runs the clock down between plays (it stops at the 2:00 mark for the two-minute timeout) */
   if(S.clockRun&&!S.ot&&!uOff()){const sit=sitInfo(),want=(sit.leadingLate?24:sit.trailingLate||sit.twoMin?3:sit.margin>=17&&S.q>=4?20:13)+2*crowdNoise();let extra=Math.max(0,want-S.preRun);if(tmoPending()&&S.clock>lateThr())extra=Math.min(extra,S.clock-lateThr());S.clock=Math.max(0,S.clock-extra);S.preRun+=extra;if(S.clock<=0){['#call','#snapBar'].forEach(s=>$(s).hidden=true);S.phase='wait';return boundary(()=>toPresnap())}}
   if(tmoDue()){fireTMO();if(!uOff()){aiSnapT=2.6;return}}
@@ -239,7 +240,7 @@ function startPlay(pc,o){
   if(moFoul()||rulesPreSnap())return;   // 10e: a shift not set, a man moving toward the line
   PEN_ST0=penSnap();
   if(!uOff()||S.auto){const si=sitInfo();S.inb=si.leadingLate;S.oob=si.twoMin||si.trailingLate}
-  if(uOff()&&!o)S.lastPc=pc;if(!o&&!S.conv){const h=uOff()?'uHist':'aHist';S[h]=(S[h]||[]).concat({id:pc.id,p:pc.cat==='pass'}).slice(-12)}applyMotion();play=newPlay(pc,o);const pl=play;if(!uOff()||S.auto){pl.inb=S.inb;pl.oob=S.oob}
+  if(uOff()&&!o)S.lastPc=pc;if(!o&&!S.conv){const h=uOff()?'uHist':'aHist';S[h]=(S[h]||[]).concat({id:pc.id,p:pc.cat==='pass'}).slice(-60)}applyMotion();play=newPlay(pc,o);const pl=play;if(!uOff()||S.auto){pl.inb=S.inb;pl.oob=S.oob}
   OFF.forEach(p=>{if(p.role==='OL')p.blocker=true});
   if(pl.type==='run'){
     const ck=pl.run.carrier;pl.ckey=ck;
@@ -450,6 +451,7 @@ function defAI(d,dt){
     }else{
       const cv=d.cov||{type:'rush'};
       if(cv.type==='rush'){const t=c||Q;tx=t.x;ty=t.y;if(cv.gy!=null&&t===Q&&d.x>L-.5){tx=L-1;ty=cv.gy}
+        if(cv.dly&&play.t<cv.dly&&!runner){tx=d.x-.3;ty=d.y}else if(cv.cont&&t===Q&&!play.thrown&&d.x<L+.5)ty=Q.y+cv.cont*1.5;   /* 05j: delayed blitz, contain rush */
         /* a free rusher closing on the pocket QB dives to wrap him up (the sack check honours the longer lunge reach) */
         if(t===Q&&play.type==='pass'&&!play.thrown&&!play.scramble&&d.lungeCD<=0&&idle){const n=hyp(Q.x-d.x,Q.y-d.y);if(n<2&&n>1){d.lunge=.28;d.lungeCD=1.5;d.lx=Q.x+Q.vx*.2;d.ly=Q.y+Q.vy*.2;return}}}
       else if(play.fleaHold&&play.t<.65&&(d.role==='LB'||d.role==='S')){tx=L+1.5;ty=d.y}
