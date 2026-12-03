@@ -170,18 +170,18 @@ function resolveCatch(){
   const userSwat=!!df&&df===S.ctrl&&pl.swat>0,rR=rec?reachOf(rec):0,dR=df?reachOf(df)*.9+(userSwat?.4:0):0;
   pl.sep=rec?nearest(DEF,rec.x,rec.y,d=>d.stun<=0&&!d.fallen)[1]:null;pl.cover=df;pl.arr=[dr,dd];
   if(out||!rec||dr>rR+PASS.dive){
-    if(df&&!out&&dd<dR){if(Math.random()<clamp(.12+.07*(df.pl.cat-3)+(userSwat?.15:0),.1,.65)*coachMod(df.team,'int'))return pickOff(df,'norec');return breakup(df,'Pass defended',.2)}
+    if(df&&!out&&dd<dR){if(Math.random()<clamp(.12+.07*(df.pl.cat-3)+(userSwat?.15+padUM(pl):0),.1,.65)*coachMod(df.team,'int'))return pickOff(df,'norec');return breakup(df,'Pass defended',.2)}
     logPass('X');return endPlay('inc',out?'Sails out of bounds':ball.err<-.6?'Underthrown':ball.err>.6?'Overthrown':'Off target');
   }
   const dive=dr>rR;
   /* a defender who gets there first plays the ball: undercut on short balls, high-point on lobs */
   if(df&&dd<dR&&dd<dr-.6){
-    const pI=clamp(.07+.06*(df.pl.cat-3)+.04*(df.pl.cov-3)+(ball.err<-.5?.1:0)+(ball.lob?.05:0)-(ball.bullet?.05:0)+(userSwat?.15:0),.04,.4);
+    const pI=clamp(.07+.06*(df.pl.cat-3)+.04*(df.pl.cov-3)+(ball.err<-.5?.1:0)+(ball.lob?.05:0)-(ball.bullet?.05:0)+(userSwat?.15+padUM(pl):0),.04,.4);
     if(Math.random()<pI*coachMod(df.team,'int'))return pickOff(df,'first');   /* Turnover Specialist (04c) */return breakup(df,userSwat?'Swatted away!':'Broken up',.3);
   }
   const contested=!!df&&dd<dR+.45&&pl.sep<1.7;pl.contested=contested;
   if(contested){const edge=((df.pl.cov+df.pl.cat)-(rec.pl.cat+rec.pl.str))/2;
-    const pB=clamp(PASS.pbu+.12*edge+(dr-dd)*.25+(1.7-pl.sep)*.12+(userSwat?.25:0)+(ball.lob?.05:0)+(dive?.1:0)+(df.user?0:(S.aiSkill-.5)*.1),.05,.75);
+    const pB=clamp(PASS.pbu+.12*edge+(dr-dd)*.25+(1.7-pl.sep)*.12+(userSwat?.25-padUM(pl)*.8:0)+(ball.lob?.05:0)+(dive?.1:0)+(df.user?0:(S.aiSkill-.5)*.1),.05,.75);
     if(Math.random()<pB*(pl.dblDone?.8:1))return breakup(df,userSwat?'Swatted away!':'Broken up',PASS.popUp)}   // a trick throw: the defender recovering from the run fake arrives a step late
   /* the receiver's hands */
   const hit=df&&dd<1.9&&hyp(df.vx,df.vy)>4?.06*(df.pl.str/3):0,wx=S.wx==='Rain'?.035:S.wx==='Snow'?.03:0;

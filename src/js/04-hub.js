@@ -546,6 +546,7 @@ SETTINGS_EXTRA.push({card:'Graphics',key:'gq3d',label:'Quality',opts:[['auto','A
 function bindSettingsExtra(seg){
   for(const e of SETTINGS_EXTRA){
     if(e.button){on('sx-'+e.id,()=>{try{e.onClick()}catch(err){console.error(err);toast('Something went wrong')}});continue}
+    if(e.html){if(e.bind)try{e.bind()}catch(err){console.error(err)}continue}   /* a block of its own (06d: the controller map) */
     if(e.range){const r=document.getElementById('sx-'+e.key);if(r){r.oninput=()=>{const v=+r.value;LG.settings[e.key]=v;r.nextElementSibling.textContent=e.fmt?e.fmt(v):v;if(e.after)e.after(v)};r.onchange=()=>saveNow()}continue}
     seg('sx-'+e.key,v=>{const o=e.opts.find(([x])=>String(x)===v);let val=o?o[0]:v;if(e.bool)val=String(val)==='1';LG.settings[e.key]=val;if(e.after)e.after(val)});
   }
@@ -568,6 +569,7 @@ function hubSettings(){
   const reg={},other=[];
   for(const e of SETTINGS_EXTRA){if(e.when&&!e.when())continue;const sec=SET_CARD[e.card]||e.card;if(!SET_CARD[e.card]&&!other.includes(e.card))other.push(e.card);(reg[sec]=reg[sec]||{main:[],more:[]})[SET_MORE.has(e.key||e.id)?'more':'main'].push(e)}
   const regRow=e=>{const k=e.key||e.id,note=k in SET_NOTE?SET_NOTE[k]:e.note||'';
+    if(e.html)return e.html();
     if(e.button)return row(esc(e.label||e.button),`<button class="btn sm ghost" id="sx-${e.id}">${esc(e.button)}</button>`,note);
     const v=s[e.key]==null?e.def:s[e.key];
     if(e.bool)return row(esc(e.label),tg('sx-'+e.key,!!v),note);
@@ -651,7 +653,12 @@ function hubHelp(){
   +sec('Running',['Touch anywhere and drag: it’s a floating joystick.','<b>Juke</b>, <b>Spin</b>, <b>Truck</b>, <b>Hurdle</b> and <b>Dive</b>. Jukes keep your speed; a quick flick jukes or dives too.'])
   +sec('Defense',['Pick a coverage, then drag to move your player (gold ring). Tap any defender before the snap to take him.','<b>Tackle</b> dives at the ball carrier or plays the ball in the air. <b>Switch</b> jumps to the defender nearest the ball.'])
   +sec('Kicking and the clock',['Tap once to set direction, again to set power.','College clock: it runs after tackles in bounds and stops on incompletions, scores and changes of possession. Call <b>Timeout</b> before the snap.'])
-  +sec('Controllers',['Pair an Xbox, PlayStation or MFi controller in iPhone Settings › Bluetooth.','Left stick moves. <b>A</b> snaps, selects and tackles. <b>B</b> jukes or switches and backs out of menus. <b>X</b> spins or toggles bullet, <b>Y</b> trucks or toggles lob.','As the passer, <b>RB</b>/<b>LB</b> pick a receiver and <b>A</b> throws; flick the right stick to throw that way. <b>Start</b> pauses; the d-pad moves through every menu.'])
+  +sec('Controllers',['Pair a PlayStation, Xbox or MFi controller in iPhone Settings › Bluetooth. The full map is in Settings › Controller (PlayStation names here).',
+    'At the line: <b>✕</b> snaps, <b>□</b> audibles, <b>△</b> hot routes and <b>○</b> motion (then the receiver’s button), <b>R1</b> protection, <b>L1</b> hard count, <b>R2</b> kill call, d-pad <b>↑</b> Adjust, touchpad timeout.',
+    'Passing: a button floats over each receiver. Press it for a touch pass, hold it for a bullet; <b>L1</b> + button lobs, <b>L2</b> + button throws low. <b>R2</b> scrambles, <b>R3</b> throws it away.',
+    'Running: <b>R2</b> sprints, the right stick jukes (↔), trucks (↑) or spins (half turn); <b>○</b> spin, <b>△</b> hurdle, <b>□</b> dive or QB slide, <b>R1</b> stiff arm, <b>L1</b> protects the ball.',
+    'Defense: <b>○</b> switches, <b>✕</b> tackles, <b>□</b> dives or swats, <b>△</b> plays the ball, <b>R1</b> strips, flick the right stick up for a hit stick. At the line <b>□</b> calls, <b>△</b> Adjust, <b>R1</b>/<b>L1</b> shift the line and backers.',
+    'Menus: the d-pad or stick moves, <b>✕</b> selects, <b>○</b> backs out, <b>L1</b>/<b>R1</b> switch tabs, <b>L2</b>/<b>R2</b> page. <b>Options</b> pauses. Touch the screen any time and the touch controls come back.'])
   +`</div>`;
 }
 function bindHub(){
