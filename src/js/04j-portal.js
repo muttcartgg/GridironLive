@@ -41,6 +41,7 @@ function portalStart(L,w){
   w=w||'w';const o=L.off;if(o.pool&&!o.tp){ptUpgrade(L);return}if(o.tp&&o.tp.w===w&&o.tp.e)return;ensureCareer(L);
   const win=PT_WIN[w],sp=w==='s',tp=o.tp={w,day:0,len:win.len,vis:0,vmax:win.vis,r0:L.teams.map(t=>t.roster.length),e:[],wire:[]};o.risk=[];delete o.portalPool;
   const u=L.user;
+  if(!(L.settings&&L.settings.portal===false))   /* 04l: commissioner rule, the portal is off (the window opens empty) */
   for(const t of L.teams){
     const pw=teamPow(L,t),ch=!sp&&t.newHC===L.season,user=t.id===u,g=t.rec.w+t.rec.l;
     const mor=user?(72-L.morale)/100*.3:g?(.5-t.rec.w/g)*.12:0,sq={},st=new Set();
