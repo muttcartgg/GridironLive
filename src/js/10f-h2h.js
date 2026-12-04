@@ -69,7 +69,7 @@ PAD_LAYERS.unshift('#h2hEnd','#h2hCover','#h2hX');
 /* the light bars: each controller in its player's team colour (the shell's "pad" handler: lights[]) */
 {const pn0=padNative;padNative=function(force){
   if(!S.h2h)return pn0.apply(this,arguments);
-  const cols=[0,1].map(i=>{const t=h2hTeam(i);return t&&/^#[0-9a-f]{6}$/i.test(t.c1||'')?t.c1:H2H_COL[i]}),lights=[null,null];
+  const hex=c=>/^#[0-9a-f]{6}$/i.test(c||''),cols=[0,1].map(i=>{const t=h2hTeam(i);if(!t||!hex(t.c1))return H2H_COL[i];return lum(t.c1)<.05&&hex(t.c2)&&lum(t.c2)>lum(t.c1)?t.c2:t.c1}),lights=[null,null];   // a black primary would switch the light bar off: its second colour then
   for(const i of [0,1]){const pi=h2hPadOf(i);if(pi!=null)lights[pi]=cols[i]}
   const sig='h2h|'+lights.join(',');if(!force&&sig===PAD.nsig)return;PAD.nsig=sig;padPost({rumble:padSet('padRumble',true)!==false,lights,players:true})}}
 /* rumble on the right controller: the pad whose input caused it, else every pad in the game */
@@ -161,7 +161,7 @@ for(const nm of ['stRunner','stCover','stChase','stLooseAI','stRecvAir']){const 
 {const f=flushSave;flushSave=function(){if(S.h2h)return;return f.apply(this,arguments)}}
 if(typeof Saves!=='undefined')for(const k of ['save','saveLive']){const f=Saves[k];if(typeof f==='function')Saves[k]=function(){if(S.h2h)return;return f.apply(this,arguments)}}
 {const f=showPAT;showPAT=function(){if(S.h2h)H2H.owner=0;return f.apply(this,arguments)}}
-{const f=gameOver;gameOver=function(){if(!S.h2h)return f.apply(this,arguments);return h2hOver()}}
+{const f=gameOver;gameOver=function(){if(!S.h2h)return f.apply(this,arguments);return h2hFinal()}}
 {const f=startPlay;startPlay=function(){if(S.h2h){adjClose();dbarHide();$('#h2hLine')&&($('#h2hLine').hidden=true);const d=h2hDefP();if(S.ctrl)H2H.ck[d]=S.ctrl.key}const r=f.apply(this,arguments);
   if(S.h2h&&S.phase==='live'){h2hLog('snap:'+(play&&play.pc?play.pc.name:''));hint('')}return r}}
 
@@ -370,7 +370,7 @@ function h2hCoin(){
   showOpt(`${h2hTagH(vis)} <b>Coin toss</b> · ${esc(h2hTeam(vis).abbr)} calls it`,[{t:'Heads',s:'Call heads',f:()=>after('Heads')},{t:'Tails',s:'Call tails',cls:'alt',f:()=>after('Tails')}]);
 }
 const h2hTagH=i=>`<span class="h2tag h2p${i}">P${i+1}</span>`;
-function h2hOver(){
+function h2hFinal(){
   if(S.phase==='over')return;S.phase='over';hint('');hideActs();H2H.calling=false;h2hCoverHide();h2hSplitHide();dbarHide();
   ['#sb','#pauseBtn','#toBtn','#bulletBtn','#call','#opt','#kick','#card','#snapBar','#celebSheet','#celebBtn'].forEach(s=>{const e=$(s);if(e)e.hidden=true});
   if(typeof BC!=='undefined')BC.stop();closeDrive();

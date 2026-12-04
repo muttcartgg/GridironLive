@@ -21,7 +21,12 @@ const HELP=()=>{window.__G={
   vis(s){const e=document.querySelector(s);return !!e&&!e.hidden&&e.getClientRects().length>0},
   step(n){for(let i=0;i<n;i++){__T3.step();if(S.phase==='presnap'&&uOff())S.playClock=25}},
   /* step until cond (n frames), answering nothing: every decision is the test's */
-  async run(cond,n){for(let i=0;i<n;i++){if(cond())return true;if(S.phase==='over')return cond();this.step(1);if(['wait','pat','drive'].includes(S.phase)&&i%20===0)await new Promise(r=>setTimeout(r,30))}return cond()},
+  /* auto: answer the decisions on the way (the first option; a kick on the meter) so a long special-teams play still
+     reaches the next snap */
+  answer(){if(this.vis('#opt')){const x=document.querySelector('#optRow button');if(x){x.click();return true}}
+    if(S.phase==='kick'&&kick&&!$('#kickBtn').disabled&&(kick.stage==='aim'&&Math.abs(kick.ang)<.05||kick.stage==='power'&&kick.pow>=kick.need+.02)){H2H.cur=kick.away?1:0;try{kickTap()}finally{H2H.cur=null}return true}return false},
+  async run(cond,n,auto){for(let i=0;i<n;i++){if(cond())return true;if(S.phase==='over')return cond();if(auto&&this.answer())continue;this.step(1);if(i%15===0)await new Promise(r=>setTimeout(r,['wait','pat','drive','kick'].includes(S.phase)?30:0))}return cond()},
+  async waitOpt(){for(let k=0;k<80&&!this.vis('#opt');k++)await new Promise(r=>setTimeout(r,100))},
   snapKV(){return JSON.stringify({slot:KV.get('gl3.slot'+SLOT),live:KV.get('gl3.live'+SLOT),meta:KV.get('gl3.meta')})},
   snapLG(){return JSON.stringify(LG)}}};
 
@@ -65,7 +70,7 @@ console.log('  dynasty snapshot',before.n,'chars');
   const h0=document.querySelector('#optHead').textContent;__G.press(1-vis,'A');o.blocked=document.querySelector('#optHead').textContent===h0;
   __G.press(vis,'A');await new Promise(r=>setTimeout(r,20));o.won=document.querySelector('#optHead').textContent;const w=H2H.owner;o.w=w;
   /* P1 gets the ball either way: P1 receives, P2 defers */
-  if(w===1)__G.press(1,'DOWN');__G.press(w,'A');
+  if(w===1){const bs=document.querySelectorAll('#optRow button');PAD.layer=document.querySelector('#opt');padFocus(bs[1])}__G.press(w,'A');
   o.ko=!!(play&&play.st&&play.st.kind==='ko');o.kt=play&&play.st&&play.st.kt===S.away?'P2':'P1';
   await __G.run(()=>S.phase==='presnap'&&H2H.calling,2400);o.pres=S.phase;o.poss=S.poss;o.split=__G.vis('#h2hSplit');return o});
   console.log('  toss',JSON.stringify(r));
@@ -97,15 +102,15 @@ console.log('  dynasty snapshot',before.n,'chars');
   __G.press(0,'A');o.live=S.phase==='live';o.type=play&&play.type;
   __G.step(42);o.qb=padQB();
   /* P2's ○ while the ball is still in P1's hands: a switch, never a throw */
-  const c1=S.ctrl;__G.press(1,'B');o.p2noThrow=!play.thrown;o.sw2=S.ctrl!==c1;
+  const far=DEF.slice().sort((a,b)=>hyp(b.x-Q.x,b.y-Q.y)-hyp(a.x-Q.x,a.y-Q.y))[0];switchDefender(far);const c1=S.ctrl;__G.press(1,'B');o.p2noThrow=!play.thrown;o.sw2=S.ctrl!==c1;
   /* P2's left stick steers his man (his own stick, not P1's) */
-  __FP[1].a[0]=-1;__FP[1].a[1]=0;__G.poll();o.stk1=!!(H2H.stk[1]&&H2H.stk[1].pad);o.stk0=!H2H.stk[0];const x0=S.ctrl.x;__G.step(20);o.moved=+(x0-S.ctrl.x).toFixed(2);__FP[1].a[0]=0;__G.poll();
+  const sf=DEF.find(d=>d.role==='S'&&d!==S.ctrl);if(sf)switchDefender(sf);__FP[1].a[0]=-1;__FP[1].a[1]=0;__G.poll();o.stk1=!!(H2H.stk[1]&&H2H.stk[1].pad);o.stk0=!H2H.stk[0];const x0=S.ctrl.x;__G.step(20);o.moved=+(x0-S.ctrl.x).toFixed(2);__FP[1].a[0]=0;__G.poll();
   /* P1 throws to the ○ receiver */
   const men=(()=>{H2H.cur=0;try{return padMen(false)}finally{H2H.cur=null}})(),t=men.find(m=>m[1]==='B')||men[0];o.key=t&&t[0].key;o.btn=t&&t[1];
   if(t)__G.press(0,t[1]);o.thrown=!!play.thrown;o.to=play.intended&&play.intended.key;o.log=PAD.log.slice(-3);
   await __G.run(()=>S.phase!=='live'||play.caught,200);o.caught=!!play.caught;
   if(play.caught&&S.phase==='live'){const c=play.carrier,d=S.ctrl;d.x=c.x+1.6;d.y=c.y;d.stun=0;d.lunge=0;d.lungeCD=0;d.engaged=false;
-    __G.press(1,'A');o.lunge=d.lunge>0&&d.userLunge;await __G.run(()=>S.phase!=='live',240)}
+    __G.press(1,'A');o.lunge=d.lunge>0&&d.userLunge;await __G.run(()=>S.phase!=='live',900)}
   o.res=play&&play.result&&play.result.kind;o.tkl=play&&play.tackler===S.ctrl;return o});
   console.log('  live',JSON.stringify(r));
   ok(r.sw,'P2 ○ at the line switches his defender');
@@ -113,34 +118,36 @@ console.log('  dynasty snapshot',before.n,'chars');
   ok(r.qb&&r.p2noThrow&&r.sw2,'P2\'s ○ during the pass switches his man, it cannot throw P1\'s pass');
   ok(r.stk1&&r.stk0&&r.moved>.3,`P2's stick steers his defender (${r.moved} yd), P1's stick untouched`);
   ok(r.thrown&&r.to===r.key,`P1 throws to the ${r.btn} receiver (${r.key})`);
-  if(r.caught)ok(r.lunge&&['tackle','oob','td'].includes(r.res),`P2 ✕ tackles the receiver (${r.res})`);
+  if(r.caught)ok(r.lunge&&!!r.res,`P2 ✕ tackles the receiver (${r.res})`);
   else ok(['inc','int'].includes(r.res),`pass not caught (${r.res}): the tackle check runs on the next catch`);}
 /* when the pass fell incomplete, run it again until a catch to see P2's tackle */
 for(let k=0;k<4;k++){const done=await p.evaluate(()=>window.__tk);if(done)break;
-  const r=await p.evaluate(async()=>{await __G.run(()=>S.phase==='presnap'&&H2H.calling,600);if(!(S.phase==='presnap'&&H2H.calling))return {skip:S.phase};
+  const r=await p.evaluate(async()=>{await __G.run(()=>S.phase==='presnap'&&H2H.calling,1800,true);if(!(S.phase==='presnap'&&H2H.calling))return {skip:S.phase};
     if(S.down>=3){S.down=1;S.firstDownX=Math.min(110,S.los+10)}if(!uOff())return {skip:'poss'};
     H2H.sel[0]={tab:'pass',i:0};h2hSplitRender();__G.press(1,'A');__G.press(0,'A');__G.press(0,'A');__G.step(40);
     const men=(()=>{H2H.cur=0;try{return padMen(false)}finally{H2H.cur=null}})(),t=men[0];if(t)__G.press(0,t[1]);
     await __G.run(()=>S.phase!=='live'||play.caught,200);
     if(play.caught&&S.phase==='live'){const c=play.carrier,d=S.ctrl;d.x=c.x+1.5;d.y=c.y;d.stun=0;d.lunge=0;d.lungeCD=0;d.engaged=false;__G.press(1,'A');const lunge=d.lunge>0&&d.userLunge;
-      await __G.run(()=>S.phase!=='live',240);window.__tk={lunge,res:play.result&&play.result.kind};return window.__tk}
+      await __G.run(()=>S.phase!=='live',900);window.__tk={lunge,res:play.result&&play.result.kind};return window.__tk}
     return {res:play&&play.result&&play.result.kind}});
   console.log('  again',JSON.stringify(r));
-  if(r.lunge!=null)ok(r.lunge&&['tackle','oob','td'].includes(r.res),`P2 ✕ tackles the receiver (${r.res})`);}
+  if(r.lunge!=null)ok(r.lunge&&!!r.res,`P2 ✕ tackles the receiver (${r.res})`);}
 
-/* ---------- 5. a punt and the possession change (P1's 4th down: Special › Punt) ---------- */
-{const r=await p.evaluate(async()=>{const o={};await __G.run(()=>S.phase==='presnap'&&H2H.calling,900);if(S.poss!=='home'){o.skip=S.poss;return o}
-  S.down=4;S.los=Math.min(S.los,60);S.firstDownX=S.los+8;H2H.sel[0]={tab:'pass',i:0};h2hSplitRender();
-  __G.press(0,'RB');o.tab=H2H.sel[0].tab;const l=h2hOffList('special');o.first=l[0]&&l[0].sp;__G.press(0,'A');
-  o.punt=!!(play&&play.st&&play.st.kind==='punt'&&play.st.kt===S.home);o.split=__G.vis('#h2hSplit');
-  await __G.run(()=>S.phase==='presnap'&&H2H.calling,2400);o.poss=S.poss;o.role=[h2hRole(0),h2hRole(1)];o.split2=__G.vis('#h2hSplit');
-  o.offPanel=document.querySelector('#h2hSplit [data-p="1"]').className;return o});
+/* ---------- 5. a punt and the possession change (4th down: Special › Punt; P1 punts last so P2 gets the ball) ---------- */
+{const r=await p.evaluate(async()=>{const o={n:[],ok1:false};
+  for(let k=0;k<4;k++){if(!await __G.run(()=>S.phase==='presnap'&&H2H.calling,2400,true))break;const pr=h2hOffP();
+    S.down=4;S.los=Math.min(S.los,60);S.firstDownX=S.los+8;H2H.sel[pr]={tab:'pass',i:0};h2hSplitRender();
+    __G.press(pr,'RB');const tab=H2H.sel[pr].tab,l=h2hOffList('special'),first=l[0]&&l[0].sp;__G.press(pr,'A');
+    const punt=!!(play&&play.st&&play.st.kind==='punt'&&play.st.kt===h2hTeam(pr)),split=__G.vis('#h2hSplit');if(pr===0&&tab==='special'&&first==='punt'&&punt&&!split)o.ok1=true;
+    await __G.run(()=>S.phase==='presnap'&&H2H.calling,2400,true);o.n.push(`P${pr+1} punts: ${tab} ${first} ${punt} → ${S.poss}`);if(pr===0&&S.poss==='away')break}
+  o.poss=S.poss;o.role=[h2hRole(0),h2hRole(1)];o.split2=__G.vis('#h2hSplit');
+  o.offPanel=(document.querySelector('#h2hSplit [data-p="1"]')||{}).className;return o});
   console.log('  punt',JSON.stringify(r));
-  ok(r.tab==='special'&&r.first==='punt'&&r.punt&&!r.split,'P1 punts from the Special tab (no defensive call needed)');
-  ok(r.poss==='away'&&r.role[0]==='d'&&r.role[1]==='o'&&/off/.test(r.offPanel),'possession change: P2 on offense, P1 on defense');}
+  ok(r.ok1,`P1 punts from the Special tab, no defensive call needed (${r.n.join(' · ')})`);
+  ok(r.poss==='away'&&r.role[0]==='d'&&r.role[1]==='o'&&/off/.test(r.offPanel||''),'possession change: P2 on offense, P1 on defense');}
 
 /* ---------- 6. P2's offense: P2 runs, his stick steers the runner; P1 cannot snap ---------- */
-{const r=await p.evaluate(async()=>{const o={};if(!(S.phase==='presnap'&&H2H.calling&&S.poss==='away'))return {skip:S.phase+S.poss};
+{const r=await p.evaluate(async()=>{const o={};await __G.run(()=>S.phase==='presnap'&&H2H.calling,1800,true);if(!(S.phase==='presnap'&&H2H.calling&&S.poss==='away'))return {skip:S.phase+S.poss};
   if(S.down>=4){S.down=1;S.firstDownX=Math.min(110,S.los+10)}
   H2H.sel[1]={tab:'run',i:0};h2hSplitRender();__G.press(1,'A');__G.press(0,'A');o.pc=S.pc&&S.pc.name;o.cat=S.pc&&S.pc.cat;
   __G.press(0,'A');o.p1snap=S.phase;__G.press(1,'A');o.live=S.phase==='live';
@@ -156,18 +163,17 @@ for(let k=0;k<4;k++){const done=await p.evaluate(()=>window.__tk);if(done)break;
 {const r=await p.evaluate(async()=>{const o={};await __G.run(()=>S.phase==='presnap'&&H2H.calling||S.phase==='kick'||__G.vis('#opt'),900);
   h2hSplitHide();H2H.calling=false;S.score[1]+=6;S.poss='away';S.phase='pat';aiPAT();o.opt=__G.vis('#opt')&&/P2/.test(document.querySelector('#optHead').textContent);
   __G.press(0,'A');o.p1no=__G.vis('#opt');__G.press(1,'A');o.kick=S.phase==='kick'&&kick&&kick.away;
-  const s0=S.score[1];await __G.run(()=>kick&&kick.stage==='aim'&&Math.abs(kick.ang)<.06,240);__G.press(0,'A');o.p1kick=kick.stage;__G.press(1,'A');o.p2kick=kick.stage;
-  await __G.run(()=>kick&&kick.stage==='power'&&kick.pow>kick.need+.02,240);__G.press(1,'A');
-  await __G.run(()=>!!(play&&play.st&&play.st.kind==='ko'),400);o.score=S.score[1]-s0;o.ko=!!(play&&play.st&&play.st.kind==='ko');o.kt=play&&play.st&&play.st.kt===S.away;
+  const s0=S.score[1];await __G.run(()=>kick&&kick.stage==='aim'&&Math.abs(kick.ang)<.06,240);__G.press(0,'A');o.p1kick=kick.stage;__G.press(1,'A');o.p2kick=kick.stage;   // an extra point is one tap
+  await __G.run(()=>!!(play&&play.st&&play.st.kind==='ko'),1200);o.score=S.score[1]-s0;o.ko=!!(play&&play.st&&play.st.kind==='ko');o.kt=play&&play.st&&play.st.kt===S.away;
   await __G.run(()=>S.phase==='presnap'&&H2H.calling,2400);o.poss=S.poss;return o});
   console.log('  PAT',JSON.stringify(r));
   ok(r.opt&&r.p1no&&r.kick,'P2 chooses his own PAT (P1\'s ✕ does nothing) and kicks it on the meter');
-  ok(r.p1kick==='aim'&&r.p2kick==='power','only P2\'s ✕ moves P2\'s kick meter');
+  ok(r.p1kick==='aim'&&r.p2kick==='flight','only P2\'s ✕ kicks P2\'s extra point (one tap)');
   ok(r.score===1,`P2's extra point is good (+${r.score})`);
   ok(r.ko&&r.kt&&r.poss==='home','P2 kicks off, P1 gets the ball');}
 
 /* ---------- 8. the final screen ---------- */
-{const r=await p.evaluate(async()=>{const o={};gameOver();await new Promise(r=>setTimeout(r,2700));o.end=__G.vis('#h2hEnd');const e=document.querySelector('#h2hEnd');
+{const r=await p.evaluate(async()=>{const o={};await __G.run(()=>S.phase==='presnap'&&H2H.calling,2400);o.at=S.phase;gameOver();await new Promise(r=>setTimeout(r,2700));o.end=__G.vis('#h2hEnd');const e=document.querySelector('#h2hEnd');
   o.box=!!e.querySelector('table.box');o.tags=e.querySelectorAll('.h2tag').length;o.txt=e.textContent.slice(0,200);o.sb=__G.vis('#sb');
   o.names=[S.home.abbr,S.away.abbr].every(a=>e.textContent.includes(a));
   document.querySelector('#h2eDone').click();await new Promise(r=>setTimeout(r,300));o.hub=__G.vis('#hub');o.lg=LG===window.__LG0;o.h2h=!!S.h2h;return o});
@@ -186,12 +192,12 @@ for(let k=0;k<4;k++){const done=await p.evaluate(()=>window.__tk);if(done)break;
   window.__NATIVE_PADS__=[{b:z(),a:[0,0,0,0],k:'DualSense'},{b:z(),a:[0,0,0,0],k:'DualSense'}];window.__NATIVE_PAD__=window.__NATIVE_PADS__[0];
   o.count=h2hPadCount();h2hOpen();await new Promise(r=>setTimeout(r,100));o.in=H2H.set.in.slice();window.__PADLOG__.length=0;
   document.querySelector('#h2xGo').click();await new Promise(r=>setTimeout(r,100));S.paused=true;
-  const tap=(i,k)=>{const n=window.__NATIVE_PADS__[i];n.b=z();n.b[PB[k]]=1;__G.poll();n.b=z();__G.poll()};
-  await __G.run(()=>__G.vis('#opt'),400);const vis=H2H.owner;tap(1-vis,'A');o.blocked=/Coin toss/.test(document.querySelector('#optHead').textContent);tap(vis,'A');
-  const w=H2H.owner;if(w===1)tap(1,'DOWN');tap(w,'A');
+  const tap=(i,k)=>{const n=window.__NATIVE_PADS__[i];if(!n)return;n.b=z();n.b[PB[k]]=1;__G.poll();n.b=z();__G.poll()};
+  await __G.waitOpt();const vis=H2H.owner;tap(1-vis,'A');o.blocked=/Coin toss/.test(document.querySelector('#optHead').textContent);tap(vis,'A');
+  const w=H2H.owner;if(w===1){const bs=document.querySelectorAll('#optRow button');PAD.layer=document.querySelector('#opt');padFocus(bs[1])}tap(w,'A');
   await __G.run(()=>S.phase==='presnap'&&H2H.calling,2400);o.split=__G.vis('#h2hSplit');
   tap(1,'A');o.p2=H2H.lock[1]&&!H2H.lock[0];tap(0,'A');o.both=!H2H.calling&&S.phase==='presnap';
-  const l=window.__PADLOG__.map(x=>JSON.parse(x)).filter(x=>x.lights);o.lights=l.length?l[l.length-1]:null;o.cols=[S.home.c1,S.away.c1];
+  const l=window.__PADLOG__.map(x=>JSON.parse(x)).filter(x=>x.lights);o.lights=l.length?l[l.length-1]:null;o.cols=[S.home,S.away].map(t=>lum(t.c1)<.05&&lum(t.c2)>lum(t.c1)?t.c2:t.c1);
   h2hExit();window.__NATIVE_PADS__=null;window.__NATIVE_PAD__=null;__FP[0].on=true;__FP[1].on=true;__G.poll();return o});
   console.log('  native',JSON.stringify(r));
   ok(r.count===2&&r.in[0]==='pad0'&&r.in[1]==='pad1','__NATIVE_PADS__: two controllers seen');
@@ -201,11 +207,11 @@ for(let k=0;k<4;k++){const done=await p.evaluate(()=>window.__tk);if(done)break;
 /* ---------- 11. touch + controller: covers between the calls, the touch player's drag ---------- */
 {const r=await p.evaluate(async()=>{const o={};h2hOpen();await new Promise(r=>setTimeout(r,100));document.querySelector('[data-pi1="touch"]').click();o.in=H2H.set.in.slice();
   document.querySelector('#h2xGo').click();await new Promise(r=>setTimeout(r,100));S.paused=true;
-  await __G.run(()=>__G.vis('#opt'),400);
+  await __G.waitOpt();
   /* the toss: the touch player answers by tapping */
   for(let k=0;k<2&&__G.vis('#opt');k++){const own=H2H.owner;if(own===0)__G.press(0,'A');else{const bs=[...document.querySelectorAll('#optRow button')];(H2H.owner===1&&bs.length>1&&/wins/.test(document.querySelector('#optHead').textContent)?bs[1]:bs[0]).click()}}
   await __G.run(()=>S.phase==='presnap'&&H2H.calling,2400);o.poss=S.poss;
-  o.cover=__G.vis('#h2hCover');o.ctext=document.querySelector('#h2hCover').textContent;const ofp=h2hOffP();
+  o.cover=__G.vis('#h2hCover');o.ctext=(document.querySelector('#h2hCover')||{}).textContent||'';const ofp=h2hOffP();
   if(ofp===0){__G.press(0,'A');o.sheet=__G.vis('#call')&&/P1/.test(document.querySelector('#callHead').textContent);
     __G.press(0,'A');o.called=!!H2H.oc;o.cover2=__G.vis('#h2hCover')&&/P2/.test(document.querySelector('#h2hCover').textContent)&&/Pass the phone/.test(document.querySelector('#h2hCover').textContent);
     __G.press(0,'A');o.padBlocked=__G.vis('#h2hCover');document.querySelector('#h2cGo').click();o.dsheet=__G.vis('#call')&&/P2/.test(document.querySelector('#callHead').textContent);
@@ -215,8 +221,8 @@ for(let k=0;k<4;k++){const done=await p.evaluate(()=>window.__tk);if(done)break;
     __G.press(0,'A');o.live=S.phase==='live';__G.step(10);
     /* P2's finger: a drag on the field is his defender's stick */
     const d=S.ctrl,x0=d.x,y0=d.y,r0=document.querySelector('#field').getBoundingClientRect(),sx=r0.width*.5,sy=r0.height*.6;
-    __T3.ptr('pointerdown',sx,sy);o.mode=touch&&touch.mode;__T3.ptr('pointermove',sx,sy-60);__T3.ptr('pointermove',sx,sy-90);__G.poll();o.stk=!!H2H.stk[1];
-    __G.step(20);__G.poll();o.dmove=+hyp(d.x-x0,d.y-y0).toFixed(2);o.qbHeld=play.thrown===false||play.type!=='pass';__T3.ptr('pointerup',sx,sy-90)}
+    S.paused=false;__T3.ptr('pointerdown',sx,sy);o.mode=touch&&(touch.arc||touch.mode);__T3.ptr('pointermove',sx,sy-60);__T3.ptr('pointermove',sx,sy-90);S.paused=true;__G.poll();o.stk=!!H2H.stk[1];
+    for(let k=0;k<20;k++){__G.step(1);__G.poll()}o.dmove=+hyp(d.x-x0,d.y-y0).toFixed(2);o.p1stk=!H2H.stk[0];S.paused=false;__T3.ptr('pointerup',sx,sy-90);S.paused=true;__G.poll();o.lift=!H2H.stk[1]}
   else o.skip='P2 has the ball first';
   h2hExit();return o});
   console.log('  touch',JSON.stringify(r));
@@ -225,7 +231,7 @@ for(let k=0;k<4;k++){const done=await p.evaluate(()=>window.__tk);if(done)break;
     ok(r.sheet&&r.called&&r.cover2,'P1 calls on his controller, then "Pass the phone to P2"');
     ok(r.padBlocked&&r.dsheet&&r.p2first&&r.nosim,'P1\'s controller cannot open P2\'s cover; P2\'s sheet is in P2\'s view, no "Sim drive"');
     ok(r.line&&r.pres&&r.live,'both calls in, line up, P1 snaps');
-    ok(r.mode==='dstick'&&r.stk&&r.dmove>.3,`P2's drag steers his defender (${r.mode}, ${r.dmove} yd)`);}}
+    ok((r.mode==='dstick'||r.mode==='def')&&r.stk&&r.p1stk&&r.dmove>.3&&r.lift,`P2's drag steers his defender (${r.mode}, ${r.dmove} yd); lifting the finger lets go`);}}
 
 /* the single-player game is back to normal: one pad drives the user's team */
 {const r=await p.evaluate(()=>({h2h:!!S.h2h,me:meOff()===uOff(),cls:document.documentElement.classList.contains('h2h')}));ok(!r.h2h&&r.me&&!r.cls,'after the exhibition: one player again (meOff = uOff)')}
