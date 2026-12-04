@@ -176,8 +176,26 @@ function g3lConc(m,k){if(!g3Real())return m;const tx=g3lConcTex(),ob=m.onBeforeC
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vCw;varying vec3 vCn;').replace('#include <project_vertex>','#include <project_vertex>\n\tvCw=(modelMatrix*vec4(transformed,1.)).xyz;vCn=normalize(mat3(modelMatrix)*objectNormal);');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCw;varying vec3 vCn;uniform sampler2D uConc;').replace('#include <map_fragment>',`#include <map_fragment>
 	{vec3 an=abs(vCn);float cg=mix(texture2D(uConc,vCw.xz*.09).g,mix(texture2D(uConc,vCw.xy*.09).g,texture2D(uConc,vCw.zy*.09).g,an.x/(an.x+an.z+1e-3)),1.-an.y/(an.x+an.y+an.z+1e-3));
-	diffuseColor.rgb*=mix(1.,.62+.75*cg,${(k==null?1:k).toFixed(2)})*vec3(1.05,1.,.93);}`)};
+	float cw=texture2D(uConc,vCw.xz*.011+vCw.y*.006+.5).g;diffuseColor.rgb*=mix(1.,(.62+.75*cg)*(.78+.42*cw),${(k==null?1:k).toFixed(2)})*vec3(1.05,1.,.93);}`)};
   m.customProgramCacheKey=()=>'g3lConc'+(k==null?1:k)+(ob?'+'+ob.toString().length:'');return m}
+/* a v3 model's outer walls (08t-stadium3m s3FacCv, the model's style and colours) at twice the resolution with real
+   relief: piers at every bay edge (lit face, shadowed side), a dark recessed concourse band on each level, weathering
+   streaks under the openings, brick / panel variation; plus a height map (piers up, openings and the band down) used as
+   the bump map. Glass curtain walls keep their own look. */
+function g3lFac(M){const st=M.ext.st,src=s3FacCv(M);if(st==='glass')return {cv:src,h:null};const W=1024,H=512,bw=W/3,sh=H/2,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const g=cv.getContext('2d'),r=t3Rng(st.length*17+5),c=M.ext.c,hc=document.createElement('canvas');hc.width=W;hc.height=H;const h=hc.getContext('2d');
+  g.drawImage(src,0,0,W,H);
+  for(let i=0;i<7000;i++){g.fillStyle=r()<.5?'rgba(255,245,230,.06)':'rgba(20,12,6,.08)';g.fillRect(r()*W|0,r()*H|0,3+r()*9|0,2+r()*4|0)}
+  for(let i=0;i<46;i++){const x=r()*W,y=r()*H,w=3+r()*10,gr=g.createLinearGradient(0,y,0,y+40+r()*90);gr.addColorStop(0,'rgba(18,14,10,.2)');gr.addColorStop(1,'rgba(18,14,10,0)');g.fillStyle=gr;g.fillRect(x,y,w,130)}
+  /* the height map starts from the wall's own luminance (openings dark = recessed) */
+  h.filter='grayscale(1) contrast(1.5)';h.drawImage(cv,0,0);h.filter='none';
+  const pier=(x,w)=>{const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,shade(c,.1));gr.addColorStop(.7,shade(c,.02));gr.addColorStop(1,shade(c,-.2));g.fillStyle=gr;g.fillRect(x,0,w,H);
+    g.fillStyle='rgba(0,0,0,.38)';g.fillRect(x+w,0,7,H);g.fillStyle='rgba(255,250,240,.14)';g.fillRect(x,0,2,H);h.fillStyle='#f0f0f0';h.fillRect(x,0,w,H);h.fillStyle='#202020';h.fillRect(x+w,0,4,H)};
+  for(let i=0;i<=3;i++)pier(i*bw-14,28);
+  for(const y of [sh-13,H-13]){g.fillStyle='#1c1f23';g.fillRect(0,y,W,24);g.fillStyle='rgba(255,250,240,.18)';g.fillRect(0,y-3,W,3);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(0,y+24,W,5);h.fillStyle='#000';h.fillRect(0,y,W,24);h.fillStyle='#fff';h.fillRect(0,y-3,W,3)}
+  return {cv,h:hc}}
+/* the establishing flyover (08t-view g3EstCam) in this look: [radius ×, height ×, at least × the stands' height] */
+function g3lEst(){return g3Real()?[.84,1.5,1.9]:null}
 /* seats vary seat to seat (sun-faded, newer, darker): a jitter per small cell of a seat canvas */
 function g3lSeats(cv,cw,ch){if(!g3Real())return cv;const g=cv.getContext('2d'),w=cv.width,h=cv.height,id=g.getImageData(0,0,w,h),d=id.data,r=t3Rng(w*7+h);cw=cw||4;ch=ch||4;
   for(let y=0;y<h;y+=ch)for(let x=0;x<w;x+=cw){const f=.8+r()*.32,fade=r()<.12?.18:0;for(let j=y;j<Math.min(h,y+ch);j++)for(let i=x;i<Math.min(w,x+cw);i++){const k=(j*w+i)*4;for(let c=0;c<3;c++)d[k+c]=clamp(d[k+c]*f+(200-d[k+c])*fade,0,255)}}

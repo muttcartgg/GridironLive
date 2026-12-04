@@ -396,7 +396,8 @@ function g3EstCam(){const e=G3.est,now=performance.now();if(!e)return false;
     for(const c of [b0+.3,b0-.3,b0,b0+.8,b0-.8,b0+1.2,b0-1.2]){let m=9;for(const t of az){let d=Math.abs(Math.atan2(Math.sin(t-c),Math.cos(t-c)))-hw;m=Math.min(m,d)}if(m>.22){best=c;bs=m;break}if(m>bs){bs=m;best=c}}e.c=best}
   let a,rr,hh;if(e.kind==='open'){a=e.c+.6-q*1.2;rr=R*(1.16-.2*q);hh=Math.max(R*(.5-.12*q),X.h*1.3+24)}else{a=e.c-.3+q*.6;rr=R*1.08;hh=Math.max(R*.66,X.h*1.5+30)}
   if(port){rr*=1.25;hh*=1.15}
-  c.position.set(60+Math.cos(a)*rr,hh,CEN+Math.sin(a)*rr);c.lookAt(60,X.h*.12,CEN);c.fov=port?62:36;c.aspect=G3.w/Math.max(1,G3.h);c.updateProjectionMatrix();G3.cs.x=60;G3.cs.z=CEN;return true}
+  const LE=typeof g3lEst==='function'?g3lEst():null;if(LE){rr*=LE[0];hh=Math.max(hh*LE[1],X.h*LE[2])}   // 08v-look: Realistic flies higher, into the bowl
+  c.position.set(60+Math.cos(a)*rr,hh,CEN+Math.sin(a)*rr);c.lookAt(60,LE?0:X.h*.12,CEN);c.fov=port?62:36;c.aspect=G3.w/Math.max(1,G3.h);c.updateProjectionMatrix();G3.cs.x=60;G3.cs.z=CEN;return true}
 function g3Lower3(c,e,a){const h=hostT(),sd=typeof stdOf==='function'&&!S.neutral?stdOf(h):null,vn=(typeof t3Venue==='function'?t3Venue():'')||'';if(!vn)return;
   const port=H>W*1.2,s=port?.9:1,x0=(SAFE.l||0)+(port?14:22)-(1-a)*26,yb=H-Math.max(SAFE.b||0,10)-(port?96:22);
   const site=S.neutral&&S.game&&S.game.site?String(S.game.site).split(',').slice(1).join(',').trim():'';
