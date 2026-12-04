@@ -92,3 +92,7 @@ table.sched small.sk{background:none;animation:none;border-radius:0}
 /* the coaches' hot-seat rows (04h) share .hs-row with the studio's Heisman rows (97b): keep them plain list rows, so the
    News tab no longer runs 4px off the side of a phone */
 .lrow.hs-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px;border-left:0;border-radius:0;background:none;animation:none}
+/* call sheet: play names wrap onto a second line (and step down a little) instead of losing their end
+   ("FOUR VERTICALS", "BUBBLE SCREEN"), like the Playbook grid (47 .pbk-card) */
+#callRow .pbgrid .pcard b,.pbgrid.core .pcard b{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;line-height:1.02}
+@media (max-width:360px){#callRow .pbgrid .pcard b,.pbgrid.core .pcard b{font-size:14px}}
