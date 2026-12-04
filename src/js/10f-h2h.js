@@ -404,8 +404,8 @@ function h2hExit(again){
 /* ---------- HUD: P1 / P2 by each side of the bug, the offense marked; P2's play clock ---------- */
 function h2hHud(){
   if(!S.h2h||!S.home)return;const o=h2hOffP();
-  for(const i of [0,1]){const tile=sbTile(h2hTeam(i));if(!tile)continue;let g=tile.querySelector('.h2b');   // beside the team's abbreviation, inside the bug (never over the pills above it)
-    if(!g){const ab=tile.querySelector('.r1 .ab');if(ab)ab.insertAdjacentHTML('afterend',`<i class="h2b h2p${i}" aria-label="Player ${i+1}">P${i+1}</i>`);else tile.insertAdjacentHTML('beforeend',`<i class="h2b h2p${i}">P${i+1}</i>`);g=tile.querySelector('.h2b')}
+  for(const i of [0,1]){const tile=sbTile(h2hTeam(i));if(!tile)continue;let g=tile.querySelector('.h2b');   // a badge on the team's logo: inside the bug in every layout, never over the pills
+    if(!g){(tile.querySelector('.tlg')||tile).insertAdjacentHTML('beforeend',`<i class="h2b h2p${i}" aria-label="Player ${i+1}">P${i+1}</i>`);g=tile.querySelector('.h2b')}
     const off=o===i&&!['over','hub'].includes(S.phase);g.classList.toggle('off',off);g.textContent=`P${i+1}`;g.title=off?`P${i+1} · offense`:`P${i+1} · defense`}
   const tg=$('#sbTag');if(tg){const b=tg.querySelector(':scope>b');if(b&&b.textContent!=='Exhibition')b.textContent='Exhibition'}
   const pc=$('#pclk');if(pc&&S.phase==='presnap'&&!H2H.calling&&!S.conv&&!uOff()){const s=Math.ceil(S.playClock);pc.textContent=':'+String(s).padStart(2,'0');pc.classList.toggle('low',s<=5);pc.classList.remove('off')}

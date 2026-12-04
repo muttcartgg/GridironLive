@@ -12,8 +12,8 @@
 
 /* ---------- the score bug: a tag on each side, the offense's filled ---------- */
 .h2b{display:none}
-html.h2h .h2b{display:inline-flex;align-items:center;justify-content:center;flex:none;align-self:center;margin:0 2px 0 5px;min-width:21px;height:15px;padding:0 4px;border-radius:2px;
-  background:rgba(10,11,13,.72);color:var(--h2p0);box-shadow:inset 0 0 0 1px var(--h2p0);font:800 11px/1 var(--f-disp);font-style:normal;letter-spacing:.03em;text-shadow:none;pointer-events:none}
+html.h2h .h2b{display:inline-flex;align-items:center;justify-content:center;position:absolute;right:-3px;bottom:2px;z-index:3;min-width:21px;height:15px;padding:0 4px;border-radius:2px;
+  background:rgba(10,11,13,.9);color:var(--h2p0);box-shadow:inset 0 0 0 1px var(--h2p0);font:800 11px/1 var(--f-disp);font-style:normal;letter-spacing:.03em;text-shadow:none;pointer-events:none}
 html.h2h .h2b.h2p1{color:var(--h2p1);box-shadow:inset 0 0 0 1px var(--h2p1)}
 html.h2h .h2b.off{background:var(--h2p0);color:#fff;box-shadow:none}
 html.h2h .h2b.h2p1.off{background:var(--h2p1)}
@@ -128,7 +128,7 @@ html.pad-on .h2s-tabs .gph-l,html.pad-on .h2s-tabs .gph-r{display:inline-flex}
 #h2hEnd{z-index:25}
 #h2hEnd[hidden]{display:none}
 .h2end .final{align-items:start}
-.h2end .final>.eyebrow{align-self:center}
+.h2end .final>.eyebrow{align-self:end;margin-bottom:30px}   /* the dash sits between the two scores */
 .h2end .final .side{position:relative;padding-top:4px}
 .h2end .final .side small{min-height:2.5em;display:flex;align-items:center;text-align:center}
 .h2end .final strong{color:#fff;padding-bottom:6px;box-shadow:inset 0 -6px 0 var(--tc);min-width:1.6em}
