@@ -1,0 +1,147 @@
+/* =========================================================
+   99v · Soft shapes, both menu styles (after the user's "I don't like the boxy look", and earlier "less boxy, more
+   clean"). Only shape and surface change here: layouts, flows, colours and type stay with 97 (Broadcast) and 99u (Team
+   colors). Loaded last, so it settles both.
+     radius   buttons, chips, tags, segments, nav indicator: full pills · cards and panels 20 · rows and tiles 14
+              · sheets 24 (bottom sheets in portrait round only the top)
+     surface  no hairline outlines or double borders: panels lift off the page with a soft shadow and a slightly
+              lighter fill; section titles sit on the panel; secondary buttons are a soft tint, not an outline
+     space    12 / 16 / 24
+   The TV score bugs (96/98) are not touched.
+   ========================================================= */
+:root{--r-pill:999px;--r-card:20px;--r-row:14px;--r-sheet:24px;--r-ctl:14px;
+  --lift:0 12px 30px -12px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.16);--lift-s:0 6px 16px -8px rgba(0,0,0,.55);
+  --soft:color-mix(in srgb,var(--c-chalk) 9%,transparent);--soft2:color-mix(in srgb,var(--c-chalk) 14%,transparent)}
+
+/* ---------- spacing ---------- */
+:root[data-ui] .wrap{gap:16px}
+:root[data-ui] :where(.screen,#modal,#pausem) .grid2{gap:16px}
+:root[data-ui] #hubScroll{padding-top:16px}
+
+/* ---------- panels: rounded, lifted, no outline; the title sits on the panel ---------- */
+:root[data-ui] :is(.screen,#modal,#pausem) .card:not(.ng){border:0;border-radius:var(--r-card);padding:16px 18px 18px;gap:12px;box-shadow:var(--lift)}
+:root[data-ui] :is(.screen,#modal,#pausem) .card:not(.ng)>:is(.h2,.eyebrow):first-child{margin:0 0 2px;padding:0;border-radius:0;background:none;box-shadow:none}
+:root[data-ui] :is(.screen,#modal,#pausem) .card:not(.ng)>:is(.h2,.eyebrow):first-child::before{display:none}
+:root[data-ui] :is(.screen,#modal,#pausem) :is(.card.tour,.card.dec){box-shadow:var(--lift);background-image:linear-gradient(180deg,color-mix(in srgb,var(--accent,var(--c-acc)) 16%,transparent),transparent 70%)}
+:root[data-ui] #modal .card:not(.ng){box-shadow:none;background:var(--soft)}
+:root[data-ui] .card.ss-card{background:linear-gradient(180deg,color-mix(in srgb,var(--c-acc) 13%,transparent),transparent 70%),var(--c-raise)!important;box-shadow:var(--lift)!important}
+:root[data-ui] :is(.screen,#modal) .card.ng{border:0;border-radius:var(--r-card);box-shadow:var(--lift)}
+:root[data-ui] .ng-bar{background:none!important;box-shadow:none}
+:root[data-ui] .ng-mid .ln{border-radius:var(--r-pill);box-shadow:none}
+:root[data-ui] .ng-wp{background:none}
+:root[data-ui] .ng-wp .bar,:root[data-ui] .ng-wp .bar i{border-radius:var(--r-pill)}
+
+/* ---------- hub header: one rounded block; the stat squares become a row of numbers with thin dividers ---------- */
+:root[data-ui] #hub .ht-band{border-radius:var(--r-card) var(--r-card) 0 0}
+:root[data-ui] #hub .ht-sub{border-radius:0 0 var(--r-card) var(--r-card);box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+:root[data-ui] #hub .ht-band .ht-stats{gap:0}
+:root[data-ui] #hub .ht-band .ht-stats div{background:none;box-shadow:none;border-radius:0;padding:4px 12px;border-left:1px solid color-mix(in srgb,currentColor 26%,transparent)}
+:root[data-ui] #hub .ht-band .ht-stats div:first-child{border-left:0;padding-left:4px}
+:root[data-ui] #hub .ht-name{border-radius:var(--r-pill);box-shadow:none;background:var(--soft2)}
+
+/* ---------- tab bar: no boxed cells; a pill behind the active icon ---------- */
+:root[data-ui] #hub>.tabs button,:root[data-ui] #hub>.tabs button[aria-selected="true"]{background:none;background-image:none;box-shadow:none;border-radius:var(--r-row)}
+:root[data-ui] #hub>.tabs button::before,:root[data-ui] #hub>.tabs button[aria-selected="true"]::before{display:none}
+:root[data-ui] #hub>.tabs button svg{box-sizing:content-box;padding:4px 16px;border-radius:var(--r-pill);transition:background-color var(--t-med) var(--ease-out)}
+:root[data-ui] #hub>.tabs button[aria-selected="true"] svg{background:var(--team);color:var(--btn-ink)}
+:root[data-ui] #hub>.tabs button[aria-selected="true"]{color:var(--c-chalk)}
+:root[data-ui=broadcast] #hub>.tabs button[aria-selected="true"]{color:#fff}
+@media (orientation:landscape) and (max-height:520px){:root[data-ui] #hub>.tabs button svg{padding:4px 12px}}
+/* sub-tabs: the active one is a soft pill, no underline */
+:root[data-ui] #hub>.subtabs{box-shadow:0 8px 18px -12px rgba(0,0,0,.6);gap:4px;padding-top:6px;padding-bottom:6px}
+:root[data-ui] #hub>.subtabs button{min-height:40px;border-radius:var(--r-pill)}
+:root[data-ui] #hub>.subtabs button[aria-selected="true"]{background:color-mix(in srgb,var(--accent,var(--team)) 20%,transparent)}
+:root[data-ui=broadcast] #hub>.subtabs button[aria-selected="true"]{background:color-mix(in srgb,var(--team) 34%,transparent)}
+:root[data-ui] #hub>.subtabs button[aria-selected="true"]::after{display:none}
+
+/* ---------- buttons: pills; secondary is a soft tint, never an outline ---------- */
+:root[data-ui] .btn,:root[data-ui] :where(.screen,#modal,#pausem) .btn{border-radius:var(--r-pill);border:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px -8px color-mix(in srgb,var(--team) 70%,#000)}
+:root[data-ui] .btn.ghost,:root[data-ui] :where(.screen,#modal,#pausem) .btn.ghost,:root[data-ui] :where(.screen,#modal,#pausem) .card.tour .btns .btn{background:var(--soft);background-image:none;box-shadow:none;color:var(--c-chalk);text-shadow:none}
+:root[data-ui] .btn.ghost:not(:disabled):active{background:var(--soft2)}
+:root[data-ui] .btn.light,:root[data-ui] :where(.screen,#modal,#pausem) .btn.light{box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
+:root[data-ui] .btn.danger,:root[data-ui] :where(.screen,#modal,#pausem) .btn.danger{box-shadow:0 8px 18px -10px rgba(180,30,40,.7)}
+:root[data-ui] .btn.sm,:root[data-ui] :where(.screen,#modal,#pausem) .btn.sm{border-radius:var(--r-pill)}
+:root[data-ui] .linkbtn,:root[data-ui] :where(.screen,#modal,#pausem) .linkbtn{min-height:36px;padding:0 14px;border:0;border-radius:var(--r-pill);background:var(--soft);box-shadow:none}
+:root[data-ui] .ttl-new{border-radius:var(--r-pill);box-shadow:none;background:var(--soft)}
+
+/* ---------- chips, tags, segments, toggles, inputs ---------- */
+:root[data-ui] :where(.screen,#modal,#pausem) .chipbtn,:root[data-ui] .chipbtn{border:0;border-radius:var(--r-pill);background:var(--soft);box-shadow:none}
+:root[data-ui] :where(.screen,#modal,#pausem) .chipbtn[aria-pressed="true"],:root[data-ui] .chipbtn[aria-pressed="true"]{box-shadow:0 6px 14px -8px color-mix(in srgb,var(--team) 80%,#000)}
+:root[data-ui] :where(.screen,#modal,#pausem) .tag,:root[data-ui] .tag{border-radius:var(--r-pill);padding:4px 9px 3px;box-shadow:none}
+:root[data-ui] :where(.screen,#modal,#pausem) .seg,:root[data-ui] .seg{position:relative;border:0;border-radius:var(--r-pill);padding:3px;gap:2px;background:color-mix(in srgb,var(--c-base) 70%,#000);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+:root[data-ui] :where(.screen,#modal,#pausem) .seg button,:root[data-ui] .seg button{position:relative;z-index:1;border-radius:var(--r-pill);box-shadow:none}
+:root[data-ui] :where(.screen,#modal,#pausem) .seg button+button,:root[data-ui] .seg button+button{box-shadow:none}
+:root[data-ui] :where(.screen,#modal,#pausem) .seg button[aria-pressed="true"],:root[data-ui] .seg button[aria-pressed="true"]{box-shadow:0 4px 12px -6px rgba(0,0,0,.7)}
+/* the sliding highlight (01c UI.slide): while it travels, the pressed fill rides on .seg-hl */
+.seg-hl{position:absolute;z-index:0;border-radius:var(--r-pill);background:var(--team);pointer-events:none;transition:left .2s var(--ease-out),top .2s var(--ease-out),width .2s var(--ease-out),height .2s var(--ease-out)}
+.seg.sliding>button[aria-pressed="true"]{background:transparent!important;background-image:none!important;box-shadow:none!important}
+:root[data-ui] .seg.slotpick,:root[data-ui] :where(.screen,#modal,#pausem) .seg.slotpick{border-radius:22px;padding:4px;gap:4px}
+:root[data-ui] .seg.tg{background:none;box-shadow:none;padding:0}
+:root[data-ui] .seg.tg button{border-radius:var(--r-pill);box-shadow:none}
+:root[data-ui] .seg.tg button i{border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+:root[data-ui] :where(.screen,#modal,#pausem) :is(input[type=text],input[type=search],select,textarea){border:0;border-radius:var(--r-ctl);background-color:var(--soft);box-shadow:inset 0 0 0 1px transparent}
+:root[data-ui] :where(.screen,#modal,#pausem) :is(input,select,textarea):focus{box-shadow:inset 0 0 0 2px var(--accent,var(--c-acc))}
+:root[data-ui] .lk-pick button{border-radius:var(--r-row);box-shadow:none;background:var(--soft)}
+:root[data-ui] .lk-pick button[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--accent,var(--c-acc))}
+:root[data-ui] .lk-sw{border-radius:var(--r-pill);box-shadow:none}
+
+/* ---------- rows, tables, tiles: fewer dividers, rounded highlights ---------- */
+:root[data-ui] :is(.screen,#modal,#pausem) :is(.lrow,.rrow){border-bottom:0;border-radius:var(--r-row)}
+:root[data-ui] :is(.screen,#modal,#pausem) .lrow{padding:10px 10px}
+:root[data-ui] :is(.screen,#modal,#pausem) th{background:none;box-shadow:none;border:0}
+:root[data-ui] :is(.screen,#modal,#pausem) td{border-bottom:0}
+:root[data-ui] :is(.screen,#modal,#pausem) tr>:first-child{border-radius:12px 0 0 12px}
+:root[data-ui] :is(.screen,#modal,#pausem) tr>:last-child{border-radius:0 12px 12px 0}
+:root[data-ui] :is(.screen,#modal,#pausem) th:first-child,:root[data-ui] :is(.screen,#modal,#pausem) th:last-child{border-radius:0}
+:root[data-ui] :is(.screen,#modal,#pausem) tr.me td:first-child{box-shadow:inset 4px 0 0 var(--accent,var(--team))}
+:root[data-ui] :is(.screen,#modal,#pausem) .kpis div,:root[data-ui] :is(.screen,#modal,#pausem) .tcase .tile{border:0;border-radius:var(--r-row);box-shadow:none;background:var(--soft)}
+:root[data-ui] .meter,:root[data-ui] :where(.screen,#modal,#pausem) .meter{border-radius:var(--r-pill);box-shadow:none}
+:root[data-ui] .meter i{border-radius:var(--r-pill)}
+:root[data-ui] .sp-k div{border-left-color:color-mix(in srgb,var(--c-chalk) 14%,transparent)}
+:root[data-ui] .ovr{border-radius:8px}
+:root[data-ui] .grade{border-radius:10px;box-shadow:none}
+:root[data-ui] .badge:not(.hl){border-radius:10px}
+
+/* ---------- modals and sheets: large rounded corners, a soft scrim ---------- */
+:root[data-ui] #modal{background:rgba(4,5,7,.58);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root[data-ui] #modal>.panel,:root[data-ui] #pausem>.panel{border:0;border-radius:var(--r-sheet);box-shadow:0 24px 60px -20px rgba(0,0,0,.75),0 2px 8px rgba(0,0,0,.25)}
+@media (max-width:600px) and (orientation:portrait){:root[data-ui] #modal>.panel{border-radius:var(--r-sheet) var(--r-sheet) 0 0}
+  :root[data-ui] #modal>.panel::before{width:40px;height:5px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--c-chalk) 28%,transparent)}}
+:root[data-ui] #modal .btns.cta{box-shadow:0 -10px 20px -14px rgba(0,0,0,.7);border-top:0}
+:root[data-ui] #toast,:root[data-ui] #app:has(>.screen:not([hidden])) #toast{border-radius:var(--r-pill);padding:11px 18px}
+:root[data-ui] .td-hero{border-radius:var(--r-card)}
+
+/* ---------- title and team picker ---------- */
+:root[data-ui] #setup .tp{border:0;border-radius:var(--r-row);box-shadow:var(--lift-s);background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 30%,var(--c-raise)),var(--c-raise) 55%)}
+:root[data-ui] .ta-ic{border-radius:50%;box-shadow:none;background:var(--soft)}
+:root[data-ui] .su-q input{border-radius:var(--r-pill)}
+/* slot list: rounder rows, and the empty slots as a row of soft pills */
+:root[data-ui] .sm-row{border-radius:18px;box-shadow:var(--lift-s)}
+:root[data-ui] .sm-row.open{box-shadow:var(--lift)}
+:root[data-ui] .sm-acts{border-top:0}
+:root[data-ui] .sm-empty{display:flex;flex-wrap:wrap;gap:8px}
+:root[data-ui] .sm-add{flex:0 0 auto;flex-direction:row;gap:6px;min-height:40px;padding:0 14px 0 12px;border:0;border-radius:var(--r-pill);background:var(--soft);font-size:13px}
+:root[data-ui] .sm-plus{font-size:17px}
+:root[data-ui] .sm-new:only-of-type .sm-add:first-child{flex:1 1 100%;min-height:52px;justify-content:center}
+
+/* ---------- in game: call sheets, Adjust, the snap bar ---------- */
+:root[data-ui] :is(.play,.pcard,.cp){border:0;border-radius:16px;box-shadow:var(--lift-s)}
+:root[data-ui] .play::before{top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0}
+:root[data-ui] .pbgrid.core .pcard{padding:6px 6px 8px;gap:4px}
+:root[data-ui] .pbgrid.core .pcard svg{border-radius:10px}
+:root[data-ui] #callRow .pbgrid.core{gap:8px}
+:root[data-ui] .cs-picks{gap:8px}
+:root[data-ui] .cs-tabs{border:0;border-radius:var(--r-pill);padding:3px;gap:2px;background:color-mix(in srgb,var(--c-base) 80%,#000)}
+:root[data-ui] .cs-tabs button{border-radius:var(--r-pill);box-shadow:none}
+:root[data-ui] .cs-tabs button+button{box-shadow:none}
+:root[data-ui] .cs-q{border:0;border-radius:16px;box-shadow:var(--lift-s)}
+:root[data-ui] :is(#adjMenu,#dadjMenu){border:0;border-radius:var(--r-sheet);box-shadow:0 18px 40px -16px rgba(0,0,0,.8)}
+:root[data-ui] :is(#adjMenu,#dadjMenu) button{border:0;border-radius:var(--r-pill)}
+:root[data-ui] :is(#adjMenu,#dadjMenu) :is(.adj-aud,.adj-aud *) button,:root[data-ui] #adjMenu .adj-aud button{border-radius:14px}
+:root[data-ui] :is(#hotBar,#apBar,#replayBar){border-radius:var(--r-sheet)}
+:root[data-ui] :is(#hotBar,#apBar,#replayBar) button{border-radius:var(--r-pill)}
+:root[data-ui] .cp::before{top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0}
+/* settings: rows separated by space, not rules */
+:root[data-ui] .sr{border-top:0;padding:10px 0}
+:root[data-ui] .set details.more{border-top:0}

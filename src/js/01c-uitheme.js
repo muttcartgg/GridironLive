@@ -89,3 +89,23 @@ const UI={
   }
 };
 document.documentElement.dataset.ui=UI.style();
+/* segmented controls (both styles, 99v): menus redraw on every tap, so the pressed pill slides from where the last
+   drawing of the same control (by id) had it to the new choice; aria-pressed flips in place slide too. Skipped with
+   reduced motion and for controls without an id. The pressed button's own fill comes back when the pill lands. */
+const SEG_POS=new Map();
+function uiSegSlide(seg){
+  if(!seg||!seg.id||!seg.isConnected||seg.classList.contains('tg'))return;const b=seg.querySelector(':scope>button[aria-pressed="true"]');if(!b){SEG_POS.delete(seg.id);return}
+  const n={x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight,v:b.dataset.v},o=SEG_POS.get(seg.id);if(!n.w)return;SEG_POS.set(seg.id,n);
+  if(!o||o.v===n.v||o.w===0||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cs=getComputedStyle(b),hl=document.createElement('i'),put=p=>{hl.style.left=p.x+'px';hl.style.top=p.y+'px';hl.style.width=p.w+'px';hl.style.height=p.h+'px'};
+  hl.className='seg-hl';hl.setAttribute('aria-hidden','true');hl.style.backgroundColor=cs.backgroundColor;hl.style.backgroundImage=cs.backgroundImage;
+  for(const x of seg.querySelectorAll(':scope>.seg-hl'))x.remove();
+  put(o);seg.classList.add('sliding');seg.prepend(hl);void hl.offsetWidth;put(n);
+  setTimeout(()=>{hl.remove();if(!seg.querySelector(':scope>.seg-hl'))seg.classList.remove('sliding')},240)}
+(()=>{if(typeof MutationObserver==='undefined')return;
+  const seen=new Set(),mo=new MutationObserver(recs=>{seen.clear();
+    for(const r of recs){if(r.type==='attributes'){const s=r.target.parentElement;if(s&&s.classList.contains('seg'))seen.add(s);continue}
+      for(const nd of r.addedNodes){if(nd.nodeType!==1)continue;if(nd.matches('.seg[id]'))seen.add(nd);for(const s of nd.querySelectorAll('.seg[id]'))seen.add(s)}}
+    for(const s of seen)try{uiSegSlide(s)}catch(e){}});
+  const go=()=>{for(const id of ['hubBody','setupBody','modalBody']){const e=document.getElementById(id);if(e)mo.observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']})}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
