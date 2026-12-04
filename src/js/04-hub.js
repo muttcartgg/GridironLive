@@ -438,7 +438,7 @@ function hubRankings(){
 /* ---------- College Football Playoff bracket (live, or projected from today's rankings) ---------- */
 function projectCFP(L){
   const champs=[];L.confs.forEach((c,i)=>{if(c.div==='FBS'&&!c.ind){const st=confStandings(L,i);if(st[0])champs.push(st[0].id)}});
-  const src=ensureCFP(L).length?'cfp':'ap',s=cfpSelect(L,selOrder(L),champs);
+  const src=ensureCFP(L).length?'cfp':'ap',s=cfpSelect(L,selOrder(L),champs,typeof cmPoN==='function'?cmPoN(L):12);
   return {seeds:s.seeds,champs,auto:s.auto,src,projected:true,r1:[],qf:[],sf:[],final:null};
 }
 /* projected field plus the first teams out, ranked by the order the projection uses (CFP once released, else AP) */
