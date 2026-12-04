@@ -51,7 +51,7 @@ function aiPress(t,cov,sit){
 }
 /* the shell shown pre-snap (05d alignDefense): the user's disguise, else the coordinator's habit (rolled once per snap) */
 function defShell(cov,C){
-  const real=C.shell==='2'?'2':'1',dd=!uOff()?ddCur():null,mode=dd?dd.disg:'auto';let show=real;
+  const real=C.shell==='2'?'2':'1',dd=!uOff()||S.h2h?ddCur():null,mode=dd?dd.disg:'auto';let show=real;
   if(mode==='rot')show=real==='1'?'2':'1';
   else if(mode==='auto'&&cov!=='prevent'){const k=S.formSer+'|'+cov+'|'+(uOff()?0:1);
     if(!S.dgLock||S.dgLock.k!==k){const dl=dcStyle(defT()).dl;S.dgLock={k,show:Math.random()<(real==='1'?.42:.18)*dl?(real==='1'?'2':'1'):real}}show=S.dgLock.show}
@@ -95,7 +95,7 @@ function dAsg(D,d,a,L,b){
   const x={flat:5,hook:8.5,curl:9.5,third:16,half:16,robber:10}[a.k];if(x==null)return;d.cov=Zk(a.k,x,y);dVacate(D,d,old);
 }
 function defApply(fk,cov,D,K){
-  if(!D||!K||!K.Y)return;const L=S.los,b=S.ballY,str=K.Y.y>b?1:-1,user=!uOff(),dd=user?ddCur():null,t=defT(),sit=sitInfo();
+  if(!D||!K||!K.Y)return;const L=S.los,b=S.ballY,str=K.Y.y>b?1:-1,user=!uOff()||!!S.h2h,dd=user?ddCur():null,t=defT(),sit=sitInfo();
   for(const k in D){D[k].dTook=0;D[k].crashK=0;D[k].showB=0}
   const set=(p,x,y)=>{if(p){p.x=p.homeX=clamp(x,L+.8,119);p.y=p.homeY=clamp(y,1.5,FW-1.5)}};
   /* pressure: the user's call, else the AI (rolled once per snap and coverage) */
@@ -215,8 +215,8 @@ function dcCommit(fr,cov,pr){
 function dbarEnsure(){
   if($('#dsnapBar'))return;const host=$('#hint').parentNode;
   host.insertAdjacentHTML('beforeend','<div id="dsnapBar" hidden><span id="dsnapName"></span><button class="btn ghost sm" id="dsnapBack">Change</button><button class="btn" id="dsnapAdj" aria-expanded="false" aria-controls="dadjMenu">Adjust</button></div><div id="dadjMenu" hidden></div>');
-  $('#dsnapBack').onclick=()=>{ac();if(S.phase!=='presnap'||uOff())return;dadjClose(true);dbarHide();aiSnapT=0;renderDefCall()};
-  $('#dsnapAdj').onclick=()=>{ac();if(S.phase!=='presnap'||uOff())return;$('#dadjMenu').hidden?dadjOpen():dadjClose()};
+  $('#dsnapBack').onclick=()=>{ac();if(S.phase!=='presnap'||meOff())return;dadjClose(true);dbarHide();aiSnapT=0;renderDefCall()};
+  $('#dsnapAdj').onclick=()=>{ac();if(S.phase!=='presnap'||meOff())return;$('#dadjMenu').hidden?dadjOpen():dadjClose()};
 }
 function dbarShow(){if(S.ff||S.auto&&!S.km&&playStyle()!=='coach')return;dbarEnsure();const dd=ddCur();$('#dsnapName').textContent=(COVS[S.cov]||COVS.cover3).n+(dd&&dd.pr!=='none'?' · '+PRESS[dd.pr].nm:'')+(dd&&dd.disg==='rot'&&S.disg?` · shows ${S.disg.show}-high`:dd&&dd.disg==='blitz'?' · shows blitz':'');$('#dsnapBar').hidden=false}
 function dbarHide(){const b=$('#dsnapBar');if(b)b.hidden=true;dadjClose(true)}
@@ -224,7 +224,7 @@ function dbarHide(){const b=$('#dsnapBar');if(b)b.hidden=true;dadjClose(true)}
 function dadjOpen(){const m=$('#dadjMenu');S.dsel=null;S.dpick=null;S.dHold=1;aiSnapT=0;ddInit();m.hidden=false;dadjRender();$('#dsnapAdj').setAttribute('aria-expanded','true');
   const r=$('#dsnapBar').getBoundingClientRect(),ph=(m.offsetParent||document.body).getBoundingClientRect();m.style.bottom=innerHeight>innerWidth?Math.round(ph.bottom-r.top+8)+'px':'';dCamRoom();dRowFade(m);hint('Tap a defender to change his job')}
 function dadjClose(quiet){const m=$('#dadjMenu');if(!m||m.hidden&&!S.dHold)return;m.hidden=true;if(typeof G3!=='undefined')G3.uiB=0;const b=$('#dsnapAdj');if(b)b.setAttribute('aria-expanded','false');S.dsel=null;S.dpick=null;
-  if(S.dHold){S.dHold=0;if(!quiet&&S.phase==='presnap'&&!uOff()){aiSnapT=.9;hint('Get set…');dbarShow()}}}
+  if(S.dHold){S.dHold=0;if(!quiet&&S.phase==='presnap'&&!uOff()&&!S.h2h){aiSnapT=.9;hint('Get set…');dbarShow()}}}
 function dRe(){setupFormation(S.aiPlay,S.flip);dadjRender();dbarShow()}
 function dadjRender(){
   const m=$('#dadjMenu');if(!m)return;const dd=ddInit(),sel=S.dsel&&DEF.find(d=>d.key===S.dsel);m.classList.toggle('dasg-on',!!sel);if(sel)return dasgRender(m,sel,dd);
@@ -262,14 +262,14 @@ function dasgRender(m,d,dd){
 }
 /* a tap on the field while the menu is open (06-input): a defender opens his job; after Man… a receiver is the man */
 function dadjTap(sx,sy){
-  const m=$('#dadjMenu');if(S.phase!=='presnap'||uOff()||!m||m.hidden)return false;
+  const m=$('#dadjMenu');if(S.phase!=='presnap'||meOff()||!m||m.hidden)return false;
   if(S.dpick){const [wx,wy]=toWorld(sx,sy);let r=null,rd=3;for(const o of OFF){if(!eligible(o))continue;const d=hyp(o.x-wx,(o.y-wy)*.8);if(d<rd){rd=d;r=o}}
     if(r){const dd=ddInit();dd.asg[S.dpick]={k:'man',tgt:r.key};S.dpick=null;haptic('light');toast(`Man on #${r.num} ${r.pl.last}`);dRe();return true}}
   const d=defenderAt(sx,sy);if(d){S.dsel=d.key;S.dpick=null;if(d!==S.ctrl)switchDefender(d);else haptic('light');dadjRender();return true}
   return false;
 }
 /* the pill and menu belong to the defense's presnap only (checked on the HUD tick) */
-function dbarTick(){const b=$('#dsnapBar');if(!b||b.hidden)return;if(!(S.phase==='presnap'&&!uOff()&&$('#call').hidden&&!S.ff))dbarHide()}
+function dbarTick(){const b=$('#dsnapBar');if(!b||b.hidden)return;if(!(S.phase==='presnap'&&(!uOff()||S.h2h)&&$('#call').hidden&&!S.ff))dbarHide()}
 if(typeof hud==='function'&&!hud.d7){const h0=hud;hud=function(){const r=h0.apply(this,arguments);try{dbarTick()}catch(e){}return r};hud.d7=1}
 
 /* ---------- assignment marks: zone bubbles, man lines, blitz arrows (the 3D view's turf, while the menu is open) ---------- */
@@ -285,7 +285,7 @@ function dMarks(){
 }
 const DM={g:null,z:[],sig:''};
 function dMarks3D(){
-  const m=$('#dadjMenu'),on=S.phase==='presnap'&&!uOff()&&m&&!m.hidden&&DEF.length>0;
+  const m=$('#dadjMenu'),on=S.phase==='presnap'&&(!uOff()||S.h2h)&&m&&!m.hidden&&DEF.length>0;
   if(!DM.g){if(!on||!G3.ov||!G3.ov.group)return;DM.g=new THREE.Group();G3.ov.group.add(DM.g);
     for(let i=0;i<11;i++){const r=g3Ring(.9,1,'#FFD23F',.95),f=new THREE.Mesh(new THREE.CircleGeometry(1,40).rotateX(-Math.PI/2),g3Basic('#FFD23F',.2));f.renderOrder=2;f.visible=false;DM.g.add(r,f);DM.z.push([r,f])}
     const rib=c=>{const x=new THREE.Mesh(new THREE.BufferGeometry(),g3Basic(c,.92,{side:THREE.DoubleSide}));x.renderOrder=3;x.frustumCulled=false;DM.g.add(x);return x};

@@ -97,7 +97,7 @@ function g3Overlays(now){const O=G3.ov,inGame=['presnap','live','dead','pat','ki
   O.ring.visible=O.ring2.visible=!!me;if(me){O.ring.position.set(me.x,.03,me.y);const k=1+.1*Math.sin(now/180);O.ring2.position.set(me.x,.03,me.y);O.ring2.scale.set(k,1,k)}
   const car=play&&play.carrier&&typeof isRunner==='function'&&isRunner()&&S.phase==='live'?play.carrier:null;O.car.visible=!!car&&car!==me;if(car)O.car.position.set(car.x,.03,car.y);
   /* receivers' openness while the QB has the ball */
-  const passLive=uOff()&&S.phase==='live'&&play&&play.type==='pass'&&!play.thrown&&!play.scramble;let oi=0;
+  const passLive=(uOff()||!!S.h2h)&&S.phase==='live'&&play&&play.type==='pass'&&!play.thrown&&!play.scramble;let oi=0;
   if(passLive)for(const p of OFF){if(oi>=O.open.length)break;if(!eligible(p)||p===Q||p.blocker)continue;const [,nd]=nearest(DEF,p.x,p.y);const r=O.open[oi++];r.visible=true;r.position.set(p.x,.028,p.y);r.material.color.set(openCol(nd))}
   for(;oi<O.open.length;oi++)O.open[oi].visible=false;
   g3Routes();

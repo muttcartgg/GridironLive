@@ -109,6 +109,7 @@ function toPresnap(){
   /* Key moments (05h kmCheck) may hand the user the ball here, or resume simming (S.ff: the AI calls it, no sheets) */
   /* Road to Glory (05i rtgCheck/rtgSnap): the AI calls both sides; snaps without the user's player are simmed */
   if(S.practice)return prPresnap();   /* practice (10e): its own situation and call sheet, no snapshot */
+  if(S.h2h)return h2hPresnap();   /* two players (10f): both calls, privacy first, no snapshot */
   const rtg=playStyle()==='rtg';
   if(uOff()){kmCheck(null);setupFormation(null,S.flip);if(!S.ff)rtg?rtgSnap():showCall()}
   else{const pc=aiChoosePlay();S.aiPlay=pc;kmCheck(pc);if(pc.special){S.phase='wait';return aiSpecial(pc.special)}if(S.ff||rtg){S.defCall='auto';S.defFront='auto'}setupFormation(pc,S.flip);if(!S.ff)rtg?rtgSnap():showDefCall()}
@@ -119,7 +120,7 @@ function toPresnap(){
 function add(side,role,x,y,pl0,team,key){
   const user=team===S.home,pl=gview(pl0,user?0:1);
   const p={side,role,key,team,user,x,y,vx:0,vy:0,z:0,pl,num:pl.num,spd:speedOf(role,pl,user),acc:ACC[role],route:null,rpath:null,cont:null,wi:0,stop:false,stun:0,bt:0,immune:false,shed:0,cov:null,homeX:x,homeY:y,blocker:false,face:side==='o'?1:-1,phase:Math.random()*6.28,fallen:false,fallP:0,lunge:0,lungeCD:0,stiff:0,throwT:0,react:0,engaged:false,eng:null,tgt:null,dirt:(S.dirt&&S.dirt[pl.id])||0,ovr:ovr99(pl0),settle:0};
-  if(!user&&side==='d'&&uOff()&&role!=='DL')p.spd*=Math.sqrt(SL('cov'));
+  if(!user&&side==='d'&&uOff()&&role!=='DL'&&!S.h2h)p.spd*=Math.sqrt(SL('cov'));
   if(side==='o'&&['WR','TE','RB'].includes(role))p.spd*=1+(user&&LG.staff?.01*(LG.staff.oc.r-3):0)+(coachMod(team,'sep')-1)+(role==='RB'?coachMod(team,'brk')-1:0);   /* coordinator rating + traits (04c) */
   if(side==='d'&&role==='DL')p.spd*=coachMod(team,'rush')/(1+(coachMod(team===S.home?S.away:S.home,'prot')-1)*.15);   /* Trench Builder: the other line holds up longer */
   phyInit(p);P.push(p);(side==='o'?OFF:DEF).push(p);return p;
@@ -161,7 +162,7 @@ function formSetup(pc,flip){
   /* defense: the coverage is called once per snap (re-picking a play or an audible does not re-roll it); the front matches personnel */
   const sit=sitInfo(),pers=form.pers||'11';
   let cov,fk;
-  if(uOff()){cov=S.covLock||(S.covLock=aiPickCoverage(dtm,sit));if(!S.frontLock||S.frontLock[0]!==pers)S.frontLock=[pers,aiPickFront(dtm,sit,pc)];fk=S.frontLock[1]}
+  if(uOff()&&!S.h2h){cov=S.covLock||(S.covLock=aiPickCoverage(dtm,sit));if(!S.frontLock||S.frontLock[0]!==pers)S.frontLock=[pers,aiPickFront(dtm,sit,pc)];fk=S.frontLock[1]}
   else{const dp=S.dcPick;cov=S.defCall==='auto'||!S.defCall?(dp?dp[1]:aiPickCoverage(dtm,sit)):S.defCall;fk=!S.defFront||S.defFront==='auto'?(dp?dp[0]:aiPickFront(dtm,sit,pc)):S.defFront}
   S.cov=cov;S.front=fk;
   const FR=FRONTS[fk]||FRONTS.nickel,sub=FR.sub||{},dused=new Set(),D={},dbo=blowout(dtm)?1:0;
@@ -175,7 +176,7 @@ function formSetup(pc,flip){
   [KP.X,KP.Z,third].forEach((w,i)=>mk('CB'+i,'CB',Math.min(119,L+6),w.y,d.CB,i,rf('CB')));
   mk('S0','S',Math.min(119,L+12),clamp(b-9,4,FW-4),d.S,0,rf('S'));mk('S1','S',Math.min(119,L+12),clamp(b+9,4,FW-4),d.S,1,rf('S'));
   assignCoverage(cov,D,KP);alignDefense(cov,D,KP);alignFront(fk,cov,D,KP);
-  S.ctrl=null;if(!uOff()){S.ctrl=D[S.ctrlKey]||D.LB0}
+  S.ctrl=null;if(!uOff()||S.h2h){S.ctrl=D[S.ctrlKey]||D.LB0}
   ball={state:'held',x:L,y:b,z:0};
 }
 /* a CPU team up four scores in the second half empties the bench (the user's lineup is never touched) */
@@ -230,16 +231,16 @@ function newPlay(pc,o){
 }
 function startPlay(pc,o){
   if(S.phase!=='presnap')return;formStop();
-  if((!uOff()||S.ff)&&!o&&typeof cpuCheck==='function')pc=cpuCheck(pc);   /* 05j: the CPU QB checks out of a bad look */
+  if((!uOff()&&!S.h2h||S.ff)&&!o&&typeof cpuCheck==='function')pc=cpuCheck(pc);   /* 05j: the CPU QB checks out of a bad look */
   /* the CPU offense runs the clock down between plays (it stops at the 2:00 mark for the two-minute timeout) */
-  if(S.clockRun&&!S.ot&&!uOff()){const sit=sitInfo(),want=(sit.leadingLate?24:sit.trailingLate||sit.twoMin?3:sit.margin>=17&&S.q>=4?20:13)+2*crowdNoise();let extra=Math.max(0,want-S.preRun);if(tmoPending()&&S.clock>lateThr())extra=Math.min(extra,S.clock-lateThr());S.clock=Math.max(0,S.clock-extra);S.preRun+=extra;if(S.clock<=0){['#call','#snapBar'].forEach(s=>$(s).hidden=true);S.phase='wait';return boundary(()=>toPresnap())}}
-  if(tmoDue()){fireTMO();if(!uOff()){aiSnapT=2.6;return}}
+  if(S.clockRun&&!S.ot&&!uOff()&&!S.h2h){const sit=sitInfo(),want=(sit.leadingLate?24:sit.trailingLate||sit.twoMin?3:sit.margin>=17&&S.q>=4?20:13)+2*crowdNoise();let extra=Math.max(0,want-S.preRun);if(tmoPending()&&S.clock>lateThr())extra=Math.min(extra,S.clock-lateThr());S.clock=Math.max(0,S.clock-extra);S.preRun+=extra;if(S.clock<=0){['#call','#snapBar'].forEach(s=>$(s).hidden=true);S.phase='wait';return boundary(()=>toPresnap())}}
+  if(tmoDue()){fireTMO();if(!uOff()&&!S.h2h){aiSnapT=2.6;return}}
   $('#call').hidden=true;$('#toBtn').hidden=true;$('#snapBar').hidden=true;adjClose();
-  if(uOff()&&S.hard&&!o&&hardCount())return;
+  if((uOff()||S.h2h)&&S.hard&&!o&&hardCount())return;
   /* pre-snap fouls (05f): false starts (crowd noise against the visiting offense), encroachment... */
   if(moFoul()||rulesPreSnap())return;   // 10e: a shift not set, a man moving toward the line
   PEN_ST0=penSnap();
-  if(!uOff()||S.auto){const si=sitInfo();S.inb=si.leadingLate;S.oob=si.twoMin||si.trailingLate}
+  if(!uOff()&&!S.h2h||S.auto){const si=sitInfo();S.inb=si.leadingLate;S.oob=si.twoMin||si.trailingLate}
   if(uOff()&&!o)S.lastPc=pc;if(!o&&!S.conv){const h=uOff()?'uHist':'aHist';S[h]=(S[h]||[]).concat({id:pc.id,p:pc.cat==='pass'}).slice(-60)}applyMotion();play=newPlay(pc,o);const pl=play;if(!uOff()||S.auto){pl.inb=S.inb;pl.oob=S.oob}
   OFF.forEach(p=>{if(p.role==='OL')p.blocker=true});
   if(pl.type==='run'){
@@ -274,7 +275,7 @@ $('#bulletBtn').onclick=()=>{S.bullet=!S.bullet;$('#bulletBtn').setAttribute('ar
 function showDefCall(){renderDefCall()}
 function switchDefender(target){
   if(play&&play.st&&S.phase==='live')return stSwitch(target);
-  if(uOff()||S.auto&&AUTO.exempt!=null)return;   // Road to Glory: you stay with your player
+  if(uOff()&&!S.h2h||S.auto&&AUTO.exempt!=null)return;   // Road to Glory: you stay with your player
   let best=target||null;
   if(!best){const fx=ball.state==='air'?ball.tx:(play&&play.carrier?play.carrier.x:S.los),fy=ball.state==='air'?ball.ty:(play&&play.carrier?play.carrier.y:S.ballY);let bd=1e9;for(const d of DEF){if(d===S.ctrl)continue;const dd=hyp(d.x-fx,d.y-fy);if(dd<bd){bd=dd;best=d}}}
   if(best){S.ctrl=best;S.ctrlKey=best.key;sfx('cut');haptic('light');if(S.phase==='presnap'&&!$('#call').hidden)defHead()}
@@ -508,7 +509,7 @@ function qbMove(dt){
     if(pl.dblDone){steer(Q,Q.x-.3,Q.y,2.2,dt);return}if(pl.dbl&&!pl.dblDone&&pl.t<.4){steer(Q,L-2.5,b,4,dt);return}
     if(pl.pa&&pl.t<.55){steer(Q,L-3.4,lerp(b,RB.y,.6),3.4,dt);return}
     let tx=L-7,ty=b;if(pl.pc&&pl.pc.boot){tx=L-6;ty=clamp(b+pl.pc.boot*S.flip*(pl.t<.6?2:8.5),3,FW-3)}   /* rollout (custom plays, 10e) */
-    if(!uOff()||autoQBOn()){const [d,dd]=nearest(DEF,Q.x,Q.y,o=>!o.engaged&&o.stun<=0);if(d&&dd<4){ty=clamp(Q.y-Math.sign(d.y-Q.y)*2,b-4,b+4);tx=L-5.5}}
+    if(!uOff()&&!S.h2h||autoQBOn()){const [d,dd]=nearest(DEF,Q.x,Q.y,o=>!o.engaged&&o.stun<=0);if(d&&dd<4){ty=clamp(Q.y-Math.sign(d.y-Q.y)*2,b-4,b+4);tx=L-5.5}}
     steer(Q,tx,ty,5.4,dt);return;
   }
   /* run plays: mesh, then carry out the fake */
@@ -531,7 +532,7 @@ function simulate(dt){
   const runner=isRunner(),L=S.los;
   for(const p of OFF){
     p.engaged=false;
-    if(p===pl.carrier&&runner){if(uOff()&&userCtl(p))controlRunner(p,dt);else aiRunner(p,dt);continue}
+    if(p===pl.carrier&&runner){if((uOff()||S.h2h)&&userCtl(p))controlRunner(p,dt);else aiRunner(p,dt);continue}
     if(p===Q){qbMove(dt);continue}
     if(pl.type==='run'&&p.key===pl.ckey&&!pl.handed){carrierPre(p,dt);continue}
     if(pl.flea&&p===RB&&!pl.fleaDone){steer(p,L-1.8,p.y,5.5,dt);continue}
@@ -541,7 +542,7 @@ function simulate(dt){
     if(p.blocker)blockAI(p,dt);else if(p.route&&(p!==RB||pl.t>.4))runRoute(p,dt);else steer(p,p.x,p.y,0,dt);
     if(ball.state==='air'&&!ball.pitch&&eligible(p)&&!p.blocker&&(ball.tip||ball.t>.2)&&(p===pl.intended||hyp(p.x-ball.tx,p.y-ball.ty)<6))steer(p,ball.tx,ball.ty,p.spd,dt,13);
   }
-  if(!uOff()&&pl.type==='pass')aiQB(dt);else if(pl.type==='pass'&&autoQBOn())autoQB(dt);
+  if(!uOff()&&!S.h2h&&pl.type==='pass')aiQB(dt);else if(pl.type==='pass'&&autoQBOn())autoQB(dt);
   if(pl.screen&&!pl.screenGo&&pl.t>.9){pl.screenGo=true;for(const o of OFF)if(o.role==='OL'){o.tgt=null;o.eng=null}for(const d of DEF)if(d.role==='DL'){d.immune=true}}
   for(const d of DEF)defAI(d,dt);
   for(const p of P){p.x+=p.vx*dt;p.y+=p.vy*dt;

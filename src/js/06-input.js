@@ -70,10 +70,10 @@ cv.addEventListener('pointerdown',e=>{
      so a finger still mashing TACKLE at the whistle doesn't skip the result) */
   if(S.phase==='replay'){if(typeof RP!=='undefined'&&RP&&RP.draw){if(typeof teleDown==='function')teleDown(e)}else if(typeof endReplay==='function')endReplay();return}
   if(S.phase==='dead'&&play&&deadT>.2&&performance.now()-(S.deadAt||0)>350&&$('#celebSheet').hidden){deadT=.12;return}
-  if(S.phase==='presnap'&&!uOff()){if(typeof dadjTap==='function'&&dadjTap(e.clientX,e.clientY))return;const d=defenderAt(e.clientX,e.clientY);if(d)switchDefender(d);return}
+  if(S.phase==='presnap'&&!meOff()){if(typeof dadjTap==='function'&&dadjTap(e.clientX,e.clientY))return;const d=defenderAt(e.clientX,e.clientY);if(d)switchDefender(d);return}
   if(S.phase==='presnap'&&hotRouteAt(e.clientX,e.clientY))return;
   /* a play is called: tapping the field (anywhere but a receiver, who takes a hot route) snaps it (Settings › Gameplay) */
-  if(S.phase==='presnap'&&uOff()&&S.pc&&!S.auto&&LG.settings.tapSnap!==false&&!$('#snapBar').hidden&&$('#adjMenu').hidden&&$('#hotBar').hidden&&!S.motion){$('#snapGo').click();return}
+  if(S.phase==='presnap'&&meOff()&&S.pc&&!S.auto&&LG.settings.tapSnap!==false&&!$('#snapBar').hidden&&$('#adjMenu').hidden&&$('#hotBar').hidden&&!S.motion){$('#snapGo').click();return}
   if(S.phase!=='live'||!play)return;
   if(S.auto&&!autoSprite())return;   // autopilot (05h): the AI has every player
   if(arcade()&&arcDown(e))return;   // Arcade controls (06c)
@@ -82,7 +82,7 @@ cv.addEventListener('pointerdown',e=>{
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   const t=gstStart({id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,ox:e.clientX,oy:e.clientY,moved:0},e);
   const ex=S.auto?autoSprite():null;   // Road to Glory: a receiver / back steers himself, the QB stays AI
-  if(!uOff())t.mode='dstick';
+  if(!meOff())t.mode='dstick';   // meOff (10f): with two players, the touch player's side
   else if(ex&&ex!==Q)t.mode='stick';
   else if(play.type==='pass'&&!play.thrown&&!play.scramble&&play.carrier===Q)t.mode='aim?';
   else if(isRunner())t.mode='stick';else return;
@@ -119,8 +119,8 @@ addEventListener('keydown',e=>{
   if(e.key.startsWith('Arrow')){KEYS[e.key]=true;if(S.phase==='live')keyStick()}
   if(S.phase==='live'&&play){
     if(e.key==='b'&&!play.thrown){S.bullet=!S.bullet;$('#bulletBtn').setAttribute('aria-pressed',String(S.bullet))}
-    if(isRunner()&&uOff()){if(e.key==='j')doJuke(-1);if(e.key==='k')doJuke(1);if(e.key==='s')doSpin();if(e.key==='t')doTruck();if(e.key==='d')doDive();if(e.key===' '){e.preventDefault();doHurdle()}}
-    if(!uOff()){if(e.key===' '){e.preventDefault();userTackle()}if(e.key==='x')switchDefender()}
+    if(isRunner()&&meOff()){if(e.key==='j')doJuke(-1);if(e.key==='k')doJuke(1);if(e.key==='s')doSpin();if(e.key==='t')doTruck();if(e.key==='d')doDive();if(e.key===' '){e.preventDefault();doHurdle()}}
+    if(!meOff()){if(e.key===' '){e.preventDefault();userTackle()}if(e.key==='x')switchDefender()}
   }
 });
 addEventListener('keyup',e=>{if(e.key.startsWith('Arrow')){KEYS[e.key]=false;keyStick()}});
