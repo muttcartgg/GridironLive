@@ -7,7 +7,8 @@
    point on the meter (P1's ✕ cannot kick it) and P2's kickoff; the final screen with the box score; the dynasty
    untouched (the stored save and the in-memory league deep-compared before and after); the native
    window.__NATIVE_PADS__ path (P2's native pad locks P2's call, lights per player); touch + controller (covers between
-   the calls, the controller cannot open the touch player's cover, the touch player's drag steers his defender).
+   the calls, the controller cannot open the touch player's cover, the touch player's drag steers his defender); a real
+   short game (2-minute quarters, random calls) fills the box score, the quarter line and the drive chart.
    NODE_PATH=$(npm root -g) node tools/qa/twoplayer.js [web/index.html] [TEAM]
    Exit code 1 on any failed check or page error; the failures are listed on the ERRORS line. */
 const Q=require('./_boot'),{DRIVER}=require('./threed.js');
@@ -27,6 +28,25 @@ const HELP=()=>{window.__G={
     if(S.phase==='kick'&&kick&&!$('#kickBtn').disabled&&(kick.stage==='aim'&&Math.abs(kick.ang)<.05||kick.stage==='power'&&kick.pow>=kick.need+.02)){H2H.cur=kick.away?1:0;try{kickTap()}finally{H2H.cur=null}return true}return false},
   async run(cond,n,auto){for(let i=0;i<n;i++){if(cond())return true;if(S.phase==='over')return cond();if(auto&&this.answer())continue;this.step(1);if(i%15===0)await new Promise(r=>setTimeout(r,['wait','pat','drive','kick'].includes(S.phase)?30:0))}return cond()},
   async waitOpt(){for(let k=0;k<80&&!this.vis('#opt');k++)await new Promise(r=>setTimeout(r,100))},
+  /* a whole game with both players' calls made at random: split calls, 4th-down kicks, a throw to the open man */
+  async autoGame(maxF){
+    for(let i=0;i<maxF;i++){
+      if(S.phase==='over')return true;
+      if(typeof G3!=='undefined'&&G3.est&&G3.est.kind!=='final')G3.est.end();
+      if(this.answer())continue;
+      if(this.vis('#h2hCover')){document.querySelector('#h2cGo').click();continue}
+      if(['wait','drive'].includes(S.phase)||S.phase==='kick'&&!kick||S.phase==='pat'&&!this.vis('#opt')){await new Promise(r=>setTimeout(r,25));continue}
+      if(S.phase==='presnap'&&H2H.calling&&h2hSplitOn()){const o=h2hOffP();
+        if(!H2H.lock[o]){const fourth=S.down===4&&!S.conv;let tab=fourth?'special':Math.random()<.55?'pass':'run',l=h2hOffList(tab),j=Math.floor(Math.random()*Math.min(l.length,8));
+          if(fourth){const fg=l.findIndex(x=>x.sp==='fg'),pu=l.findIndex(x=>x.sp==='punt');if(fg>=0&&(S.los>=72||pu<0))j=fg;else if(pu>=0)j=pu;else{tab='pass';l=h2hOffList(tab);j=0}}
+          H2H.sel[o]={tab,i:j};h2hSplitLock(o);continue}
+        if(!H2H.lock[1-o]){H2H.sel[1-o]={tab:'def',i:Math.floor(Math.random()*5)};h2hSplitLock(1-o);continue}}
+      if(S.phase==='presnap'&&!H2H.calling&&S.pc){startPlay(S.pc);continue}
+      if(S.phase==='live'&&play&&!play.st&&play.type==='pass'&&!play.thrown&&!play.scramble&&play.carrier===Q&&play.t>1.2){let best=null,bs=-1;
+        for(const r of OFF){if(!eligible(r)||r.blocker)continue;const [,dd]=nearest(DEF,r.x,r.y);const sc=dd+Math.max(0,r.x-S.los)*.05;if(sc>bs){bs=sc;best=r}}
+        if(best){throwBall(best.x+best.vx*.4,best.y+best.vy*.4,false,best);continue}}
+      this.step(1);if(i%200===0)await new Promise(r=>setTimeout(r,0))}
+    return S.phase==='over'},
   snapKV(){return JSON.stringify({slot:KV.get('gl3.slot'+SLOT),live:KV.get('gl3.live'+SLOT),meta:KV.get('gl3.meta')})},
   snapLG(){return JSON.stringify(LG)}}};
 
@@ -232,6 +252,25 @@ for(let k=0;k<4;k++){const done=await p.evaluate(()=>window.__tk);if(done)break;
     ok(r.padBlocked&&r.dsheet&&r.p2first&&r.nosim,'P1\'s controller cannot open P2\'s cover; P2\'s sheet is in P2\'s view, no "Sim drive"');
     ok(r.line&&r.pres&&r.live,'both calls in, line up, P1 snaps');
     ok((r.mode==='dstick'||r.mode==='def')&&r.stk&&r.p1stk&&r.dmove>.3&&r.lift,`P2's drag steers his defender (${r.mode}, ${r.dmove} yd); lifting the finger lets go`);}}
+
+/* ---------- 12. a real short game (2-minute quarters): the box score, quarters and drive chart fill ---------- */
+{const r=await p.evaluate(async()=>{const o={};h2hOpen();await new Promise(r=>setTimeout(r,100));H2H.set.qlen=120;H2H.set.in=['pad0','pad1'];h2hSetRender();
+  document.querySelector('#h2xGo').click();await new Promise(r=>setTimeout(r,100));S.paused=true;await __G.waitOpt();
+  const t0=performance.now();o.done=await __G.autoGame(400000);o.sec=Math.round((performance.now()-t0)/1000);
+  o.score=S.score.slice();o.q=S.q;o.ot=S.ot;o.plays=[S.stats.plays,S.ostats.plays];o.yds=[S.stats.passYds+S.stats.rushYds,S.ostats.passYds+S.ostats.rushYds];
+  const L=S.line||[[0],[0]];o.line=L.map(x=>x.reduce((a,b)=>a+b,0));o.drives=(S.drives||[]).length;o.dteams=[...new Set((S.drives||[]).map(d=>d.team))].sort().join(',');
+  await new Promise(r=>setTimeout(r,2700));const e=document.querySelector('#h2hEnd');o.end=__G.vis('#h2hEnd');
+  o.boxYds=[...e.querySelectorAll('table.box tr')].find(tr=>/Total yards/.test(tr.textContent));o.boxYds=o.boxYds?[...o.boxYds.cells].map(c=>c.textContent.trim()).join(' '):'';
+  o.chart=!!e.querySelector('.dchart .drow:not(.dax)');o.lead=!/No live plays yet/.test(e.textContent);o.ls=!!e.querySelector('.lsc,.linescore,table.ls,.ls')||/\b1\b.*\b2\b.*\b3\b.*\b4\b/.test((e.querySelector('.card')||{}).textContent||'');
+  document.querySelector('#h2eDone').click();await new Promise(r=>setTimeout(r,300));o.back=!S.h2h&&LG===window.__LG0;return o});
+  console.log('  game',JSON.stringify(r));
+  ok(r.done&&r.end,`a full 2-minute-quarter game plays out to the final (${r.score.join('–')}${r.ot?' OT':''}, ${r.sec}s)`);
+  ok(r.plays[0]>3&&r.plays[1]>3&&r.yds[0]+r.yds[1]>0,`both offenses ran real snaps (${r.plays.join(' / ')} plays, ${r.yds.join(' / ')} yds)`);
+  ok(r.line[0]===r.score[0]&&r.line[1]===r.score[1],`quarter-by-quarter line adds up to the score (${r.line.join('–')})`);
+  ok(r.drives>=2&&r.dteams==='away,home'&&r.chart,`drive chart: ${r.drives} drives for both teams`);
+  ok(/Total yards \d+ \d+/.test(r.boxYds)&&!/Total yards 0 0/.test(r.boxYds)&&r.lead,`final box score filled (${r.boxYds})`);
+  ok(r.back,'back to the dynasty after the game');}
+{const r=await p.evaluate(()=>({kv:__G.snapKV(),lg:__G.snapLG()}));ok(r.kv===before.kv&&r.lg===before.lg,'after three more exhibitions the dynasty still deep-compares equal (save and memory)')}
 
 /* the single-player game is back to normal: one pad drives the user's team */
 {const r=await p.evaluate(()=>({h2h:!!S.h2h,me:meOff()===uOff(),cls:document.documentElement.classList.contains('h2h')}));ok(!r.h2h&&r.me&&!r.cls,'after the exhibition: one player again (meOff = uOff)')}

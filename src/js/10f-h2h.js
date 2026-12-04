@@ -72,13 +72,15 @@ PAD_LAYERS.unshift('#h2hEnd','#h2hCover','#h2hX');
   const hex=c=>/^#[0-9a-f]{6}$/i.test(c||''),cols=[0,1].map(i=>{const t=h2hTeam(i);if(!t||!hex(t.c1))return H2H_COL[i];return lum(t.c1)<.05&&hex(t.c2)&&lum(t.c2)>lum(t.c1)?t.c2:t.c1}),lights=[null,null];   // a black primary would switch the light bar off: its second colour then
   for(const i of [0,1]){const pi=h2hPadOf(i);if(pi!=null)lights[pi]=cols[i]}
   const sig='h2h|'+lights.join(',');if(!force&&sig===PAD.nsig)return;PAD.nsig=sig;padPost({rumble:padSet('padRumble',true)!==false,lights,players:true})}}
-/* rumble on the right controller: the pad whose input caused it, else every pad in the game */
+/* rumble on the right controller: the pad whose input caused it, else every pad in the game; the touch player's on the
+   phone itself (the shell's pad { phone }, so it never lands on the other player's controller) */
 {const hp0=haptic;haptic=function(k){
   if(!S.h2h)return hp0.apply(this,arguments);
-  const pads=[0,1].map(h2hPadOf).filter(x=>x!=null);if(!pads.length)return hp0.apply(this,arguments);
-  const ip=H2H.cur!=null?h2hPadOf(H2H.cur):null;
-  if(H2H.cur==null&&h2hTouchP()!=null)hp0.apply(this,arguments);   // the touch player feels it on the phone
-  if(padSet('padRumble',true)!==false)padPost({pulse:k,pads:ip!=null?[ip]:pads})}}
+  if(!hapLevel())return;const t=performance.now(),w=HAPW[k]||1,kk=w>=3?'heavy':w===2?'medium':k==='selection'?'selection':'light';
+  if(kk===H2H.hK&&t-(H2H.hT||0)<90)return;H2H.hK=kk;H2H.hT=t;
+  const pads=[0,1].map(h2hPadOf).filter(x=>x!=null),tp=h2hTouchP(),ip=H2H.cur!=null?h2hPadOf(H2H.cur):null,nat=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.pad);
+  if(H2H.cur==null&&tp!=null){if(nat)padPost({phone:kk});else hp0.apply(this,arguments)}
+  if(pads.length&&padSet('padRumble',true)!==false)padPost({pulse:kk,pads:ip!=null?[ip]:pads})}}
 
 /* ---------- the per-frame poll: each player's controller in turn, with his PAD state, stick and seat ---------- */
 {const pp0=padPoll;padPoll=function(){if(!S.h2h)return pp0.apply(this,arguments);return h2hPoll(pp0)}}
@@ -203,7 +205,7 @@ function h2hSheet(k){const i=k==='o'?h2hOffP():h2hDefP(),row=$('#callRow');row.q
   const r=f.apply(this,arguments);if(S.h2h&&S.pc){$('#snapName').textContent=S.pc.form;$('#snapBack').hidden=true}return r}}   // an audible at the line: the defense sees the formation, not the name
 {const f=callSpecial;callSpecial=function(k){if(S.h2h&&H2H.calling)return h2hGotSpecial(k,h2hOffP());return f.apply(this,arguments)}}
 {const f=dcCommit;dcCommit=function(fr,cov,pr){if(S.h2h&&H2H.calling)return h2hGotDef({fr,cov,pr,core:S.defCore},h2hDefP());return f.apply(this,arguments)}}
-{const f=dbarShow;dbarShow=function(){const r=f.apply(this,arguments);if(S.h2h){const n=$('#dsnapName');if(n)n.textContent=`P${h2hDefP()+1} · Defense set`;const b=$('#dsnapBack');if(b)b.hidden=true}return r}}
+{const f=dbarShow;dbarShow=function(){const r=f.apply(this,arguments);if(S.h2h){const n=$('#dsnapName'),d=h2hDefP();if(n)n.innerHTML=`${h2hTagH(d)} Defense set`;const b=$('#dsnapBack');if(b)b.hidden=true}return r}}
 
 /* 05 toPresnap → here (after its per-snap resets) */
 function h2hPresnap(){
@@ -242,8 +244,9 @@ function h2hLineUp(){
   S.aiPlay=pc;S.pc=pc;S.phase='presnap';S.playClock=LG.settings.pclock||25;
   setupFormation(pc,S.flip);
   $('#snapName').textContent=pc.form;$('#snapBar').hidden=false;$('#snapBack').hidden=true;dbarShow();
+  const o=h2hOffP();let tg=$('#h2hSnapTag');if(!tg){$('#snapBar').insertAdjacentHTML('afterbegin','<span class="h2tag" id="h2hSnapTag"></span>');tg=$('#h2hSnapTag')}tg.className='h2tag h2p'+o;tg.textContent='P'+(o+1);   // one pill per player: P1's snap pill, P2's defense pill
   if(typeof BC!=='undefined')BC.presnap();
-  const o=h2hOffP();hint(`P${o+1} snaps · P${2-o} sets the defense`);h2hLog('lineup:'+pc.name+':'+S.cov);
+  hint('');h2hLog('lineup:'+pc.name+':'+S.cov);
   if(typeof hud==='function')hud();
 }
 
@@ -440,7 +443,7 @@ function h2hOpen(){
 function h2hSetClose(){const e=$('#h2hX');if(e)e.hidden=true;clearInterval(H2H.setT)}
 function h2hSetRender(keep){
   const e=$('#h2hX');if(!e)return;const c=H2H.set,n=h2hPadCount();H2H.setN=n;const y=keep&&e.querySelector('.scroll')?e.querySelector('.scroll').scrollTop:0;
-  const seg=(id,opts,cur,dis)=>`<div class="pcx-seg wrap h2x-seg">${opts.map(([k,l])=>`<button data-${id}="${k}" aria-pressed="${String(cur)===String(k)}"${dis&&dis(k)?' disabled':''}>${l}</button>`).join('')}</div>`;
+  const seg=(id,opts,cur,dis)=>`<div class="pcx-seg h2x-seg">${opts.map(([k,l])=>`<button data-${id}="${k}" aria-pressed="${String(cur)===String(k)}"${dis&&dis(k)?' disabled':''}>${l}</button>`).join('')}</div>`;
   const same=c.in[0]===c.in[1]&&c.in[0]!=='touch',bad=c.t[0]===c.t[1];
   const card=i=>{const t=T(c.t[i]);return `<div class="card h2x-p" style="--h2c:${H2H_COL[i]};--tc:${t.c1}"><div class="h2x-ph"><span class="h2tag h2p${i} lg">P${i+1}</span><span class="eyebrow">${i?'Your friend':'You'}</span>${c.home===i?'<span class="tag">Home</span>':''}</div>
     <button class="h2x-team" data-pt="${i}">${badge(t,'lg')}<span><b>${esc(t.city)}</b><small>${esc(t.name)} · OVR ${tOvr99(teamOvr(t))}${t.id===LG.user?' · your team':''}</small></span><em>Change</em></button>
