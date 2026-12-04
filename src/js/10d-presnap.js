@@ -7,7 +7,9 @@
    motionTick() every presnap frame; 06 sends a tapped receiver to showHot(). The defense's per-snap disguise
    (S.disg = {show, real}, set by the defensive pre-snap code) lowers the read cue's accuracy when present.
    Coordinates: x downfield (the offense attacks +x), y across (0..FW); the ball is at (S.los, S.ballY).
+   Two players (10f, S.h2h): the offense always has a human at it, so hOff() stands where the CPU / user split was.
    ========================================================= */
+const hOff=()=>uOff()||!!S.h2h;
 
 /* ---------- motion: the man, the type, the path ---------- */
 const MOTIONS=[['jet','Jet','Full speed across'],['orbit','Orbit','Loops behind the QB'],['across','Across','To the other side'],['ret','Return','Out and back']];
@@ -30,7 +32,7 @@ function moStart(p,k){
   formSnap();const wp=moPath(p,k);if(!wp)return false;
   const m=S.motion={p,k,wp,i:0,t:0,t0:S.preT||0,done:false,x0:p.x,y0:p.y,rt:0};
   p.optDone=false;moTellStart(m);haptic('light');
-  if(uOff()&&!S.ff){hint(k==='jet'?'Jet motion · snap as he nears the QB':k==='ret'?'Return motion · watch who travels with him':'Motion · snap any time');moTag()}
+  if(hOff()&&!S.ff){hint(k==='jet'?'Jet motion · snap as he nears the QB':k==='ret'?'Return motion · watch who travels with him':'Motion · snap any time');moTag()}
   return true;
 }
 function motionTick(dt){
@@ -46,11 +48,11 @@ function motionTick(dt){
   moTell(m,dt);
   if((m.rt+=dt)>.12){m.rt=0;moRoute(p)}   // his route line moves with him
   if(m.k==='jet'){const e=jetEta(p);
-    if(!uOff()&&S.cpuMo&&S.cpuMo.k==='jet'&&e>0&&e<=.32)aiSnapT=Math.min(aiSnapT,.01);   // the CPU QB times it
+    if(!hOff()&&S.cpuMo&&S.cpuMo.k==='jet'&&e>0&&e<=.32)aiSnapT=Math.min(aiSnapT,.01);   // the CPU QB times it
     if(S.moAuto&&e>0&&e<=.3){S.moAuto=false;moSnapNow()}
-    const sg=$('#snapGo');if(sg)sg.classList.toggle('mo-now',uOff()&&e>.12&&e<.5)}
+    const sg=$('#snapGo');if(sg)sg.classList.toggle('mo-now',hOff()&&e>.12&&e<.5)}
 }
-function moSnapNow(){if(S.phase==='presnap'&&S.pc&&uOff()){$('#snapBar').hidden=true;adjClose();startPlay(S.pc)}}
+function moSnapNow(){if(S.phase==='presnap'&&S.pc&&hOff()){$('#snapBar').hidden=true;adjClose();startPlay(S.pc)}}
 /* the man's route from where he is now (inside = toward the ball from the side he is on, or heading to) */
 function moRoute(p){
   const b=S.ballY,side=Math.abs(p.y-b)>1.5?Math.sign(p.y-b):(Math.sign(p.vy)||moSide(p));
@@ -62,7 +64,7 @@ function applyMotion(){
   S.moSnap=null;MOTAG.hidden=true;$('#snapGo').classList.remove('mo-now');const m=S.motion;if(!m||!P.includes(m.p))return;const p=m.p,moving=!m.done&&hyp(p.vx,p.vy)>1;
   const ms=S.moSnap={p,k:m.k,moving,eta:m.k==='jet'&&moving?jetEta(p):null,tm:null};
   moRoute(p);if(!moving){p.vx=p.vy=0}
-  if(ms.eta!=null){ms.tm=ms.eta<0?'late':ms.eta>.5?'early':'on time';if(uOff()&&!S.ff&&!S.auto)toast('Jet timing · '+ms.tm);
+  if(ms.eta!=null){ms.tm=ms.eta<0?'late':ms.eta>.5?'early':'on time';if(hOff()&&!S.ff&&!S.auto)toast('Jet timing · '+ms.tm);
     /* on time: the second level has to respect the mesh for a beat */
     if(ms.tm==='on time')for(const d of DEF)if(d.role==='LB'||d.role==='S')d.react=Math.max(d.react||0,.22)}
   moTellStop(m);
@@ -94,7 +96,7 @@ function moTellStop(m){for(const [d] of m.bump||[])d.vy=0;if(m.def)m.def.vy=0}
 /* the read cue: a small tag beside the QB (3D), and in the Adjust menu header */
 const MOTAG=(()=>{const e=document.createElement('div');e.id='moTag';e.hidden=true;e.setAttribute('aria-live','polite');(document.getElementById('app')||document.body).appendChild(e);return e})();
 function moTag(){
-  const r=S.moRead,show=!!r&&S.phase==='presnap'&&uOff()&&!S.ff&&!S.auto&&Q&&typeof is3D==='function'&&is3D()&&typeof fieldToScreen==='function';
+  const r=S.moRead,show=!!r&&S.phase==='presnap'&&hOff()&&!S.ff&&!S.auto&&Q&&typeof is3D==='function'&&is3D()&&typeof fieldToScreen==='function';
   if(!show){if(!MOTAG.hidden)MOTAG.hidden=true;return}
   const [sx,sy,ok]=fieldToScreen(Q.x-1.4,Q.y,2.6),cr=G3.cv&&G3.cv.getBoundingClientRect?G3.cv.getBoundingClientRect():{left:0,top:0};
   if(!ok){MOTAG.hidden=true;return}
@@ -108,23 +110,23 @@ function shiftForms(pc){
   return Object.keys(FORMS).filter(k=>k!==pc.form&&FORMS[k].pers===f.pers&&JSON.stringify(FORMS[k].roles||{})===rk);
 }
 function moShift(form){
-  const u=uOff(),base=u?S.pc:S.aiPlay;if(S.phase!=='presnap'||!base||!FORMS[form]||S.motion&&!S.motion.done)return false;
+  const u=hOff(),base=u?S.pc:S.aiPlay;if(S.phase!=='presnap'||!base||!FORMS[form]||S.motion&&!S.motion.done)return false;
   formSnap();const pc=Object.assign({},base,{form,shiftOf:base.shiftOf||base.form});if(u)S.pc=pc;else S.aiPlay=pc;
   setupFormation(pc,S.flip);
   let T=0;for(const p of P){if(p._gx==null)continue;const d=hyp(p._gx-p._g0x,p._gy-p._g0y);p._gT=p.side==='o'?clamp(.55+d*.085,.7,1.7):clamp(.5+d*.05,.6,1.3);T=Math.max(T,p._gT)}
   S.shift={at:S.preT||0,setAt:null,T,form,ok:false};haptic('light');
-  if(uOff()&&!S.ff)hint('Shift · set a second, then snap');
+  if(hOff()&&!S.ff)hint('Shift · set a second, then snap');
   return true;
 }
 function shiftTick(){
   const sh=S.shift;if(!sh)return;
-  if(sh.setAt==null){if(!OFF.some(p=>p._gx!=null)){sh.setAt=S.preT;if(uOff()&&!S.ff)hint('Set… one second')}}
-  else if(!sh.ok&&S.preT-sh.setAt>=1){sh.ok=true;if(uOff()&&!S.ff)hint('Set · snap it')}
+  if(sh.setAt==null){if(!OFF.some(p=>p._gx!=null)){sh.setAt=S.preT;if(hOff()&&!S.ff)hint('Set… one second')}}
+  else if(!sh.ok&&S.preT-sh.setAt>=1){sh.ok=true;if(hOff()&&!S.ff)hint('Set · snap it')}
 }
 /* pre-snap fouls of our own making (05 startPlay, before the snap): a shift not set for a second, or a man in
    motion moving toward the line. Only with penalties on, and only the user's offense (the CPU is always legal) */
 function moFoul(){
-  if(!uOff()||S.ff||S.auto)return false;const sh=S.shift,m=S.motion;if(!sh&&!m)return false;
+  if(!hOff()||S.ff||S.auto)return false;const sh=S.shift,m=S.motion;if(!sh&&!m)return false;
   if(typeof penMul!=='function'||!penMul()||typeof penPre!=='function')return false;
   let k=null,why='';
   if(sh&&(sh.setAt==null||S.preT-sh.setAt<1||m&&m.t0<sh.setAt+1)){k='ish';why=' · not set for a second'}
@@ -135,7 +137,7 @@ function moFoul(){
 /* ---------- the CPU offense: motion and shifts by scheme ---------- */
 const CPU_MO={Spread:{p:.36,k:['jet','jet','across','ret'],sh:.06},'Air Raid':{p:.32,k:['jet','jet','ret'],sh:.04},Pro:{p:.2,k:['across','ret','orbit'],sh:.3},Power:{p:.14,k:['across','ret'],sh:.18},Option:{p:.26,k:['orbit','jet'],sh:.05}};
 function cpuMoPlan(){
-  S.cpuMo=null;const pc=S.aiPlay;if(uOff()||S.ff||!pc||pc.special||playStyle()==='rtg')return;
+  S.cpuMo=null;const pc=S.aiPlay;if(hOff()||S.ff||!pc||pc.special||playStyle()==='rtg')return;
   const sc=schemeOf(offT()),c=CPU_MO[sc]||CPU_MO.Spread,r=Math.random();
   if(pc.run&&pc.run.jet&&KP[pc.run.carrier]){S.cpuMo={k:'jet',key:pc.run.carrier};return}
   if(pc.mo&&KP[pc.mo[0]]){S.cpuMo={k:pc.mo[1],key:pc.mo[0]};return}
@@ -144,7 +146,7 @@ function cpuMoPlan(){
 }
 /* it starts once you have called your defense (the snap count waits for it) */
 function cpuMoTick(){
-  const c=S.cpuMo;if(!c||c.go||uOff()||!(aiSnapT>0)||!$('#call').hidden)return;c.go=true;
+  const c=S.cpuMo;if(!c||c.go||hOff()||!(aiSnapT>0)||!$('#call').hidden)return;c.go=true;
   if(c.sh){if(moShift(c.sh))aiSnapT=S.shift.T+1.3;return}
   if(!moStart(KP[c.key],c.k))return;c.on=true;aiSnapT=c.k==='jet'?6:c.k==='ret'?2.4:c.k==='orbit'?2.1:1.5;
 }
@@ -162,11 +164,11 @@ function jetAuto(){
   if(!key||S.motion||S.shift)return false;const c=KP[key];if(!c||c===Q||!moStart(c,'jet'))return false;
   S.moAuto=true;hint('Jet motion · the QB times the snap');return true;
 }
-{const sg=$('#snapGo'),f=sg.onclick;sg.onclick=e=>{if(S.phase==='presnap'&&S.pc&&uOff()&&!S.auto&&jetAuto())return;if(f)f.call(sg,e)}}
+{const sg=$('#snapGo'),f=sg.onclick;sg.onclick=e=>{if(S.phase==='presnap'&&S.pc&&hOff()&&!S.auto&&jetAuto())return;if(f)f.call(sg,e)}}
 
 /* ---------- protections: slide, max protect, RB chip, hot read (05 startPlay calls slideSnap at the snap) ---------- */
 function slideSnap(pl){
-  if(!uOff()||pl.type!=='pass')return;const pr=S.prot||{};
+  if(!hOff()||pl.type!=='pass')return;const pr=S.prot||{};
   if(S.slide)for(const d of DEF)if(d.cov&&d.cov.type==='rush'&&Math.sign(d.y-S.ballY)===S.slide)d.rep=-.5;
   if(pr.max&&!pl.screen)for(const p of OFF)if(p!==Q&&eligible(p)&&(p.role==='TE'||p.role==='RB')){p.route=null;p.rpath=null;p.cont=null;p.blocker=true;p.relR=null;p.rname='block'}
   if(pr.chip&&!pr.max&&!pl.screen&&RB&&RB!==Q&&RB.role==='RB'&&!RB.relR){const k=RB.rname&&ROUTES[RB.rname]&&!RB.blocker?RB.rname:'check';RB.route=null;RB.cont=null;RB.blocker=true;RB.relR=k;RB.chip=true}
@@ -183,7 +185,7 @@ function hotSnap(pl){
   if(!h||h.blocker||!h.route){h=null;let bc=9;for(const p of OFF){if(!eligible(p)||p.blocker||!p.route||p===Q)continue;const c=(RDC[p.rname]!=null?RDC[p.rname]:2)+(p===RB?.6:0);if(c<bc){bc=c;h=p}}}
   if(!h)return;
   if((RDC[h.rname]!=null?RDC[h.rname]:2)>=2){const s=Math.sign(h.y-S.ballY)||1;setRoute(h,Math.abs(h.y-S.ballY)>8?'slant':'stick',-s)}
-  pl.hotR=h;if(!S.ff&&!S.auto&&uOff())toast(`Blitz · hot read #${h.num} ${h.pl.last}`);
+  pl.hotR=h;if(!S.ff&&!S.auto&&hOff())toast(`Blitz · hot read #${h.num} ${h.pl.last}`);
 }
 /* the CPU / autopilot QB looks to the hot receiver first */
 {const qr=qbReads;qbReads=function(pl){qr(pl);if(pl.hotR&&pl.rd&&pl.rd.includes(pl.hotR)){pl.rd=[pl.hotR,...pl.rd.filter(r=>r!==pl.hotR)];pl.blitzRead=true}}}
@@ -214,7 +216,7 @@ const HOT=[['slant','Slant'],['qout','Quick out'],['whip','Whip'],['stick','Stic
   ['go','Go'],['fade','Fade'],['seam','Seam'],['post','Post'],['corner','Corner'],['wheel','Wheel'],['block','Block'],['brel','Block & release'],['chip','Chip']];
 const hotOK=(p,k)=>k==='chip'?p.role==='RB':k==='brel'?p.role==='RB'||p.role==='TE':true;
 function hotRouteAt(sx,sy){
-  if(!uOff()||S.phase!=='presnap'||!S.pc||S.auto)return false;
+  if(!hOff()||S.phase!=='presnap'||!S.pc||S.auto)return false;
   const [wx,wy]=toWorld(sx,sy);let b=null,bd=2.6;for(const p of OFF){if(!eligible(p)||p===Q)continue;const d=hyp(p.x-wx,(p.y-wy)*.8);if(d<bd){bd=d;b=p}}
   if(!b)return false;showHot(b);return true;
 }
@@ -259,10 +261,10 @@ function audWrite(pers,i,name){
 /* ---------- the kill call: two plays from the call sheet, one tap at the line switches ---------- */
 const KILLB=(()=>{const b=document.createElement('button');b.id='snapKill';b.className='btn ghost sm';b.hidden=true;b.textContent='Kill';const g=$('#snapGo');g.parentNode.insertBefore(b,g);return b})();
 KILLB.onclick=()=>{ac();killNow()};
-function killBtn(){KILLB.hidden=!(S.kill&&S.pc&&uOff()&&S.phase==='presnap'&&S.kill!==S.pc);if(!KILLB.hidden)KILLB.title='Kill to '+S.kill.name}
-function killNow(){if(!S.kill||S.phase!=='presnap'||!uOff())return;const k=S.kill,o=S.pc;haptic('medium');pickPlay(k);S.kill=o;toast('Kill, kill · '+k.name);killBtn();adjClose()}
+function killBtn(){KILLB.hidden=!(S.kill&&S.pc&&hOff()&&S.phase==='presnap'&&S.kill!==S.pc);if(!KILLB.hidden)KILLB.title='Kill to '+S.kill.name}
+function killNow(){if(!S.kill||S.phase!=='presnap'||!hOff())return;const k=S.kill,o=S.pc;haptic('medium');pickPlay(k);S.kill=o;toast('Kill, kill · '+k.name);killBtn();adjClose()}
 function killHook(){
-  const q=$('#callRow .cs-quick');if(!q||S.conv||!uOff())return;
+  const q=$('#callRow .cs-quick');if(!q||S.conv||!hOff())return;
   const b=document.createElement('button');b.className='cs-q kill';b.setAttribute('aria-pressed',String(!!S.killArm));
   b.innerHTML=S.killArm===2?`Kill call<small>Now the kill play</small>`:S.killArm?`Kill call<small>Pick the first play</small>`:`Kill call<small>Two plays · one tap</small>`;
   b.onclick=()=>{ac();S.killArm=S.killArm?0:1;S.killA=null;renderCall()};q.appendChild(b);
@@ -270,14 +272,14 @@ function killHook(){
 }
 {const rc=renderCall;renderCall=function(){const r=rc.apply(this,arguments);killHook();return r}}
 {const pp=pickPlay;pickPlay=function(pc){
-  if(S.killArm&&pc&&S.phase==='presnap'&&uOff()&&!$('#call').hidden){
+  if(S.killArm&&pc&&S.phase==='presnap'&&hOff()&&!$('#call').hidden){
     if(S.killArm===1){S.killA=pc;S.killArm=2;haptic('light');renderCall();return}
     if(pc===S.killA)return;const a=S.killA;S.kill=pc;S.killArm=0;S.killA=null;pp.call(this,a);killBtn();toast(`Check-with-me · ${a.name}, kill to ${pc.name}`);return}
   const r=pp.apply(this,arguments);killBtn();return r}}
 
 /* ---------- per-snap state; a re-form (a new play, an audible, a flip) calls off motion and shifts ---------- */
 function presnapReset(){S.motion=null;S.moSnap=null;S.shift=null;S.prot={max:0,chip:0,hot:''};S.kill=null;S.killArm=0;S.killA=null;S.moRead=null;S.cpuMo=null;S.preT=0;S.moAuto=false;S.adjV='';S.adjSlot=0;KILLB.hidden=true;moTag()}
-{const tp=toPresnap;toPresnap=function(){presnapReset();const r=tp.apply(this,arguments);if(S.phase==='presnap'&&!uOff())cpuMoPlan();return r}}
+{const tp=toPresnap;toPresnap=function(){presnapReset();const r=tp.apply(this,arguments);if(S.phase==='presnap'&&!hOff())cpuMoPlan();return r}}
 {const sf=setupFormation;setupFormation=function(){if(S.phase==='presnap'){if(S.motion){S.motion=null;S.moRead=null}S.shift=null;S.moAuto=false}return sf.apply(this,arguments)}}
 
 /* ---------- the Adjust menu (one button on the snap bar) ---------- */

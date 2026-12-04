@@ -25,7 +25,7 @@ const AUTO={exempt:null,speed:1,m0:false,shown:false};
 const playStyle=()=>LG&&LG.rtg&&LG.rtg.stage==='college'?'rtg':(LG&&LG.settings&&LG.settings.playStyle)||'full';
 const STYLE_N={full:'Full control',coach:'Coach mode',km:'Key moments',rtg:'Road to Glory'};
 function autoSprite(){if(AUTO.exempt==null)return null;for(const p of P)if(p.user&&p.pl&&p.pl.id===AUTO.exempt)return p;return null}
-const userCtl=p=>!!p&&!!p.user&&(!S.auto||AUTO.exempt!=null&&!!p.pl&&p.pl.id===AUTO.exempt);
+const userCtl=p=>!!p&&(!!p.user||!!S.h2h)&&(!S.auto||AUTO.exempt!=null&&!!p.pl&&p.pl.id===AUTO.exempt);
 function autoOn(){S.auto=true;autoSync()}
 function autoOff(){S.auto=false;AUTO.speed=1;autoSync()}
 /* apply the autopilot state to the play on the field: who the stick drives, the action buttons */

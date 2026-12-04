@@ -141,7 +141,7 @@ function drawModern(now){
     c.beginPath();c.moveTo(ax-8,ay);c.lineTo(ax+8,ay);c.moveTo(ax,ay-6);c.lineTo(ax,ay+6);c.stroke();
     c.font='800 13px -apple-system,system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff';c.shadowColor='#000';c.shadowBlur=4;c.fillText(`${Math.round(d)} YD${aim.bullet?' · BULLET':aim.lob?' · LOB':''}`,ax,ay-Math.max(10,aim.err*s*VY)-10);c.restore()}
   // players
-  const passLive=uOff()&&S.phase==='live'&&play&&play.type==='pass'&&!play.thrown&&!play.scramble;
+  const passLive=(uOff()||!!S.h2h)&&S.phase==='live'&&play&&play.type==='pass'&&!play.thrown&&!play.scramble;
   drawSideline(c,s,now,false);
   const sorted=P.slice().sort((a,b)=>a.y-b.y);
   if(typeof prepPlayers==='function')prepPlayers(c,sorted,now);
