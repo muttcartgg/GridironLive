@@ -40,7 +40,9 @@
 @media (orientation:landscape) and (max-height:500px){.vxr-pv{padding-top:8px;padding-bottom:4px}.vxr-ft{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}.vxr-st b{font-size:19px}}
 /* the theater's Save buttons */
 .hl-ctl .hl-sv{background:rgba(8,10,14,.72)}
-@media (orientation:portrait){.hl-ctl{flex-wrap:wrap;row-gap:8px}}
+/* portrait: Save video / Save reel take their own row above counter, Next and Done; the lower third rises above both rows */
+@media (orientation:portrait){.hl-ctl{flex-wrap:wrap;row-gap:8px}.hl-ctl .hl-sv{order:-1;flex:1 1 45%}
+  .hlth:has(.hl-sv) .hl-lt{bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}}
 /* lists: the post-game card, Home, the clip sheet */
 .vx-list{display:flex;flex-direction:column;gap:6px}
 .vx-row{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;background:rgba(255,255,255,.05);border-left:3px solid var(--c-acc);min-height:52px}
