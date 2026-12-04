@@ -3,9 +3,9 @@
    Realistic ('real', the default, also for saves made before the setting existed) · Broadcast ('bc', the original
    stylised look, unchanged). g3Real() is read wherever a look differs; 08t / 08u call the hooks below.
    REALISTIC
-     grade    AgX filmic tone mapping (exposure re-based for it), white balance by the time of day, natural saturation,
-              a mild S-curve and lens vignette (08v-quality's grade with G3LGR); bloom only above display white: the light
-              banks, their glows and specular glints
+     grade    ACES filmic tone mapping (G3LP.real.tm: 'agx' switches to AgX) at its own exposure, white balance by the time
+              of day, natural saturation (no extra boost), a light S-curve and lens vignette (08v-quality's grade with G3LGR);
+              bloom only above display white: the light banks, their glows and specular glints
      light    image-based ambient from the sky: the live sky gradient (and the sun's glow), a speckled ring of stands,
               the turf's bounce and, after dark, the light banks, prefiltered with PMREM as scene.environment and re-made
               as the light moves (quantised, at most about once a second); the hemisphere light drops to a trace; the
@@ -27,7 +27,7 @@
      the cloth sheen, the second detail octave and replay depth of field; Ultra doubles the detail map.
    ========================================================= */
 const G3L={id:'',env:null,envK:'',envT:0,envS:-9,pm:null,es:null,det:null,detQ:0,conc:null,n:0};
-const G3LP={real:{ex:1.62,hemi:.2,ei:1,pitch:[-2.5,-3],dist:[1.16,1.1],sm:1.12}};
+const G3LP={real:{tm:'aces',ex:.9,hemi:.2,ei:.85,pitch:[-2.5,-3],dist:[1.16,1.1],sm:1.12}};
 function g3lWant(){const v=typeof LG!=='undefined'&&LG&&LG.settings?LG.settings.fieldLook:'';return v==='bc'?'bc':'real'}
 function g3Real(){return g3lWant()==='real'}
 /* Settings › Look (the card the menu style shares) */
@@ -38,31 +38,32 @@ function g3Look(id){if(LG&&LG.settings)LG.settings.fieldLook=id==='bc'?'bc':'rea
 /* every frame (08t-view draw3D) and on a Settings change: apply the renderer-level parts when the look changes; the
    stadium and turf follow through the env key (08t-scene t3EnvKey), the athletes are rebuilt here */
 function g3lSync(){const want=g3lWant();if(want===G3L.id||!G3.R)return;const first=!G3L.id;G3L.id=want;G3L.n++;const R=G3.R,real=want==='real';
-  R.toneMapping=real?THREE.AgXToneMapping:THREE.ACESFilmicToneMapping;
+  R.toneMapping=real&&G3LP.real.tm==='agx'?THREE.AgXToneMapping:THREE.ACESFilmicToneMapping;
   if(!real){if(G3.scene.environment===G3L.env)G3.scene.environment=null;G3.scene.environmentIntensity=1}
   G3L.envK='';if(typeof GQ!=='undefined'){GQ.stage='';GQ.fit.ha=GQ.fit.hb=0}
   if(!first&&typeof ath3dReset==='function'){try{ath3dReset()}catch(e){}G3.warm=-1}}
-function g3lStats(){const R=G3.R,sc=G3.scene;return {look:g3lWant(),applied:G3L.id,tm:R?R.toneMapping:-1,agx:R?R.toneMapping===THREE.AgXToneMapping:false,ex:R?+R.toneMappingExposure.toFixed(3):0,
+function g3lStats(){const R=G3.R,sc=G3.scene;return {look:g3lWant(),applied:G3L.id,tm:R?R.toneMapping:-1,filmic:R?R.toneMapping===THREE.ACESFilmicToneMapping||R.toneMapping===THREE.AgXToneMapping:false,ex:R?+R.toneMappingExposure.toFixed(3):0,
+  grade:typeof GQGR!=='undefined'&&g3lGrades()===GQGR?'bc':'real',
   env:!!(sc&&sc.environment),envN:G3L.n,shadow:G3.sun?{map:G3.sun.shadow.mapSize.x,half:[G3.sun.shadow.camera.right,G3.sun.shadow.camera.top],type:R.shadowMap.type}:null,
   contact:typeof T3MS!=='undefined'?+T3MS.uCS.value.toFixed(2):0,det:!!G3L.det,dof:typeof GQPP!=='undefined'&&GQPP.df?!!GQPP.df.enabled:false}}
 
 /* ---------- light: called at the end of 08t-light t3Tod ---------- */
-const G3LGR={day:{wb:[1,1,1.005],con:.17,sat:1.2,lift:0,vig:.16,th:.975,bs:.05},
-  late:{wb:[1.03,1,.96],con:.17,sat:1.2,lift:0,vig:.16,th:.975,bs:.06},
-  sunset:{wb:[1.055,.995,.93],con:.18,sat:1.2,lift:.002,vig:.14,th:.95,bs:.1},
-  night:{wb:[.985,1,1.02],con:.2,sat:1.14,lift:0,vig:.14,th:.9,bs:.26},
-  dome:{wb:[1.01,1,.985],con:.1,sat:1.06,lift:0,vig:.12,th:.95,bs:.1}};
+const G3LGR={day:{wb:[1,1,1.01],con:.08,sat:1.02,lift:0,vig:.14,th:.975,bs:.05},
+  late:{wb:[1.03,1,.96],con:.08,sat:1.03,lift:0,vig:.14,th:.975,bs:.06},
+  sunset:{wb:[1.05,.995,.935],con:.1,sat:1.04,lift:.002,vig:.12,th:.95,bs:.1},
+  night:{wb:[.985,1,1.02],con:.12,sat:1.02,lift:0,vig:.12,th:.9,bs:.26},
+  dome:{wb:[1.01,1,.985],con:.08,sat:1.02,lift:0,vig:.1,th:.95,bs:.1}};
 function g3lGrades(){return g3Real()?G3LGR:GQGR}
 const G3LC={};
 function g3lTod(T,env,wet){const sc=G3.scene,real=g3Real();
-  if(typeof T3MS!=='undefined')T3MS.uCS.value=real?(T.dome?.4:.46-.12*T.D):0;
+  if(typeof T3MS!=='undefined'){T3MS.uCS.value=real?(T.dome?.4:.46-.12*T.D):0;T3MS.uDQ.value=typeof GQ!=='undefined'&&GQ.id==='perf'?0:1}
   if(!real){if(sc.environment&&sc.environment===G3L.env)sc.environment=null;return}
   const LP=G3LP.real,D=T.D;if(!G3LC.hz)Object.assign(G3LC,{hz:t3Col('#c9d3de'),nt:t3Col('#05070c'),wt:t3Col('#9aa2ab')});
   G3.R.toneMappingExposure=T.ex*LP.ex*(wet?.94:1);G3.hemi.intensity*=LP.hemi;
   sc.environment=g3lEnv(T,env,wet);sc.environmentIntensity=LP.ei*(T.dome?.9:1-.45*D);
   /* haze: the horizon's colour by day (greyer in rain or snow), black at night; linear fog that starts at the camera */
   const fg=sc.fog;if(fg&&fg.isFog){const nf=T.dome?0:clamp((D-.15)/.75,0,1);fg.color.copy(T.sky[1]).lerp(G3LC.hz,.45);if(wet)fg.color.lerp(G3LC.wt,.6);fg.color.lerp(G3LC.nt,nf);
-    fg.near=wet?20:40;fg.far=(wet?480:760)+(900-(wet?480:760))*nf}
+    fg.near=wet?30:60;fg.far=(wet?1100:2600)+(2000-(wet?1100:2600))*nf}
   const cu=env.crowd&&env.crowd.material.uniforms;if(cu&&cu.uHz&&fg&&fg.isFog){cu.uHz.value.set(fg.color.r,fg.color.g,fg.color.b,1);cu.uHzR.value.set(fg.near,fg.far)}
   /* contact shadows: every player's spot on the turf (fading as he leaves the ground) */
   const pl=T3MS.uPl.value,ps=typeof P!=='undefined'&&Array.isArray(P)?P:[];
@@ -79,7 +80,7 @@ function g3lEnv(T,env,wet){const k=(T.dome?'d':Math.round(T.s*24))+(wet?'w':'')+
     const D=T.D,L=T.L,lit=1-.85*D,turf=G3LC.tf||(G3LC.tf=t3Col('#46672f'));
     es.gm.color.copy(turf).multiplyScalar((T.ki*Math.max(.15,T.dir.y)*.55+T.hi*.5)*lit+(T.dome?.6:L*.5));
     es.sm.color.setRGB(.34,.33,.32).multiplyScalar((.55+.45*T.hi)*lit+(T.dome?.25:L*.12));
-    es.lm.color.setScalar(T.dome?6:L*26);es.banks.visible=T.dome||L>.05;
+    es.lm.color.setScalar(T.dome?4:L*7);es.banks.visible=T.dome||L>.05;
     G3L.pm=G3L.pm||new THREE.PMREMGenerator(G3.R);const rt=G3L.pm.fromScene(es.sc,0,.1,400),old=G3L.rt;
     G3L.rt=rt;G3L.env=rt.texture;G3L.envK=k;G3L.envT=now;G3L.envS=T.s;G3L.envD=!!T.dome;G3L.envW=wet;if(old)old.dispose();
     if(typeof A3!=='undefined')for(const e of A3.teams.values())if(e.mh&&e.g3l){e.mh.envMap=G3L.env}
@@ -105,7 +106,7 @@ function g3lCasters(){if(!g3Real()||typeof P==='undefined'||!P.length)return nul
 
 /* ---------- turf ---------- */
 /* a natural grass hue for a design's turf colour: hue near 95°, saturation and lightness held in grass's range */
-function g3lNat(hex){const c=t3Col(hex),h={};c.getHSL(h,THREE.SRGBColorSpace);const o=new THREE.Color();o.setHSL(clamp(h.h,.23,.3),clamp(h.s,.38,.5),clamp(h.l,.3,.36),THREE.SRGBColorSpace);return '#'+o.getHexString(THREE.SRGBColorSpace)}
+function g3lNat(hex){const c=t3Col(hex),h={};c.getHSL(h,THREE.SRGBColorSpace);const o=new THREE.Color();o.setHSL(clamp(h.h,.25,.3),clamp(h.s,.42,.5),clamp(h.l,.31,.35),THREE.SRGBColorSpace);return '#'+o.getHexString(THREE.SRGBColorSpace)}
 /* value noise on a wrapped grid (n×m cells), bilinear */
 function g3lNoise(n,m,seed){const r=t3Rng(seed),a=new Float32Array(n*m);for(let i=0;i<a.length;i++)a[i]=r();
   return (x,y)=>{x=(x%n+n)%n;y=(y%m+m)%m;const i=x|0,j=y|0,fx=x-i,fy=y-j,i1=(i+1)%n,j1=(j+1)%m,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
@@ -113,7 +114,7 @@ function g3lNoise(n,m,seed){const r=t3Rng(seed),a=new Float32Array(n*m);for(let 
 function g3lTurf(o){
   const p=T3F.ppy,w=Math.round((T3F.x1-T3F.x0)*p),h=Math.round((T3F.y1-T3F.y0)*p),cv=document.createElement('canvas');cv.width=w;cv.height=h;
   const g=cv.getContext('2d'),X=x=>(x-T3F.x0)*p,Y=y=>(y-T3F.y0)*p,sd=o.sd,tf=sd&&sd.tf,art=sd&&!sd.gr&&!tf;
-  const base=t3Col(tf?g3lNat(tf):art?'#47803a':'#4a7a2e'),hx=c=>[Math.round(c.r*255),Math.round(c.g*255),Math.round(c.b*255)],sr=new THREE.Color().copy(base).convertLinearToSRGB(),B=hx(sr);
+  const base=t3Col(tf?g3lNat(tf):art?'#3f7a33':'#427a2e'),hx=c=>[Math.round(c.r*255),Math.round(c.g*255),Math.round(c.b*255)],sr=new THREE.Color().copy(base).convertLinearToSRGB(),B=hx(sr);
   /* the paint layer: end zones (the host's colour or the design's, its pattern), the 6-ft border, the team areas' box lines */
   const pc=document.createElement('canvas');pc.width=w;pc.height=h;const q=pc.getContext('2d');
   const ezs=sd&&sd.ez||'',ezc=sd&&sd.ezc||'',grn=!o.bowl&&!!ezc&&t3Green(ezc),ez=o.bowl?o.bowl.ez:ezc&&!grn?ezc:o.host.c1;
@@ -129,17 +130,17 @@ function g3lTurf(o){
      tone, fine mottling, wear between the hashes (bare, dry patches thickest between the 30s) and in the goal mouths,
      the team areas trampled; paint over it lets a little grass show through */
   const id=g.createImageData(w,h),d=id.data,N1=g3lNoise(64,36,3),N2=g3lNoise(128,72,9),N3=g3lNoise(256,144,17),r=t3Rng(7),snow=o.snow,wet=o.wet;
-  const dry=[128,128,70],dirt=[112,98,66],sk=wet?.82:1;
+  const dry=[58,74,34],dirt=[84,72,46],sk=wet?.84:1;
   for(let j=0;j<h;j++){const y=T3F.y0+(j+.5)/p,inY=y>=0&&y<=FW,hz=Math.max(0,1-Math.max(0,Math.abs(y-CEN)-3.1)/3.4),side=y<-4.4||y>FW+4.4?1:0,tA=y<-4.4&&y>-12.5||y>FW+4.4&&y<FW+12.5;
     for(let i=0;i<w;i++){const x=T3F.x0+(i+.5)/p,k=(j*w+i)*4;
       const band=Math.floor((x-10)/5),stripe=(band%2+2)%2?1:-1,inX=x>=10&&x<=110,sA=inX&&inY?1:.35;
       const n1=N1(x/2.4,y/2.4),n2=N2(x/.9,y/.9),n3=N3(x/.25,y/.25);
-      let l=1+stripe*.085*sA+(n1-.5)*.12+(n2-.5)*.07+(n3-.5)*.06,hue=(n1-.5)*.16+(N2(x/7+40,y/7)-.5)*.1;
+      let l=1+stripe*.11*sA+(n1-.5)*.12+(n2-.5)*.07+(n3-.5)*.06,hue=(n1-.5)*.16+(N2(x/7+40,y/7)-.5)*.1;
       let R=B[0]*l*(1+hue*.9),G=B[1]*l,Bc=B[2]*l*(1-hue*.6);
       /* wear */
       let wr=0;if(inY&&x>14&&x<106)wr=hz*Math.max(0,1-Math.abs(x-60)/42)*.95;if(Math.abs(y-CEN)<5.5&&(Math.abs(x-12)<5||Math.abs(x-108)<5))wr=Math.max(wr,.7*(1-Math.abs(y-CEN)/5.5));
       if(tA&&x>33&&x<87)wr=Math.max(wr,.45);if(art||tf&&!sd.gr)wr*=.25;
-      if(wr>0){const m=clamp((N2(x/1.1+9,y/1.1)*.55+n3*.45-1+wr*.72)*2.4,0,1)*wr;const dc=m>.6?dirt:dry,f=m*.4;R+=(dc[0]-R)*f;G+=(dc[1]-G)*f;Bc+=(dc[2]-Bc)*f}
+      if(wr>0){const m=clamp((N2(x/1.1+9,y/1.1)*.55+n3*.45-1+wr*.8)*2.2,0,1)*wr;const dc=m>.72?dirt:dry,f=m*.42;R+=(dc[0]-R)*f;G+=(dc[1]-G)*f;Bc+=(dc[2]-Bc)*f}
       if(side&&!tA){R*=.94;G*=.95;Bc*=.94}
       R*=sk;G*=sk*1.02;Bc*=sk;
       /* paint */

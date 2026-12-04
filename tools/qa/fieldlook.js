@@ -1,7 +1,7 @@
 /* Settings › Look › Field look (08v-look): Realistic (the default) vs Broadcast, in real WebGL.
    1. the default (no key in the save) is Realistic; the Look card's switch sets Broadcast, which survives a reload of the
       page and the slot; switching back to Realistic survives too; a save without the key loads as Realistic
-   2. in a game, each look applies: Realistic = AgX tone mapping, the PMREM sky light as scene.environment, the tighter
+   2. in a game, each look applies: Realistic = filmic tone mapping with its own grade and exposure, the PMREM sky light as scene.environment, the tighter
       shadow box, contact shadows, the grass detail map on the turf and through the paint, the athletes' cloth / helmet
       materials; Broadcast = ACES, no environment, the original shadow fit and materials
    3. day, night and snow render in both looks with no WebGL error, no shader error and a non-blank canvas, and every
@@ -54,7 +54,7 @@ try{
     const a=thumbs[tag+'bc'],c=thumbs[tag+'real'];let dsum=0;for(let i=0;i<a.length;i+=4)dsum+=Math.abs(a[i]-c[i])+Math.abs(a[i+1]-c[i+1])+Math.abs(a[i+2]-c[i+2]);const diff=dsum/(a.length/4*3);
     ok(diff>4,`${tag}: Realistic differs from Broadcast (mean abs diff ${diff.toFixed(1)} / 255)`);
     const R=res.real,B=res.bc;
-    ok(R.st.agx&&R.st.tm===THREE_AGX&&B.st.tm===THREE_ACES,`${tag}: tone mapping AgX vs ACES (${R.st.tm} / ${B.st.tm})`);
+    ok(R.st.filmic&&B.st.tm===THREE_ACES&&R.st.grade==='real'&&B.st.grade==='bc'&&R.st.ex!==B.st.ex,`${tag}: filmic tone mapping with the Realistic grade and exposure (${JSON.stringify([R.st.tm,R.st.grade,R.st.ex])} vs ${JSON.stringify([B.st.tm,B.st.grade,B.st.ex])})`);
     ok(R.st.env&&!B.st.env,`${tag}: sky light (PMREM environment) only in Realistic`);
     ok(R.st.contact>0&&B.st.contact===0,`${tag}: contact shadows ${R.st.contact} / ${B.st.contact}`);
     ok(R.st.shadow&&B.st.shadow&&R.st.shadow.half[0]*R.st.shadow.half[1]<B.st.shadow.half[0]*B.st.shadow.half[1],`${tag}: Realistic's shadow box is tighter ${JSON.stringify(R.st.shadow.half)} vs ${JSON.stringify(B.st.shadow.half)}`);
@@ -64,7 +64,7 @@ try{
   /* 4. replay depth of field (Realistic, Balanced) */
   await p.evaluate(()=>{g3Look('real');S.slot='Noon';S.wx='Clear';G3T.snap=1});
   const rp=await p.evaluate(async()=>{const pl=PLAYBOOK.find(x=>x.cat==='run'&&!x.special);pickPlay(pl);startPlay(S.pc);await __T3.until(()=>S.phase==='dead',14,true);if(!REC.length||S.phase!=='dead')return {skip:S.phase};
-    startReplay();RP.t=Math.max(0,REC.length-14);updateReplay(0);__T3.render(4);const on={df:GQPP.df.enabled,depth:!!GQPP.rt.depthTexture,mode:G3.mode,e:__FL.glErr(),s:__FL.stats()};
+    S.rpOK=true;startReplay();if(!RP)return {skip:"no replay"};RP.t=Math.max(0,REC.length-14);updateReplay(0);__T3.render(4);const on={df:GQPP.df.enabled,depth:!!GQPP.rt.depthTexture,mode:G3.mode,e:__FL.glErr(),s:__FL.stats()};
     endReplay();__T3.render(2);return {on,after:{df:GQPP.df.enabled,depth:!!GQPP.rt.depthTexture},e:__FL.glErr()}});
   console.log('replay',JSON.stringify(rp));
   if(rp.skip)fail('replay: no dead ball to replay ('+rp.skip+')');
