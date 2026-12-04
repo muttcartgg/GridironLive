@@ -698,10 +698,12 @@ private final class VideoShare: NSObject, WKScriptMessageHandler {
         }
         let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         sheet.completionWithItemsHandler = { [weak self] activity, completed, _, error in
-            guard let self = self else { return }
             let detail = completed ? (activity?.rawValue ?? "shared") : "dismissed"
-            self.done(ok: error == nil, detail: detail)
-            self.drop()
+            let ok = error == nil
+            DispatchQueue.main.async {
+                self?.done(ok: ok, detail: detail)
+                self?.drop()
+            }
         }
         if let pop = sheet.popoverPresentationController {
             pop.sourceView = host.view

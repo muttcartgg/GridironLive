@@ -19,7 +19,7 @@
              game, the season's top plays, every clip), the studio recap (04g); a format sheet; progress with Cancel.
    ========================================================= */
 const VXF={land:{W:1280,H:720,bps:4e6,lab:'Landscape',sub:'16:9 · 1280×720'},vert:{W:1080,H:1920,bps:6e6,lab:'Vertical',sub:'9:16 · 1080×1920 · stories'}};
-const VXK={FPS:30,TV:10,TVR:8,INTRO:2.3,OUTRO:2.6,WIPE:.3,CHUNK:524288,WIN:4,GAME:6,SEASON:8,WAIT:20000};
+const VXK={FPS:30,TV:10,TVR:8,INTRO:3,OUTRO:3,WIPE:.3,CHUNK:524288,WIN:4,GAME:6,SEASON:8,WAIT:20000};
 const VX={job:null,wl:null,n:0,last:null,lists:{},send:null};
 const VXD="'Barlow Semi Condensed','Arial Narrow',sans-serif",VXT="'Libre Franklin',-apple-system,'Segoe UI',sans-serif";
 const VXI={play:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
@@ -127,19 +127,25 @@ function vxTag(j,txt,bg,ink,x,y){const g=j.g,k=vxLay(j).k;g.save();g.font=`800 $
   g.fillStyle=bg;g.fillRect(x,y-h/2,w,h);g.fillStyle=ink;g.textBaseline='middle';g.textAlign='left';g.fillText(txt,x+Math.round(12*k),y+1);g.restore();return w}
 /* intro and outro cards: the team's colour, a darker diagonal, its mark, the title */
 function vxCard(j,s,lt){const g=j.g,W=j.W,H=j.H,L=vxLay(j),t=j.team,c1=t&&t.c1||'#2a2d33',c2=t&&t.c2||'#ECE9E2',intro=s.k==='intro',d=s.d;
-  const e=x=>1-Math.pow(1-clamp(x,0,1),3),a=e(lt/.45);
+  const e=x=>1-Math.pow(1-clamp(x,0,1),3),a=e(lt/.45),ink=inkOn(c1),lines=intro?j.card.intro:j.card.outro,ms=L.v?420:250;
+  const tx=L.v?L.pad:L.pad+ms+70,tw=W-tx-L.pad,ty=L.v?H*.56:H*.36;
+  /* the text block first: the diagonal panel keeps clear of it */
+  const fs=vxFit(g,lines[1].toUpperCase(),tw,L.v?104:78,`800 #px ${VXD}`,28),w1=g.measureText(lines[1].toUpperCase()).width;
+  const s3=vxFit(g,lines[2],tw,L.v?40:28,`600 #px ${VXT}`,14),w2=g.measureText(lines[2]).width;g.font=`700 ${L.v?34:24}px ${VXT}`;const w0=g.measureText(lines[0].toUpperCase()).width;
+  const bot=ty+fs*1.02+s3*2.5+8;
   g.fillStyle=c1;g.fillRect(0,0,W,H);
-  g.fillStyle='rgba(0,0,0,.34)';g.beginPath();const sl=W*(L.v?.9:.42);g.moveTo(W-sl*a,0);g.lineTo(W,0);g.lineTo(W,H);g.lineTo(W-sl*a-H*.35,H);g.closePath();g.fill();
-  g.fillStyle=c2;g.globalAlpha=.9;g.beginPath();const sx=W-sl*a;g.moveTo(sx-10,0);g.lineTo(sx,0);g.lineTo(sx-H*.35,H);g.lineTo(sx-H*.35-10,H);g.closePath();g.fill();g.globalAlpha=1;
+  const panel=(pts,edge)=>{g.fillStyle='rgba(0,0,0,.34)';g.beginPath();pts.forEach(([x,y],n)=>n?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
+    g.fillStyle=c2;g.globalAlpha=.9;g.beginPath();edge.forEach(([x,y],n)=>n?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.globalAlpha=1};
+  if(L.v){const y0=H*.5-(1-a)*H*.5,y1=y0-H*.06;panel([[0,0],[W,0],[W,y1],[0,y0]],[[0,y0],[W,y1],[W,y1+10],[0,y0+10]])}
+  else{const k=H*.35/H,xt=tx+Math.max(w0,w1,w2)+60+k*bot;if(xt<W-40){const x=W-(W-xt)*a;panel([[x,0],[W,0],[W,H],[x-H*.35,H]],[[x-10,0],[x,0],[x-H*.35,H],[x-H*.35-10,H]])}}
   const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.38)');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  const ink=inkOn(c1),ms=L.v?420:250,sc=.82+.18*e((lt-.08)/.5),mx=L.v?W/2:L.pad+ms/2+20,my=L.v?H*.33:H*.47;
+  const sc=.82+.18*e((lt-.08)/.5),mx=L.v?W/2:L.pad+ms/2+20,my=L.v?H*.28:H*.47;
   if(t){g.save();g.globalAlpha=clamp(lt/.3,0,1);g.translate(mx,my);g.scale(sc,sc);vxMark(j,t,-ms/2,-ms/2,ms,!j.logo[t.id]);g.restore()}
-  const tx=L.v?L.pad:L.pad+ms+70,tw=W-tx-L.pad,ta=e((lt-.18)/.45),dx=(1-ta)*40;g.save();g.globalAlpha=ta;g.fillStyle=ink;g.textAlign='left';g.textBaseline='alphabetic';
-  const lines=intro?j.card.intro:j.card.outro,ty=L.v?H*.56:H*.36;
+  const ta=e((lt-.18)/.45),dx=(1-ta)*40;g.save();g.globalAlpha=ta;g.textAlign='left';g.textBaseline='alphabetic';
   g.font=`700 ${L.v?34:24}px ${VXT}`;g.fillStyle=ink==='#FFFFFF'?'rgba(255,255,255,.82)':'rgba(11,14,20,.75)';g.fillText(lines[0].toUpperCase(),tx+dx,ty);
-  g.fillStyle=ink;const fs=vxFit(g,lines[1].toUpperCase(),tw,L.v?104:78,`800 #px ${VXD}`,28);g.font=`800 ${fs}px ${VXD}`;if(ink==='#FFFFFF'){g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=8}
+  g.fillStyle=ink;g.font=`800 ${fs}px ${VXD}`;if(ink==='#FFFFFF'){g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=8}
   g.fillText(lines[1].toUpperCase(),tx+dx,ty+fs*1.02);g.shadowColor='transparent';
-  const s3=vxFit(g,lines[2],tw,L.v?40:28,`600 #px ${VXT}`,14);g.font=`600 ${s3}px ${VXT}`;g.fillText(lines[2],tx+dx,ty+fs*1.02+s3*1.7);
+  g.font=`600 ${s3}px ${VXT}`;g.fillText(lines[2],tx+dx,ty+fs*1.02+s3*1.7);
   g.fillStyle='#F2C230';g.fillRect(tx+dx,ty+fs*1.02+s3*2.5,Math.min(tw,L.v?240:180)*ta,L.v?8:6);g.restore();
   vxNet(j,W-L.pad,L.netY,L.v?30:20);
   if(!intro&&lt>d-.45){g.fillStyle=`rgba(0,0,0,${clamp((lt-(d-.45))/.4,0,1)})`;g.fillRect(0,0,W,H)}}
@@ -182,6 +188,9 @@ function vxAwake(on){const h=vxNative();if(h)try{h.postMessage({op:'awake',on:!!
 function vxGL(j,on){if(typeof G3==='undefined'||!G3.R)return;const R=G3.R,pp=typeof GQPP!=='undefined'&&GQPP.ok?GQPP.comp:null,q=typeof GQ!=='undefined'?GQ:null;
   if(on){if(j.gl)return;j.gl={pr:R.getPixelRatio(),hold:q?q.hold:false,w:G3.w,h:G3.h};if(q)q.hold=true;const w=j.W/2,h=j.H/2;G3.w=w;G3.h=h;R.setPixelRatio(2);R.setSize(w,h,false);if(pp){pp.setPixelRatio(2);pp.setSize(w,h)}}
   else{const s=j.gl;if(!s)return;j.gl=null;if(q)q.hold=s.hold;R.setPixelRatio(s.pr);if(pp)pp.setPixelRatio(s.pr);G3.w=0;G3.h=0;try{g3Size()}catch(e){console.warn('video: renderer size',e)}G3.vig=null}}
+if(typeof g3Camera==='function'&&!g3Camera.vx){const c1=g3Camera;g3Camera=function(dt){const j=VX.job;
+  if(!(j&&j.gl&&HLP.on&&HLP.ang==='tv'&&j.W>j.H&&G3.cam))return c1(dt);
+  const w=G3.w,h=G3.h;G3.h=Math.round(w/2.16);try{return c1(dt)}finally{G3.w=w;G3.h=h;const c=G3.cam;c.aspect=w/Math.max(1,h);c.updateProjectionMatrix()}};g3Camera.vx=1}
 if(typeof g3Size==='function'&&!g3Size.vx){const z0=g3Size;g3Size=function(){if(VX.job&&VX.job.gl)return;return z0.apply(this,arguments)};g3Size.vx=1}
 /* the game's sound into the file: crowd, effects, music and the reverb return, before the master (muted: the speakers
    stay silent through the duck, the file still gets the stadium) */
@@ -207,6 +216,8 @@ function vxEnter(j,s){if(s.k==='tv'||s.k==='rp'){vxStage(j,s.c);hlShot(s.k==='tv
     const cs=j.cues[s.c]||[];if(s.k==='tv')while(j.cue<cs.length&&cs[j.cue].t<s.a-.05)j.cue++;else vxWhoosh()}
   else if(s.k==='outro'){try{if(typeof stadHorn==='function')stadHorn()}catch(e){}}}
 function vxFrame(now){const j=VX.job;if(!j||!j.live||j.fin)return;
+  if(j.hold){vxCard(j,j.segs[0],0);j.ln=0;return}   // the encoder is starting: the first frame holds, the clock waits
+  if(!j.go){j.go=true;j.off=+((performance.now()-(j.recT0||performance.now()))/1000).toFixed(2);try{if(typeof drumline==='function')drumline(false)}catch(e){}}
   const dt=j.ln?Math.min(2,Math.max(0,(now-j.ln)/1000)):0;j.ln=now;j.T=Math.min(j.dur,j.T+dt);   // the recorder's clock: a slow frame repeats a picture, never stretches the video
   let si=Math.max(0,j.si);while(si<j.segs.length-1&&j.T>=j.segs[si].t1)si++;const s=j.segs[si];if(si!==j.si){j.si=si;vxEnter(j,s)}
   const lt=j.T-s.t0;
@@ -243,9 +254,8 @@ async function vxRun(clips,o){o=o||{};clips=(clips||[]).filter(c=>c&&c.f).slice(
     rec=new MediaRecorder(new MediaStream(j.tracks),{mimeType:j.mime,videoBitsPerSecond:fmt.bps,audioBitsPerSecond:128000});
     rec.ondataavailable=e=>{if(e.data&&e.data.size&&j.chunks)j.chunks.push(e.data)};
     rec.onstop=()=>vxStopped(j);rec.onerror=e=>{console.warn('video recorder',e&&e.error);j.err='The recorder stopped';vxStop(j,true)};
-    j.rec=rec;vxCard(j,j.segs[0],0);rec.start(1000)}
+    j.rec=rec;j.hold=true;rec.onstart=()=>setTimeout(()=>{j.hold=false},300);setTimeout(()=>{j.hold=false},1500);vxCard(j,j.segs[0],0);rec.start(1000);j.recT0=performance.now()}
   catch(e){console.warn('video start',e);j.err='Recording could not start';j.fin=true;vxAudioOff(j);try{(j.tracks||[]).forEach(t=>t.stop())}catch(_){}vxRestore(j);vxClose(j);toast('This device could not start the recording');return false}
-  try{if(typeof drumline==='function')drumline(false)}catch(e){}
   vxAwake(true);j.live=true;j.ln=0;vxUI(j);
   return new Promise(res=>{j.res=res})}
 function vxCardText(j){const c=j.clips[0],u=T(c.u),o=T(c.o),t=j.team,vs=c.uh||c.nt?'VS':'AT',kind=j.o.kind;
@@ -263,7 +273,7 @@ function vxStopped(j){if(j.done)return;j.done=true;vxAudioOff(j);try{(j.tracks||
   const parts=j.chunks||[];j.chunks=null;vxAwake(false);
   if(j.cancel){vxClose(j);toast(j.err?j.err+' · no video saved':'Video cancelled');if(j.res)j.res({ok:false,cancelled:!j.err,err:j.err||''});return}
   const blob=new Blob(parts,{type:j.mime.split(';')[0]});
-  VX.last={size:blob.size,type:blob.type,mime:j.mime,dur:+j.dur.toFixed(2),W:j.W,H:j.H,clips:j.clips.length,marks:j.mk,segs:j.segs.map(s=>[s.k,+s.t0.toFixed(2),+s.t1.toFixed(2)]),blob:window.__VXQA__?blob:null};
+  VX.last={size:blob.size,type:blob.type,mime:j.mime,dur:+j.dur.toFixed(2),W:j.W,H:j.H,clips:j.clips.length,marks:j.mk,off:j.off||0,segs:j.segs.map(s=>[s.k,+s.t0.toFixed(2),+s.t1.toFixed(2)]),blob:window.__VXQA__?blob:null};
   if(!blob.size){vxClose(j);toast('The video came out empty · try again');if(j.res)j.res({ok:false,err:'empty'});return}
   vxDeliver(j,blob)}
 function vxName(j,type){const c=j.clips[0],u=T(c.u),o=T(c.o),slug=s=>String(s||'').replace(/[^A-Za-z0-9]+/g,'').slice(0,12);
@@ -326,7 +336,7 @@ document.addEventListener('visibilitychange',()=>{const j=VX.job;if(document.hid
 
 /* ---------- lists: post-game, Home, the clip sheet ---------- */
 function vxRow(c,l,i){const ln=vxLines(c);return `<div class="vx-row"><span class="vx-w"><i>${vxEsc(ln.k.toLowerCase())}</i><b>${vxEsc(String(c.ttl||'').replace(/^(GAME-WINNER|GO-AHEAD) · /,''))}</b><small>${vxEsc(ln.cap)}</small></span>
-  <button class="btn ghost sm vx-ic" type="button" data-vxw="${l}:${i}" aria-label="Watch">${VXI.play}</button><button class="btn ghost sm vx-sv" type="button" data-vxs="${l}:${i}">${VXI.save}<span>Save video</span></button></div>`}
+  <button class="btn ghost sm vx-ic" type="button" data-vxw="${l}:${i}" aria-label="Watch">${VXI.play}</button><button class="btn ghost sm vx-sv" type="button" data-vxs="${l}:${i}" aria-label="Save video">${VXI.save}<span>Save video</span></button></div>`}
 function vxPostHTML(){const L=VX.lists.post=hlGame().length?hlGame():HLC.list.slice();if(!L.length)return '';
   return `<div class="card vx-post"><div class="h2">Highlights</div><div class="vx-list">${L.map((c,i)=>vxRow(c,'post',i)).join('')}</div>
     <div class="btns">${L.length>1?`<button class="btn sm" type="button" data-vx="post:watch">${VXI.play}<span>Watch all</span></button><button class="btn ghost sm" type="button" data-vx="post:reel">${VXI.save}<span>Save reel</span></button>`:''}</div></div>`}
