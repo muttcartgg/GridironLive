@@ -379,7 +379,13 @@ function cmGameAct(act,wi,id,x){
     else{const h=+v;if(h!==g.h&&h!==g.a)return 'Pick a home team.';if(!g.neutral&&g.h===h)return 'Nothing to change.';if(g.h!==h){g.a=g.h;g.h=h}delete g.neutral}
     cmFix(g,wi,false);cmCommit('g',[[`${wl(wi)} · ${L.teams[g.a].abbr}–${L.teams[g.h].abbr} · site`,before,lab(g)]],{op:'g',del:[[wi,id]],put:[[wi,old]]});return ''}
   if(act==='opp'){const o=x.o,O=L.teams[o],cur=g.h===id?g.a:g.h,C=L.teams[cur];if(!O)return 'Pick an opponent.';if(o===id||o===cur)return 'Pick a different opponent.';
-    if(cmGameOf(wi,o))return `${O.city} already plays in ${wl(wi)}.`;const m=cmMet(id,o);if(m)return `${me.abbr} and ${O.abbr} already meet in ${m}.`;
+    const m=cmMet(id,o);if(m)return `${me.abbr} and ${O.abbr} already meet in ${m}.`;
+    /* the new opponent already plays that week: the two games swap opponents, so every team keeps its game count and bye */
+    const og=cmGameOf(wi,o);if(og){if(cmLocked(wi,og))return `${O.city}'s game that week is played or in progress.`;const d=og.h===o?og.a:og.h,Dt=L.teams[d];
+      const m2=cmMet(cur,d);if(m2)return `The swap would give ${C.abbr} a second game with ${Dt.abbr} (${m2}).`;
+      const o1=cmGCopy(g),o2=cmGCopy(og);if(g.h===cur)g.h=o;else g.a=o;if(og.h===o)og.h=cur;else og.a=cur;
+      for(const z of [g,og]){delete z.pre;z.tag=null;delete z.rv;cmFix(z,wi,false)}
+      cmCommit('g',[[`${wl(wi)} · ${me.abbr} opponent`,C.abbr,O.abbr],[`${wl(wi)} · ${Dt.abbr} opponent (swap)`,O.abbr,C.abbr]],{op:'g',del:[[wi,id],[wi,d]],put:[[wi,o1],[wi,o2]]});return ''}
     if(cmCount(o)+1>cmMaxG(O))return `${O.city} already has ${cmCount(o)} games (the most is ${cmMaxG(O)}).`;
     if(cmCount(cur)-1<cmMinG(C))return `${C.city} would drop to ${cmCount(cur)-1} games (the fewest is ${cmMinG(C)}).`;
     const old=cmGCopy(g);if(g.h===cur)g.h=o;else g.a=o;delete g.pre;g.tag=null;delete g.rv;cmFix(g,wi,false);
@@ -420,7 +426,7 @@ function cmSchedHTML(){
     <div class="list cm-list">${rows.join('')}</div></div>`}
 function openCmGame(wi,id){
   const L=LG,g=cmGameOf(wi,id);if(!g){rerender();return}const H=L.teams[g.h],A=L.teams[g.a],me=L.teams[id],cur=g.h===id?g.a:g.h;
-  const frees=cmTeamsSorted().filter(t=>t.id!==id&&t.id!==cur&&!cmGameOf(wi,t.id)&&cmCount(t.id)<cmMaxG(t));
+  const frees=cmTeamsSorted().filter(t=>t.id!==id&&t.id!==cur&&!cmMet(id,t.id)).map(t=>{const og=cmGameOf(wi,t.id),d=og?L.teams[og.h===t.id?og.a:og.h]:null;return [t,d]}).filter(([t,d])=>d?!cmLocked(wi,cmGameOf(wi,t.id)):cmCount(t.id)<cmMaxG(t));
   const wks=[];for(let w=L.week;w<L.R;w++)if(w!==wi&&!cmGameOf(w,g.h)&&!cmGameOf(w,g.a))wks.push(w);
   const site=g.neutral?'n':String(g.h);
   openModal(`<div class="cm-ed" id="cmEd"><div class="eyebrow">Commissioner · ${esc(L.weeks[wi].label)}${typeof gDate==='function'?' · '+esc(dateStr(gDate(L,g,wi))):''}</div>
@@ -430,7 +436,7 @@ function openCmGame(wi,id){
     <section class="cm-sec"><div class="cm-h">Result <small>Sim it with a winner, or type the score</small></div>
       <div class="btns"><button class="btn sm ghost" data-win="${A.id}">${esc(A.abbr)} wins</button><button class="btn sm ghost" data-win="${H.id}">${esc(H.abbr)} wins</button>${g.pre?'<button class="btn sm ghost" id="cmResX">Clear result</button>':''}</div>
       <div class="cm-sco"><label class="cm-f"><span>${esc(A.abbr)}</span><input type="number" inputmode="numeric" min="0" max="99" id="cmSA" value="${g.pre?g.pre.as:''}"></label><label class="cm-f"><span>${esc(H.abbr)}</span><input type="number" inputmode="numeric" min="0" max="99" id="cmSH" value="${g.pre?g.pre.hs:''}"></label><button class="btn sm" id="cmSGo">Set score</button></div></section>
-    <section class="cm-sec"><div class="cm-h">Opponent for ${esc(me.abbr)} <small>Teams free that week</small></div><div class="cm-mvr"><select id="cmOpp" aria-label="New opponent">${frees.map(t=>`<option value="${t.id}">${esc(t.city)} (${esc(t.abbr)}) · ${cmCount(t.id)} games</option>`).join('')}</select><button class="btn sm ghost" id="cmOppGo"${frees.length?'':' disabled'}>Change</button></div></section>
+    <section class="cm-sec"><div class="cm-h">Opponent for ${esc(me.abbr)} <small>If the new opponent already plays that week, the two games swap opponents so every team keeps its game count</small></div><div class="cm-mvr"><select id="cmOpp" aria-label="New opponent">${frees.map(([t,d])=>`<option value="${t.id}">${esc(t.city)} (${esc(t.abbr)})${d?` · swap with ${esc(d.abbr)}`:` · open, ${cmCount(t.id)} games`}</option>`).join('')}</select><button class="btn sm ghost" id="cmOppGo"${frees.length?'':' disabled'}>Change</button></div></section>
     <section class="cm-sec"><div class="cm-h">Week <small>Weeks both teams have open</small></div><div class="cm-mvr"><select id="cmWk" aria-label="Move to week">${wks.map(w=>`<option value="${w}">${esc(L.weeks[w].label)}</option>`).join('')||'<option value="-1">No open week</option>'}</select><button class="btn sm ghost" id="cmWkGo"${wks.length?'':' disabled'}>Move</button></div></section>
     <p class="cm-err" id="cmErr" role="alert" hidden></p>
     <div class="btns cta cm-act"><button class="btn ghost cm-danger" id="cmGDel">Remove game</button><button class="btn ghost" id="cmGX">Done</button></div></div>`,true);
