@@ -204,7 +204,7 @@ function g3Camera(dt){
      As the TV shot widens past its usual width (a deep drop-back, a long ball in the air) the rig climbs and backs off
      a little (G3PS.lift), driven by cs.lw: the requested width (before the fit), smoothed like the zoom, so the climb
      eases with it, never steps, and cannot feed back into the fit's own widening. */
-  let pitch=port?36:18.5,dist=port?64:88;
+  let pitch=port?36:18.5,dist=port?64:88;const LK=typeof g3lCam==='function'?g3lCam(port):null;if(LK){pitch+=LK[0];dist*=LK[1]}   // 08v-look: Realistic's longer, lower lens
   if(mode==='tv'){const L=G3PS.lift[port?1:0],q=clamp(((cs.lw==null?cs.w:cs.lw)-L[0])/(L[1]-L[0]),0,1),e=q*q*(3-2*q);pitch+=e*L[2];dist+=e*L[3]}
   let w=port?24:36,wMax=port?30:42,fx=S.los+w*(port?.06:.12),far=null,near=null,st=.5,wst=.8,bias=null;
   const live=(S.phase==='live'||S.phase==='dead'||S.phase==='replay')&&play;
@@ -227,6 +227,7 @@ function g3Camera(dt){
   else if(!live)tz=lerp(CEN,S.ballY,.45);
   fx=clamp(fx,-6+w*.4,126-w*.4);tz=clamp(tz,port?6:4,port?47:44);
   if(S.photo){g3Photo(cs,Pr);g3Rig(cs.x,cs.z,cs.w,pitch,dist,0);return}
+  if(LK){st*=LK[2];wst*=LK[2]}
   if(cut){cs.x=fx;cs.z=tz;cs.w=w;cs.xv=cs.zv=cs.wv=0}else{g3Damp(cs,'x',fx,st,dt);g3Damp(cs,'z',tz,st*1.6,dt);g3Damp(cs,'w',w,wst,dt)}
   /* keep the ball inside the frame when the spring lags (the spring keeps its velocity: no hitch) */
   if(live&&S.phase!=='dead'){const b=ball.state==='air'?ball:(play.carrier||Q);if(b){const hw=cs.w*.43;let o=b.x<cs.x-hw?b.x+hw-cs.x:b.x>cs.x+hw?b.x-hw-cs.x:0;if(o)cs.x+=o*Math.min(1,dt*10)}}
@@ -340,7 +341,7 @@ function draw3D(now){
   if(G3.fr%30===1){const sb=$('#sb'),bb=document.documentElement.dataset.bug==='bottom';let t=Math.max(14,SAFE.t||0)+6,bt=0;
     if(sb&&!sb.hidden){const r=sb.getBoundingClientRect();if(r.height>0){if(bb)bt=(H||innerHeight)-r.top+4;else t=Math.max(t,r.bottom+4)}}G3.bugY=t;G3.bugB=bt}
   const dt=Math.min(.1,Math.max(0,(now-(G3.last||now))/1000));G3.last=now;G3.t+=dt;
-  g3Size();const rb=G3.key;g3EnsureEnv();const rebuilt=rb!==G3.key;if(rebuilt&&typeof g3qEnv==='function')g3qEnv(G3.env);g3Camera(dt);if(typeof s3Frame==='function')s3Frame(G3.env);g3Light();g3Crowd(dt,now);g3Board(now);g3Weather(dt);g3KickBall();g3Overlays(now);
+  g3Size();if(typeof g3lSync==='function')g3lSync();const rb=G3.key;g3EnsureEnv();const rebuilt=rb!==G3.key;if(rebuilt&&typeof g3qEnv==='function')g3qEnv(G3.env);g3Camera(dt);if(typeof s3Frame==='function')s3Frame(G3.env);g3Light();g3Crowd(dt,now);g3Board(now);g3Weather(dt);g3KickBall();g3Overlays(now);
   if(typeof ath3dFrame==='function'){if(G3.ph)g3DropPlaceholders();try{ath3dFrame(G3.actors,now,dt)}catch(e){if(!G3.athErr){G3.athErr=1;console.warn('ath3dFrame',e)}}}else g3Placeholders();
   const tj=performance.now();if(!rebuilt)G3.js=G3.js?G3.js*.9+(tj-t0)*.1:tj-t0;
   g3Chains();
@@ -367,7 +368,7 @@ function g3Overlay2D(c,now){
   const vT=G3T.T,vn=vT&&!vT.dome?clamp((vT.D-.15)/.85,0,1):0;
   if(G3.env&&vn>.01&&S.phase!=='kick'){let gr=G3.vig&&G3.vig.w===W&&G3.vig.h===H?G3.vig.g:null;
     if(!gr){gr=c.createRadialGradient(W/2,H*.55,Math.min(W,H)*.35,W/2,H*.55,Math.hypot(W,H)*.62);gr.addColorStop(0,'rgba(0,0,8,0)');gr.addColorStop(.55,'rgba(0,2,12,.12)');gr.addColorStop(1,'rgba(0,2,12,.8)');G3.vig={w:W,h:H,g:gr}}
-    c.globalAlpha=vn;c.fillStyle=gr;c.fillRect(0,0,W,H);c.globalAlpha=1}
+    c.globalAlpha=vn*(typeof g3Real==='function'&&g3Real()?.45:1);c.fillStyle=gr;c.fillRect(0,0,W,H);c.globalAlpha=1}
   if(S.ts<.9){const a=(1-S.ts)*.9,bh=H*.07;c.fillStyle=`rgba(0,0,0,${a})`;c.fillRect(0,0,W,bh);c.fillRect(0,H-bh,W,bh)}
   if(G3.est&&G3.est.t0&&G3.est.kind!=='final'){const e=G3.est,p=(performance.now()-e.t0)/e.dur,a=clamp(Math.min((p-.06)/.14,(1-p)/.1),0,1);if(a>0)g3Lower3(c,e,a)}
 }

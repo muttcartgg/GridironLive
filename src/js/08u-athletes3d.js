@@ -390,6 +390,7 @@ function a3TmMake(team,U,hd,lk,env){
     mh:new THREE.MeshPhysicalMaterial({map:T.helm,roughness:HF[0],metalness:HF[1],clearcoat:HF[2],clearcoatRoughness:hi?.03:hf==='x'?.07:.05,side:THREE.DoubleSide,envMap:env,envMapIntensity:HF[3]*(hi?1.12:1)})};
   e.mb.roughnessMap=a3Rough();e.mb.roughness=1;e.mb.onBeforeCompile=a3Patch;
   e.mhn=T.hdig?new THREE.MeshPhysicalMaterial({map:T.hdig,alphaTest:.5,roughness:hf==='m'?.5:.3,metalness:0,clearcoat:hf==='m'?0:.8,clearcoatRoughness:.08,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}):null;
+  if(typeof g3lAth==='function')g3lAth(e,T,hf,HF);   // 08v-look: Realistic cloth, skin, helmets
   if(hd==='G')a3LogoLoad(team,U,e,T,hf);
   return e}
 /* free an uncached set (studio): materials + their textures */

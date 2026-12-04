@@ -51,21 +51,25 @@ const t3StageOf=s=>s<0?'day':s>=.8?'night':s>=.6?'sunset':'day';
 const T3POOL={value:0};   // turf pools of light (0 by day, 1 at night): one uniform shared by the turf, its paint and the ground round it
 /* the light banks' extra shadows (the key light casts the real one): up to 24 players as soft capsules on the turf, one
    from each of three more banks (direction away from the bank × length); uMS 0 turns them off (by day, Performance) */
-const T3MS={uMS:{value:0},uPl:{value:Array.from({length:24},()=>new THREE.Vector4())},uLs:{value:[[.68,.73,1.5],[-.68,.73,1.6],[-.7,-.71,1.45]].map(v=>new THREE.Vector3(...v))}};
+const T3MS={uMS:{value:0},uPl:{value:Array.from({length:24},()=>new THREE.Vector4())},uLs:{value:[[.68,.73,1.5],[-.68,.73,1.6],[-.7,-.71,1.45]].map(v=>new THREE.Vector3(...v))},
+  uCS:{value:0},uDet:{value:(()=>{const t=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);t.needsUpdate=true;return t})()}};   // 08v-look: contact shadows (strength; uPl.z fades a man off the ground) and the grass detail map
+/* (the Realistic look, 08v-look) uDetK per material: how much of the grass-blade detail shows (turf 1, paint about .5, 0 off) */
 /* turf, its paint and the ground round it: at night the field sits in pools of light, brightest between the hashes and
    falling away toward the sidelines and the end zones, the ground beyond going dark; every player throws a shadow from
    each bank */
-function t3PoolMat(m){m.onBeforeCompile=sh=>{sh.uniforms.uPool=T3POOL;Object.assign(sh.uniforms,T3MS);
+function t3PoolMat(m){m.userData.t3dk={value:0};m.onBeforeCompile=sh=>{sh.uniforms.uPool=T3POOL;Object.assign(sh.uniforms,T3MS);sh.uniforms.uDetK=m.userData.t3dk;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vPw;').replace('#include <project_vertex>','#include <project_vertex>\n\tvPw=(modelMatrix*vec4(transformed,1.)).xz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec2 vPw;uniform float uPool,uMS;uniform vec4 uPl[24];uniform vec3 uLs[3];
-float t3Pool(vec2 p){if(uPool<.004)return 1.;float zc=abs(p.y-${(FW/2).toFixed(2)}),xc=abs(p.x-60.);
+varying vec2 vPw;uniform float uPool,uMS,uCS,uDetK;uniform sampler2D uDet;uniform vec4 uPl[24];uniform vec3 uLs[3];
+float t3Pool(vec2 p){float ct=1.;if(uCS>.001){for(int i=0;i<24;i++){vec4 q=uPl[i];vec2 d=p-q.xy;float r2=dot(d,d);if(q.w<.5||r2>2.2)continue;ct*=1.-uCS*q.z*exp(-r2*2.6);}}
+  if(uPool<.004)return ct;float zc=abs(p.y-${(FW/2).toFixed(2)}),xc=abs(p.x-60.);
   float b=(1.-.5*smoothstep(6.,${(FW/2).toFixed(2)},zc))*(1.-.72*smoothstep(${(FW/2).toFixed(2)},${(FW/2+18).toFixed(2)},zc));   // the hashes 1, the sidelines .5, beyond them dark
   b*=(1.-.26*smoothstep(42.,62.,xc))*(1.-.65*smoothstep(60.,76.,xc));   // the end zones dimmer, past the end lines dark
   float pl=0.;for(int i=0;i<4;i++){vec2 a=(p-vec2(22.+25.33*float(i),${(FW/2).toFixed(2)}))/vec2(14.,10.);pl+=exp(-dot(a,a));}b*=.9+.14*min(pl,1.);
   float sh=1.;if(uMS>.5){for(int i=0;i<24;i++){vec4 q=uPl[i];vec2 d=p-q.xy;if(q.w<.5||dot(d,d)>5.)continue;
       for(int j=0;j<3;j++){vec2 s=uLs[j].xy*uLs[j].z;float t=clamp(dot(d,s)/dot(s,s),0.,1.),r=length(d-s*t);sh*=1.-.34*(1.-smoothstep(.13-.05*t,.3-.1*t,r));}}}
-  return mix(1.,b*sh,uPool);}`).replace('#include <opaque_fragment>','outgoingLight*=t3Pool(vPw);\n\t#include <opaque_fragment>')};
+  return mix(1.,b*sh,uPool)*ct;}`).replace('#include <opaque_fragment>','outgoingLight*=t3Pool(vPw);\n\t#include <opaque_fragment>')
+    .replace('#include <map_fragment>','#include <map_fragment>\n\tif(uDetK>0.){float dd=texture2D(uDet,vPw*.4).g*.62+texture2D(uDet,vPw*.0883+.37).g*.38;diffuseColor.rgb*=mix(1.,.5+dd,uDetK);}')};
   m.customProgramCacheKey=()=>'t3pool';return m}
 /* ---------- every frame: ease s toward the game state, then set everything from its keyframe ---------- */
 function t3Tod(dt){const env=G3.env;if(!env)return null;t3TodColors();
@@ -101,6 +105,7 @@ function t3Tod(dt){const env=G3.env;if(!env)return null;t3TodColors();
     if(cu){const z0=BOWL.cz+BOWL.hz+.2,c=G3.cam.position,dz=Math.max(5,c.z-z0),dh=c.y-7;cu.value.set(cut?1:0,z0,dh/dz)}}
   if(env.og)env.og.color.copy(T3C.og0).lerp(T3C.og1,D);
   if(env.std3&&typeof s3Tod==='function')s3Tod(env.std3,T);
+  if(typeof g3lTod==='function')g3lTod(T,env,wet);   // 08v-look: the Realistic look's light, sky light, haze, contact shadows
   return T}
 const T3C={};
 function t3TodColors(){if(T3C.wet)return;Object.assign(T3C,{wet:t3Col('#8a929c'),nfog:t3Col('#020308'),dfog:t3Col('#2b3038'),sunc:t3Col('#fff0d0'),sunl:t3Col('#ff8a3c'),og0:t3Col('#2a2e33'),og1:t3Col('#15171b')})}

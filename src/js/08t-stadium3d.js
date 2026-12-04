@@ -164,9 +164,9 @@ function s3Build(n,o,tx){
   const towers=[],B={st:s3Acc(false),near:s3Acc(false),seat:s3Acc(true),rib:s3Acc(true),glass:s3Acc(true),lp:s3Acc(true),fac:s3Acc(true),seatL:s3Acc(true),board:s3Acc(true),white:t3Col('#ffffff'),srv:V3?8:1,gl3:V3,ssc:V3?(M3.seats.p==='sections'?48:32):24},tm={t0:performance.now()},glows=[],pyro=[],ext={x:0,z:0,h:0};
   const clip=[S3.clipA||(S3.clipA=new THREE.Plane(new THREE.Vector3(0,0,-1),1e6)),S3.clipB||(S3.clipB=new THREE.Plane(new THREE.Vector3(0,-1,.5).normalize(),1e6))];
   const mat=(M,cut)=>{if(cut!==false){M.clippingPlanes=clip;M.clipIntersection=true}return keep(M)};
-  const M={st:mat(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0,side:THREE.DoubleSide}))};
-  const seatT=keep(t3Tex(V3?s3SeatCv3(M3,h):s3SeatCv(n,h),true,true));M.seat=mat(new THREE.MeshStandardMaterial({map:seatT,roughness:n.sc==='metal'?.45:.85,metalness:n.sc==='metal'?.35:0,side:THREE.DoubleSide}));
-  if(V3){const fT=keep(t3Tex(s3FacCv(M3),true,true)),gl=M3.ext.st==='glass';fT.generateMipmaps=true;fT.minFilter=THREE.LinearMipmapLinearFilter;M.fac=mat(new THREE.MeshStandardMaterial({map:fT,roughness:gl?.3:.88,metalness:gl?.35:0,side:THREE.DoubleSide}))}
+  const real=typeof g3Real==='function'&&g3Real(),M={st:mat(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0,side:THREE.DoubleSide}))};if(real)g3lConc(M.st);   // 08v-look: concrete grain
+  const seatT=keep(t3Tex(real?g3lSeats(V3?s3SeatCv3(M3,h):s3SeatCv(n,h),4,4):V3?s3SeatCv3(M3,h):s3SeatCv(n,h),true,true));M.seat=mat(new THREE.MeshStandardMaterial({map:seatT,roughness:n.sc==='metal'?.45:.85,metalness:n.sc==='metal'?.35:0,side:THREE.DoubleSide}));
+  if(V3){const fT=keep(t3Tex(s3FacCv(M3),true,true)),gl=M3.ext.st==='glass';fT.generateMipmaps=true;fT.minFilter=THREE.LinearMipmapLinearFilter;M.fac=mat(new THREE.MeshStandardMaterial({map:fT,roughness:gl?.3:.88,metalness:gl?.35:0,side:THREE.DoubleSide}));if(real&&!gl)g3lConc(M.fac,.45)}
   M.rib=mat(new THREE.MeshStandardMaterial({map:tx.rib,emissiveMap:tx.rib,emissive:'#ffffff',emissiveIntensity:.45,roughness:.6,side:THREE.DoubleSide}));
   M.rib.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n\tif(!gl_FrontFacing)diffuseColor.rgb=vec3(.05,.055,.065);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\tif(!gl_FrontFacing)totalEmissiveRadiance=vec3(0.);')};M.rib.customProgramCacheKey=()=>'s3ribFront';
   const suT=keep(t3Tex(t3Suites(),true,true));M.glass=mat(new THREE.MeshStandardMaterial({map:suT,emissiveMap:suT,emissive:'#ffffff',emissiveIntensity:.15,roughness:.35,side:THREE.DoubleSide}));
@@ -180,7 +180,7 @@ function s3Build(n,o,tx){
   let LT=null;const fan=(x,y,z,ang,k,id,row,nr,u)=>{let kind=0;
     if(k===0&&(studL?(id==='L'||id==='FL'):(id==='F'&&x<30)))kind=1;else if((k===lastF&&k>0&&(id==='FR'||id==='F'&&x>92))||(lastF===0&&(id==='R'||id==='FR'||id==='F'&&x>98)&&row>nr*.5))kind=2;
     const q=r();let col=kind===1?(q<.82?c1:wh):kind===2?(q<.7?a1:q<.85?a2:misc[r()*6|0]):(q<.5?c1:q<.64?c2:q<.74?wh:misc[r()*6|0]);
-    if(LT&&id===LT.id&&k===LT.k){col=LT.at(u,row,nr)?LT.c1:LT.c0;kind=0;LT.rec.push(FA.length,u,row,nr)}
+    if(LT&&id===LT.id&&k===LT.k){col=LT.at(u,row,nr)?LT.c1:LT.c0;kind=0;LT.rec.push(FA.length,u,row,nr)}else if(real)col=g3lFan(col,r,kind);
     const sk=skins[r()*4|0];FP.push(x,y,z);FA.push(ang);FC.push(col.r,col.g,col.b);FS.push(sk.r,sk.g,sk.b);FH.push(r());FK.push(kind);
     if(kind===1){const c=r()<.78?c1:r()<.5?c2:wh,s2=skins[r()*4|0];FP.push(x+Math.cos(ang)*.41,y+.05,z+Math.sin(ang)*.41);FA.push(ang);FC.push(c.r,c.g,c.b);FS.push(s2.r,s2.g,s2.b);FH.push(r());FK.push(1)}};
   /* ---- pieces ---- */
@@ -322,7 +322,7 @@ function s3Build(n,o,tx){
 function s3Free(st){if(!st)return;st.group.parent&&st.group.parent.remove(st.group);const seen=new Set();for(const x of st.own){if(!x||seen.has(x))continue;seen.add(x);if(x.dispose)x.dispose()}st.own.length=0}
 /* ---------- the cache: get or build, attach to the env's group, set the light-stage look ---------- */
 function s3Attach(n,o,E,tx){if(G3.R&&!G3.R.localClippingEnabled)G3.R.localClippingEnabled=true;
-  const h=o.host,key=[h.id,h.c1,h.c2,h.name,h.city,t3Venue(),o.away.c1,o.away.c2,n.sh,n.dF,n.dN,n.L,n.R,n.bd,n.bs,n.ft.join(','),JSON.stringify(n.sc),n.cap,n.rf|0,n.el,n.mh||'',G3.fontOk?1:0].join('|');
+  const h=o.host,key=[h.id,h.c1,h.c2,h.name,h.city,t3Venue(),o.away.c1,o.away.c2,n.sh,n.dF,n.dN,n.L,n.R,n.bd,n.bs,n.ft.join(','),JSON.stringify(n.sc),n.cap,n.rf|0,n.el,n.mh||'',G3.fontOk?1:0,typeof g3lWant==='function'?g3lWant():''].join('|');
   let st=S3.cache.get(key);
   if(st){S3.cache.delete(key);S3.cache.set(key,st);st.hit=(st.hit||0)+1}
   else{const t0=performance.now();st=s3Build(n,o,tx);st.ms=+(performance.now()-t0).toFixed(1);S3.ms=st.ms;S3.cache.set(key,st);
