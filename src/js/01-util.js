@@ -224,4 +224,5 @@ function importLegacy(){
   try{const L=migrate(JSON.parse(raw));if(L){Saves.save(1,L)}}catch(e){console.error(e)}
 }
 function bumpUID(L){for(const t of L.teams)for(const p of t.roster)UID=Math.max(UID,p.id||0);for(const k of ['recruits','portal'])if(L.off&&L.off[k])for(const p of L.off[k])UID=Math.max(UID,p.id||0)}
+const timeShort=ts=>{const s=(Date.now()-(+ts||0))/1000;return s<60?'now':s<3600?Math.round(s/60)+'m ago':s<86400?Math.round(s/3600)+'h ago':s<86400*60?Math.round(s/86400)+'d ago':new Date(+ts).toLocaleDateString('en-US',{month:'short',day:'numeric'})};   /* slot rows */
 const timeAgo=ts=>{const s=(Date.now()-ts)/1000;if(s<60)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' hr ago';return Math.round(s/86400)+' days ago'};

@@ -37,7 +37,7 @@ function uiFromLch(L,C,H){L=clamp(L,0,1);const enc=v=>{v=clamp(v,0,1);return 255
     if(r>-.0005&&r<1.0005&&g>-.0005&&g<1.0005&&bb>-.0005&&bb<1.0005||c<.001||i>60)return uiToHex([enc(r),enc(g),enc(bb)])}}
 const uiShift=(h,dL)=>{const o=uiLch(h);return uiFromLch(o[0]+dL,o[1],o[2])};
 /* move a fill's lightness away from its ink until the pair reaches `min` (white ink darkens it, dark ink lightens it) */
-function uiFit(fill,ink,min){let o=uiLch(fill),c=fill;const d=uiRL(ink)>.5?-1:1;for(let i=0;i<100&&uiCR(c,ink)<min;i++){o=[o[0]+d*.01,o[1],o[2]];c=uiFromLch(o[0],o[1],o[2]);if(o[0]<=0||o[0]>=1)break}return c}
+function uiFit(fill,ink,min,dir){let o=uiLch(fill),c=fill;const d=dir||(uiRL(ink)>.5?-1:1);for(let i=0;i<100&&uiCR(c,ink)<min;i++){o=[o[0]+d*.01,o[1],o[2]];c=uiFromLch(o[0],o[1],o[2]);if(o[0]<=0||o[0]>=1)break}return c}
 /* lighten a colour (hue kept) until it stands `min`:1 off a dark surface */
 function uiLift(c,bg,min){let o=uiLch(c);for(let i=0;i<100&&uiCR(c,bg)<min;i++){o=[o[0]+.01,o[1],o[2]];c=uiFromLch(o[0],o[1],o[2]);if(o[0]>=1)break}return c}
 const uiInkFor=c=>uiCR(c,UI_INK_L)>=uiCR(c,UI_INK_D)?UI_INK_L:UI_INK_D;
@@ -62,7 +62,8 @@ function uiPalette(c1,c2){
   acc=uiLift(acc,bg3,4.6);const aInk=uiInkFor(acc);
   /* derived surfaces, each checked against the text it carries */
   const mix=(a,b,t)=>{const x=uiHex(a),y=uiHex(b);return uiToHex(x.map((v,i)=>v*t+y[i]*(1-t)))};
-  const strip=uiFit(mix(band,bg2,.38),ink,4.6),hl=uiFit(mix(pri,bg1,.28),ink,4.6),band3=uiFit(uiShift(band,bInk===UI_INK_L?-.1:.07),bInk,4.6);
+  const strip=uiFit(uiFit(mix(band,bg2,.38),ink,4.6),mute,4.6,-1),hl=uiFit(uiFit(mix(pri,bg1,.28),ink,4.6),mute,4.6,-1),   /* strips and the you-row carry grey labels too */
+    band3=uiFit(uiShift(band,bInk===UI_INK_L?-.1:.07),bInk,4.6);
   const ind=uiCR(acc,pri)>=1.6?acc:pInk;   /* the indicator bar on a team fill: the accent, or the fill's ink when the two are too alike */
   /* light/shade overlays that only ever move a fill away from its ink (white text: darker below; dark text: lighter above) */
   const sh=ink2=>ink2===UI_INK_L?['rgba(255,255,255,0)','rgba(0,0,0,.24)','rgba(0,0,0,.16)']:['rgba(255,255,255,.26)','rgba(255,255,255,0)','rgba(255,255,255,.22)'];
@@ -82,6 +83,7 @@ const UI={
     const raw=c=>uiHex(c)?c:UI_FALL.c1;
     r.setProperty('--team',team?P.pri:raw(c1));r.setProperty('--team2',team?P.acc:raw(c2));r.setProperty('--btn-ink',team?P.pInk:inkOn(raw(c1)));
     let lg='';try{lg=t&&typeof teamLogoURL==='function'?teamLogoURL(t,true)||t.logo||'':t&&t.logo||''}catch(e){}
+    r.setProperty('--tm-wmF',P.bInk===UI_INK_L?'brightness(0)':'brightness(0) invert(1)');r.setProperty('--tm-wmO',P.bInk===UI_INK_L?'.2':'.34');   /* the header watermark only ever deepens the contrast */
     this.logo=lg;r.setProperty('--tm-logo',lg?`url("${String(lg).replace(/["\\]/g,'')}")`:'none');
     try{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=team?P.bg0:'#090C12'}catch(e){}
   }

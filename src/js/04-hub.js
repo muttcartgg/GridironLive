@@ -101,6 +101,8 @@ function showLoading(label){hideAll();const s=$('#setup');s.classList.remove('ti
    by last played or by slot number (meta.sort). Tapping a row opens its tools: rename, duplicate into an empty slot, back
    up to a file (10b), restore the automatic backup, delete (with a confirmation). Empty slots are one strip of tiles. */
 let SLOT_OPEN=null;
+/* week labels in a slot row: short enough for one line at 390 pt */
+const slotWk=l=>{l=String(l||'');const m=/^Week (\d+)$/.exec(l);return m?'Wk '+m[1]:{'Rivalry Week':'Rivalry','Championship Week':'Conf. title','Bowls & Playoffs':'Bowls','Playoff Quarterfinals':'CFP QF','Playoff Semifinals':'CFP semis','National Championships':'Title game','Season complete':'Final'}[l]||l};
 function showSlots(keep){
   const y=keep===true&&$('#setup .scroll')?$('#setup .scroll').scrollTop:0;
   hideAll();S.phase='menu';LG=null;SLOT=null;applyStyle();UI.apply(null);if(typeof g3Show==='function')g3Show(false);if(typeof ath3dReset==='function')try{ath3dReset()}catch(e){}
@@ -111,8 +113,8 @@ function showSlots(keep){
     return `<div class="sm-row${open?' open':''}" id="slotRow-${n}" style="--c1:${s.c1};--c2:${s.c2};--d:${d};--di:${inkOn(d)}">
       <button class="sm-tap" id="slotMore-${n}" aria-expanded="${open}" aria-controls="slotActs-${n}" aria-label="Slot ${n}, ${esc(s.team)}, ${esc(s.rec)}, ${s.season} ${esc(s.label||'')}. Show options">
         <span class="sm-n" aria-hidden="true">${n}<svg class="sm-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span>${badge(t,'smb')}
-        <span class="sm-id"><b>${esc(s.city||s.team)}${s.city&&s.nick?` <span class="sm-nk">${esc(s.nick)}</span>`:''}</b><small>${s.live?'<i class="sm-live">Live</i>':''}<span class="sm-rec">${esc(s.rec)}</span><span>${s.season} · ${esc(wk?'Wk '+wk[1]:s.label||'')}</span><span class="sm-t">${timeAgo(s.updated)}</span></small></span></button>
-      <button class="btn sm-go" id="slotGo-${n}">${s.live?'Resume':'Continue'}</button>
+        <span class="sm-id"><b><span class="sm-cy">${esc(s.city||s.team)}</span>${s.city&&s.nick?`<span class="sm-nk">${esc(s.nick)}</span>`:''}</b><small>${s.live?'<i class="sm-live">Live</i>':''}<span class="sm-rec">${esc(s.rec)}</span><span>${s.season}</span><span>${esc(slotWk(s.label))}</span><span class="sm-t">${timeShort(s.updated)}</span></small></span></button>
+      <button class="btn sm-go" id="slotGo-${n}" aria-label="${s.live?'Resume':'Continue'} ${esc(s.team)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span class="sm-gl">${s.live?'Resume':'Continue'}</span></button>
       <div class="sm-acts" id="slotActs-${n}"${open?'':' hidden'}>
         <p class="sm-who">${esc(s.coach)} · <b>${esc(s.name)}</b>${s.titles?` <span class="tag gold">${s.titles}× champion</span>`:''}</p>
         <div class="btns sm-tools" id="slotTools-${n}"><button class="btn ghost sm" id="slotRen-${n}">Rename</button><button class="btn ghost sm" id="slotDup-${n}"${free.length?'':' disabled'}>Duplicate</button><button class="btn ghost sm" id="slotExp-${n}">Back up</button>${bak?`<button class="btn ghost sm" id="slotBak-${n}">Restore backup · ${timeAgo(+KV.get('gl3.bakt'+n))}</button>`:''}<button class="btn ghost sm sm-del" id="slotDel-${n}">Delete</button></div>
@@ -124,8 +126,8 @@ function showSlots(keep){
     <header class="ttl"><h1 class="ttl-word" aria-label="Gridiron Live"><span class="g">Gridiron</span><span class="l">Live</span></h1>
       <p class="ttl-sub">College football dynasty. 265 programs, 2026 season.</p>
       <button class="ttl-new" id="whatsNew">What’s new</button></header>
-    <div class="sm-bar"><div class="eyebrow ttl-h">Dynasties <span class="ttl-cnt">${used.length} of ${SLOTS.length} slots used</span></div>
-      ${used.length>1?`<div class="seg sm-sort" id="slotSort" role="group" aria-label="Sort dynasties">${[['recent','Last played'],['slot','Slot']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${sort===v}">${l}</button>`).join('')}</div>`:''}</div>
+    <div class="sm-bar"><div class="eyebrow ttl-h">Dynasties <span class="ttl-cnt">${used.length} of ${SLOTS.length}<span class="sm-used"> slots used</span></span></div>
+      ${used.length>1?`<div class="seg sm-sort" id="slotSort" role="group" aria-label="Sort dynasties">${[['recent','Recent','Sort by last played'],['slot','Slot','Sort by slot number']].map(([v,l,a])=>`<button data-v="${v}" aria-pressed="${sort===v}" aria-label="${a}">${l}</button>`).join('')}</div>`:''}</div>
     ${used.length?`<div class="sm-list" id="slotList">${order.map(row).join('')}</div>`:''}
     ${free.length?`<div class="sm-new"><div class="sm-nh"><span class="eyebrow">${used.length?'New dynasty':'Start a dynasty'}</span><span class="ttl-cnt">${free.length} empty</span></div><div class="sm-empty">${free.map(n=>`<button class="sm-add" id="slotNew-${n}" aria-label="New dynasty in slot ${n}"><span class="sm-plus" aria-hidden="true">+</span><span>Slot ${n}</span></button>`).join('')}</div></div>`:''}
     <div class="grid2 ttl-more">
@@ -152,9 +154,9 @@ function showSlots(keep){
       catch(e){console.error(e);toast('The backup could not be made')}});
     on('slotBak-'+n,()=>{openModal(`<div class="h2">Restore the backup?</div><p class="note">Slot ${n} goes back to the version saved ${timeAgo(+KV.get('gl3.bakt'+n))}. Anything after that is lost.</p><div class="btns"><button class="btn" id="bakYes">Restore</button><button class="btn ghost" id="bakNo">Cancel</button></div>`);on('bakNo',closeModal);on('bakYes',async()=>{closeModal();await KV.need(['gl3.bak'+n,'gl3.slot'+n]);toast(restoreBackup(n)?'Backup restored':'Backup could not be read');showSlots(true)})});
     /* saves the shell did not inject at launch arrive on demand: a brief loading state on the button */
-    on('slotGo-'+n,async()=>{flushSave();const btn=document.getElementById('slotGo-'+n),wait=Saves.keys(n).some(k=>!KV.ready(k));if(wait&&btn){btn.disabled=true;btn.textContent='Loading…'}
+    on('slotGo-'+n,async()=>{flushSave();const btn=document.getElementById('slotGo-'+n),wait=Saves.keys(n).some(k=>!KV.ready(k));if(wait&&btn){btn.disabled=true;btn.classList.add('busy');btn.querySelector('.sm-gl').textContent='Loading…'}
       const sk=wait?setTimeout(()=>{if(S.phase==='menu'&&!LG)showLoading('Opening your dynasty…')},250):0;
-      const L=await Saves.loadAsync(n);clearTimeout(sk);if(btn){btn.disabled=false;btn.textContent=Saves.meta().slots[n]&&Saves.meta().slots[n].live?'Resume':'Continue'}if(LG||S.phase!=='menu')return;if(!L){toast('That save could not be opened');showSlots();return}SLOT_OPEN=null;LG=L;SLOT=n;bumpUID(LG);if(typeof packMetaOnLoad==='function')packMetaOnLoad(LG);muted=!!LG.settings.muted;applyStyle();showHub('home')});
+      const L=await Saves.loadAsync(n);clearTimeout(sk);if(btn){btn.disabled=false;btn.classList.remove('busy');btn.querySelector('.sm-gl').textContent=Saves.meta().slots[n]&&Saves.meta().slots[n].live?'Resume':'Continue'}if(LG||S.phase!=='menu')return;if(!L){toast('That save could not be opened');showSlots();return}SLOT_OPEN=null;LG=L;SLOT=n;bumpUID(LG);if(typeof packMetaOnLoad==='function')packMetaOnLoad(LG);muted=!!LG.settings.muted;applyStyle();showHub('home')});
     on('slotDel-'+n,()=>form(n,'slotConf-'+n));on('slotNo-'+n,()=>form(n,null));on('slotYes-'+n,()=>{Saves.del(n);SLOT_OPEN=null;toast(`Slot ${n} deleted`);showSlots(true)});
   }
   on('importCode',()=>{
