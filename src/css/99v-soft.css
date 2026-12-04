@@ -116,6 +116,7 @@
 :root[data-ui] #modal .btns.cta{box-shadow:0 -10px 20px -14px rgba(0,0,0,.7);border-top:0}
 :root[data-ui] #toast,:root[data-ui] #app:has(>.screen:not([hidden])) #toast{border-radius:var(--r-pill);padding:11px 18px}
 :root[data-ui] .td-hero{border-radius:var(--r-card)}
+:root[data-ui] .cfpb{margin:0;border-top:0;border-image:none;border-radius:var(--r-card);overflow:hidden}   /* CFP board: no silver rule across the top */
 
 /* ---------- title and team picker ---------- */
 :root[data-ui] #setup .tp{border:0;border-radius:var(--r-row);box-shadow:var(--lift-s);background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 30%,var(--c-raise)),var(--c-raise) 55%)}
@@ -125,6 +126,7 @@
 :root[data-ui] .sm-row{border-radius:18px;box-shadow:var(--lift-s)}
 :root[data-ui] .sm-row.open{box-shadow:var(--lift)}
 :root[data-ui] .sm-acts{border-top:0}
+:root[data-ui] .sm-n{box-shadow:none}
 :root[data-ui] .sm-empty{display:flex;flex-wrap:wrap;gap:8px}
 :root[data-ui] .sm-add{flex:0 0 auto;flex-direction:row;gap:6px;min-height:40px;padding:0 14px 0 12px;border:0;border-radius:var(--r-pill);background:var(--soft);font-size:13px}
 :root[data-ui] .sm-plus{font-size:17px}
