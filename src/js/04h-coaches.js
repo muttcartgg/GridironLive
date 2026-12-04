@@ -154,7 +154,7 @@ function coachWeek(L,wi){
   if(wi<5||wi>L.R-3)return;
   for(const t of L.teams){if(t.id===L.user||!t.staff)continue;const c=t.staff.hc;if(!c||c.int||(c.ten||0)<1)continue;
     const gp=t.rec.w+t.rec.l;if(gp<5||t.rec.l<t.rec.w+3)continue;const ls=liveSec(L,t,c);if(ls>=11)continue;
-    if(Math.random()<.05+(11-ls)*.008)fireMidseason(L,t,c,w.label)}
+    if(!(typeof cmNoFire==='function'&&cmNoFire(L))&&Math.random()<.05+(11-ls)*.008)fireMidseason(L,t,c,w.label)}
 }
 function fireMidseason(L,t,c,wk){const s=t.staff,k=s.oc&&s.dc?(s.oc.r>=s.dc.r?'oc':'dc'):s.oc?'oc':'dc',x=s[k],rec=`${t.rec.w}–${t.rec.l}`;
   cfeed(L,{k:'m',t:t.id,n:c.name,c:sigOf(c),x:rec,w:wk});
@@ -194,13 +194,13 @@ function runCarousel(L){
     if(d>=2&&c.r<5&&Math.random()<.35)c.r++;else if(d<=-3&&c.r>1&&Math.random()<.25)c.r--;else if(c.age>=64&&c.r>1&&Math.random()<.12)c.r--;
     if(c.yrs<=0&&c.sec>=35){c.yrs=rint(3,5);c.sal=Math.round(c.sal*1.15/10)*10}
     let why=null;if(c.age>=67&&Math.random()<.3+(c.age-67)*.12)why='retired';
-    else if(c.ten>=2&&(c.sec<16||c.yrs<=0||(c.sec<30&&Math.random()<.35)))why='fired';
+    else if(!(typeof cmNoFire==='function'&&cmNoFire(L))&&c.ten>=2&&(c.sec<16||c.yrs<=0||(c.sec<30&&Math.random()<.35)))why='fired';
     if(why){const e={t:t.id,name:c.name,c:sigOf(c),rec:`${t.rec.w}–${t.rec.l}`};(why==='fired'?car.fired:car.retired).push(e);cfeed(L,{k:why==='fired'?'f':'r',t:t.id,n:c.name,c:e.c,x:e.rec});
       if(why==='fired'&&c.r>=3&&c.age<64)car.free.push(c);s.hc=null;open.push(t)}
   }
   /* you: contract, extension or dismissal, then job offers (open jobs first) */
   const lc=L.coach,ten=tenureAt(L),sec=lc.security,h=L.history[L.history.length-1]||{},Y=car.you;lc.age=(lc.age||40)+1;lc.yrs=(lc.yrs||5)-1;
-  const fired=!L.rtg&&((sec<=10&&ten>=2)||(lc.yrs<=0&&sec<40));
+  const fired=!L.rtg&&!(typeof cmNoFire==='function'&&cmNoFire(L))&&((sec<=10&&ten>=2)||(lc.yrs<=0&&sec<40));   /* 04l: commissioner rule, nobody is fired */
   if(!fired&&lc.yrs<=0){lc.yrs=3;Y.ext=`Your contract is renewed for 3 years at ${money(lc.sal)} a year.`}
   else if(!fired&&sec>=72&&lc.yrs<=2){lc.yrs+=3;lc.sal=Math.round(lc.sal*1.25/10)*10;Y.ext=`The AD rewards you with a 3-year extension and a raise to ${money(lc.sal)} a year.`}
   const ul=jobLvl(u);let pool=[],why='';

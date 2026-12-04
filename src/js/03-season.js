@@ -410,13 +410,13 @@ function ccgGame(L,i){const c=L.confs[i],s=confStandings(L,i);if(s.length<2)retu
    highest-ranked Group of 5 champion get automatic bids, Notre Dame is in if it's ranked in the top 12, and the highest-ranked
    teams left fill the field. Straight seeding by ranking: seeds 1-4 get byes, seeds 5-8 host first-round games. */
 const selOrder=L=>((L.cfpRank&&L.cfpRank.length?L.cfpRank:L.rank)||[]).filter(id=>!isFCS(L.teams[id]));
-function cfpSelect(L,order,champs){
+function cfpSelect(L,order,champs,n){n=n||12;   /* n: field size (04l commissioner: 4 = top four, no automatic bids; 16) */
   const P=p4Set(L),pos={};order.forEach((id,i)=>pos[id]=i);const at=id=>pos[id]!=null?pos[id]:999;
   champs=champs.filter(id=>!isFCS(L.teams[id])).sort((a,b)=>at(a)-at(b));
   const p4=champs.filter(id=>P.has(L.teams[id].conf)),auto=p4.concat(champs.filter(id=>!P.has(L.teams[id].conf)).slice(0,Math.max(0,5-p4.length)));
-  const field=auto.slice(),nd=order.find(id=>isND(L,L.teams[id]));if(nd!=null&&at(nd)<12&&!field.includes(nd))field.push(nd);
-  for(const id of order){if(field.length>=12)break;if(!field.includes(id))field.push(id)}
-  return {seeds:field.sort((a,b)=>at(a)-at(b)),auto};
+  const field=n<12?[]:auto.slice(),nd=order.find(id=>isND(L,L.teams[id]));if(n>=12&&nd!=null&&at(nd)<n&&!field.includes(nd))field.push(nd);
+  for(const id of order){if(field.length>=n)break;if(!field.includes(id))field.push(id)}
+  return {seeds:field.sort((a,b)=>at(a)-at(b)),auto:n<12?[]:auto};
 }
 function postGame(h,a,extra){return Object.assign({h,a,hs:null,as:null,post:true,neutral:true,wx:'Clear',slot:'Primetime'},extra)}
 const WIN=g=>g&&g.hs!=null?winner(g):null;
@@ -458,9 +458,9 @@ function pickBowls(L,taken){
 }
 function buildPost(L){
   const k=L.week-L.R,cs=L.confs.map((c,i)=>[c,i]),games=[],nc=L.kind==='ncaa',F=nc?FCS26:{};
-  if(k===0){
-    for(const [c,i] of cs)if(c.ccg&&!c.ind){const g=ccgGame(L,i);if(g)games.push(g)}
-    for(const [c,i] of cs)if(c.div==='FCS'&&!c.ccg&&!c.ind){const s=confStandings(L,i);if(s[0]){s[0].cc=true;s[0].ccTitles++}}
+  if(k===0){const noCG=!!(L.settings&&L.settings.ccg===false);   /* commissioner (04l): no title games, the standings leader is champion */
+    for(const [c,i] of cs)if(c.ccg&&!c.ind&&!noCG){const g=ccgGame(L,i);if(g)games.push(g)}
+    for(const [c,i] of cs)if(!c.ind&&(noCG||c.div==='FCS'&&!c.ccg)){const s=confStandings(L,i);if(s[0]){s[0].cc=true;s[0].ccTitles++}}
     const fcs=L.teams.filter(isFCS);
     if(fcs.length>=16){
       /* 24 teams: the 11 automatic qualifiers plus 13 at-large; 16 seeds, 1–8 get byes, 9–16 host first-round games */
@@ -474,9 +474,11 @@ function buildPost(L){
     L.weeks[L.week]={label:WEEK_NAMES[0],kind:'post0',games};
   }
   if(k===1){
-    const sel=cfpSelect(L,selOrder(L),L.teams.filter(t=>!isFCS(t)&&t.cc).map(t=>t.id)),seeds=sel.seeds;
-    L.cfp={seeds,auto:sel.auto,bw:cfpBowls(L,seeds),r1:[],qf:[],sf:[],final:null};for(const id of seeds)L.teams[id].playoffApps++;
-    for(let j=0;j<4;j++){const g=postGame(seeds[4+j],seeds[11-j],{cfp:true,neutral:false,tag:`CFP First Round · #${5+j} vs #${12-j}`,date:nc?(j?'Dec 19':'Dec 18'):'',wx:weatherFor(13)});L.cfp.r1.push(g);games.push(g)}
+    const N=typeof cmPoN==='function'?cmPoN(L):12;   /* playoff size: 12 (2026 format), or 4 / 16 (commissioner, 04l) */
+    const sel=cfpSelect(L,selOrder(L),L.teams.filter(t=>!isFCS(t)&&t.cc).map(t=>t.id),N),seeds=sel.seeds;
+    L.cfp={n:N,seeds,auto:sel.auto,bw:cfpBowls(L,seeds),r1:[],qf:[],sf:[],final:null};for(const id of seeds)L.teams[id].playoffApps++;
+    const R1=N===16?[0,1,2,3,4,5,6,7].map(j=>[j,15-j]):N===4?[]:[0,1,2,3].map(j=>[4+j,11-j]);
+    R1.forEach(([x,y],j)=>{const g=postGame(seeds[x],seeds[y],{cfp:true,neutral:false,tag:`CFP First Round · #${x+1} vs #${y+1}`,date:nc?(j?'Dec 19':'Dec 18'):'',wx:weatherFor(13)});L.cfp.r1.push(g);games.push(g)});
     games.push(...pickBowls(L,new Set(seeds)));
     const cel=cs.filter(([c])=>c.celebration).map(([c,i])=>L.teams.find(t=>t.conf===i&&t.cc)||confStandings(L,i)[0]).filter(Boolean);
     if(cel.length===2)games.push(postGame(cel[0].id,cel[1].id,{bowl:true,tag:'Celebration Bowl',date:nc?FCS26.cel[0]:'',site:nc?FCS26.cel[1]:''}));
@@ -486,13 +488,13 @@ function buildPost(L){
   }
   const B=L.cfp&&(L.cfp.bw||cfpBowls(L,L.cfp.seeds)),at=b=>b?{date:b.d,site:b.s}:{};
   if(k===2){
-    const s=L.cfp.seeds,r=L.cfp.r1.map(WIN);L.cfp.qf=[[s[0],r[3]],[s[1],r[2]],[s[2],r[1]],[s[3],r[0]]].map(([a,b],j)=>postGame(a,b,{cfp:true,tag:`CFP Quarterfinal · ${B.qf[j].n}`,...at(B.qf[j])}));games.push(...L.cfp.qf);
+    const s=L.cfp.seeds,r=L.cfp.r1.map(WIN),n=L.cfp.n||12;L.cfp.qf=n===4?[]:(n===16?[[r[0],r[7]],[r[1],r[6]],[r[2],r[5]],[r[3],r[4]]]:[[s[0],r[3]],[s[1],r[2]],[s[2],r[1]],[s[3],r[0]]]).map(([a,b],j)=>postGame(a,b,{cfp:true,tag:`CFP Quarterfinal · ${B.qf[j].n}`,...at(B.qf[j])}));games.push(...L.cfp.qf);
     if(L.fcsp){const r2=L.fcsp.r2.map(WIN);L.fcsp.qf=[[0,7],[1,6],[2,5],[3,4]].map(([a,b])=>r2[a]!=null&&r2[b]!=null?postGame(r2[a],r2[b],{fcsp:true,neutral:false,tag:'FCS Playoffs · Quarterfinal',date:F.qf,slot:'Afternoon'}):null);games.push(...L.fcsp.qf.filter(Boolean))}
     games.sort((x,y)=>dayKey(x.date)-dayKey(y.date));
     L.weeks[L.week]={label:WEEK_NAMES[2],kind:'post2',games};
   }
   if(k===3){
-    const q=L.cfp.qf.map(WIN);L.cfp.sf=[postGame(q[0],q[3],{cfp:true,tag:'CFP Semifinal · '+B.sf[0].n,...at(B.sf[0])}),postGame(q[1],q[2],{cfp:true,tag:'CFP Semifinal · '+B.sf[1].n,...at(B.sf[1])})];games.push(...L.cfp.sf);
+    const q=L.cfp.n===4?L.cfp.seeds.slice(0,4):L.cfp.qf.map(WIN);L.cfp.sf=[postGame(q[0],q[3],{cfp:true,tag:'CFP Semifinal · '+B.sf[0].n,...at(B.sf[0])}),postGame(q[1],q[2],{cfp:true,tag:'CFP Semifinal · '+B.sf[1].n,...at(B.sf[1])})];games.push(...L.cfp.sf);
     if(L.fcsp){const f=L.fcsp.qf.map(WIN);L.fcsp.sf=[[0,3],[1,2]].map(([a,b])=>f[a]!=null&&f[b]!=null?postGame(f[a],f[b],{fcsp:true,neutral:false,tag:'FCS Playoffs · Semifinal',date:F.sf,slot:'Afternoon'}):null);games.push(...L.fcsp.sf.filter(Boolean))}
     games.sort((x,y)=>dayKey(x.date)-dayKey(y.date));
     L.weeks[L.week]={label:WEEK_NAMES[3],kind:'post3',games};
@@ -672,7 +674,7 @@ function departures(L){
   L.off.dep=out;
 }
 function jobOffers(L){
-  const u=L.teams[L.user],o=L.off;const fired=L.coach.security<=10&&L.coach.seasons>=2;
+  const u=L.teams[L.user],o=L.off;const fired=L.coach.security<=10&&L.coach.seasons>=2&&!(typeof cmNoFire==='function'&&cmNoFire(L));
   let pool;
   if(fired)pool=L.teams.filter(t=>t.id!==L.user&&qOf(t)<qOf(u)&&t.prestige<=2);
   else if(u.rec.w>=o.target+2||o.champ||o.madePO)pool=L.teams.filter(t=>t.id!==L.user&&qOf(t)>qOf(u)+.2&&qOf(t)<qOf(u)+1.6);
@@ -736,6 +738,7 @@ function startNewSeason(L){
   if(!L.captains.length)L.captains=u.roster.filter(p=>p.yr>=3).sort((a,b)=>ovr(b)-ovr(a)).slice(0,2).map(p=>p.id);
   L.season++;L.week=0;L.phase='regular';L.off=null;L.lastWeek=null;L.heisman=null;L.fcsPoy=null;L.heismanWatch=null;L.potw=null;L.event=null;invalidate();
   if(L.kind==='ncaa'&&typeof syncNCAAConfs==='function')syncNCAAConfs(L);   /* current conference alignment and formats */
+  if(typeof cmSeason==='function')cmSeason(L);   /* commissioner conference moves (04l) */
   refreshStaffPool(L);resetRecords(L);buildSchedule(L);updateRankings(L);
   if(typeof rcEnsure==='function')try{rcEnsure(L)}catch(e){console.error(e)}   /* next year's prospect pool */
   L.news.unshift({t:`Fall camp is done. ${camp.length} rating upgrades from spring practice and camp.`,good:true});
