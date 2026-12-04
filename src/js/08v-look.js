@@ -27,7 +27,7 @@
      the cloth sheen, the second detail octave and replay depth of field; Ultra doubles the detail map.
    ========================================================= */
 const G3L={id:'',env:null,envK:'',envT:0,envS:-9,pm:null,es:null,det:null,detQ:0,conc:null,n:0};
-const G3LP={real:{tm:'aces',ex:.9,hemi:.2,ei:.85,pitch:[-2.5,-3],dist:[1.16,1.1],sm:1.12}};
+const G3LP={real:{tm:'aces',ex:.9,hemi:.2,ei:.65,pitch:[-2.5,-3],dist:[1.16,1.1],sm:1.12}};
 function g3lWant(){const v=typeof LG!=='undefined'&&LG&&LG.settings?LG.settings.fieldLook:'';return v==='bc'?'bc':'real'}
 function g3Real(){return g3lWant()==='real'}
 /* Settings › Look (the card the menu style shares) */
@@ -37,11 +37,12 @@ if(typeof SETTINGS_EXTRA!=='undefined')SETTINGS_EXTRA.push({card:'Look',key:'fie
 function g3Look(id){if(LG&&LG.settings)LG.settings.fieldLook=id==='bc'?'bc':'real';g3lSync();return g3lStats()}
 /* every frame (08t-view draw3D) and on a Settings change: apply the renderer-level parts when the look changes; the
    stadium and turf follow through the env key (08t-scene t3EnvKey), the athletes are rebuilt here */
-function g3lSync(){const want=g3lWant();if(want===G3L.id||!G3.R)return;const first=!G3L.id;G3L.id=want;G3L.n++;const R=G3.R,real=want==='real';
+function g3lSync(){const want=g3lWant();if(want===G3L.id||!G3.R)return;G3L.id=want;G3L.n++;const R=G3.R,real=want==='real';
   R.toneMapping=real&&G3LP.real.tm==='agx'?THREE.AgXToneMapping:THREE.ACESFilmicToneMapping;
   if(!real){if(G3.scene.environment===G3L.env)G3.scene.environment=null;G3.scene.environmentIntensity=1}
   G3L.envK='';if(typeof GQ!=='undefined'){GQ.stage='';GQ.fit.ha=GQ.fit.hb=0}
-  if(!first&&typeof ath3dReset==='function'){try{ath3dReset()}catch(e){}G3.warm=-1}}
+  /* athletes built in the other look (also by 08w's covered prewarm, before the first frame synced) are rebuilt */
+  if(typeof ath3dReset==='function'&&typeof A3!=='undefined'&&[...A3.teams.values()].some(e=>!!e.g3l!==real)){try{ath3dReset()}catch(e){}G3.warm=-1}}
 function g3lStats(){const R=G3.R,sc=G3.scene;return {look:g3lWant(),applied:G3L.id,tm:R?R.toneMapping:-1,filmic:R?R.toneMapping===THREE.ACESFilmicToneMapping||R.toneMapping===THREE.AgXToneMapping:false,ex:R?+R.toneMappingExposure.toFixed(3):0,
   grade:typeof GQGR!=='undefined'&&g3lGrades()===GQGR?'bc':'real',
   env:!!(sc&&sc.environment),envN:G3L.n,shadow:G3.sun?{map:G3.sun.shadow.mapSize.x,half:[G3.sun.shadow.camera.right,G3.sun.shadow.camera.top],type:R.shadowMap.type}:null,
@@ -68,7 +69,8 @@ function g3lTod(T,env,wet){const sc=G3.scene,real=g3Real();
   /* contact shadows: every player's spot on the turf (fading as he leaves the ground) */
   const pl=T3MS.uPl.value,ps=typeof P!=='undefined'&&Array.isArray(P)?P:[];
   for(let i=0;i<24;i++){const q=ps[i];if(q&&isFinite(q.x)&&isFinite(q.y))pl[i].set(q.x,q.y,clamp(1-(q.z||0)/1.4,0,1),1);else pl[i].w=0}
-  const tl=env.tl;if(tl&&tl.metal)tl.metal.color.copy(tl.mc).multiplyScalar(1-.8*D)}
+  const tl=env.tl;if(tl&&tl.metal)tl.metal.color.copy(tl.mc).multiplyScalar(1-.8*D);
+  if(env.field)env.field.material.roughness=env.o&&env.o.wet?.55:.95-.2*D}   // grass keeps a soft sheen under the lights, never a gloss
 /* the sky light: a small scene (the live sky's shader with its colours, a ring of stands, the turf, the light banks)
    rendered into a PMREM; re-made when the light has moved a step (at once on a jump), the old one disposed */
 function g3lEnv(T,env,wet){const k=(T.dome?'d':Math.round(T.s*24))+(wet?'w':'')+(env.night?'n':''),now=performance.now();
@@ -145,7 +147,7 @@ function g3lTurf(o){
       R*=sk;G*=sk*1.02;Bc*=sk;
       /* paint */
       const a=pd[k+3]/255;if(a>0){const pl=.9+n3*.12,cov=a*clamp(.86+(n2-.5)*.25+(n3-.5)*.2,0,1);R+=(pd[k]*pl-R)*cov;G+=(pd[k+1]*pl-G)*cov;Bc+=(pd[k+2]*pl-Bc)*cov}
-      if(snow){const s=clamp(.62+(n1-.5)*.5+(n2-.5)*.35-(inY&&inX?hz*.55*Math.max(0,1-Math.abs(x-60)/45):0),0,1)*.92;R+=(236-R)*s;G+=(240-G)*s;Bc+=(246-Bc)*s}
+      if(snow){const s=clamp(.9+(n1-.5)*.16+(n2-.5)*.2+(n3-.5)*.34-(inY&&inX?hz*.5*Math.max(0,1-Math.abs(x-60)/45)*(.6+n2*.8):0),0,1)*.96;R+=(232-R)*s;G+=(237-G)*s;Bc+=(244-Bc)*s}
       d[k]=R;d[k+1]=G;d[k+2]=Bc;d[k+3]=255}}
   g.putImageData(id,0,0);return cv}
 /* the grass-blade detail map (grey, tiling): short strokes in every direction, clumps and thatch; mipmapped and

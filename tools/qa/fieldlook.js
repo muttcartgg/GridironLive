@@ -35,7 +35,7 @@ try{
   await Q.toUserGame(p);const kb=await p.$('#kickoff');if(kb)await kb.click();await p.waitForTimeout(300);
   await p.evaluate(DRIVER);await p.evaluate(()=>{S.paused=true;
     window.__FL={glErr(){const gl=G3.R.getContext();let e,n=[];for(let i=0;i<8&&(e=gl.getError())!==gl.NO_ERROR;i++)n.push(e);return n},
-      thumb(){const t=document.createElement('canvas');t.width=96;t.height=44;const g=t.getContext('2d');g.drawImage(G3.cv,0,0,96,44);return Array.from(g.getImageData(0,0,96,44).data)},
+      thumb(){__T3.render(1);const t=document.createElement('canvas');t.width=96;t.height=44;const g=t.getContext('2d');g.drawImage(G3.cv,0,0,96,44);return Array.from(g.getImageData(0,0,96,44).data)},
       stats(){const d=this.thumb();let m=0,v=0,n=d.length/4;for(let i=0;i<d.length;i+=4)m+=d[i]+d[i+1]+d[i+2];m/=n;for(let i=0;i<d.length;i+=4){const q=d[i]+d[i+1]+d[i+2]-m;v+=q*q}return {mean:+(m/3).toFixed(1),sd:+Math.sqrt(v/n).toFixed(1)}},
       mats(){const env=G3.env,f=env&&env.field&&env.field.material,tm=[...A3.teams.values()][0];return {turfDet:f?f.userData.t3dk.value:-1,bump:f&&f.bumpMap?f.bumpMap.image.width:0,
         body:tm?tm.mb.type:'',sheen:tm&&tm.mb.sheen?+tm.mb.sheen.toFixed(2):0,rough:tm&&tm.mb.roughnessMap?tm.mb.roughnessMap===G3L.rough:false,helmMetal:tm?!!tm.mh.metalnessMap:false,helmEnv:tm&&tm.mh.envMap?tm.mh.envMap===G3L.env:false}}}});
