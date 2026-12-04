@@ -37,6 +37,9 @@
 :root[data-ui] #hub .ht-band .ht-stats{gap:0}
 :root[data-ui] #hub .ht-band .ht-stats div{background:none;box-shadow:none;border-radius:0;padding:4px 12px;border-left:1px solid color-mix(in srgb,currentColor 26%,transparent)}
 :root[data-ui] #hub .ht-band .ht-stats div:first-child{border-left:0;padding-left:4px}
+/* off its dark square the rank reads in the band's own ink (gold on a gold band would vanish); a dot marks it */
+:root[data-ui] #hub .ht-band .ht-stats .g b{color:inherit;text-shadow:none}
+:root[data-ui] #hub .ht-band .ht-stats .g em::before{content:"";display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:currentColor;vertical-align:1px}
 :root[data-ui] #hub .ht-name{border-radius:var(--r-pill);box-shadow:none;background:var(--soft2)}
 
 /* ---------- tab bar: no boxed cells; a pill behind the active icon ---------- */
@@ -64,6 +67,8 @@
 :root[data-ui] .btn.sm,:root[data-ui] :where(.screen,#modal,#pausem) .btn.sm{border-radius:var(--r-pill)}
 :root[data-ui] .linkbtn,:root[data-ui] :where(.screen,#modal,#pausem) .linkbtn{min-height:36px;padding:0 14px;border:0;border-radius:var(--r-pill);background:var(--soft);box-shadow:none}
 :root[data-ui] .ttl-new{border-radius:var(--r-pill);box-shadow:none;background:var(--soft)}
+/* touch targets: 40 pt at least for every pill */
+:root[data-ui] :is(.btn.sm,.linkbtn,.chipbtn,.ttl-new),:root[data-ui] :where(.screen,#modal,#pausem) :is(.btn.sm,.linkbtn,.chipbtn),:root[data-ui] :where(.screen,#modal,#pausem) .seg:not(.tg) button,:root[data-ui] .seg:not(.tg) button{min-height:40px}
 
 /* ---------- chips, tags, segments, toggles, inputs ---------- */
 :root[data-ui] :where(.screen,#modal,#pausem) .chipbtn,:root[data-ui] .chipbtn{border:0;border-radius:var(--r-pill);background:var(--soft);box-shadow:none}
