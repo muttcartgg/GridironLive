@@ -255,6 +255,7 @@ function showHub(tab){
   const prev=TAB,wasHidden=$('#hub').hidden;if(tab==='roster')tab='team';
   if(tab&&tab!=='rankings'&&typeof cfpClose==='function'&&$('#cfpShow'))cfpClose(true);
   invalidate();hideAll();if(tab&&VIEWS[tab])TAB=tab;if(LG.rtg&&(TAB==='recruit'||TAB==='program'))TAB='home';S.phase='hub';applyStyle();ensureCareer(LG);
+  if(typeof cmNav==='function')cmNav();   /* 04l: More › Commissioner while commissioner mode is on */
   const u=T(LG.user);applyTeamTheme(u);
   const ap=rankOf(u.id),cfp=u.div==='FBS'?cfpOf(u.id):null,top=$('#hubTop');top.style.setProperty('--hd',deepC(u));
   /* header: a lower third in team colour (logo, school, nickname, record, conference record, rank) over a strap with the
@@ -277,7 +278,7 @@ function showHub(tab){
   sub.innerHTML=cur[2].length<2?'':cur[2].map(v=>`<button role="tab" id="sub-${v}" aria-selected="${TAB===v}">${VIEWS[v]}</button>`).join('');
   sub.querySelectorAll('button').forEach(b=>b.onclick=()=>tabGo(b.id.slice(4)));
   const hb=$('#hubBody');
-  hb.innerHTML=({home:hubHome,schedule:hubSchedule,rankings:hubRankings,playoff:hubPlayoff,feed:hubFeed,team:hubTeam,medical:hubMedical,dev:hubDev,recruit:hubRecruit,program:hubProgram,history:hubHistory,records:hubRecords,hof:hubHof,stats:hubStats,league:hubLeague,settings:hubSettings,help:hubHelp,playbook:hubPlaybook,practice:hubPractice})[TAB]();
+  hb.innerHTML=({home:hubHome,schedule:hubSchedule,rankings:hubRankings,playoff:hubPlayoff,feed:hubFeed,team:hubTeam,medical:hubMedical,dev:hubDev,recruit:hubRecruit,program:hubProgram,history:hubHistory,records:hubRecords,hof:hubHof,stats:hubStats,league:hubLeague,settings:hubSettings,help:hubHelp,playbook:hubPlaybook,practice:hubPractice,commish:hubCommish})[TAB]();
   bindHub();$('#hub').hidden=false;applyAccess();
   const sb=$('#sub-'+TAB);if(sb)sub.scrollLeft=sb.offsetLeft-sub.offsetLeft-(sub.clientWidth-sb.offsetWidth)/2;
   /* tab changes slide in from the side they come from; same-tab refreshes (settings toggles, upgrades) don't animate */
@@ -437,7 +438,7 @@ function hubRankings(){
 /* ---------- College Football Playoff bracket (live, or projected from today's rankings) ---------- */
 function projectCFP(L){
   const champs=[];L.confs.forEach((c,i)=>{if(c.div==='FBS'&&!c.ind){const st=confStandings(L,i);if(st[0])champs.push(st[0].id)}});
-  const src=ensureCFP(L).length?'cfp':'ap',s=cfpSelect(L,selOrder(L),champs);
+  const src=ensureCFP(L).length?'cfp':'ap',s=cfpSelect(L,selOrder(L),champs,typeof cmPoN==='function'?cmPoN(L):12);
   return {seeds:s.seeds,champs,auto:s.auto,src,projected:true,r1:[],qf:[],sf:[],final:null};
 }
 /* projected field plus the first teams out, ranked by the order the projection uses (CFP once released, else AP) */
@@ -449,6 +450,7 @@ function cfpBubble(L,c){
 function hubPlayoff(){
   const u=T(LG.user);
   if(u.div==='FCS'&&!RANK_DIV&&LG.fcsp)return fcsBracket();
+  if(typeof cmBracketHTML==='function'){const N=LG.cfp?LG.cfp.n||12:cmPoN(LG);if(N!==12)return cmBracketHTML(N)}   /* 04l: 4- or 16-team playoff */
   const c=LG.cfp||projectCFP(LG),s=c.seeds;if(!s||s.length<12)return '<div class="card"><p class="note">The bracket appears once the season has rankings.</p></div>';
   const champSet=new Set(LG.cfp?LG.teams.filter(t=>t.cc&&!isFCS(t)).map(t=>t.id):c.champs);
   const team=(id,sc,win,lose,seed)=>{if(id==null)return `<div class="bt tbd"><span class="sd"></span><span class="nm">TBD</span></div>`;const t=T(id);return `<div class="bt ${win?'w':''} ${lose?'l':''} ${id===LG.user?'me':''}" data-team="${id}" style="--c1:${t.c1}"><span class="sd">${seed||''}</span>${badge(t,'sm')}<span class="nm">${esc(t.city)}${champSet.has(id)?'<i class="cc" title="Conference champion">★</i>':''}</span><b>${sc==null?'':sc}</b></div>`};
@@ -666,6 +668,7 @@ function bindHub(){
   if(['program','history','records','hof','stats'].includes(TAB)&&typeof rbBind==='function')rbBind();   /* 04k */
   if(TAB==='medical')bindMedical();if(TAB==='dev')bindDev();   /* 04i */
   if((TAB==='playbook'||TAB==='practice')&&typeof pbBind==='function')pbBind();   /* 10e */
+  if(TAB==='commish'&&typeof cmBind==='function')cmBind();   /* 04l */
   if(TAB==='rankings'&&RANK_MODE==='cfp'&&typeof cfpBind==='function')cfpBind();
   if(TAB==='home'&&!LG.rtg){bindDecision();bindTour();if(typeof cfpHomeBind==='function')cfpHomeBind();on('homeNews',()=>{showHub('feed');$('#hubScroll').scrollTop=0})}
   document.querySelectorAll('details.more').forEach(d=>d.ontoggle=()=>{d.open?SET_OPEN.add(d.dataset.k):SET_OPEN.delete(d.dataset.k)});
@@ -758,7 +761,7 @@ function openPregame(g){
   on('pgX',closeModal);on('kickoff',()=>{closeModal();startUserGame(g)});
 }
 function simUserGame(g){
-  const [hs,as]=simScore(g.h,g.a,g.neutral);g.hs=hs;g.as=as;recordGame(LG,g);const home=g.h===LG.user;const us=home?hs:as,them=home?as:hs;
+  const [hs,as]=g.pre?[g.pre.hs,g.pre.as]:simScore(g.h,g.a,g.neutral);delete g.pre;   /* a commissioner-set result (04l) */g.hs=hs;g.as=as;recordGame(LG,g);const home=g.h===LG.user;const us=home?hs:as,them=home?as:hs;
   const rep=processUserGame(LG,g,{us,them,won:us>them,simmed:true});
   finishWeek(LG);saveNow();showHub('home');toast(`${us>them?'Won':'Lost'} ${us}–${them} · +${rep.cc} CC`);
 }

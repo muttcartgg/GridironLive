@@ -13,6 +13,9 @@ import AVFoundation
 /// Also: `window.__DEVICE__` (model identifier, screen size, safe areas) for the camera fit, `export` (Back up to Files),
 /// `haptic`, and a GameController bridge that forwards controller state as `window.__NATIVE_PAD__`
 /// (plus `pad`: controller rumble on / off, the light bar colour, the DualSense R2 resistance).
+/// Two players (Play a friend): up to two extended gamepads, in the order they connected, as
+/// `window.__NATIVE_PADS__ = [{b,a,k},{b,a,k}]` (`__NATIVE_PAD__` stays the first); their player lights show P1 / P2
+/// (`GCController.playerIndex`), `pad` messages carry per-player light bars (`lights`) and rumble (`pulse` + `pads`).
 final class GameViewController: UIViewController, WKScriptMessageHandler {
     private var webView: WKWebView!
     private let prefix = "gl.kv."
@@ -27,6 +30,11 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
     private var padEngine: CHHapticEngine?
     private var padLight: GCColor?
     private var padTrigger: Float = -1
+    /// Two players: controllers in connection order, the last pushed `__NATIVE_PADS__`, per-player light bars and haptics engines.
+    private var padOrder: [GCController] = []
+    private var lastPads = ""
+    private var playerLights: [GCColor?] = []
+    private var padEngines: [ObjectIdentifier: CHHapticEngine] = [:]
     /// Highlight videos from the game ("video" messages): temp file, share sheet (VideoShare, below).
     private lazy var videoShare: VideoShare = VideoShare(presenter: self)
 
@@ -369,12 +377,14 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
     }
 
     @objc private func padsChanged() {
+        orderPads()
         let connected = GCController.controllers().contains { $0.extendedGamepad != nil }
         // A different controller may have arrived: its haptics engine is made again on the next pulse.
         padEngine?.stop(completionHandler: nil)
         padEngine = nil
         if connected {
             applyPadLight()
+            applyPlayerLights()
             applyPadTrigger()
         }
         if connected && padTimer == nil {
@@ -383,14 +393,16 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
             timer.invalidate()
             padTimer = nil
             lastPad = ""
-            webView?.evaluateJavaScript("window.__NATIVE_PAD__=null", completionHandler: nil)
+            lastPads = ""
+            webView?.evaluateJavaScript("window.__NATIVE_PAD__=null;window.__NATIVE_PADS__=null", completionHandler: nil)
         }
     }
 
     /// Buttons in the Web Gamepad "standard" order (A B X Y LB RB LT RT select start L3 R3 up down left right home),
     /// then 17 = the touchpad click (DualSense / DualShock); sticks with y down; k = the product category ("DualSense", "Xbox One"…).
     @objc private func pollPad() {
-        guard let controller = GCController.controllers().first(where: { $0.extendedGamepad != nil }),
+        pollPads()
+        guard let controller = padOrder.first ?? GCController.controllers().first(where: { $0.extendedGamepad != nil }),
               let pad = controller.extendedGamepad else { return }
         func bit(_ b: GCControllerButtonInput?) -> String { return (b?.isPressed ?? false) ? "1" : "0" }
         var touchpad: GCControllerButtonInput?
@@ -434,6 +446,7 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
             padTrigger = level.floatValue
             applyPadTrigger()
         }
+        applyPlayerSettings(request)
     }
 
     private func applyPadLight() {
@@ -452,6 +465,115 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
             } else {
                 dualSense.rightTrigger.setModeFeedbackWithStartPosition(0.15, resistiveStrength: min(1, max(0, padTrigger)))
             }
+        }
+    }
+
+    // MARK: - Two players: both controllers, P1 / P2
+
+    /// Controllers in the order they connected (a reconnected one goes to the back); the first two light up as player 1 and 2.
+    private func orderPads() {
+        let now = GCController.controllers().filter { $0.extendedGamepad != nil }
+        padOrder = padOrder.filter { old in now.contains { $0 === old } } + now.filter { fresh in !padOrder.contains { $0 === fresh } }
+        for (i, controller) in padOrder.enumerated() {
+            controller.playerIndex = i == 0 ? .index1 : i == 1 ? .index2 : .indexUnset
+        }
+        let live = Set(padOrder.map { ObjectIdentifier($0) })
+        for (key, engine) in padEngines where !live.contains(key) {
+            engine.stop(completionHandler: nil)
+            padEngines[key] = nil
+        }
+    }
+
+    /// One controller's state in the shape of `__NATIVE_PAD__` (buttons in the Web Gamepad standard order + 17 = touchpad).
+    private func padStateJS(_ controller: GCController) -> String? {
+        guard let pad = controller.extendedGamepad else { return nil }
+        func bit(_ b: GCControllerButtonInput?) -> String { return (b?.isPressed ?? false) ? "1" : "0" }
+        var touchpad: GCControllerButtonInput?
+        if let dualSense = pad as? GCDualSenseGamepad {
+            touchpad = dualSense.touchpadButton
+        } else if let dualShock = pad as? GCDualShockGamepad {
+            touchpad = dualShock.touchpadButton
+        }
+        let buttons: [String] = [bit(pad.buttonA), bit(pad.buttonB), bit(pad.buttonX), bit(pad.buttonY),
+                                 bit(pad.leftShoulder), bit(pad.rightShoulder), bit(pad.leftTrigger), bit(pad.rightTrigger),
+                                 bit(pad.buttonOptions), bit(pad.buttonMenu), bit(pad.leftThumbstickButton), bit(pad.rightThumbstickButton),
+                                 bit(pad.dpad.up), bit(pad.dpad.down), bit(pad.dpad.left), bit(pad.dpad.right), bit(pad.buttonHome), bit(touchpad)]
+        let sticks: [Float] = [pad.leftThumbstick.xAxis.value, -pad.leftThumbstick.yAxis.value,
+                               pad.rightThumbstick.xAxis.value, -pad.rightThumbstick.yAxis.value]
+        let axes: [String] = sticks.map { String(format: "%.2f", Double($0)) }
+        return "{b:[" + buttons.joined(separator: ",") + "],a:[" + axes.joined(separator: ",") + "],k:" + Self.jsString(controller.productCategory) + "}"
+    }
+
+    /// `window.__NATIVE_PADS__`: the first two controllers, in connection order (pushed only when something changed).
+    private func pollPads() {
+        let states = padOrder.prefix(2).compactMap { padStateJS($0) }
+        let state = "[" + states.joined(separator: ",") + "]"
+        if state == lastPads { return }
+        lastPads = state
+        webView?.evaluateJavaScript("window.__NATIVE_PADS__=" + state, completionHandler: nil)
+    }
+
+    /// The game's two-player "pad" keys: { lights: ["#RRGGBB" | null, ...] } one light bar per controller (connection
+    /// order), { players: false } back to one colour for all, { pulse: kind, pads: [0, 1] } rumble on those controllers,
+    /// { phone: kind } a tap on the phone itself (the touch player's), never on a controller.
+    private func applyPlayerSettings(_ request: [String: Any]) {
+        if let lights = request["lights"] as? [Any] {
+            playerLights = lights.map { ($0 as? String).flatMap { Self.padColor($0) } }
+            applyPlayerLights()
+        }
+        if let players = request["players"] as? Bool, !players {
+            playerLights = []
+            applyPadLight()
+        }
+        if let kind = request["pulse"] as? String {
+            let pads = (request["pads"] as? [NSNumber])?.map { $0.intValue } ?? [0]
+            for index in pads where index >= 0 && index < padOrder.count {
+                _ = pulsePad(padOrder[index], kind: kind)
+            }
+        }
+        if let kind = request["phone"] as? String {
+            switch kind {
+            case "heavy": heavy.impactOccurred()
+            case "medium": medium.impactOccurred()
+            case "selection": selection.selectionChanged()
+            default: light.impactOccurred()
+            }
+        }
+    }
+
+    private func applyPlayerLights() {
+        for (i, controller) in padOrder.enumerated() where i < playerLights.count {
+            if let color = playerLights[i] { controller.light?.color = color }
+        }
+    }
+
+    /// One pulse on one controller, on its own haptics engine (made on first use; false when it cannot play).
+    private func pulsePad(_ controller: GCController, kind: String) -> Bool {
+        guard padRumble else { return false }
+        let key = ObjectIdentifier(controller)
+        if padEngines[key] == nil, let haptics = controller.haptics, let made = haptics.createEngine(withLocality: .default) {
+            made.stoppedHandler = { [weak self] _ in DispatchQueue.main.async { self?.padEngines[key] = nil } }
+            made.resetHandler = { [weak self] in DispatchQueue.main.async { self?.padEngines[key] = nil } }
+            do { try made.start() } catch { return false }
+            padEngines[key] = made
+        }
+        guard let engine = padEngines[key] else { return false }
+        let strong = kind == "heavy"
+        let level: Float = strong ? 1 : kind == "medium" ? 0.75 : 0.5
+        let parameters = [CHHapticEventParameter(parameterID: .hapticIntensity, value: level),
+                          CHHapticEventParameter(parameterID: .hapticSharpness, value: strong ? 0.45 : 0.6)]
+        let event: CHHapticEvent
+        if strong || kind == "medium" {
+            event = CHHapticEvent(eventType: .hapticContinuous, parameters: parameters, relativeTime: 0, duration: strong ? 0.16 : 0.08)
+        } else {
+            event = CHHapticEvent(eventType: .hapticTransient, parameters: parameters, relativeTime: 0)
+        }
+        do {
+            let pattern = try CHHapticPattern(events: [event], parameters: [])
+            try engine.makePlayer(with: pattern).start(atTime: 0)
+            return true
+        } catch {
+            return false
         }
     }
 

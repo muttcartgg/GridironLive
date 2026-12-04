@@ -26,7 +26,7 @@ const ARC={f:2.6,R:.15,pull:.06,acc:.9,mag:3.2,last:null};   // R, pull: shares 
 const arcPull=()=>Math.max(16,ARC.pull*gU());
 const arcPS=()=>typeof PLAYER_SCALE==='number'&&PLAYER_SCALE>0?PLAYER_SCALE:1;
 /* the user's QB is in the pocket with the ball (career mode: only when the QB is your player) */
-function arcQB(){if(!play||!uOff()||play.st||play.type!=='pass'||play.thrown||play.scramble||play.carrier!==Q)return false;const ex=S.auto?autoSprite():null;return S.auto?ex===Q:true}
+function arcQB(){if(!play||!meOff()||play.st||play.type!=='pass'||play.thrown||play.scramble||play.carrier!==Q)return false;const ex=S.auto?autoSprite():null;return S.auto?ex===Q:true}
 /* where receiver o will be when a ball thrown now arrives (tm = the throw's speed factor) */
 function arcLead(o,bullet,tm){let tx=o.x,ty=o.y,T=0;for(let i=0;i<3;i++){T=flightT(hyp(tx-Q.x,ty-Q.y),bullet,false,Q.pl.thr)*(tm||1);tx=o.x+(o.vx||0)*T*.92;ty=o.y+(o.vy||0)*T*.92}return [Math.min(tx,119.5),clamp(ty,.8,FW-.8),T]}
 const arcRcvs=()=>OFF.filter(o=>eligible(o)&&!o.blocker&&o!==Q);
@@ -85,7 +85,7 @@ function arcDown(e){
     if(touch.arc==='run'&&isRunner())doDive();else if(touch.arc==='def')arcDive(-1,0);return true}
   if(touch)return false;
   const ex=S.auto?autoSprite():null;let mode=null;
-  if(!uOff())mode=ex&&ex.side!=='d'?null:'def';
+  if(!meOff())mode=ex&&ex.side!=='d'?null:'def';
   else if(arcQB())mode='sling';
   else if(isRunner()&&userCtl(play.carrier))mode='run';
   if(!mode)return false;

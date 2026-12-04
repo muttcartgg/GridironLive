@@ -71,7 +71,7 @@ function rotTh(pl){if(typeof S==='undefined'||!S.home||!S.away)return null;
 function plInjMul(pl){if(!pl)return 1;const f=typeof fatOf==='function'?fatOf(pl):0;return (1+.9*f)*(pl.ptr?2.5:1)*(pl.cond<60?1.25:pl.cond<75?1.1:1)}
 /* after every game: injuries by exposure (starters, then the rotation by the group's workload), condition for your team */
 function plInjuryRoll(L,t,o){
-  o=o||{};const user=t.id===L.user,off=user&&L.settings&&L.settings.injuries===false,S0=injStats(L);S0.g++;
+  o=o||{};const user=t.id===L.user,off=(user&&L.settings&&L.settings.injuries===false)||!!(L.settings&&L.settings.injLg===false),S0=injStats(L);S0.g++;
   const f=(o.played?.5:1)*(o.reg?o.reg.i:1)*clamp(coachMod(t,'inj'),.3,1.5);
   for(const pos of POS_ORDER){const r=ROT_M[rotOf(t,pos)],n=STARTERS[pos],D=depth(t,pos).slice(0,n+ROT_N[pos]);
     D.forEach((p,i)=>{if(p.inj>0||p.redshirt)return;const st=i<n;

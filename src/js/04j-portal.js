@@ -41,6 +41,7 @@ function portalStart(L,w){
   w=w||'w';const o=L.off;if(o.pool&&!o.tp){ptUpgrade(L);return}if(o.tp&&o.tp.w===w&&o.tp.e)return;ensureCareer(L);
   const win=PT_WIN[w],sp=w==='s',tp=o.tp={w,day:0,len:win.len,vis:0,vmax:win.vis,r0:L.teams.map(t=>t.roster.length),e:[],wire:[]};o.risk=[];delete o.portalPool;
   const u=L.user;
+  if(!(L.settings&&L.settings.portal===false))   /* 04l: commissioner rule, the portal is off (the window opens empty) */
   for(const t of L.teams){
     const pw=teamPow(L,t),ch=!sp&&t.newHC===L.season,user=t.id===u,g=t.rec.w+t.rec.l;
     const mor=user?(72-L.morale)/100*.3:g?(.5-t.rec.w/g)*.12:0,sq={},st=new Set();
@@ -65,7 +66,8 @@ function portalOpen(L){
   for(const r of o.risk||[]){if(r.keep)continue;const p=u.roster.find(x=>x.id===r.id);if(p&&!tp.e.some(e=>e.id===p.id))tp.e.push(Object.assign(ptEntry(L,p,u,r.y!=null?r.y:Math.max(0,PT_WHY.indexOf(r.why)),tp.w),{d:1}))}
   o.pw='open';tp.day=0;portalDay(L);
   const n1=tp.e.filter(e=>e.d===1).length,big=tp.e.filter(e=>e.d===1&&e.s>=4).length;
-  ptNews(L,`The ${PT_WIN[tp.w].n.toLowerCase()} opens: ${n1} players entered on day one${big?`, ${big} of them four- or five-star`:''}.`);
+  const off=L.settings&&L.settings.portal===false;   /* 04l: the portal is off, so say so instead of '0 players entered' */
+  ptNews(L,off?`The ${PT_WIN[tp.w].n.toLowerCase()} stays closed: the transfer portal is off in this dynasty's commissioner rules.`:`The ${PT_WIN[tp.w].n.toLowerCase()} opens: ${n1} players entered on day one${big?`, ${big} of them four- or five-star`:''}.`);
 }
 /* fit: level (players move up), playing time, home, your program's pull and a visit; money on top */
 function ptFit(L,e,p,t,ctx){
@@ -146,7 +148,7 @@ function portalClose(L,P,ctx){
   const fbsE=tp.e.filter(e=>L.teams[e.f]&&L.teams[e.f].div!=='FCS').length,fbsN=fbs.reduce((s,t)=>s+(tp.r0[t.id]||0),0);
   (L.plog||(L.plog=[])).push({s:L.season,w:tp.w,n:res.n,moved:res.moved,un:res.un,back:res.back,touch:Math.round(tsum/Math.max(1,fbs.length)*1000)/1000,fbsE,fbsN,stE,stM});L.plog=L.plog.slice(-8);
   const got=res.mine.filter(x=>x.ok).length;
-  ptNews(L,`Transfer portal (${PT_WIN[tp.w].n.toLowerCase()}) closes: ${res.n} players entered, ${res.moved} found new schools. You signed ${got} and lost ${res.lost.length}.`,got>=res.lost.length);
+  if(!(L.settings&&L.settings.portal===false))ptNews(L,`Transfer portal (${PT_WIN[tp.w].n.toLowerCase()}) closes: ${res.n} players entered, ${res.moved} found new schools. You signed ${got} and lost ${res.lost.length}.`,got>=res.lost.length);
   o.tp={w:tp.w,day:tp.day,len:tp.len,vis:tp.vis,vmax:tp.vmax,res,wire:tp.wire.slice(0,14)};o.pres=res;o.pw='done';
 }
 function ptGone(L,e,p){e.k=3;const t=L.teams[e.f];if(t){t.roster=t.roster.filter(x=>x!==p);if(t.dco)for(const pos in t.dco)t.dco[pos]=t.dco[pos].filter(id=>id!==p.id)}

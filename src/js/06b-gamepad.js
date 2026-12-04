@@ -20,6 +20,8 @@
      L1 / R1 switch tabs (hub views, call-sheet tabs, Playbook filters, creator players), L2 / R2 page, right stick scrolls.
    Touch keeps working: the first touch hides the controller UI (glyph hints, legend, focus ring) and brings back the
    on-screen buttons; the next press brings the controller UI back. PAD.log keeps the last actions (QA).
+   Two players (10f): padPoll runs once per controller with that pad's PAD state swapped in; meOff() is "this pad's
+   player is on offense" (uOff() with one player).
    ========================================================= */
 const PB={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,SEL:8,START:9,L3:10,R3:11,UP:12,DOWN:13,LEFT:14,RIGHT:15,HOME:16,TP:17};
 const PAD={on:false,act:false,prev:[],hT:[],kind:'ps',focus:null,layer:null,used:0,rep:-1,repT:0,pick:null,aud:0,thr:null,rs:null,flick:false,
@@ -122,7 +124,7 @@ function padTabs(L,d){
   const cyc=sel=>{const t=[...L.querySelectorAll(sel)].filter(padVisEl);if(!t.length)return false;const i=t.findIndex(x=>x.getAttribute('aria-pressed')==='true');const n=t[((i<0?0:i+d)+t.length)%t.length];
     if(n){n.click();padLog('tab:'+(n.dataset.tab||n.dataset.pr||n.dataset.sel||n.id||''));return true}return false};
   const id=L.id;
-  if(id==='call'){if(uOff())cyc('[data-tab]');else cyc('[data-pr]');return}
+  if(id==='call'){if(meOff())cyc('[data-tab]');else cyc('[data-pr]');return}
   if(id==='pcx'){cyc('[data-sel]');return}
   if(id==='ssShow'){const b=$(d>0?'#ssNext':'#ssPrev');if(b)b.click();return}
   if(id==='hub'&&typeof TABS!=='undefined'){
@@ -146,7 +148,7 @@ function padBack(L){
   if(id==='hcer')return click('#hcSkip');
   if(id==='call'){
     if(S.killArm){S.killArm=0;S.killA=null;renderCall();return}
-    if(S.phase==='presnap'&&!uOff()&&S.defCall&&typeof dbarShow==='function'&&S.dd&&typeof ddCur==='function'&&ddCur()){$('#call').hidden=true;dbarShow();aiSnapT=.9;return}   // back to the line with the call you had
+    if(S.phase==='presnap'&&!meOff()&&S.defCall&&typeof dbarShow==='function'&&S.dd&&typeof ddCur==='function'&&ddCur()){$('#call').hidden=true;dbarShow();aiSnapT=.9;return}   // back to the line with the call you had
     return}
   if(id==='hub'){if(typeof TAB!=='undefined'&&TAB!=='home')padHubGo('home');return}
   const g=[...L.querySelectorAll('button')].find(e=>padVisEl(e)&&/^(back|close|done|skip|cancel|not now|×|✕)$/i.test((e.getAttribute('aria-label')||e.textContent||'').trim()));if(g)g.click();
@@ -169,7 +171,7 @@ function padMenu(I,L){
   if(dn(PB.B))return padBack(L);
   if(dn(PB.LB)||dn(PB.RB))return padTabs(L,dn(PB.RB)?1:-1);
   if(dn(PB.LT)||dn(PB.RT))return padPage(L,dn(PB.RT)?1:-1);
-  if(L.id==='call'&&uOff()&&dn(PB.Y)){const c=L.querySelector('[data-coach]');if(c){padLog('coach');c.click()}return}
+  if(L.id==='call'&&meOff()&&dn(PB.Y)){const c=L.querySelector('[data-coach]');if(c){padLog('coach');c.click()}return}
   if(rm>.15){const sc=padScroller(L);if(sc)sc.scrollTop+=ry*20*rm}
 }
 
@@ -340,7 +342,7 @@ function padDefLive(I){
 /* R2 sprint: the runner or your defender, faster while it is held; it burns stamina and the boost fades as he tires */
 const padSprK=p=>1+.065*(1-clamp((((p&&p.fat)||0)-.1)/.55,0,1));
 function padSprint(I,dt){
-  let p=null;if(I&&S.phase==='live'&&play&&I.b[PB.RT]&&!padQB()){if(uOff()){if(isRunner()&&play.carrier&&play.carrier.side==='o'&&userCtl(play.carrier))p=play.carrier}else if(S.ctrl&&!play.st)p=S.ctrl}
+  let p=null;if(I&&S.phase==='live'&&play&&I.b[PB.RT]&&!padQB()){if(meOff()){if(isRunner()&&play.carrier&&play.carrier.side==='o'&&userCtl(play.carrier))p=play.carrier}else if(S.ctrl&&!play.st)p=S.ctrl}
   if(p&&p!==PAD.sprP)padLog('sprint');PAD.sprP=p;PAD.spr=!!p;if(p)p.fat=(p.fat||0)+dt*.02;
 }
 {const mm=moveMul;moveMul=function(){const v=mm.apply(this,arguments),c=play&&play.carrier;if(!c)return v;return PAD.spr&&c===PAD.sprP?v*padSprK(c):c.cover?v*.97:v}}
@@ -356,13 +358,13 @@ function padLive(I){
   if(S.phase!=='live'||!play)return;
   if(padQB())return padQBLive(I);
   PAD.thr=null;if(PAD.rs&&!isRunner())PAD.rs=null;
-  if(!uOff()||(play.st&&!isRunner()))return padDefLive(I);
+  if(!meOff()||(play.st&&!isRunner()))return padDefLive(I);
   if(isRunner()&&play.carrier&&userCtl(play.carrier))return padRunLive(I);
 }
 
 /* ---------- the receiver icons (QB after the snap, and while picking a man at the line); 08c drawStick → 2D and the 3D overlay ---------- */
 function padDraw(c){
-  if(!PAD.act)return;const pre=S.phase==='presnap'&&(!!PAD.pick||!uOff()&&!!S.dpick),qb=padQB();if(!pre&&!qb)return;
+  if(!PAD.act)return;const pre=S.phase==='presnap'&&(!!PAD.pick||!meOff()&&!!S.dpick),qb=padQB();if(!pre&&!qb)return;
   const s=scE(),r=clamp(s*.62,12,17),hi=PAD.thr&&PAD.thr.p;
   for(const [o,k] of padMen(pre)){let [bx,by]=typeof arcBadge==='function'?arcBadge(o):[X(o.x),Y(o.y)-s*2.8];const off=bx>W-r-4||bx<r+4;bx=clamp(bx,r+4,W-r-4);by=clamp(by,r+4,H-r-4);
     const [,nd]=nearest(DEF,o.x,o.y,d=>d.stun<=0),ring=pre?'rgba(255,210,63,.95)':typeof openCol==='function'?openCol(nd):'#fff';
@@ -388,8 +390,8 @@ function padLegKey(){
   if(!PAD.act||padVis($('#pausem'))||!S.home||S.ff||S.phase==='hub'||S.auto&&!(typeof autoSprite==='function'&&autoSprite()))return '';
   const open=['#adjMenu','#hotBar','#dadjMenu','#call','#modal','#pausem','#opt','#kick','#celebSheet'].some(s=>padVis($(s)));
   if(PAD.aud)return 'aud';if(PAD.pick)return 'pick';if(open)return '';
-  if(S.phase==='presnap')return uOff()?(padVis($('#snapBar'))?'off':''):'def';
-  if(S.phase==='live'&&play&&!play.st){if(padQB())return 'qb';if(uOff()&&isRunner()&&play.carrier&&userCtl(play.carrier))return 'run';if(!uOff()&&S.ctrl)return 'dl'}
+  if(S.phase==='presnap')return meOff()?(padVis($('#snapBar'))?'off':''):'def';
+  if(S.phase==='live'&&play&&!play.st){if(padQB())return 'qb';if(meOff()&&isRunner()&&play.carrier&&userCtl(play.carrier))return 'run';if(!meOff()&&S.ctrl)return 'dl'}
   return '';
 }
 function padLeg(k){
@@ -408,7 +410,7 @@ function padNative(force){
   const o={rumble:padSet('padRumble',true)!==false};if(col)o.light=col;padPost(o);
 }
 function padTrigTick(now){
-  let v=-1;const p=PAD.sprP||(S.phase==='live'&&play&&!play.st?(uOff()?(isRunner()&&play.carrier&&userCtl(play.carrier)?play.carrier:null):S.ctrl):null);
+  let v=-1;const p=PAD.sprP||(S.phase==='live'&&play&&!play.st?(meOff()?(isRunner()&&play.carrier&&userCtl(play.carrier)?play.carrier:null):S.ctrl):null);
   if(p&&padSet('padTrig',true)!==false)v=Math.round(clamp(.12+(p.fat||0)*1.2,.12,1)*20)/20;
   if(v!==PAD.trig&&now>PAD.trigT){PAD.trig=v;PAD.trigT=now+200;padPost({trig:v})}
 }
@@ -443,7 +445,7 @@ function padPoll(){
   if(S.paused)return;
   if(S.phase==='replay'&&(dn(PB.A)||dn(PB.B))){if(typeof endReplay==='function')endReplay();return}
   if(S.phase==='dead'&&play){if(dn(PB.Y)&&padVis($('#replayBtn'))){startReplay();return}if(dn(PB.A)&&deadT>.2&&now-(S.deadAt||0)>350){deadT=.12;return}}
-  if(S.phase==='presnap'&&!uOff())return padLineDef(I,null);
-  if(S.phase==='presnap'&&uOff()&&S.pc)return padLineOff(I,null);
+  if(S.phase==='presnap'&&!meOff())return padLineDef(I,null);
+  if(S.phase==='presnap'&&meOff()&&S.pc)return padLineOff(I,null);
   padLive(I);
 }

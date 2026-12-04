@@ -44,7 +44,7 @@ await fc.setFiles({name:ex.name,mimeType:'application/json',buffer:Buffer.from(e
 await p.click('#rfOne-1');await p.click('#rfSlot button[data-v="3"]');const to=await p.evaluate(()=>$('#rfTo').textContent);await p.click('#rfGo');await p.waitForTimeout(500);
 const r3=await p.evaluate(()=>{const L=Saves.load(3);return {abbr:L&&T.call?L.teams[L.user].abbr:L&&L.teams[L.user].abbr,meta:Saves.meta().slots[3]&&Saves.meta().slots[3].abbr,card:!!document.querySelector('#slotGo-3'),native:!!window.__store['gl3.slot3']}});
 ok(r3.abbr==='TEX'&&r3.meta==='TEX'&&r3.card&&r3.native,`restored TEX into empty slot 3 ("${to}")`);
-/* 4. controller: A on the play-call sheet (focus ring on Coach's pick), A snaps, RB picks a receiver, A throws */
+/* 4. controller: A on the play-call sheet (focus ring on Coach's pick), A snaps, a receiver's own button throws to him (CFB-style icons) */
 await p.click('#slotGo-2');await p.waitForFunction(()=>SLOT===2&&LG,null,{timeout:5000});await p.evaluate(()=>{LG.settings.pregame=false;LG.settings.halftime=false});
 await Q.toUserGame(p);const kb=await p.$('#kickoff');if(kb)await kb.click();await p.waitForTimeout(1200);
 const got=await p.evaluate(async()=>{const vis=s=>{const e=document.querySelector(s);return e&&!e.hidden};
@@ -60,7 +60,7 @@ await press(13);await press(12);const foc=await p.evaluate(()=>document.querySel
 await p.evaluate(()=>{const e=document.querySelector('#callRow .pbgrid [data-pid]');padFocus(e)});await press(0);
 const sb=await p.evaluate(()=>({snap:!$('#snapBar').hidden,pc:S.pc&&S.pc.cat}));ok(sb.snap,`A picks the focused play (${sb.pc}) and shows the snap bar`);
 await press(0);await p.waitForTimeout(900);const live=await p.evaluate(()=>({ph:S.phase,qb:padQB()}));ok(live.ph==='live',`A snaps (${JSON.stringify(live)})`);
-if(live.qb){await press(5);const tg=await p.evaluate(()=>PAD.target&&PAD.target.key);await press(0);const th=await p.evaluate(()=>!!(play&&play.thrown));ok(!!tg&&th,`RB targets ${tg}, A throws`)}
+if(live.qb){const m=await p.evaluate(()=>{const ms=padMen(false),x=ms.find(m=>m[1]==='RB')||ms.find(m=>m[1]==='A');return x?{k:x[1],key:x[0].key,i:PB[x[1]]}:null});if(m)await press(m.i);const to=await p.evaluate(()=>play&&play.thrown&&play.intended?play.intended.key:null);ok(!!m&&to===m.key,`the ${m&&m.k} receiver's button throws to him (${m&&m.key} → ${to})`)}
 else console.log('     (run play from Coach\'s pick: throw check skipped)');
 await press(9);ok(await p.evaluate(()=>S.paused&&!$('#pausem').hidden),'Start pauses');await press(9);ok(await p.evaluate(()=>!S.paused),'Start resumes');
 console.log('FAILED',fails.length?fails:'none');console.log('ERRORS',errs.length?errs.slice(0,15):'none');await b.close();process.exit(errs.length||fails.length?1:0)})();

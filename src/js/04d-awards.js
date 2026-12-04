@@ -9,7 +9,7 @@
    quarterbacks) × your training (facility, regime, practice focus) × injuries (weeks hurt slow it), spent on key ratings with
    diminishing returns near the top. Declines are rare: lingering injuries, the odd senior losing a step. */
 const DEV_F=[1,1.25,1.55,1.9],FOCUS_POS={passing:['QB','WR','TE'],running:['RB','OL'],conditioning:['RB','WR','CB','S'],film:['LB','CB','S','DL']};
-const potOf=p=>.8+(((p.id|0)*2654435761>>>0)%1000)/2500;   /* hidden potential 0.8–1.2 */
+const potOf=p=>typeof p.pot==='number'?p.pot:.8+(((p.id|0)*2654435761>>>0)%1000)/2500;   /* hidden potential 0.8–1.2 */
 function devGame(t,played,D){
   const gm=coachMod(t,'grow'),st=new Set();if(D)for(const pos of POS_ORDER)for(const p of D[pos].slice(0,STARTERS[pos]))st.add(p);
   for(const p of played){if(p.inj>0&&!/Suspend/.test(p.injWhy||''))continue;
