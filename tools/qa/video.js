@@ -71,7 +71,7 @@ if(dl){const f=path.join(OUT,dl.suggestedFilename());await dl.saveAs(f);const sz
   console.log('DOWNLOAD',dl.suggestedFilename(),sz,'bytes',head.toString('hex').slice(0,24));if(sz<60000)fail('downloaded video too small: '+sz);
   const webm=head[0]===0x1a&&head[1]===0x45&&head[2]===0xdf&&head[3]===0xa3,mp4=head.subarray(4,8).toString()==='ftyp';if(!webm&&!mp4)fail('the file is neither WebM nor MP4')}
 const m1=await p.evaluate(MEASURE);console.log('VIDEO 1',JSON.stringify(m1));
-if(!m1)fail('no blob kept for QA');else{if(!(m1.size>60000))fail('blob too small');if(!(m1.dur>m1.plan*.8&&m1.dur<m1.plan*1.25))fail(`duration ${m1.dur}s vs plan ${m1.plan}s`);if(m1.w!==1280||m1.h!==720)fail(`video is ${m1.w}x${m1.h}`);
+if(!m1)fail('no blob kept for QA');else{const mk=await p.evaluate(()=>VX.last.marks);console.log('  marks',JSON.stringify(mk));if(!mk||mk.lt==null)fail('the lower third never showed');if(!mk||mk.slow==null)fail('the replay never reached slow motion');if(!(m1.size>60000))fail('blob too small');if(!(m1.dur>m1.plan*.8&&m1.dur<m1.plan*1.25))fail(`duration ${m1.dur}s vs plan ${m1.plan}s`);if(m1.w!==1280||m1.h!==720)fail(`video is ${m1.w}x${m1.h}`);
   const kbps=m1.size*8/1000/m1.dur;console.log('  bitrate',kbps.toFixed(0),'kbps');if(kbps<80||kbps>9000)fail('implausible bitrate '+kbps.toFixed(0))}
 /* ---------- 3. the game renders normally afterwards ---------- */
 const aft=await p.evaluate(()=>({pr:G3.R.getPixelRatio(),cw:G3.cv.width,ch:G3.cv.height,css:G3.cv.style.width+'x'+G3.cv.style.height,g3:G3.w+'x'+G3.h,W,H,hold:GQ.hold,phase:S.phase,hl:HLP.on,job:!!VX.job,ov:!!document.querySelector('#vxRun'),post:!document.querySelector('#post').hidden,muted,
@@ -107,6 +107,8 @@ await p.evaluate(()=>{const N=window.__NV={msgs:[],seqs:[],parts:[],begin:null,e
     else if(m.op==='end'){N.end=m;setTimeout(()=>window.__videoDone&&window.__videoDone(m.id,{ok:true,detail:'com.apple.UIKit.activity.SaveToCameraRoll'}),50)}}}}}});
 const reelN=await p.evaluate(()=>Math.min(3,hlGame().length));
 if(reelN<3)console.log('NOTE only',reelN,'clips in this game: the reel uses them all');
+/* this Chromium records MP4 too: the reel takes the WebM fallback, as a browser without MP4 recording would */
+await p.evaluate(()=>{const f=MediaRecorder.isTypeSupported.bind(MediaRecorder);window.__mtf=f;MediaRecorder.isTypeSupported=t=>!/mp4/i.test(t)&&f(t)});
 await p.evaluate(n=>{window.__vxr=vxRun(vxReel('game').slice(0,n),{fmt:'land',kind:'reel',title:'Game highlights'})},reelN);
 for(let i=0;i<20;i++){await p.waitForTimeout(250);if(await p.evaluate(()=>VX.job&&VX.job.live&&VX.job.si>=1&&VX.job.segs[VX.job.si].k==='tv'))break}await shot('reel-clip');
 const rr=await p.evaluate(async()=>{const r=await Promise.race([window.__vxr,new Promise(x=>setTimeout(()=>x('timeout'),240000))]);const N=window.__NV,tot=N.parts.reduce((a,u)=>a+u.length,0),L=VX.last;
@@ -117,7 +119,8 @@ console.log('REEL NATIVE',JSON.stringify(rr));
 if(!rr.r||rr.r==='timeout'||!rr.r.ok)fail('reel through the native path did not finish ok');if(!rr.begin||!rr.end)fail('no begin / end message');
 else{if(rr.seqs!==rr.begin.chunks||rr.end.chunks!==rr.seqs)fail('chunk count mismatch');if(!rr.inOrder)fail('chunks out of order');if(rr.tot!==rr.begin.size||rr.end.size!==rr.tot)fail('reassembled size does not match');if(!rr.same)fail('reassembled bytes differ from the video');
   if(rr.chunkMax>524288)fail('a chunk is over 512 KB');if(rr.maxFly>4)fail('more than four chunks in flight')}
-if(rr.awake.join()!=='true,false')fail('awake on / off not sent: '+rr.awake.join());if(rr.job||rr.ov||rr.phase!=='over')fail('state not restored after the reel');
+if(rr.awake.join()!=='true,false')fail('awake on / off not sent: '+rr.awake.join());if(rr.begin&&(!/^video\/webm/.test(rr.begin.mime)||!/\.webm$/.test(rr.begin.name)))fail('the WebM fallback was not used: '+rr.begin.mime);
+await p.evaluate(()=>{MediaRecorder.isTypeSupported=window.__mtf});if(rr.job||rr.ov||rr.phase!=='over')fail('state not restored after the reel');
 const m2=await p.evaluate(MEASURE);console.log('VIDEO REEL',JSON.stringify(m2));
 if(!m2||m2.clips!==reelN)fail('reel blob missing');else if(!(m2.dur>m2.plan*.8&&m2.dur<m2.plan*1.25))fail(`reel duration ${m2.dur}s vs plan ${m2.plan}s`);
 await p.evaluate(()=>{delete window.webkit});

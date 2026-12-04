@@ -166,6 +166,7 @@ function vxDress(j,s,c,gt,lt,rt){const g=j.g,W=j.W,H=j.H,L=vxLay(j),k=L.k,D=(c.n
   else if(j.tag){const t=T(c.team)||T(c.u),col=tvCol(t);vxTag(j,j.tag,col,inkOn(col),L.pad,L.tagY)}
   vxBug(j,c,gt);
   const on=s.k==='tv'?lt-Math.max(0,Math.min(kt+.3,D-2.5)-s.a):lt-.45;
+  if(on>.4&&j.mk&&j.mk.lt==null)j.mk.lt=+j.T.toFixed(2);if(rt<.3&&j.mk&&j.mk.slow==null)j.mk.slow=+j.T.toFixed(2);
   if(on>0){const lt3=vxLower(j,c),a=1-Math.pow(1-clamp(on/.35,0,1),3);g.save();g.globalAlpha=a;g.drawImage(lt3,L.pad-(1-a)*30*k,L.ltB-lt3.height);g.restore()}}
 
 /* ---------- the run ---------- */
@@ -196,12 +197,17 @@ function vxSound(q){try{if(q.k==='crowd')sfx(q.x?'roar':'groan');else if(q.k==='
 function vxWhoosh(){if(!AC||!MIX)return;A_OUT=MIX.fx;try{noise(.42,1300,.7,.11,'bandpass');noise(.3,420,.8,.07,'lowpass',.05)}catch(e){}A_OUT=null}
 /* a clip on stage: decoded once, its cues worked out once */
 function vxStage(j,i){if(j.ci===i)return;const c=j.clips[i];if(!j.A[i]){j.A[i]=hlDec(c.f,c.n,c.K);j.cues[i]=vxCues(c,j.A[i])}
-  j.ci=i;HLP.i=i;HLP.c=c;HLP.A=j.A[i];hlStage(c);S.phase='hl';j.bugK='';j.ltK=''}
+  j.ci=i;HLP.i=i;HLP.c=c;HLP.A=j.A[i];hlStage(c);S.phase='hl';j.bugK='';j.ltK='';vxWarm(j)}
+/* new teams or a new stadium: built and compiled now, behind the wipe that covers the cut; the time it takes is left out of
+   the timeline (the wipe holds for that moment instead of the play losing its first frames) */
+function vxWarm(j){if(!(is3D()&&typeof G3!=='undefined'&&G3.R&&typeof t3EnvKey==='function'&&S.home&&S.away))return;let need=true;
+  try{need=t3EnvKey()!==G3.key||G3.tkey!==[S.home.id,S.away.id].join('|')||!G3.env}catch(e){}
+  if(!need)return;try{hlApply(0);draw(performance.now())}catch(e){console.warn('video warm-up',e)}j.ln=performance.now()}
 function vxEnter(j,s){if(s.k==='tv'||s.k==='rp'){vxStage(j,s.c);hlShot(s.k==='tv'?'tv':'iso');HLP.t=s.a;j.cue=0;j.rk=false;
     const cs=j.cues[s.c]||[];if(s.k==='tv')while(j.cue<cs.length&&cs[j.cue].t<s.a-.05)j.cue++;else vxWhoosh()}
   else if(s.k==='outro'){try{if(typeof stadHorn==='function')stadHorn()}catch(e){}}}
 function vxFrame(now){const j=VX.job;if(!j||!j.live||j.fin)return;
-  const dt=j.ln?Math.min(.25,Math.max(0,(now-j.ln)/1000)):0;j.ln=now;j.T=Math.min(j.dur,j.T+dt);
+  const dt=j.ln?Math.min(2,Math.max(0,(now-j.ln)/1000)):0;j.ln=now;j.T=Math.min(j.dur,j.T+dt);   // the recorder's clock: a slow frame repeats a picture, never stretches the video
   let si=Math.max(0,j.si);while(si<j.segs.length-1&&j.T>=j.segs[si].t1)si++;const s=j.segs[si];if(si!==j.si){j.si=si;vxEnter(j,s)}
   const lt=j.T-s.t0;
   if(s.k==='tv'||s.k==='rp'){const c=HLP.c,kt=Math.min((c.n-1)/HL.HZ,c.ky/HL.HZ),gt=s.k==='tv'?Math.min(s.b,s.a+lt):vxSlowAt(s.map,lt),rt=s.k==='rp'?vxRate(gt,kt):1;
@@ -223,7 +229,7 @@ async function vxRun(clips,o){o=o||{};clips=(clips||[]).filter(c=>c&&c.f).slice(
   const mime=vxMime();if(!mime){toast('This device cannot record video here');return false}
   const fmt=VXF[o.fmt]||VXF.land,plan=vxPlan(clips),c0=clips[0],uT=T(c0.u),team=o.kind==='clip'?(T(c0.team)||uT):(T(LG.user)||uT);
   const j={id:++VX.n,clips,o,fmt,W:fmt.W,H:fmt.H,mime,segs:plan.segs,dur:plan.dur,si:-1,ci:-1,T:0,A:[],cues:[],chunks:[],logo:{},team,net:c0.net||'gln',
-    tag:o.kind==='clip'?'':(o.title||'').toUpperCase(),live:false,fin:false,cancel:false};
+    tag:o.kind==='clip'?'':(o.title||'').toUpperCase(),live:false,fin:false,cancel:false,mk:{}};
   j.card=vxCardText(j);
   j.cv=document.createElement('canvas');j.cv.width=j.W;j.cv.height=j.H;j.g=j.cv.getContext('2d');VX.job=j;vxOverlay(j);
   try{await Promise.race([Promise.all([...new Set(clips.flatMap(c=>[c.u,c.o,c.team]))].map(id=>{const t=T(id);return t&&typeof logoTexImage==='function'?logoTexImage(t,true).then(im=>{if(im)j.logo[id]=im}):null}).concat(
@@ -233,7 +239,7 @@ async function vxRun(clips,o){o=o||{};clips=(clips||[]).filter(c=>c&&c.f).slice(
   HLP.on=true;HLP.q=clips;HLP.i=-1;HLP.o={};HLP.el=null;hlEnter();j.sv={simmed:S.simmed,ff:S.ff};S.simmed=false;S.ff=false;
   try{if(is3D()&&typeof g3Init==='function')g3Init()}catch(e){}
   let rec=null;
-  try{vxStage(j,0);vxGL(j,true);const vs=j.cv.captureStream(VXK.FPS),at=vxAudio(j);j.tracks=vs.getVideoTracks().concat(at?[at]:[]);
+  try{vxGL(j,true);vxStage(j,0);const vs=j.cv.captureStream(VXK.FPS),at=vxAudio(j);j.tracks=vs.getVideoTracks().concat(at?[at]:[]);
     rec=new MediaRecorder(new MediaStream(j.tracks),{mimeType:j.mime,videoBitsPerSecond:fmt.bps,audioBitsPerSecond:128000});
     rec.ondataavailable=e=>{if(e.data&&e.data.size&&j.chunks)j.chunks.push(e.data)};
     rec.onstop=()=>vxStopped(j);rec.onerror=e=>{console.warn('video recorder',e&&e.error);j.err='The recorder stopped';vxStop(j,true)};
@@ -257,7 +263,7 @@ function vxStopped(j){if(j.done)return;j.done=true;vxAudioOff(j);try{(j.tracks||
   const parts=j.chunks||[];j.chunks=null;vxAwake(false);
   if(j.cancel){vxClose(j);toast(j.err?j.err+' · no video saved':'Video cancelled');if(j.res)j.res({ok:false,cancelled:!j.err,err:j.err||''});return}
   const blob=new Blob(parts,{type:j.mime.split(';')[0]});
-  VX.last={size:blob.size,type:blob.type,mime:j.mime,dur:+j.dur.toFixed(2),W:j.W,H:j.H,clips:j.clips.length,blob:window.__VXQA__?blob:null};
+  VX.last={size:blob.size,type:blob.type,mime:j.mime,dur:+j.dur.toFixed(2),W:j.W,H:j.H,clips:j.clips.length,marks:j.mk,segs:j.segs.map(s=>[s.k,+s.t0.toFixed(2),+s.t1.toFixed(2)]),blob:window.__VXQA__?blob:null};
   if(!blob.size){vxClose(j);toast('The video came out empty · try again');if(j.res)j.res({ok:false,err:'empty'});return}
   vxDeliver(j,blob)}
 function vxName(j,type){const c=j.clips[0],u=T(c.u),o=T(c.o),slug=s=>String(s||'').replace(/[^A-Za-z0-9]+/g,'').slice(0,12);

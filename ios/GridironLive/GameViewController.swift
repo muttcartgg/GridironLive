@@ -2,6 +2,7 @@ import UIKit
 import WebKit
 import GameController
 import CoreHaptics
+import AVFoundation
 
 /// Hosts the game (web/index.html, bundled in the app) full-screen in a WKWebView.
 /// Saves live in UserDefaults through a small key-value bridge:
@@ -26,6 +27,8 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
     private var padEngine: CHHapticEngine?
     private var padLight: GCColor?
     private var padTrigger: Float = -1
+    /// Highlight videos from the game ("video" messages): temp file, share sheet (VideoShare, below).
+    private lazy var videoShare: VideoShare = VideoShare(presenter: self)
 
     override func loadView() {
         let config = WKWebViewConfiguration()
@@ -45,6 +48,7 @@ final class GameViewController: UIViewController, WKScriptMessageHandler {
         content.add(WeakScriptHandler(self), name: "device")
         content.add(WeakScriptHandler(self), name: "img")
         content.add(WeakScriptHandler(self), name: "pad")
+        content.add(WeakScriptHandler(videoShare), name: "video")
         let noSelect = "var s=document.createElement('style');s.textContent='html,body,canvas,div,span,button{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}input,textarea,select{-webkit-user-select:text!important;user-select:text!important}';document.documentElement.appendChild(s);document.addEventListener('contextmenu',function(e){e.preventDefault()},true);document.addEventListener('selectstart',function(e){var t=e.target;if(!(t&&t.closest&&t.closest('input,textarea')))e.preventDefault()},true);"
         content.addUserScript(WKUserScript(source: noSelect, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         config.userContentController = content
@@ -535,5 +539,214 @@ private final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
     init(_ target: WKScriptMessageHandler) { self.target = target }
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
         target?.userContentController(c, didReceive: message)
+    }
+}
+
+/// Highlight videos ("video" messages). The game renders a clip with MediaRecorder (MP4 / H.264 in WKWebView) and sends the
+/// file here as base64 chunks of about 512 KB, strictly in order:
+///   { op: "begin", id, name, mime, size, chunks }  a new temp file in tmp/videos (leftovers from earlier videos are deleted)
+///   { op: "chunk", id, seq, data }                 appended; each is answered with window.__videoAck(id, seq, ok)
+///   { op: "end", id, size, chunks }                every chunk and byte checked; the MP4 is copied track by track into a plain
+///                                                  MP4 (no re-encode) so Photos takes it, then the share sheet (Save Video,
+///                                                  AirDrop, Messages...); window.__videoDone(id, { ok, detail }) once it closes,
+///                                                  and the files are deleted
+///   { op: "cancel", id }                           the file is dropped
+///   { op: "awake", on }                            keeps the screen on while a video renders
+private final class VideoShare: NSObject, WKScriptMessageHandler {
+    private weak var presenter: UIViewController?
+    private weak var webView: WKWebView?
+    private var id = ""
+    private var name = ""
+    private var raw: URL?
+    private var handle: FileHandle?
+    private var nextSeq = 0
+    private var written = 0
+
+    init(presenter: UIViewController) {
+        self.presenter = presenter
+        super.init()
+    }
+
+    private static var folder: URL {
+        return FileManager.default.temporaryDirectory.appendingPathComponent("videos", isDirectory: true)
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any], let op = body["op"] as? String else { return }
+        if let web = message.webView { webView = web }
+        let rid = (body["id"] as? String) ?? ""
+        switch op {
+        case "awake":
+            UIApplication.shared.isIdleTimerDisabled = (body["on"] as? Bool) ?? false
+        case "begin":
+            begin(id: rid, name: (body["name"] as? String) ?? "", mime: (body["mime"] as? String) ?? "")
+        case "chunk":
+            append(id: rid, seq: (body["seq"] as? NSNumber)?.intValue ?? -1, text: (body["data"] as? String) ?? "")
+        case "end":
+            finish(id: rid, size: (body["size"] as? NSNumber)?.intValue ?? -1, chunks: (body["chunks"] as? NSNumber)?.intValue ?? -1)
+        case "cancel":
+            if rid.isEmpty || rid == id { drop() }
+        default:
+            break
+        }
+    }
+
+    private func begin(id rid: String, name text: String, mime: String) {
+        drop()
+        guard VideoShare.safe(rid) else { return }
+        let ext = mime.lowercased().contains("webm") ? "webm" : "mp4"
+        var base = VideoShare.clean(text.components(separatedBy: CharacterSet(charactersIn: "/:")).joined(separator: "-"))
+        if let dot = base.lastIndex(of: ".") { base = String(base[..<dot]) }
+        if base.isEmpty { base = "GridironLive-highlight" }
+        let url = VideoShare.folder.appendingPathComponent("rec-" + rid + "." + ext)
+        do {
+            try FileManager.default.createDirectory(at: VideoShare.folder, withIntermediateDirectories: true, attributes: nil)
+            guard FileManager.default.createFile(atPath: url.path, contents: nil, attributes: nil) else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            handle = try FileHandle(forWritingTo: url)
+        } catch {
+            reply("window.__videoDone&&window.__videoDone('\(rid)',{ok:false,detail:'file'})")
+            return
+        }
+        id = rid
+        name = base + "." + ext
+        raw = url
+        nextSeq = 0
+        written = 0
+    }
+
+    private func append(id rid: String, seq: Int, text: String) {
+        guard !id.isEmpty, rid == id, let handle = handle else {
+            ack(rid, seq: seq, ok: false)
+            return
+        }
+        guard seq == nextSeq, let data = Data(base64Encoded: text) else {
+            ack(rid, seq: seq, ok: false)
+            drop()
+            return
+        }
+        do {
+            try handle.write(contentsOf: data)
+        } catch {
+            ack(rid, seq: seq, ok: false)
+            drop()
+            return
+        }
+        nextSeq += 1
+        written += data.count
+        ack(rid, seq: seq, ok: true)
+    }
+
+    private func finish(id rid: String, size: Int, chunks: Int) {
+        guard !id.isEmpty, rid == id, let handle = handle, let source = raw else { return }
+        try? handle.close()
+        self.handle = nil
+        guard size > 0, chunks == nextSeq, size == written else {
+            done(ok: false, detail: "incomplete")
+            drop()
+            return
+        }
+        let target = VideoShare.folder.appendingPathComponent(name)
+        rewrap(source, to: target) { [weak self] url in
+            guard let self = self, self.id == rid else { return }
+            self.share(url)
+        }
+    }
+
+    /// MediaRecorder writes a fragmented MP4; Photos wants a plain one, so the tracks are copied as they are into a new MP4.
+    /// WebM, or a copy that fails, is shared as recorded (under the final name).
+    private func rewrap(_ source: URL, to target: URL, then: @escaping (URL) -> Void) {
+        let fm = FileManager.default
+        try? fm.removeItem(at: target)
+        let fallback: () -> Void = {
+            do {
+                try fm.moveItem(at: source, to: target)
+                then(target)
+            } catch {
+                then(source)
+            }
+        }
+        guard source.pathExtension.lowercased() == "mp4",
+              let session = AVAssetExportSession(asset: AVURLAsset(url: source), presetName: AVAssetExportPresetPassthrough) else {
+            fallback()
+            return
+        }
+        session.outputURL = target
+        session.outputFileType = .mp4
+        session.shouldOptimizeForNetworkUse = true
+        session.exportAsynchronously {
+            DispatchQueue.main.async {
+                if session.status == .completed {
+                    try? fm.removeItem(at: source)
+                    then(target)
+                } else {
+                    try? fm.removeItem(at: target)
+                    fallback()
+                }
+            }
+        }
+    }
+
+    /// The system share sheet with the file: Save Video (Photos), AirDrop, Messages, Mail, Save to Files.
+    /// On iPad it is a popover in the middle of the screen.
+    private func share(_ url: URL) {
+        guard let host = presenter, host.viewIfLoaded?.window != nil else {
+            done(ok: false, detail: "nowhere")
+            drop()
+            return
+        }
+        let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        sheet.completionWithItemsHandler = { [weak self] activity, completed, _, error in
+            guard let self = self else { return }
+            let detail = completed ? (activity?.rawValue ?? "shared") : "dismissed"
+            self.done(ok: error == nil, detail: detail)
+            self.drop()
+        }
+        if let pop = sheet.popoverPresentationController {
+            pop.sourceView = host.view
+            pop.sourceRect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
+            pop.permittedArrowDirections = []
+        }
+        (host.presentedViewController ?? host).present(sheet, animated: true, completion: nil)
+    }
+
+    private func ack(_ rid: String, seq: Int, ok: Bool) {
+        guard VideoShare.safe(rid) else { return }
+        reply("window.__videoAck&&window.__videoAck('\(rid)',\(seq),\(ok))")
+    }
+
+    private func done(ok: Bool, detail: String) {
+        guard VideoShare.safe(id) else { return }
+        reply("window.__videoDone&&window.__videoDone('\(id)',{ok:\(ok),detail:'\(VideoShare.clean(detail))'})")
+    }
+
+    private func reply(_ js: String) {
+        webView?.evaluateJavaScript(js, completionHandler: nil)
+    }
+
+    /// Closes and deletes everything: the open file, the recorded and the re-wrapped copies.
+    private func drop() {
+        if let handle = handle { try? handle.close() }
+        handle = nil
+        id = ""
+        name = ""
+        raw = nil
+        nextSeq = 0
+        written = 0
+        let fm = FileManager.default
+        if let items = try? fm.contentsOfDirectory(at: VideoShare.folder, includingPropertiesForKeys: nil, options: []) {
+            for item in items { try? fm.removeItem(at: item) }
+        }
+    }
+
+    /// Ids go into a quoted JavaScript literal: letters, digits, "-" and "_" only.
+    private static func safe(_ text: String) -> Bool {
+        return !text.isEmpty && text.count <= 64 && text.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }
+    }
+
+    /// Letters, digits, ".", "-" and "_" (file names, activity types going back to JavaScript).
+    private static func clean(_ text: String) -> String {
+        return String(text.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "." || $0 == "-" || $0 == "_") }.prefix(80))
     }
 }
