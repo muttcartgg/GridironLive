@@ -6,7 +6,8 @@ Run from the repo root after `python3 tools/build_web.py`:
 NODE_PATH=$(npm root -g) node tools/qa/smoke.js            # one full game, offense + defense, prints box score + errors
 NODE_PATH=$(npm root -g) node tools/qa/season.js           # full season + offseason + start of next season
 NODE_PATH=$(npm root -g) node tools/qa/shots.js web/index.html /tmp/gl-shots   # screenshots (landscape + portrait)
-NODE_PATH=$(npm root -g) node tools/qa/slots.js web/index.html /tmp/gl-slots   # five save slots (create 4/5, reload, load, backup, code, delete) + player photos
+NODE_PATH=$(npm root -g) node tools/qa/slots.js web/index.html /tmp/gl-slots   # twelve save slots and the slot manager (create 1/7/12, sort, reload, rename, duplicate, back up, delete, restore, import code, old 5-slot meta migration) + player photos
+NODE_PATH=$(npm root -g) node tools/qa/uitheme.js [web/index.html] [shots-outdir]   # menu styles (01c, 99u): Team colors default + fallback, palette contrast for every program, eight schools measured on the rendered hub, the Look switch across a reload, every hub tab in both styles, live repaint on job change / title / another slot
 NODE_PATH=$(npm root -g) node tools/qa/realseason.js [pack.json] [web/index.html] [TEAM]   # "Real 2026 · week N" dynasty: real records check, sims to the national title
 NODE_PATH=$(npm root -g) node tools/qa/realsched.js [pack.json] [stadiums.json] [web/index.html] [TEAM]   # "Real 2026 schedule": known CFBD games, game counts, 2027 generator rules, weather
 NODE_PATH=$(npm root -g) node tools/qa/defcalls.js [web/index.html] [--games N] [--base other.html]   # defensive play-calling (7C): pressure rush counts, disguise rotation, jobs via taps, coordinator's picks, tendencies strip, CPU QB audibles, balance numbers (--base compares two builds)

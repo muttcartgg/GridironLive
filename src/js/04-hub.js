@@ -77,7 +77,8 @@ const Stage={raf:0,
 addEventListener('resize',()=>{const sc=$('#setup');if(sc&&!sc.hidden&&sc.classList.contains('title'))Stage.run()});
 
 const WHATS_NEW=[
-  ['Five dynasty slots','Run up to five dynasties side by side. Empty slots fold into one line on the title screen.'],
+  ['Team colors','Every menu now wears your school’s colors, tuned so text stays easy to read. Prefer the TV look? Settings › Look › Menu style.'],
+  ['Twelve dynasty slots','Run up to twelve dynasties. Sort them by last played or by slot; tap one to rename, duplicate, back up or delete it.'],
   ['Real player photos','Imported players show their real headshot on the roster, player card, broadcast graphics and award cards (online; Settings › Rosters & data).'],
   ['112-play playbook','12 formations with real RPO and option reads: the QB gives, keeps, pulls or throws off the read defender.'],
   ['New play calling','Category tabs, formation chips, route art, three Coach’s picks, and a snap bar with audibles, motion, hard counts and hot routes.'],

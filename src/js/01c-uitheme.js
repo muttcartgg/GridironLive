@@ -81,7 +81,7 @@ const UI={
     for(const k of ['band','band2','band3','bInk','bg0','bg1','bg2','bg3','line','ink','mute','faint','pri','pri2','pInk','acc','aInk','strip','hl','ind','bHi','bLo','bPat','pHi','pLo'])r.setProperty('--tm-'+k,P[k]);
     /* the tokens the older stylesheets use: the raw school colours in Broadcast (as before), the fitted ones in Team colors */
     const raw=c=>uiHex(c)?c:UI_FALL.c1;
-    r.setProperty('--team',team?P.pri:raw(c1));r.setProperty('--team2',team?P.acc:raw(c2));r.setProperty('--btn-ink',team?P.pInk:inkOn(raw(c1)));
+    if(team||t){r.setProperty('--team',team?P.pri:raw(c1));r.setProperty('--team2',team?P.acc:raw(c2));r.setProperty('--btn-ink',team?P.pInk:inkOn(raw(c1)))}   /* Broadcast title: untouched, as before */
     let lg='';try{lg=t&&typeof teamLogoURL==='function'?teamLogoURL(t,true)||t.logo||'':t&&t.logo||''}catch(e){}
     r.setProperty('--tm-wmF',P.bInk===UI_INK_L?'brightness(0)':'brightness(0) invert(1)');r.setProperty('--tm-wmO',P.bInk===UI_INK_L?'.2':'.34');   /* the header watermark only ever deepens the contrast */
     this.logo=lg;r.setProperty('--tm-logo',lg?`url("${String(lg).replace(/["\\]/g,'')}")`:'none');
