@@ -1,0 +1,159 @@
+/* =========================================================
+   99u · Menu style "Team colors" (html[data-ui="team"], set by 01c UI.apply). The Broadcast package (97) stays
+   underneath untouched; this layer points its tokens at the school's palette (--tm-*, all contrast-checked in 01c)
+   and restyles the parts that had fixed graphite. Score bugs and network graphics are left alone.
+     surfaces  bg0 screen · bg1 panel · bg2 raised · bg3 control, near-black tinted with the school's hue
+     band      the school's colour field: hub header, title strips, team picker hero; pinstripes on the right
+     pri       label-carrying fills: primary buttons, the active tab, selected chips and segments
+     acc       state on dark: focus ring, toggles, progress, underlines, the "you" row edge, small labels
+   Every fill keeps a solid background-color equal to its worst case for its text (the QA measures that); gradients
+   on top only move away from the text colour (white text: darker; dark text: lighter).
+   ========================================================= */
+:root[data-ui=team]{
+  --c-base:var(--tm-bg0);--c-raise:var(--tm-bg1);--c-ctrl:var(--tm-bg2);
+  --c-rule:color-mix(in srgb,var(--tm-line) 40%,transparent);--c-rule2:color-mix(in srgb,var(--tm-line) 78%,transparent);
+  --c-chalk:var(--tm-ink);--c-mute:var(--tm-mute);--c-faint:var(--tm-faint);
+  --p-top:var(--tm-bg2);--p-mid:var(--tm-bg1);--p-bot:var(--tm-bg1);
+  --g-panel:linear-gradient(180deg,var(--tm-bg2),var(--tm-bg1) 72px);
+  --g-bar:linear-gradient(100deg,var(--tm-strip) 0%,var(--tm-bg2) 78%);
+  --g-field:linear-gradient(112deg,var(--tm-band) 0%,var(--tm-band) 38%,var(--tm-band2) 100%);
+  --g-sheen:linear-gradient(180deg,var(--tm-bHi),transparent 52%,var(--tm-bLo));
+  --tm-pat:repeating-linear-gradient(-62deg,var(--tm-bPat) 0 2px,transparent 2px 10px);
+  --bevel:0 0 0 1px color-mix(in srgb,var(--tm-line) 34%,transparent),0 10px 24px rgba(0,0,0,.34);
+  --tm-r:6px;--glass:color-mix(in srgb,var(--tm-bg1) 95%,transparent);--glass2:color-mix(in srgb,var(--tm-bg2) 97%,transparent);
+  --hud-bar:linear-gradient(180deg,color-mix(in srgb,var(--tm-bg2) 92%,transparent),color-mix(in srgb,var(--tm-bg0) 92%,transparent));
+  --on:var(--tm-acc);--accent:var(--tm-acc);
+}
+:root[data-ui=team] body{background:var(--tm-bg0)}
+:root[data-ui=team] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--tm-acc);outline-offset:2px}
+
+/* ---------- backdrops: the school's colour washes down from the top; the hub keeps its stadium, tinted ---------- */
+:root[data-ui=team] .screen{background:
+  radial-gradient(120% 52% at 50% -6%,color-mix(in srgb,var(--tm-band) 42%,transparent),transparent 70%),
+  linear-gradient(180deg,var(--tm-bg1) 0%,var(--tm-bg0) 46%),var(--tm-bg0)}
+:root[data-ui=team] #hub{background:linear-gradient(180deg,color-mix(in srgb,var(--tm-bg0) 22%,transparent) 0%,color-mix(in srgb,var(--tm-bg0) 74%,transparent) 40%,var(--tm-bg0) 88%),
+  linear-gradient(180deg,color-mix(in srgb,var(--tm-band) 30%,transparent),transparent 60%),var(--hub-bg,none) center 18%/cover no-repeat,var(--tm-bg0)}
+:root[data-ui=team] #hub::before{background:linear-gradient(180deg,color-mix(in srgb,var(--tm-bg0) 16%,transparent) 0%,color-mix(in srgb,var(--tm-bg0) 70%,transparent) 40%,var(--tm-bg0) 88%),
+  linear-gradient(180deg,color-mix(in srgb,var(--tm-band) 30%,transparent),transparent 60%),var(--hub-bg3,none) center 30%/cover no-repeat,var(--tm-bg0)}
+
+/* ---------- hub header: the school's band with pinstripes and its logo, a strap underneath ---------- */
+:root[data-ui=team] #hub .ht-band{border-radius:var(--tm-r) var(--tm-r) 0 0;background-color:var(--tm-band);background-image:var(--g-sheen),var(--g-field);color:var(--tm-bInk);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 28px rgba(0,0,0,.45)}
+:root[data-ui=team] #hub .ht-band::after{background:none}
+:root[data-ui=team] #hub .ht-band::before{right:0;width:58%;background:var(--tm-pat);-webkit-mask:linear-gradient(90deg,transparent,#000 40%);mask:linear-gradient(90deg,transparent,#000 40%)}
+:root[data-ui=team] #hub .ht-band .who small{opacity:1;font-weight:700}
+:root[data-ui=team] #hub .ht-band .who .nick{opacity:1;font-weight:600}
+:root[data-ui=team] #hub .ht-band .who b{text-shadow:none}
+:root[data-ui=team] #hub .ht-band .ht-stats div{background:var(--tm-band3);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tm-bInk) 14%,transparent);border-radius:4px}
+:root[data-ui=team] #hub .ht-band .ht-stats em{opacity:1}
+:root[data-ui=team] #hub .ht-band .ht-stats .g b{color:inherit;text-shadow:none}
+:root[data-ui=team] #hub .ht-band .ht-stats .g em::before{content:"";display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:currentColor;vertical-align:1px}
+:root[data-ui=team] #hub .ht-sub{border-radius:0 0 var(--tm-r) var(--tm-r);background:var(--tm-bg1);box-shadow:inset 0 -2px 0 var(--tm-acc),0 12px 26px rgba(0,0,0,.4)}
+:root[data-ui=team] #hub .ht-sub em{color:var(--tm-acc)}
+:root[data-ui=team] #hub .ht-name{background:var(--tm-bg3);box-shadow:inset 0 0 0 1px var(--c-rule2);color:var(--tm-ink)}
+
+/* ---------- sub-tabs and the tab bar ---------- */
+:root[data-ui=team] #hub>.subtabs{background:color-mix(in srgb,var(--tm-bg0) 94%,transparent);box-shadow:inset 0 -1px 0 var(--c-rule),0 6px 14px rgba(0,0,0,.25)}
+:root[data-ui=team] #hub>.subtabs button{color:var(--tm-mute)}
+:root[data-ui=team] #hub>.subtabs button[aria-selected="true"]{color:var(--tm-ink);background:linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--tm-acc) 14%,transparent))}
+:root[data-ui=team] #hub>.subtabs button[aria-selected="true"]::after{background:var(--tm-acc);box-shadow:none}
+:root[data-ui=team] #hub>.tabs{background:var(--tm-bg1);box-shadow:inset 0 1px 0 var(--c-rule),0 -6px 16px rgba(0,0,0,.35)}
+:root[data-ui=team] #hub>.tabs button{color:var(--tm-mute)}
+:root[data-ui=team] #hub>.tabs button svg{color:inherit}
+:root[data-ui=team] #hub>.tabs button[aria-selected="true"]{color:var(--tm-pInk);background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 60%,var(--tm-pLo));box-shadow:none}
+:root[data-ui=team] #hub>.tabs button[aria-selected="true"]::before{background:var(--tm-ind)}
+:root[data-ui=team] #hub>.tabs button[aria-selected="true"] svg{color:var(--tm-pInk)}
+:root[data-ui=team] #hub>.tabs button .dot{background:var(--tm-acc)}
+@media (orientation:landscape) and (max-height:520px){:root[data-ui=team] #hub>.tabs{box-shadow:inset -1px 0 0 var(--c-rule),6px 0 16px rgba(0,0,0,.3)}}
+
+/* ---------- ticker ---------- */
+:root[data-ui=team] #hub>.tkr,:root[data-ui=team] #ticker{background:var(--tm-bg0);box-shadow:inset 0 1px 0 var(--c-rule)}
+:root[data-ui=team] .tkr .lab{background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 60%,var(--tm-pLo));color:var(--tm-pInk)}
+:root[data-ui=team] .tkr .tt{color:var(--tm-mute)}:root[data-ui=team] .tkr .tt.w,:root[data-ui=team] .tkr .tt b{color:var(--tm-ink)}
+
+/* ---------- panels: tinted glass, a title strip in the school's colour, one accent notch ---------- */
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card:not(.ng){background-color:var(--tm-bg1);background-image:var(--g-panel);border-radius:var(--tm-r);box-shadow:var(--bevel)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card.hero:not(.ng){background-image:linear-gradient(180deg,var(--tm-strip),var(--tm-bg1) 70%)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card:not(.ng)>:is(.h2,.eyebrow):first-child{border-radius:var(--tm-r) var(--tm-r) 0 0;background-color:var(--tm-strip);background-image:var(--g-bar);color:var(--tm-ink);box-shadow:inset 0 -1px 0 var(--c-rule)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card:not(.ng)>.eyebrow:first-child{color:var(--tm-ink)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card:not(.ng)>:is(.h2,.eyebrow):first-child::before{top:9px;bottom:9px;width:4px;border-radius:0 2px 2px 0;background:var(--tm-acc)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card.tour{box-shadow:var(--bevel),inset 0 3px 0 var(--tm-acc)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card.tour>:is(.h2,.eyebrow):first-child::before{background:var(--tm-acc)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card.dec{box-shadow:var(--bevel),inset 0 3px 0 var(--tm-acc)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .eyebrow{color:var(--tm-mute)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .note{color:var(--tm-mute)}
+:root[data-ui=team] .stars i{color:color-mix(in srgb,var(--tm-ink) 22%,transparent)}
+
+/* ---------- buttons ---------- */
+:root[data-ui=team] .btn,:root[data-ui=team] :where(.screen,#modal,#pausem) .btn{border-radius:5px;color:var(--tm-pInk);background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 55%,var(--tm-pLo));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.28);text-shadow:none}
+:root[data-ui=team] .btn.ghost,:root[data-ui=team] :where(.screen,#modal,#pausem) .btn.ghost,:root[data-ui=team] :where(.screen,#modal,#pausem) .card.tour .btns .btn{color:var(--tm-ink);background-color:var(--tm-bg2);background-image:linear-gradient(180deg,var(--tm-bg3),var(--tm-bg2) 70%);
+  box-shadow:inset 0 0 0 1px var(--c-rule2),0 4px 10px rgba(0,0,0,.22)}
+:root[data-ui=team] .btn.light,:root[data-ui=team] :where(.screen,#modal,#pausem) .btn.light{color:#121316;background-color:#F2F0EB;background-image:linear-gradient(180deg,#FFFFFF,#E6E3DC);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.28)}
+:root[data-ui=team] .btn.danger,:root[data-ui=team] :where(.screen,#modal,#pausem) .btn.danger{color:#fff;background-color:#B3262C;background-image:linear-gradient(180deg,#D23A40,#B3262C)}
+:root[data-ui=team] .btn.sm[aria-pressed="true"],:root[data-ui=team] :where(.screen,#modal,#pausem) .btn.sm[aria-pressed="true"]{color:var(--tm-pInk);background-color:var(--tm-pri);background-image:none}
+:root[data-ui=team] .linkbtn,:root[data-ui=team] :where(.screen,#modal,#pausem) .linkbtn{border-radius:4px;background:var(--tm-bg3);box-shadow:inset 0 0 0 1px var(--c-rule2);color:var(--tm-ink)}
+
+/* ---------- chips, segmented controls, toggles, tags, inputs ---------- */
+:root[data-ui=team] :where(.screen,#modal,#pausem) .chipbtn,:root[data-ui=team] .chipbtn{border-radius:999px;background:var(--tm-bg2);box-shadow:inset 0 0 0 1px var(--c-rule2);color:var(--tm-mute)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .chipbtn[aria-pressed="true"],:root[data-ui=team] .chipbtn[aria-pressed="true"]{color:var(--tm-pInk);background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 60%,var(--tm-pLo));box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .seg,:root[data-ui=team] .seg{border-radius:6px;background:var(--tm-bg0);box-shadow:inset 0 0 0 1px var(--c-rule2)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .seg button,:root[data-ui=team] .seg button{border-radius:4px;color:var(--tm-mute)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .seg button[aria-pressed="true"],:root[data-ui=team] .seg button[aria-pressed="true"]{color:var(--tm-pInk);background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 60%,var(--tm-pLo));box-shadow:0 1px 3px rgba(0,0,0,.35)}
+:root[data-ui=team] .seg.tg{background:none;box-shadow:none}
+:root[data-ui=team] .seg.tg button{border-radius:999px;background:var(--tm-bg3);box-shadow:inset 0 0 0 1px var(--c-rule2)}
+:root[data-ui=team] .seg.tg button i{border-radius:50%;background:var(--tm-mute)}
+:root[data-ui=team] .seg.tg button[aria-checked="true"]{background:var(--tm-acc);box-shadow:none}
+:root[data-ui=team] .seg.tg button[aria-checked="true"] i{background:var(--tm-aInk)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .tag,:root[data-ui=team] .tag{border-radius:3px;background:color-mix(in srgb,var(--tm-ink) 11%,transparent);box-shadow:none;color:var(--tm-ink)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) :is(input[type=text],input[type=search],select,textarea){border-radius:5px;background-color:var(--tm-bg0);border-color:var(--c-rule2);color:var(--tm-ink)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) :is(input,select,textarea):focus{border-color:var(--tm-acc)}
+:root[data-ui=team] input[type=range]{accent-color:var(--tm-acc)}
+
+/* ---------- tables, rows, tiles, meters ---------- */
+:root[data-ui=team] :is(.screen,#modal,#pausem) th{background:var(--tm-bg2);color:var(--tm-mute);box-shadow:inset 0 -1px 0 var(--c-rule2)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) td{border-bottom-color:var(--c-rule)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--tm-ink) 3%,transparent)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) tr.me td{background:var(--tm-hl)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) tr.me td:first-child{box-shadow:inset 3px 0 0 var(--tm-acc)}
+:root[data-ui=team] .mtab tr.me td.mrk,:root[data-ui=team] .mtab tr.me td.mtm{background:var(--tm-hl)}
+:root[data-ui=team] :is(.aw-t.me,.lrow.me,.res-g.me){box-shadow:inset 3px 0 0 var(--tm-acc)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) :is(.lrow,.rrow){border-bottom-color:var(--c-rule)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .kpis div,:root[data-ui=team] :is(.screen,#modal,#pausem) .tcase .tile{border-radius:5px;background:var(--tm-bg0);box-shadow:inset 0 0 0 1px var(--c-rule)}
+:root[data-ui=team] .meter,:root[data-ui=team] :where(.screen,#modal,#pausem) .meter{border-radius:3px;background:var(--tm-bg0);box-shadow:inset 0 0 0 1px var(--c-rule)}
+:root[data-ui=team] .meter i{border-radius:3px}
+:root[data-ui=team] .sp-track i.now{background:var(--tm-acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--tm-acc) 35%,transparent)}
+:root[data-ui=team] .ovr{box-shadow:none}
+
+/* ---------- modals, sheets ---------- */
+:root[data-ui=team] #modal>.panel,:root[data-ui=team] #pausem>.panel{background-color:var(--tm-bg1);background-image:var(--g-panel);border-radius:8px;box-shadow:inset 0 3px 0 var(--tm-acc),0 0 0 1px color-mix(in srgb,var(--tm-line) 40%,transparent),0 18px 40px rgba(0,0,0,.55)}
+@media (max-width:600px) and (orientation:portrait){:root[data-ui=team] #modal>.panel{border-radius:12px 12px 0 0}}
+:root[data-ui=team] #modal .btns.cta{background:color-mix(in srgb,var(--tm-bg1) 97%,transparent);box-shadow:inset 0 1px 0 var(--c-rule)}
+:root[data-ui=team] #toast{box-shadow:inset 3px 0 0 var(--tm-acc),0 4px 12px rgba(0,0,0,.45)}
+
+/* ---------- next game board ---------- */
+:root[data-ui=team] :is(.screen,#modal) .card.ng{border-radius:var(--tm-r);background-color:var(--tm-bg1);background-image:var(--g-panel);box-shadow:var(--bevel)}
+:root[data-ui=team] .ng-bar{background-color:var(--tm-strip);background-image:var(--g-bar);color:var(--tm-ink)}
+:root[data-ui=team] .ng-mid .ln{background:var(--tm-bg0);box-shadow:inset 0 0 0 1px var(--c-rule2);color:var(--tm-ink)}
+:root[data-ui=team] .ng-wp{background:var(--tm-bg0)}
+
+/* ---------- play calling, Adjust, the snap bar (in game) ---------- */
+:root[data-ui=team] #call,:root[data-ui=team] #opt{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--tm-bg0) 96%,transparent) 26px)}
+:root[data-ui=team] .sheet{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--tm-bg0) 90%,transparent) 30%,color-mix(in srgb,var(--tm-bg0) 97%,transparent))}
+:root[data-ui=team] .play{border-radius:5px;background-color:var(--tm-bg1);background-image:linear-gradient(180deg,var(--tm-bg2),var(--tm-bg1) 60%);box-shadow:0 0 0 1px color-mix(in srgb,var(--tm-line) 40%,transparent),0 6px 14px rgba(0,0,0,.3)}
+:root[data-ui=team] .play::before{background:linear-gradient(180deg,var(--tm-acc),var(--tm-pri))}
+:root[data-ui=team] .cs-tabs{border-radius:6px;border-color:var(--c-rule2);background:var(--tm-bg0)}
+:root[data-ui=team] .cs-tabs button{color:var(--tm-mute)}
+:root[data-ui=team] .cs-tabs button[aria-pressed="true"]{color:var(--tm-pInk);background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 60%,var(--tm-pLo))}
+:root[data-ui=team] .cs-q{border-radius:6px;background:var(--tm-bg1);border-color:var(--c-rule2)}
+:root[data-ui=team] #adjMenu{background:linear-gradient(180deg,color-mix(in srgb,var(--tm-bg2) 97%,transparent),color-mix(in srgb,var(--tm-bg0) 97%,transparent));box-shadow:inset 0 2px 0 var(--tm-acc),0 12px 30px rgba(0,0,0,.45)}
+:root[data-ui=team] #adjMenu button{background:color-mix(in srgb,var(--tm-ink) 7%,transparent)}
+:root[data-ui=team] #adjMenu button[aria-pressed="true"],:root[data-ui=team] .adj-tools button[aria-pressed="true"]{color:var(--tm-pInk);background:var(--tm-pri)}
+:root[data-ui=team] #snapBar #snapAdj[aria-expanded="true"]{background:color-mix(in srgb,var(--tm-acc) 22%,transparent)}
+
+/* ---------- title, team picker ---------- */
+:root[data-ui=team] .ttl-word .l{background:linear-gradient(180deg,var(--tm-pri),var(--tm-pri2));color:var(--tm-pInk)}
+:root[data-ui=team] .ttl-new{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tm-acc) 55%,transparent)}
+:root[data-ui=team] .ttl-new i,:root[data-ui=team] .ttl-sub span+span::before{background:var(--tm-acc)}
+:root[data-ui=team] #setup .tp{border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 26%,var(--tm-bg2)),var(--tm-bg1) 50%);box-shadow:var(--bevel);border-left:5px solid var(--c1)}
+:root[data-ui=team] :where(.screen) .card.ttl-act{background:var(--tm-bg1)}

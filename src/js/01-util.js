@@ -57,7 +57,7 @@ window.__kvReply=(id,vals)=>{
   try{const n=window.__NATIVE_KV__=window.__NATIVE_KV__||{};vals=vals||{};
     for(const k of Object.keys(vals))if(KV.lazy.has(k)){if(typeof vals[k]==='string')n[k]=vals[k];KV.lazy.delete(k)}}catch(e){console.error(e)}
   const w=KV.waits[id];if(w)w()};
-const SLOTS=[1,2,3,4,5];   /* save slots: gl3.slotN / gl3.liveN / gl3.bakN keys and gl3.meta.slots[N] are all keyed by number */
+const SLOTS=[1,2,3,4,5,6,7,8,9,10,11,12];   /* save slots: gl3.slotN / gl3.liveN / gl3.bakN keys and gl3.meta.slots[N] are all keyed by number (5 before step 9) */
 /* ---------- save format ----------
    'Y:' (v2, Gridiron Live 7 step 16): LZ(JSON of the league without rosters) + '~' + every roster as dense base-64 text
    (names/hometowns interned in a table sorted by use, ratings one character each, season/career stats as a field mask
@@ -172,7 +172,14 @@ const unpack=raw=>{if(!raw)return null;
     return L}
   if(raw.startsWith('Z:'))return JSON.parse(LZString.decompressFromBase64(raw.slice(2)));return JSON.parse(raw)};
 const Saves={
-  meta(){try{return JSON.parse(KV.get('gl3.meta'))||{slots:{},last:null}}catch(e){return {slots:{},last:null}}},
+  /* gl3.meta v2 (12 slots): {v:2, slots:{N:card}, last:N, sort:'recent'|'slot'}. A v1 meta (five slots, no v) is carried
+     over once: same slot numbers, broken or out-of-range entries dropped, `last` kept only if that slot still exists. */
+  meta(){let m=null;try{m=JSON.parse(KV.get('gl3.meta'))}catch(e){}
+    if(!m||typeof m!=='object')return {v:2,slots:{},last:null,sort:'recent'};
+    if((m.v|0)<2){const s=m.slots&&typeof m.slots==='object'?m.slots:{},o={};
+      for(const k of Object.keys(s)){const n=+k;if(SLOTS.includes(n)&&s[k]&&typeof s[k]==='object')o[n]=s[k]}
+      m={v:2,slots:o,last:o[+m.last]?+m.last:null,sort:m.sort==='slot'?'slot':'recent'};try{this.writeMeta(m)}catch(e){}}
+    if(!m.slots||typeof m.slots!=='object')m.slots={};return m},
   writeMeta(m){KV.set('gl3.meta',JSON.stringify(m))},
   keys(slot){return ['gl3.slot'+slot,'gl3.live'+slot]},
   loadAsync(slot){return KV.need(this.keys(slot).concat([...KV.lazy].filter(k=>k.startsWith('gl.aud.')))).then(()=>this.load(slot))},
@@ -192,9 +199,18 @@ const Saves={
   },
   saveLive(slot,L){if(!slot||!L)return;KV.set('gl3.live'+slot,L.live?JSON.stringify(L.live):null);this.touch(slot,L)},
   touch(slot,L){const m=this.meta(),u=L.teams[L.user];
-    m.slots[slot]={name:L.name,coach:L.coach.name,team:teamName(u),abbr:u.abbr,c1:u.c1,c2:u.c2,season:L.season,label:weekLabel(L),rec:`${u.rec.w}–${u.rec.l}`,updated:Date.now(),live:!!L.live,titles:L.coach.natties,div:u.div};
+    m.slots[slot]={name:L.name,coach:L.coach.name,team:teamName(u),city:u.city,nick:u.name,abbr:u.abbr,c1:u.c1,c2:u.c2,season:L.season,label:weekLabel(L),rec:`${u.rec.w}–${u.rec.l}`,updated:Date.now(),live:!!L.live,titles:L.coach.natties,div:u.div};
     m.last=slot;this.writeMeta(m)},
   del(slot){if(this._pre&&this._pre.n==slot)this._pre=null;KV.set('gl3.bak'+slot,null);KV.set('gl3.bakt'+slot,null);KV.set('gl3.slot'+slot,null);KV.set('gl3.live'+slot,null);const m=this.meta();delete m.slots[slot];if(m.last==slot)m.last=null;this.writeMeta(m)},
+  /* the slot manager (04 showSlots): rename a dynasty or copy it into an empty slot without opening it; the card keeps its
+     "last played" time and the last-played slot stays the same */
+  async rename(slot,name){await KV.need(this.keys(slot));const L=this.load(slot);name=String(name||'').trim().slice(0,28);if(!L||!name)return false;
+    const m0=this.meta(),was=m0.slots[slot]&&m0.slots[slot].updated,last=m0.last;L.name=name;this.save(slot,L);
+    const m=this.meta();if(m.slots[slot]&&was)m.slots[slot].updated=was;m.last=last;this.writeMeta(m);return true},
+  async dup(from,to){if(from===to||!SLOTS.includes(to)||this.meta().slots[to])return false;await KV.need(this.keys(from).concat(this.keys(to)));
+    const L=this.load(from);if(!L)return false;const m0=this.meta(),was=m0.slots[from]&&m0.slots[from].updated,last=m0.last;
+    L.name=String(L.name||'Dynasty').replace(/ \(copy\)$/,'').slice(0,21)+' (copy)';this.save(to,L);
+    const m=this.meta();if(m.slots[to])m.slots[to].updated=was||Date.now();m.last=last;this.writeMeta(m);return true},
   exportCode(L){return 'GL3'+pack(L)},
   importCode(code){code=String(code).trim().replace(/\s+/g,'');let L;if(code.startsWith('GL3Y:'))L=unpack(code.slice(3));else if(code.startsWith('GL3Z:'))L=JSON.parse(LZString.decompressFromBase64(code.slice(5)));else{if(code.startsWith('GL3:'))code=code.slice(4);L=JSON.parse(decodeURIComponent(escape(atob(code))))}return migrate(L)}
 };
