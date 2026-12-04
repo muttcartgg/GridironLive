@@ -90,7 +90,7 @@ console.log('  dynasty snapshot',before.n,'chars');
   const h0=document.querySelector('#optHead').textContent;__G.press(1-vis,'A');o.blocked=document.querySelector('#optHead').textContent===h0;
   __G.press(vis,'A');await new Promise(r=>setTimeout(r,20));o.won=document.querySelector('#optHead').textContent;const w=H2H.owner;o.w=w;
   /* P1 gets the ball either way: P1 receives, P2 defers */
-  if(w===1){const bs=document.querySelectorAll('#optRow button');PAD.layer=document.querySelector('#opt');padFocus(bs[1])}__G.press(w,'A');
+  if(w===1){const bs=document.querySelectorAll('#optRow button');H2H.ps[w].layer=document.querySelector('#opt');H2H.ps[w].focus=bs[1]}__G.press(w,'A');
   o.ko=!!(play&&play.st&&play.st.kind==='ko');o.kt=play&&play.st&&play.st.kt===S.away?'P2':'P1';
   await __G.run(()=>S.phase==='presnap'&&H2H.calling,2400);o.pres=S.phase;o.poss=S.poss;o.split=__G.vis('#h2hSplit');return o});
   console.log('  toss',JSON.stringify(r));
@@ -170,11 +170,17 @@ for(let k=0;k<4;k++){const done=await p.evaluate(()=>window.__tk);if(done)break;
 {const r=await p.evaluate(async()=>{const o={};await __G.run(()=>S.phase==='presnap'&&H2H.calling,1800,true);if(!(S.phase==='presnap'&&H2H.calling&&S.poss==='away'))return {skip:S.phase+S.poss};
   if(S.down>=4){S.down=1;S.firstDownX=Math.min(110,S.los+10)}
   H2H.sel[1]={tab:'run',i:0};h2hSplitRender();__G.press(1,'A');__G.press(0,'A');o.pc=S.pc&&S.pc.name;o.cat=S.pc&&S.pc.cat;
+  /* each player's own pre-snap tools at the same time: P2 hot-routes a receiver, P1 opens the defensive Adjust */
+  __G.press(1,'B');const men=(()=>{H2H.cur=1;try{return padMen(true)}finally{H2H.cur=null}})(),x=men.find(m=>m[1]==='X')||men[0];
+  if(x)__G.press(1,x[1]);o.hotBar=__G.vis('#hotBar');__G.press(0,'Y');o.dadj=__G.vis('#dadjMenu');
+  const f1=H2H.ps[1].focus;o.rt=f1&&(f1.dataset.m||f1.dataset.r);__G.press(1,'A');o.hot=!!x&&!!S.motion&&S.motion.p===x[0];o.hotGone=!__G.vis('#hotBar');
+  __G.press(0,'B');o.dadjGone=!__G.vis('#dadjMenu');o.stillPre=S.phase==='presnap';
   __G.press(0,'A');o.p1snap=S.phase;__G.press(1,'A');o.live=S.phase==='live';
   __FP[1].a[0]=.2;__FP[1].a[1]=1;__G.poll();await __G.run(()=>S.phase!=='live'||isRunner()&&play.carrier!==Q,90);
   const c=play.carrier;o.runner=!!c&&c.team===S.away;const y0=c?c.y:0;__G.step(18);__G.poll();o.dy=c?+(c.y-y0).toFixed(2):0;__FP[1].a[0]=0;__FP[1].a[1]=0;__G.poll();
   await __G.run(()=>S.phase!=='live',400);o.res=play&&play.result&&play.result.kind;o.ost=S.ostats.rushAtt;return o});
   console.log('  P2 offense',JSON.stringify(r));
+  ok(r.hotBar&&r.dadj&&r.hot&&r.hotGone&&r.dadjGone&&r.stillPre,`pre-snap tools per player: P2 sends a man in motion (${r.rt}) while P1's Adjust is open, each on his own focus`);
   ok(r.p1snap==='presnap'&&r.live,'P2 snaps; P1\'s ✕ does not');
   ok(r.runner&&Math.abs(r.dy)>.4,`P2's stick steers his runner (${r.dy} yd across)`);
   ok(r.ost>=1,'P2\'s carries count for P2\'s team (box score)');}
@@ -214,7 +220,7 @@ for(let k=0;k<4;k++){const done=await p.evaluate(()=>window.__tk);if(done)break;
   document.querySelector('#h2xGo').click();await new Promise(r=>setTimeout(r,100));S.paused=true;
   const tap=(i,k)=>{const n=window.__NATIVE_PADS__[i];if(!n)return;n.b=z();n.b[PB[k]]=1;__G.poll();n.b=z();__G.poll()};
   await __G.waitOpt();const vis=H2H.owner;tap(1-vis,'A');o.blocked=/Coin toss/.test(document.querySelector('#optHead').textContent);tap(vis,'A');
-  const w=H2H.owner;if(w===1){const bs=document.querySelectorAll('#optRow button');PAD.layer=document.querySelector('#opt');padFocus(bs[1])}tap(w,'A');
+  const w=H2H.owner;if(w===1){const bs=document.querySelectorAll('#optRow button');H2H.ps[w].layer=document.querySelector('#opt');H2H.ps[w].focus=bs[1]}tap(w,'A');
   await __G.run(()=>S.phase==='presnap'&&H2H.calling,2400);o.split=__G.vis('#h2hSplit');
   tap(1,'A');o.p2=H2H.lock[1]&&!H2H.lock[0];tap(0,'A');o.both=!H2H.calling&&S.phase==='presnap';
   const l=window.__PADLOG__.map(x=>JSON.parse(x)).filter(x=>x.lights);o.lights=l.length?l[l.length-1]:null;o.cols=[S.home,S.away].map(t=>lum(t.c1)<.05&&lum(t.c2)>lum(t.c1)?t.c2:t.c1);

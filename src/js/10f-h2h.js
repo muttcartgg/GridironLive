@@ -25,10 +25,10 @@ const H2H_SLOTS=[['Noon','Noon'],['Afternoon','Afternoon'],['Primetime','Night']
 const H2H_WX=['Clear','Rain','Snow','Wind'];
 const H2H_Q=[[120,'2 min'],[180,'3 min'],[300,'5 min']];
 const H2H_IN=[['pad0','Controller 1'],['pad1','Controller 2'],['touch','Touch']];
-const H2H_PADK=['on','act','prev','hT','kind','used','pick','aud','thr','rs','flick','spr','sprP','ballT','cyc','lt','trig','trigT','nsig','legK','tickT','lastT'];
+const H2H_PADK=['on','act','prev','hT','kind','used','pick','aud','thr','rs','flick','spr','sprP','ballT','cyc','lt','trig','trigT','nsig','legK','tickT','lastT','focus','layer','rep','repT'];   // each controller keeps its own focus ring and menu
 const h2hLog=s=>{H2H.log.push(s);if(H2H.log.length>200)H2H.log.shift()};
 /* a controller's own 06b state (PAD fields that belong to one device) */
-const h2hPadInit=()=>({on:false,act:false,prev:[],hT:[],kind:'ps',used:0,pick:null,aud:0,thr:null,rs:null,flick:false,spr:false,sprP:null,ballT:0,cyc:0,lt:0,trig:-9,trigT:0,nsig:'',legK:'',tickT:0,lastT:0});
+const h2hPadInit=()=>({on:false,act:false,prev:[],hT:[],kind:'ps',used:0,pick:null,aud:0,thr:null,rs:null,flick:false,spr:false,sprP:null,ballT:0,cyc:0,lt:0,trig:-9,trigT:0,nsig:'',legK:'',tickT:0,lastT:0,focus:null,layer:null,rep:-1,repT:0});
 const h2hPadCopy=()=>{const o={};for(const k of H2H_PADK)o[k]=Array.isArray(PAD[k])?PAD[k].slice():PAD[k];return o};
 const h2hOffP=()=>S.poss==='home'?0:1, h2hDefP=()=>1-h2hOffP();
 const h2hPI=p=>p&&S.away&&p.team===S.away?1:0;
@@ -376,11 +376,11 @@ const h2hTagH=i=>`<span class="h2tag h2p${i}">P${i+1}</span>`;
 function h2hFinal(){
   if(S.phase==='over')return;S.phase='over';hint('');hideActs();H2H.calling=false;h2hCoverHide();h2hSplitHide();dbarHide();
   ['#sb','#pauseBtn','#toBtn','#bulletBtn','#call','#opt','#kick','#card','#snapBar','#celebSheet','#celebBtn'].forEach(s=>{const e=$(s);if(e)e.hidden=true});
-  if(typeof BC!=='undefined')BC.stop();closeDrive();
+  if(typeof BC!=='undefined'){if(BC.trackScore)BC.trackScore();BC.stop()}closeDrive();   // points scored in the last frame still reach the quarter line
   if(typeof g3Establish==='function')g3Establish('final',null);
   const [a,b]=S.score,w=a===b?-1:a>b?0:1;fx('final',{won:w===0});h2hLog('final:'+a+':'+b);
   let e=$('#h2hEnd');if(!e){$('#app').insertAdjacentHTML('beforeend','<section id="h2hEnd" class="screen" hidden></section>');e=$('#h2hEnd')}
-  const side=i=>{const t=h2hTeam(i);return `<div class="side${w===i?' win':''}" style="--h2c:${H2H_COL[i]}">${h2hTagH(i)}${badge(t,'lg')}<small>${esc(teamName(t))}</small><strong style="color:${t.c1}">${S.score[i]}</strong></div>`};
+  const side=i=>{const t=h2hTeam(i);return `<div class="side${w===i?' win':''}" style="--h2c:${H2H_COL[i]};--tc:${t.c1}">${h2hTagH(i)}${badge(t,'lg')}<small>${esc(teamName(t))}</small><strong>${S.score[i]}</strong></div>`};   // white figures on a team-colour bar: a navy or maroon number on charcoal does not read
   e.innerHTML=`<div class="scroll"><div class="wrap"><div class="card hero h2end"><div class="eyebrow">Final${S.ot?' · '+(S.otRound>1?S.otRound:'')+'OT':''} · Exhibition</div>
     <div class="final">${side(0)}<span class="eyebrow">–</span>${side(1)}</div>
     <div class="result">${w<0?'Tie game':`P${w+1} wins · ${esc(h2hTeam(w).city)}`}</div><p class="note">Exhibition: nothing was saved to your dynasty.</p></div>
@@ -395,7 +395,7 @@ function h2hExit(again){
   S.h2h=null;S.paused=false;S.phase='hub';play=null;P=[];OFF=[];DEF=[];kick=null;stick=null;touch=null;aim=null;S.game=null;S.ctrl=null;S.pc=null;
   if(H2H.orig){$('#pauseBtn').onclick=H2H.orig.pause;$('#toBtn').onclick=H2H.orig.to;H2H.orig=null}
   if(H2H.lg){LG=H2H.lg;H2H.lg=null}
-  const p0=H2H.ps.find((x,i)=>H2H.cfg&&H2H.cfg.in[i]==='pad0');if(p0)Object.assign(PAD,p0);H2H.ps=[{},{}];$('#snapBack').hidden=false;const db=$('#dsnapBack');if(db)db.hidden=false;
+  H2H.ps.forEach(x=>{if(x&&x.focus)x.focus.classList.remove('padfocus')});const p0=H2H.ps.find((x,i)=>H2H.cfg&&H2H.cfg.in[i]==='pad0');if(p0)Object.assign(PAD,p0,{focus:null,layer:null});H2H.ps=[{},{}];$('#snapBack').hidden=false;const db=$('#dsnapBack');if(db)db.hidden=false;
   document.documentElement.classList.remove('h2h','h2h-touch');PAD.nsig='';try{padNative(true);padPost({players:false})}catch(_){}
   ['#opt','#call','#snapBar','#hotBar','#kick'].forEach(s=>{const x=$(s);if(x)x.hidden=true});adjClose();dbarHide();
   if(!again){S.home=null;S.away=null;showHub(H2H.from||'home')}
@@ -404,8 +404,8 @@ function h2hExit(again){
 /* ---------- HUD: P1 / P2 by each side of the bug, the offense marked; P2's play clock ---------- */
 function h2hHud(){
   if(!S.h2h||!S.home)return;const o=h2hOffP();
-  for(const i of [0,1]){const tile=sbTile(h2hTeam(i));if(!tile)continue;let g=tile.querySelector('.h2b');
-    if(!g){tile.insertAdjacentHTML('beforeend',`<i class="h2b h2p${i}" aria-label="Player ${i+1}">P${i+1}</i>`);g=tile.querySelector('.h2b')}
+  for(const i of [0,1]){const tile=sbTile(h2hTeam(i));if(!tile)continue;let g=tile.querySelector('.h2b');   // beside the team's abbreviation, inside the bug (never over the pills above it)
+    if(!g){const ab=tile.querySelector('.r1 .ab');if(ab)ab.insertAdjacentHTML('afterend',`<i class="h2b h2p${i}" aria-label="Player ${i+1}">P${i+1}</i>`);else tile.insertAdjacentHTML('beforeend',`<i class="h2b h2p${i}">P${i+1}</i>`);g=tile.querySelector('.h2b')}
     const off=o===i&&!['over','hub'].includes(S.phase);g.classList.toggle('off',off);g.textContent=`P${i+1}`;g.title=off?`P${i+1} · offense`:`P${i+1} · defense`}
   const tg=$('#sbTag');if(tg){const b=tg.querySelector(':scope>b');if(b&&b.textContent!=='Exhibition')b.textContent='Exhibition'}
   const pc=$('#pclk');if(pc&&S.phase==='presnap'&&!H2H.calling&&!S.conv&&!uOff()){const s=Math.ceil(S.playClock);pc.textContent=':'+String(s).padStart(2,'0');pc.classList.toggle('low',s<=5);pc.classList.remove('off')}
