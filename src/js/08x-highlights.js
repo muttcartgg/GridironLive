@@ -120,7 +120,7 @@ function hlMake(tk,r){const E=tk.ents,g=S.game,u=S.home,o=S.away,sc=[...tk.s0];i
   const net=typeof netFor==='function'?netFor(g):'gln',ti=t=>t===u?0:1;
   return {id:`${LG.season}-${LG.week}-${g.h}-${g.a}-${HLC.seq++}`,v:1,s:r.s,k:r.kind,ttl:r.ttl,sub:r.sub,team:r.team.id,season:LG.season,wk:LG.week,
     wl:(LG.weeks[LG.week]&&LG.weeks[LG.week].label)||'',tag:g.tag||'',u:u.id,o:o.id,uh:!!S.userHome,nt:!!S.neutral,slot:S.slot,wx:S.wx,net,
-    gh:g.h,ga:g.a,sc,q:tk.q,clk:Math.round(tk.clk),ot:tk.ot,poss:tk.poss,los:tk.los,fdx:tk.fdx,by:tk.ballY,cel:S.celebPose||'',
+    gh:g.h,ga:g.a,sc,q:tk.q,clk:Math.round(tk.clk),ot:tk.ot,poss:tk.poss,los:tk.los,fdx:tk.fdx,by:tk.ballY,cel:S.celebPose||'',dn:tk.st?0:tk.down|0,
     ky:r.key,n:tk.fr.length,K:tk.fr[0].length,who:r.who.map(p=>p.pl.id),
     E:E.map(p=>[ti(p.team||(p.side==='o'?(tk.poss==='home'?u:o):(tk.poss==='home'?o:u))),p.pl?p.pl.id:-1,p.num|0,p.role||'',p.side==='o'?0:1,p.pl&&p.pl.pos||p.role||'',p.key||'']),
     f:hlEnc(tk.fr)}}
@@ -185,16 +185,23 @@ const HLP={on:false,q:[],i:0,c:null,A:null,t:0,end:0,shot:'tv',key:0,save:null,e
 const HL_SV=['home','away','userHome','neutral','slot','wx','game','phase','poss','los','ballY','firstDownX','down','score','q','clock','celebrate','celebPose','celebT','ts','slowT','ctrl','conv','ot','cutA','cutN','paused','photo'];
 function hlCanPlay(){return !!(LG&&!S.ff&&['hub','over','boot','menu'].includes(S.phase))}
 function hlPlay(clips,o){clips=(clips||[]).filter(c=>c&&c.f);if(!clips.length||HLP.on||!hlCanPlay())return false;o=o||{};
-  HLP.on=true;HLP.q=clips;HLP.i=-1;HLP.o=o;
-  const sv={};for(const k of HL_SV)sv[k]=S[k];HLP.save={S:sv,P,OFF,DEF,Q,play,ball,kick};
-  HLP.hid=[...document.querySelectorAll('#app>.screen,#app>.ssw,#app>.hcer')].filter(e=>!e.hidden);HLP.hid.forEach(e=>e.hidden=true);
+  HLP.on=true;HLP.q=clips;HLP.i=-1;HLP.o=o;hlEnter();
   const el=document.createElement('div');el.id='hlTh';el.className='hlth';el.setAttribute('role','dialog');el.setAttribute('aria-label','Highlights');
   el.innerHTML=`<div class="hl-top"><span class="hl-bug"></span><span class="hl-tag">${esc(o.title||'Highlights')}</span><span class="hl-rp" hidden>Replay</span></div>
     <div class="hl-lt"><div class="hl-k"></div><div class="hl-t"></div><div class="hl-p"></div><div class="hl-s"></div></div>
-    <div class="hl-ctl"><span class="hl-n"></span><button class="btn ghost sm" id="hlNext" type="button">Next</button><button class="btn sm" id="hlX" type="button">Done</button></div>`;
+    <div class="hl-ctl"><span class="hl-n"></span>${typeof vxAsk==='function'?`<button class="btn ghost sm hl-sv" id="hlSave" type="button">Save video</button>${clips.length>1?'<button class="btn ghost sm hl-sv" id="hlSaveR" type="button">Save reel</button>':''}`:''}<button class="btn ghost sm" id="hlNext" type="button">Next</button><button class="btn sm" id="hlX" type="button">Done</button></div>`;
   $('#app').appendChild(el);HLP.el=el;
   el.querySelector('#hlNext').onclick=e=>{e.stopPropagation();hlNextClip()};el.querySelector('#hlX').onclick=e=>{e.stopPropagation();hlStop()};
+  /* 08xv: the clip on screen, or the whole reel, as a video file (the theater closes first: the renderer is needed) */
+  const sv=(id,f)=>{const b=el.querySelector(id);if(b)b.onclick=e=>{e.stopPropagation();const cl=f(),t=o.title;if(HLP.o)HLP.o.onEnd=null;hlStop();vxAsk(cl,{kind:cl.length>1?'reel':'clip',title:t})}};
+  sv('#hlSave',()=>[HLP.c||HLP.q[0]]);sv('#hlSaveR',()=>HLP.q.slice());
   S.phase='hl';S.paused=false;hlNextClip();return true}
+/* the state a playback borrows: S's fields and the engine globals are kept, the screens over #app are hidden */
+function hlEnter(){const sv={};for(const k of HL_SV)sv[k]=S[k];HLP.save={S:sv,P,OFF,DEF,Q,play,ball,kick};
+  HLP.hid=[...document.querySelectorAll('#app>.screen,#app>.ssw,#app>.hcer')].filter(e=>!e.hidden);HLP.hid.forEach(e=>e.hidden=true)}
+function hlLeave(){const sv=HLP.save;HLP.save=null;
+  if(sv){for(const k of HL_SV)S[k]=sv.S[k];P=sv.P;OFF=sv.OFF;DEF=sv.DEF;Q=sv.Q;play=sv.play;ball=sv.ball;kick=sv.kick}
+  HLP.A=null;HLP.c=null;HLP.hid.forEach(e=>{if(e.isConnected)e.hidden=false});HLP.hid=[]}
 function hlNextClip(){if(!HLP.on)return;HLP.i++;if(HLP.i>=HLP.q.length)return hlStop();
   const c=HLP.q[HLP.i];let A=null;try{A=hlDec(c.f,c.n,c.K)}catch(e){console.warn('clip decode',e)}if(!A)return hlNextClip();
   HLP.c=c;HLP.A=A;hlStage(c);hlShot('tv');hlLower(c)}
@@ -267,7 +274,6 @@ function hlLower(c){const el=HLP.el;if(!el)return;const tm=T(c.team)||T(c.u),k=H
   const opp=T(c.u===LG.user?c.o:c.u);el.querySelector('.hl-p').textContent=[c.sub,`${c.wl||''}${opp?(c.uh||c.nt?' vs ':' at ')+opp.city:''}`].filter(Boolean).join(' · ');
   el.querySelector('.hl-s').innerHTML=hlScoreLine(c);el.querySelector('.hl-n').textContent=HLP.q.length>1?`${HLP.i+1} / ${HLP.q.length}`:'';
   el.querySelector('#hlNext').hidden=HLP.i>=HLP.q.length-1;const lt=el.querySelector('.hl-lt');lt.classList.remove('on');void lt.offsetWidth;lt.classList.add('on')}
-function hlStop(){if(!HLP.on)return;const sv=HLP.save;HLP.on=false;
-  if(sv){for(const k of HL_SV)S[k]=sv.S[k];P=sv.P;OFF=sv.OFF;DEF=sv.DEF;Q=sv.Q;play=sv.play;ball=sv.ball;kick=sv.kick}
-  if(HLP.el)HLP.el.remove();HLP.el=null;HLP.A=null;HLP.c=null;HLP.hid.forEach(e=>{if(e.isConnected)e.hidden=false});HLP.hid=[];
+function hlStop(){if(!HLP.on)return;HLP.on=false;hlLeave();
+  if(HLP.el)HLP.el.remove();HLP.el=null;
   const cb=HLP.o&&HLP.o.onEnd;HLP.o=null;if(cb)try{cb()}catch(e){console.error(e)}}

@@ -30,6 +30,8 @@ targets:
           UIImageRespectsSafeAreaInsets: true
         UIRequiresFullScreen: true
         GCSupportsControllerUserInteraction: true
+        # highlight videos (08xv): the share sheet's Save Video adds the file to Photos
+        NSPhotoLibraryAddUsageDescription: Gridiron Live saves your highlight videos to your photo library.
         UIStatusBarHidden: true
         UIViewControllerBasedStatusBarAppearance: true
         UISupportedInterfaceOrientations:
