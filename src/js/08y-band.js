@@ -48,12 +48,19 @@ function bandReport(){const [[A,ai],[H,hi]]=BC.sides(),st=S.stats,os=S.ostats||{
   const lead=t=>{const l=BC.leaders(t)[0];return l?`<span><i style="background:${t.c1}"></i>${esc(t.abbr)} ${l[0]} <b>${esc(l[1])}</b> ${esc(l[2])}</span>`:''};
   return `<div class="cer-half"><div class="hh"><em>Halftime report</em><div class="sc"><span>${tvLogo(A,'xs')}${esc(A.abbr)}</span><b>${S.score[ai]}</b><i>–</i><b>${S.score[hi]}</b><span>${esc(H.abbr)}${tvLogo(H,'xs')}</span></div></div>
     ${row('Total yards',ty)}${row('Turnovers',to)}${row('3rd down',td)}<div class="hl">${lead(A)}${lead(H)}</div></div>`}
+/* the lower third: the band's name from the fight-songs file (07b fsBand: "band", "bandNick") or generic text from the
+   team data, "Halftime show" under it; the kicker names the school when the band's name does not, and the nickname */
+function bandL3(t,song){const city=String(t.city||'').trim(),bd=typeof fsBand==='function'?fsBand(t):{name:city?city+' Marching Band':'The band',nick:'',real:false};
+  const kick=[bd.real&&city&&!packNorm(bd.name).includes(packNorm(city))?city:'',bd.nick?'“'+bd.nick+'”':''].filter(Boolean).join(' · ');
+  return `<div class="cer-l3 cer-band${bd.name.length>26?' long':''}" style="--c1:${t.c1};--c2:${cerOn(t.c1,t.c2)};--k:${inkOn(t.c1)}">${tvLogo(t,'sm')}<div>${kick?`<em>${esc(kick)}</em>`:''}<b>${esc(bd.name)}</b><small>Halftime show · ${song?'Playing “'+esc(song)+'”':'Drumline cadence'}</small></div></div>`}
 function bandStart(cb){
   const t=S.neutral?S.home:hostT(),c2=cerOn(t.c1,t.c2),pants=lum(t.c1)>.12?shade(t.c1,-.55):'#1c1f24',plume=c2,n=120,ini=String(t.city||t.abbr||'A').trim().charAt(0).toUpperCase()||'A';
   const F0=bandBlock(n),F1=bandAssign(F0,bandLetter(ini,n)),star0=bandStar(n,0),F2=bandAssign(F1,star0),ROT=.32;
-  const melody=typeof fsFor==='function'&&(fsFor(t)&&fsFor(t).melody||typeof fsHasAudio==='function'&&fsHasAudio(t)),song=melody&&typeof fsSongName==='function'?fsSongName(t):'';
+  /* the music: the host's own Halftime band sound (07b team sounds), else its fight song (own sound or public-domain melody), else the cadence */
+  const own=typeof sxPick==='function'&&typeof fsOn==='function'&&fsOn()?sxPick(t,'half'):null;
+  const melody=typeof fsFor==='function'&&(fsFor(t)&&fsFor(t).melody||typeof fsHasAudio==='function'&&fsHasAudio(t)),song=own?own.name:melody&&typeof fsSongName==='function'?fsSongName(t):'';
   const sh={kind:'band',dur:18.2,cb,P:[],noChains:true,
-    html:`<div class="cer-l3" style="--c1:${t.c1};--c2:${c2};--k:${inkOn(t.c1)}">${tvLogo(t,'sm')}<div><em>Halftime</em><b>The ${esc(t.city)} marching band</b><small>${song?'Playing “'+esc(song)+'”':'Drumline cadence'}</small></div></div>${bandReport()}`,
+    html:bandL3(t,song)+bandReport(),
     build(sh){const G=sh.grp,sk=['#8A5A3A','#D6A47E','#5E3A22','#B98260'];
       const bm=cerMat(sh,{vertexColors:true,roughness:.62}),geoB=bandGeo(t.c1,c2,pants,sk[0],plume),geoB2=bandGeo(t.c1,c2,pants,sk[1],plume),geoL=bandLegGeo(pants);sh.own.push(geoB,geoB2,geoL);
       sh.body=[new THREE.InstancedMesh(geoB,bm,n),new THREE.InstancedMesh(geoB2,bm,n)];sh.legs=new THREE.InstancedMesh(geoL,bm,n*2);
@@ -69,7 +76,7 @@ function bandStart(cb){
       mk(new THREE.PlaneGeometry(.62,1.05),cm,0,1.1,-.17);const arm=new THREE.Group();arm.position.set(.3,1.58,0);dm.add(arm);
       const mace=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.25,8),wm);mace.position.y=.55;arm.add(mace);const ball2=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),gm);ball2.position.y=1.2;arm.add(ball2);
       sh.dm=dm;sh.arm=arm;G.add(dm);
-      if(melody&&typeof fsPlay==='function'){try{fsPlay(t,'preview')}catch(e){}sh.fs=true}else sh.cad=bandCadence(sh.dur);
+      if(own&&fsClip(t,own,{mode:'half',len:sh.dur}))sh.fs=true;else if(melody&&typeof fsPlay==='function'){try{fsPlay(t,'preview')}catch(e){}sh.fs=true}else sh.cad=bandCadence(sh.dur);
       if(typeof crowdShot==='function')try{crowdShot('clap',.35,{delay:.2,len:3,rel:1})}catch(e){}},
     stop(sh){if(sh.fs&&typeof fsStop==='function')try{fsStop(.6)}catch(e){}if(sh.cad)sh.cad.stop()},
     frame(sh,dt){const T=sh.t,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1),port=G3.h>G3.w*1.2;

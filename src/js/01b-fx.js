@@ -14,6 +14,7 @@
      firstDown{x} · turnover{team,kind} · timeout{team} · twoMinute{} · quarterEnd{q} · halftime{}
      final{} · injury{p} · bigPlay{yards,p} · redZone{} · review{call} · celebrate{p,pose}
      dead{kind,p,qb,x,y,team,msg} (every whistle; kind = endPlay kind) · incomplete{same fields as dead}
+     downs{team} (the defense that held on 4th down) · aiKick{good,kind:'fg'|'xp',dist,team} (the CPU's kicks; the user's are fg/xp)
    Emitted by 05-engine today: snap{play} · tackle{c,d,big,assists (the pile joiners, 05c tkPair)} · dead + td/incomplete/intercept/fumble/sack (same
    payload as dead) · firstDown{x,team} · flag{x,y,m} (every flagMsg) · kickoff{side,why} · punt{x,dist,team}.
    08e officials listen to flag, snap and firstDown.

@@ -64,8 +64,10 @@ function entStart(cb){
     return {side:'o',role,key:'E'+i,team:t,user:t===S.home,x:x0-i*.32,y:cz+(r()-.5)*1.8,vx:0,vy:0,z:0,pl:p,num:p.num,face:1,phase:r()*6.28,fallen:false,fallP:0,stun:0,
       _t:1.25+i*.1+r()*.05,_v:7.6+r()*1.4,_sp:(r()-.5)*1.25,_end:24+r()*14,_y0:cz+(r()-.5)*1.6}});
   const name=String(t.name||t.city||'').trim();
+  /* the drumline plays them out: named when the fight-songs file gives the band (07b fsBand); the school is named already */
+  const bd=typeof fsBand==='function'?fsBand(t):null;
   const sh={kind:'entrance',dur:9.4,cb,P:runners,noChains:false,
-    html:`<div class="cer-l3" style="--c1:${t.c1};--c2:${c2};--k:${inkOn(t.c1)}">${tvLogo(t,'sm')}<div><em>Team entrance</em><b>Here come the ${esc(name)}</b><small>${esc(t.city)}${t.rec?' · '+esc(recStr(t)):''}</small></div></div>`,
+    html:`<div class="cer-l3" style="--c1:${t.c1};--c2:${c2};--k:${inkOn(t.c1)}">${tvLogo(t,'sm')}<div><em>Team entrance</em><b>Here come the ${esc(name)}</b><small>${esc(t.city)}${t.rec?' · '+esc(recStr(t)):''}${bd&&bd.real?` · <span class="cer-bd">♪ ${esc(bd.name)}</span>`:''}</small></div></div>`,
     build(sh){const G=sh.grp,sk=['#B07A52','#E0B08A','#7A4A2C','#C8946A'];
       /* the tunnel: an inflatable half-cylinder in the school's colours with its name down the side */
       if(sty.tunnel){const [cv,g]=cerCv(1024,256);g.fillStyle=t.c1;g.fillRect(0,0,1024,256);g.fillStyle=c2;for(const y of [18,226])g.fillRect(0,y,1024,12);
@@ -99,7 +101,8 @@ function entStart(cb){
         sh.fl.push(Object.assign(c,{g:g2,flag:f,t0:.35+i*.3,s:i%2?1:-1,xs:11.2+(i>>1)*3.4,zs:8.2+(i>>1)*.6}))}
       if(sty.smoke)sh.smoke=entSmoke(sh,150);
       sh.cols=['#EDEEF0','#D9DBDF','#F6F6F6',lum(t.c1)>.08?shade(t.c1,.25):'#C9CCD2'];
-      if(typeof drumline==='function')try{drumline(true)}catch(e){}},
+      /* the team's own Entrance sound (07b team sounds) plays them out instead of the drumline; the opening kickoff then skips it */
+      if(typeof sxPlay==='function'&&sxPlay(t,'entrance',{len:sh.dur+4})){if(typeof FS!=='undefined')FS.ent=S.game||S.home}else if(typeof drumline==='function')try{drumline(true)}catch(e){}},
     frame(sh,dt){const T=sh.t,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1);
       /* runners */
       let lead=-9;for(const p of sh.P){const ox=p.x,oy=p.y;if(T>=p._t){const run=(T-p._t)*p._v,x=Math.min(p._end,x0+run);p.x=x;const past=Math.max(0,x-bx);p.y=p._y0+past*p._sp*.55;
