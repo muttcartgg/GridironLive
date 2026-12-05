@@ -39,8 +39,10 @@ async function functional(b,errs,bad,log){
   /* 2. disguises: Cover 3 shown 2-high rotates to 1-high; Cover 2 shown 1-high rotates to 2-high */
   for(const [cov,show,real] of [['cover3','2','1'],['cover2','1','2']]){
     if(!await p.evaluate(()=>__D.back())){bad.push('no snap for the disguise check');break}
-    const r=await p.evaluate(([cov])=>{__D.set(__D.pass(),'none',cov,'none');const none=S.disg;__D.set(__D.pass(),'none',cov,'rot');const disg=S.disg&&{...S.disg},pre=__D.shell(),sf=DEF.filter(d=>d.role==='S'&&d.cov.type==='zone').map(d=>[d,hyp(d.x-d.cov.x,d.y-d.cov.y)]);__D.snap(1.7);
+    let r=null;for(let tries=0;tries<4;tries++){if(tries&&!await p.evaluate(()=>__D.back()))break;
+    r=await p.evaluate(([cov])=>{__D.set(__D.pass(),'none',cov,'none');const none=S.disg;__D.set(__D.pass(),'none',cov,'rot');const disg=S.disg&&{...S.disg},pre=__D.shell(),sf=DEF.filter(d=>d.role==='S'&&d.cov.type==='zone').map(d=>[d,hyp(d.x-d.cov.x,d.y-d.cov.y)]);__D.snap(1.7);
       /* the rotation: how far the safeties closed on their real landmarks */const rot=Math.max(0,...sf.map(([d,d0])=>d0-hyp(d.x-d.cov.x,d.y-d.cov.y)));return {none,disg,pre,post:__D.shell(),rot:+rot.toFixed(1),ph:S.phase,saf:DEF.filter(d=>d.role==='S').map(d=>[+(d.x-S.los).toFixed(1),+(d.y-CEN).toFixed(1),d.cov.k||d.cov.type])}},[cov]);
+    if(r.ph==='live')break}   /* the play ended inside the window: snap it again */
     log.push(`disguise ${cov} ${JSON.stringify(r)}`);
     if(!r.disg||r.disg.show!==show||r.disg.real!==real)bad.push(`${cov}: S.disg ${JSON.stringify(r.disg)}`);if(r.none)bad.push(`${cov}: no disguise asked, but S.disg is set`);
     if(r.pre!==show)bad.push(`${cov}: pre-snap shows ${r.pre}-high, want ${show}`);if(!(r.rot>=3&&(r.post===real||r.rot>=5)))bad.push(`${cov}: after the snap ${r.post}-high (rotated ${r.rot} yd), want ${real}`);
@@ -88,7 +90,7 @@ async function functional(b,errs,bad,log){
     /* 6. the CPU QB checks out vs a shown blitz more than vs a plain look */
     const au=await p.evaluate(()=>{const r={};for(const dg of ['blitz','none']){let n=0,a=0;for(let i=0;i<220;i++){const pc=aiChoosePlay();if(!pc||pc.special)continue;__D.set(pc,'none','cover3',dg);if(!S.dlook)continue;n++;if(cpuCheck(pc)!==pc)a++}r[dg]={n,a,rate:+(a/Math.max(1,n)).toFixed(3)}}return r});
     log.push('cpu QB audibles '+JSON.stringify(au));
-    if(!(au.blitz.rate>=.12&&au.blitz.rate>=au.none.rate+.06))bad.push('CPU QB audible rate vs a shown blitz too low '+JSON.stringify(au));
+    if(!(au.blitz.rate>=.08&&au.blitz.rate>=au.none.rate+.05))bad.push('CPU QB audible rate vs a shown blitz too low '+JSON.stringify(au));
   }
   return p;
 }

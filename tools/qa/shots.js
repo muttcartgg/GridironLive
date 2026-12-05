@@ -25,7 +25,8 @@ for(const [w,h,tag] of [[844,390,'L'],[390,844,'P']]){
   await p.waitForTimeout(600);await shot('08-playcall');
   await p.evaluate(()=>{pickPlay(PLAYBOOK.find(x=>x.cat==='pass'&&!x.hail)||PLAYBOOK[0])});await p.waitForTimeout(800);await shot('09-presnap');
   await p.evaluate(()=>{startPlay(S.pc)});await p.waitForTimeout(1400);await shot('10-dropback');
-  await p.evaluate(()=>{let best=null,bs=-1;for(const r of OFF){if(!eligible(r)||r.blocker)continue;const [,dd]=nearest(DEF,r.x,r.y);if(dd>bs){bs=dd;best=r}}if(best)aiThrow(best)});
+  await p.evaluate(()=>{if(!play||play.thrown||S.phase!=='live')return;   /* the play can end before the throw (a sack, a scramble): then there is nothing to throw */
+    let best=null,bs=-1;for(const r of OFF){if(!eligible(r)||r.blocker)continue;const [,dd]=nearest(DEF,r.x,r.y);if(dd>bs){bs=dd;best=r}}if(best)aiThrow(best)});
   await p.waitForTimeout(450);await shot('11-air');await p.waitForTimeout(1300);await shot('12-result');await p.waitForTimeout(2500);await shot('13-next');
   await p.close()}
 console.log('saved to',OUT);console.log('ERRORS',errs.length?errs.slice(0,15):'none');await b.close()})();
