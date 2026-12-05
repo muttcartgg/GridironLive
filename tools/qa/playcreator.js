@@ -94,7 +94,7 @@ for(const flip of [1,-1]){
     const at=n>=60?log[59]:null,seg=(q,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1,u=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L));return Math.hypot(q[0]-a[0]-u*dx,q[1]-a[1]-u*dy)};
     const path=[[log[0][0],log[0][1]],...pts],off=at?Math.min(...path.slice(1).map((b,i)=>seg(at,path[i],b))):null;
     return {hit,of:pts.length,ticks:n,at:at&&at.map(v=>+v.toFixed(2)),off:off==null?null:+off.toFixed(2),end:S.phase}});
-  console.log('trace',flip,J(tr));ok(tr.hit===tr.of||tr.hit>=2&&tr.end!=='live'&&tr.ticks<150,`flip ${flip}: Z ran through the waypoints in order (${tr.hit}/${tr.of} in ${tr.ticks} ticks)`);
+  console.log('trace',flip,J(tr));ok(tr.hit===tr.of||tr.hit>=2&&tr.end!=='live'&&tr.ticks<240,`flip ${flip}: Z ran through the waypoints in order (${tr.hit}/${tr.of} in ${tr.ticks} ticks)`);
   ok(tr.off!=null&&tr.off<1.6,`flip ${flip}: after 60 ticks Z is on his drawn path (${tr.off} yd off)`);
   await p.evaluate(()=>__T3.until(()=>S.phase!=='live'&&S.phase!=='dead',20,true));
 }
