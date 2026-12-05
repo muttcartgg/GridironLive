@@ -189,8 +189,9 @@ function sxRemove(t,c){const r=sxTeam(t);if(!r||!c)return;if(FS.cur&&FS.cur.clip
 /* the old single recordings (gl.fsa.e<id> / gl.fsa.a<ABBR>, a data: URL) become the team's first Fight song sound */
 async function sxMigrate(){const rx=/^gl\.fsa\.([ea][^.]+)$/,ks=new Set([...KV.lazy].filter(k=>rx.test(k)));
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(rx.test(k))ks.add(k)}}catch(e){}try{for(const k of Object.keys(window.__NATIVE_KV__||{}))if(rx.test(k))ks.add(k)}catch(e){}
-  if(!ks.size)return 0;await KV.need([...ks]);const ix=sxIdx();let n=0;
-  for(const k of ks){const u=KV.get(k)||'',tk=k.match(rx)[1],i=u.indexOf(',');let ok=!u;
+  if(!ks.size||!KV.ready(SX_KEY))return 0;await KV.need([...ks]);const ix=sxIdx();let n=0;
+  for(const k of ks){if(KV.lazy.has(k))continue;   // not read (the shell did not answer): try again next launch
+    const u=KV.get(k)||'',tk=k.match(rx)[1],i=u.indexOf(',');let ok=!u;
     if(u.startsWith('data:')&&i>0){const b64=u.slice(i+1),id=sxId(),c=b64?sxPut(tk,id,b64):0;
       if(c){const e=ix.teams[tk]||(ix.teams[tk]={name:tk.slice(1),clips:[]});e.clips.push({id,m:'fight',name:'My recording',mime:(u.slice(5,i).split(';')[0]||'audio/mpeg').slice(0,40),n:c,b:b64.length,bytes:Math.round(b64.length*.75),dur:0,s:0,e:0,vol:1,fi:0,fo:0,at:Date.now()});n++;ok=true}}
     else ok=true;   // not a recording: nothing to keep
