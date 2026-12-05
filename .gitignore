@@ -6,3 +6,4 @@ dist/
 .claude/
 tools/qa/out-3d/
 __pycache__/
+tools/qa/out-look/
