@@ -78,7 +78,7 @@ A college football dynasty game for iPhone, presented like a TV broadcast in 3D.
 - Lighter play calling (Retro Bowl feel): a 30-play Core playbook by default in three groups (Run · Pass · Special) with big cards, three Coach's picks and one-tap Repeat; simple defense calls (Coach's call, Base, Cover 3, Cover 2, Man, Blitz, Prevent, Goal line, Sim drive); nothing scrolls. Settings › Gameplay › Playbook: Full (112) brings back every play. Tap the field to snap.
 - Game feel: about 1 second from whistle to the next play call, tap to skip anything, broadcast-style camera cuts with no jumpy zoom, players jog into formation and turn smoothly, catches meet the ball, early button presses count, an aim marker that shows the receiver's spot, brief hit-stop on big hits.
 - Clean field during plays: only the score bug shows while the ball is live; faint routes; bigger selection rings.
-- Fight songs (separate file): brass-band versions of public-domain fight songs, your own recordings for any team, an original march for the rest.
+- Fight songs (separate file): brass-band versions of public-domain fight songs and each school's band name, your own sounds for any team and moment (Settings › Fight songs › Team sounds), an original march for the rest.
 - Fixes: timeout buttons inside both play-call sheets, the pause button no longer covers tabs, and many smaller bugs from an independent test pass.
 
 ## Version 7.7: UI polish and real stadium designs

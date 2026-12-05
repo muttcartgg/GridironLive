@@ -56,7 +56,9 @@ function bandL3(t,song){const city=String(t.city||'').trim(),bd=typeof fsBand===
 function bandStart(cb){
   const t=S.neutral?S.home:hostT(),c2=cerOn(t.c1,t.c2),pants=lum(t.c1)>.12?shade(t.c1,-.55):'#1c1f24',plume=c2,n=120,ini=String(t.city||t.abbr||'A').trim().charAt(0).toUpperCase()||'A';
   const F0=bandBlock(n),F1=bandAssign(F0,bandLetter(ini,n)),star0=bandStar(n,0),F2=bandAssign(F1,star0),ROT=.32;
-  const melody=typeof fsFor==='function'&&(fsFor(t)&&fsFor(t).melody||typeof fsHasAudio==='function'&&fsHasAudio(t)),song=melody&&typeof fsSongName==='function'?fsSongName(t):'';
+  /* the music: the host's own Halftime band sound (07b team sounds), else its fight song (own sound or public-domain melody), else the cadence */
+  const own=typeof sxPick==='function'&&typeof fsOn==='function'&&fsOn()?sxPick(t,'half'):null;
+  const melody=typeof fsFor==='function'&&(fsFor(t)&&fsFor(t).melody||typeof fsHasAudio==='function'&&fsHasAudio(t)),song=own?own.name:melody&&typeof fsSongName==='function'?fsSongName(t):'';
   const sh={kind:'band',dur:18.2,cb,P:[],noChains:true,
     html:bandL3(t,song)+bandReport(),
     build(sh){const G=sh.grp,sk=['#8A5A3A','#D6A47E','#5E3A22','#B98260'];
@@ -74,7 +76,7 @@ function bandStart(cb){
       mk(new THREE.PlaneGeometry(.62,1.05),cm,0,1.1,-.17);const arm=new THREE.Group();arm.position.set(.3,1.58,0);dm.add(arm);
       const mace=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.25,8),wm);mace.position.y=.55;arm.add(mace);const ball2=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),gm);ball2.position.y=1.2;arm.add(ball2);
       sh.dm=dm;sh.arm=arm;G.add(dm);
-      if(melody&&typeof fsPlay==='function'){try{fsPlay(t,'preview')}catch(e){}sh.fs=true}else sh.cad=bandCadence(sh.dur);
+      if(own&&fsClip(t,own,{mode:'half',len:sh.dur}))sh.fs=true;else if(melody&&typeof fsPlay==='function'){try{fsPlay(t,'preview')}catch(e){}sh.fs=true}else sh.cad=bandCadence(sh.dur);
       if(typeof crowdShot==='function')try{crowdShot('clap',.35,{delay:.2,len:3,rel:1})}catch(e){}},
     stop(sh){if(sh.fs&&typeof fsStop==='function')try{fsStop(.6)}catch(e){}if(sh.cad)sh.cad.stop()},
     frame(sh,dt){const T=sh.t,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1),port=G3.h>G3.w*1.2;

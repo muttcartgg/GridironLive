@@ -380,14 +380,14 @@ function aiSpecial(k){
     if(Math.random()<stBlockP('fg',dist,S.away)){dres('Blocked FG');sAdd(S.home,'blk');logPBP(`${S.away.abbr} ${dist}-yard field goal is BLOCKED.`,'big');banner('Blocked!',S.home.c1);sfx('roar');S.shake=.3;
       return setTimeout(()=>{if(S.ot)return otNext('away');if(Math.random()<.08){S.score[0]+=6;banner('Blocked kick returned for a touchdown!',S.home.c1);S.phase='pat';return setTimeout(showPAT,700)}toUser(clamp(127-S.los,11,99),'Blocked field goal')},1300)}
     if(good)sAdd(S.away,'fgm');
-    dres(good?'FG':'Missed FG');if(good&&typeof BC!=='undefined')BC.scoringDrive(S.away);logPBP(`${S.away.abbr} ${dist}-yard field goal is ${good?'good':'no good'}.`);setTimeout(()=>{if(good){S.score[1]+=3;banner(`${S.away.abbr} field goal · ${dist} yd`,S.away.c1);sfx('groan')}else{banner(`${dist}-yd attempt is no good`,S.home.c1);sfx('roar')}if(typeof BC!=='undefined')BC.say('ofg',{good,dist});
+    dres(good?'FG':'Missed FG');if(good&&typeof BC!=='undefined')BC.scoringDrive(S.away);logPBP(`${S.away.abbr} ${dist}-yard field goal is ${good?'good':'no good'}.`);setTimeout(()=>{if(good){S.score[1]+=3;banner(`${S.away.abbr} field goal · ${dist} yd`,S.away.c1);sfx('groan')}else{banner(`${dist}-yd attempt is no good`,S.home.c1);sfx('roar')}fx('aiKick',{good,kind:'fg',dist,team:S.away});if(typeof BC!=='undefined')BC.say('ofg',{good,dist});
       setTimeout(()=>{if(S.ot)return otNext('away');if(good)return boundary(()=>kickoffTo('home','Kickoff'));toUser(Math.max(30,120-S.los),'Missed field goal')},1300)},500);return}
 }
 function aiPAT(){
   const diff=S.score[1]-S.score[0];
   const goTwo=(S.ot&&S.otRound>=2)||(!S.ot&&S.q===4&&S.clock<S.qlen*.55&&[-2,-5,-9,-10,-12,-16,1,5,12].includes(diff))||(!S.ot&&S.q===3&&S.clock<S.qlen*.5&&[-2,-10].includes(diff))||(!S.ot&&S.q===4&&S.clock<S.qlen*.12&&diff===-1&&Math.random()<.35);
   if(goTwo){toast(`${S.away.abbr} goes for two`);S.conv=true;S.los=107;S.ballY=CEN;S.down=1;S.firstDownX=110;return setTimeout(toPresnap,700)}
-  const blk=Math.random()<stBlockP('xp',33,S.away),good=!blk&&Math.random()<.965;sAdd(S.away,'xpa');if(blk)sAdd(S.home,'blk');if(good){S.score[1]+=1;sAdd(S.away,'xpm')}toast(good?`${S.away.abbr} extra point is good`:blk?'Extra point BLOCKED!':'Extra point is no good!');
+  const blk=Math.random()<stBlockP('xp',33,S.away),good=!blk&&Math.random()<.965;sAdd(S.away,'xpa');if(blk)sAdd(S.home,'blk');if(good){S.score[1]+=1;sAdd(S.away,'xpm')}fx('aiKick',{good,kind:'xp',team:S.away});toast(good?`${S.away.abbr} extra point is good`:blk?'Extra point BLOCKED!':'Extra point is no good!');
   setTimeout(()=>{if(S.ot)return otNext('away');boundary(()=>kickoffTo('home','Kickoff'))},900);
 }
 
@@ -688,7 +688,7 @@ function applyResult(){
 function scoreSafety(){dres('Safety');S.clockRun=false;S.rzActive=false;fx('safety',{team:defT()});
   if(uOff()){S.score[1]+=2;banner('Safety',S.away.c1);if(S.ot)return stOTOver();return boundary(()=>stKickoff('away','deep',30,'Free kick after the safety'))}
   S.score[0]+=2;banner('Safety!',S.home.c1);sfx('roar');if(S.ot)return stOTOver();return boundary(()=>stKickoff('home','deep',30,'Free kick after the safety'))}
-function turnoverDowns(nx){dres('Downs');banner('Turnover on downs','#5B6672');S.rzActive=false;S.clockRun=false;if(uOff())return toOpp(clamp(nx-10,1,99),'Turnover on downs');return toUser(clamp(120-nx,11,99),'Turnover on downs')}
+function turnoverDowns(nx){dres('Downs');fx('downs',{team:uOff()?S.away:S.home});banner('Turnover on downs','#5B6672');S.rzActive=false;S.clockRun=false;if(uOff())return toOpp(clamp(nx-10,1,99),'Turnover on downs');return toUser(clamp(120-nx,11,99),'Turnover on downs')}
 function aiWantsTO(){
   if(S.to[1]<=0||S.ot||!S.clockRun||S.clock<=0||S.toDB&&S.toDB[1])return false;
   const diff=S.score[1]-S.score[0],late4=S.q===4&&S.clock<=S.qlen*.33+10,late2=S.q===2&&S.clock<=S.qlen*.15+5;

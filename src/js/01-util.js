@@ -50,8 +50,16 @@ const KV={
       try{h.postMessage({id,keys})}catch(e){console.error(e);keys.forEach(k=>this.lazy.delete(k));done();return}
       setTimeout(()=>{if(this.waits[id]){console.warn('kvget timed out',keys);done()}},10000)});
   },
-  /* background fill after boot, one key per request so the page stays responsive */
-  prefetch(){if(this._pf||!this.lazy.size)return;this._pf=1;const next=()=>{const k=[...this.lazy][0];if(!k){this._pf=0;return}this.need([k]).then(()=>{this.lazy.delete(k);setTimeout(next,30)})};setTimeout(next,1200)}
+  /* background fill after boot, one key per request so the page stays responsive (cold keys stay on the device) */
+  prefetch(){if(this._pf||!this.lazy.size)return;this._pf=1;const next=()=>{const k=[...this.lazy].find(x=>!this.cold(x));if(!k){this._pf=0;return}this.need([k]).then(()=>{this.lazy.delete(k);setTimeout(next,30)})};setTimeout(next,1200)},
+  /* cold values: big, written once and read rarely (team sound clips, 07b gl.fsa.*). On iOS they go straight to the shell
+     and stay listed as lazy: fetched with need() when a clip plays and dropped again after, never kept in memory, copied to
+     localStorage or prefetched. In a browser they go to localStorage. setCold is false when the value could not be stored. */
+  cold:k=>String(k).startsWith('gl.fsa.'),
+  setCold(k,v){let h=null;try{h=window.webkit.messageHandlers.kv}catch(e){}
+    if(h){try{h.postMessage({k,v:v==null?'':String(v)})}catch(e){return false}const n=window.__NATIVE_KV__;if(n)delete n[k];if(v==null)this.lazy.delete(k);else this.lazy.add(k);try{localStorage.removeItem(k)}catch(e){}return true}
+    try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,String(v));return true}catch(e){return false}},
+  drop(k){let h=null;try{h=window.webkit.messageHandlers.kvget}catch(e){}const n=window.__NATIVE_KV__;if(h&&n&&typeof n[k]==='string'){delete n[k];this.lazy.add(k)}}
 };
 window.__kvReply=(id,vals)=>{
   try{const n=window.__NATIVE_KV__=window.__NATIVE_KV__||{};vals=vals||{};

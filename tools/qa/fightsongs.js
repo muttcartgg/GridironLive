@@ -53,11 +53,11 @@ const row=(id)=>p.evaluate(id=>{const t=T(id),q=document.querySelector('#fsQ');q
 const myId=await p.evaluate(t=>LG.teams.find(x=>x.abbr===t).id,TEAM),SONG=await p.evaluate(ids=>ids.map(id=>fsSongName(T(id))),[myId,PL]);
 const lst={mine:await row(myId),plain:await row(PL),bySearch:await p.evaluate(b=>{const q=document.querySelector('#fsQ');q.value=b;q.dispatchEvent(new Event('input'));return document.querySelectorAll('#fsList [data-fsrow]').length},BAND)};
 ok('settings list band',lst,lst.mine&&lst.mine.includes(SONG[0]+(mine.year?' ('+mine.year+')':'')+' · '+BAND)&&lst.mine.includes(BAND)&&lst.plain&&lst.plain.includes(band.city+' Marching Band')&&lst.bySearch===1);
-/* upload a recording for the opponent-to-be through Settings › Fight songs */
+/* the user's own fight song for a school the file lacks: Team sounds › the team › Fight song › Add (soundimport.js covers the rest) */
 const W=wav();
-const upTeam=await p.evaluate(()=>{const t=LG.teams.find(x=>x.abbr==='KENN')||LG.teams.find(x=>!fsFor(x)&&x.id!==LG.user);document.querySelector('#fsQ').value=t.city;document.querySelector('#fsQ').dispatchEvent(new Event('input'));return t.id});
-await p.setInputFiles(`[data-fsu="${upTeam}"]`,W);await p.waitForTimeout(400);
-const up=await p.evaluate(id=>{const t=T(id);return {has:fsHasAudio(t),status:fsStatus(t),row:document.querySelector('#fsList').innerText.replace(/\s+/g,' ').slice(0,120)}},upTeam);ok('upload',up,up.has&&/Your recording/.test(up.status));
+const upTeam=await p.evaluate(()=>{const t=LG.teams.find(x=>x.abbr==='KENN')||LG.teams.find(x=>!fsFor(x)&&x.id!==LG.user);document.querySelector('#fsQ').value=t.city;document.querySelector('#fsQ').dispatchEvent(new Event('input'));document.querySelector(`[data-fst="${t.id}"]`).click();return t.id});
+await p.waitForSelector('[data-sxadd="fight"]',{state:'attached'});await p.setInputFiles('[data-sxadd="fight"]',W);await p.waitForSelector('#sxWave',{timeout:15000});
+const up=await p.evaluate(id=>{const t=T(id);return {has:fsHasAudio(t),status:fsStatus(t),n:sxAll(t).length}},upTeam);ok('upload',up,up.has&&up.status==='Your fight song'&&up.n===1);
 await p.evaluate(()=>{closeModal();showHub('home')});
 /* a live game */
 await Q.toUserGame(p);

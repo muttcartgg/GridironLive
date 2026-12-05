@@ -101,7 +101,8 @@ function entStart(cb){
         sh.fl.push(Object.assign(c,{g:g2,flag:f,t0:.35+i*.3,s:i%2?1:-1,xs:11.2+(i>>1)*3.4,zs:8.2+(i>>1)*.6}))}
       if(sty.smoke)sh.smoke=entSmoke(sh,150);
       sh.cols=['#EDEEF0','#D9DBDF','#F6F6F6',lum(t.c1)>.08?shade(t.c1,.25):'#C9CCD2'];
-      if(typeof drumline==='function')try{drumline(true)}catch(e){}},
+      /* the team's own Entrance sound (07b team sounds) plays them out instead of the drumline; the opening kickoff then skips it */
+      if(typeof sxPlay==='function'&&sxPlay(t,'entrance',{len:sh.dur+4})){if(typeof FS!=='undefined')FS.ent=S.game||S.home}else if(typeof drumline==='function')try{drumline(true)}catch(e){}},
     frame(sh,dt){const T=sh.t,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1);
       /* runners */
       let lead=-9;for(const p of sh.P){const ox=p.x,oy=p.y;if(T>=p._t){const run=(T-p._t)*p._v,x=Math.min(p._end,x0+run);p.x=x;const past=Math.max(0,x-bx);p.y=p._y0+past*p._sp*.55;
