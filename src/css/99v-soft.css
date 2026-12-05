@@ -116,7 +116,7 @@
 :root[data-ui] #modal .btns.cta{box-shadow:0 -10px 20px -14px rgba(0,0,0,.7);border-top:0}
 :root[data-ui] #toast,:root[data-ui] #app:has(>.screen:not([hidden])) #toast{border-radius:var(--r-pill);padding:11px 18px}
 :root[data-ui] .td-hero{border-radius:var(--r-card)}
-:root[data-ui] .cfpb{margin:0;border-top:0;border-image:none;border-radius:var(--r-card);overflow:hidden}   /* CFP board: no silver rule across the top */
+:root[data-ui] .cfpb{border-top:0;border-image:none;border-radius:var(--r-card);overflow:hidden}   /* CFP board: no silver rule across the top (its width stays, so Replay show clears the title) */
 
 /* ---------- title and team picker ---------- */
 :root[data-ui] #setup .tp{border:0;border-radius:var(--r-row);box-shadow:var(--lift-s);background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 30%,var(--c-raise)),var(--c-raise) 55%)}
