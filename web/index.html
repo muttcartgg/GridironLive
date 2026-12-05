@@ -1911,6 +1911,8 @@ table.sched td.n{vertical-align:top}
 :root[data-render="3d"] #kickHead{text-shadow:0 1px 3px rgba(0,0,0,.8)}
 /* the stadium flyover / beauty shot (08t-view g3Establish): the score bug and the toast step aside for the lower third */
 :root[data-est] #sb,:root[data-est] #toast,:root[data-est] #ticker{opacity:0!important;visibility:hidden!important;transition:opacity .25s}
+/* Settings › Look (08v-look): the Field look switch keeps a 40 px touch target */
+#lookCard .seg button{min-height:40px}
 
 /* 08y · ceremonies (entrance, halftime band, trophy presentation), the bowl lower third, pregame upgrades */
 #cerOv{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity .35s ease}
@@ -4092,6 +4094,421 @@ html.pad-on .h2s-tabs .gph-l,html.pad-on .h2s-tabs .gph-r{display:inline-flex}
 #tvw.rm.out{animation:tvwFadeOut var(--d,300ms) linear both}
 @keyframes tvwFade{0%{opacity:0}40%,58%{opacity:1}100%{opacity:0}}
 @keyframes tvwFadeOut{0%,25%{opacity:1}100%{opacity:0}}
+
+/* =========================================================
+   99s · The slot manager (04 showSlots: twelve slots), the slot pickers in Import / Restore, and Settings › Look.
+   Both menu styles: everything reads the shared tokens (--c-*), which Team colors (99u) re-points.
+     row     slot number on the school's colour, team mark, school, record · season · week · last played, Continue;
+             a tap opens its tools under it
+     empty   one strip of "+" tiles
+   ========================================================= */
+#setup .ttl-word{font-size:clamp(56px,min(21vw,22vh),150px)}   /* the wordmark fits a 390-wide screen (it ran off the right edge) */
+.sm-bar{display:flex;align-items:flex-end;gap:12px}
+.sm-bar .ttl-h{flex:1;min-width:0;margin-top:6px;white-space:nowrap}
+.sm-bar .ttl-cnt{margin-left:10px}
+@media (max-width:440px){.sm-bar:has(.sm-sort) .sm-used{display:none}}
+.sm-sort{flex:none;margin-bottom:-2px}
+:where(.screen) .seg.sm-sort button{min-height:40px;padding:0 12px}
+.sm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px;align-items:start}
+.sm-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding-right:10px;border-radius:6px;overflow:hidden;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--d) 34%,var(--c-raise)) 0%,var(--c-raise) 58%);box-shadow:0 0 0 1px var(--c-rule),0 6px 16px rgba(0,0,0,.25)}
+.sm-row.open{box-shadow:0 0 0 1px var(--c-rule2),0 10px 22px rgba(0,0,0,.35)}
+.sm-tap{display:grid;grid-template-columns:24px 36px minmax(0,1fr);align-items:center;gap:0 9px;min-height:64px;padding:0;border:0;border-radius:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.sm-tap:active{background:color-mix(in srgb,var(--c-chalk) 5%,transparent)}
+.sm-n{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--d);color:var(--di);font:800 16px/1 var(--f-disp);box-shadow:inset -2px 0 0 var(--c2)}
+.sm-n+.badge,.sm-tap .badge{--s:36px;flex:none}
+.sm-id{display:flex;flex-direction:column;gap:5px;min-width:0}
+/* line 1: the school; the nickname wraps onto a clipped second line (so it simply drops out) when the two don't fit */
+.sm-id b{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px;height:19px;overflow:hidden;font:800 19px/19px var(--f-disp);letter-spacing:.01em;text-transform:uppercase;color:var(--c-chalk)}
+.sm-cy{flex:none;max-width:100%;white-space:nowrap}
+/* line 2: record · season · week · last played, in short forms that fit 390 pt */
+.sm-id small{display:flex;align-items:center;min-width:0;white-space:nowrap;font:600 12px/1.2 var(--f-text);color:var(--c-mute)}
+.sm-id small>span{flex:none}
+.sm-id small>span+span::before{content:"·";margin:0 5px;color:var(--c-faint)}
+.sm-rec{color:var(--c-chalk);font-weight:700}
+.sm-nk{flex:none;white-space:nowrap;font:700 13px/19px var(--f-text);letter-spacing:0;text-transform:none;color:var(--c-mute)}
+.sm-live{flex:none;margin-right:6px;padding:2px 5px;border-radius:3px;background:#C8323A;color:#fff;font:800 10px/1.1 var(--f-text);font-style:normal;letter-spacing:.06em;text-transform:uppercase}
+.sm-chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.8;transition:transform var(--t-fast) var(--ease-out)}
+.sm-row.open .sm-chev{transform:rotate(180deg)}
+.sm-n .sm-chev{order:2}
+/* Continue: the label and a play mark; on a phone held upright, the mark alone (the label stays for VoiceOver) */
+:where(.screen) .btn.sm-go,.btn.sm-go{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 13px;font-size:12.5px;letter-spacing:.05em}
+.sm-go svg{flex:none;width:16px;height:16px;fill:currentColor}
+.sm-go.busy svg{animation:smBusy .8s linear infinite}
+@keyframes smBusy{to{transform:rotate(360deg)}}
+@media (max-width:440px){
+  :where(.screen) .btn.sm-go,.btn.sm-go{width:48px;padding:0}
+  .sm-go .sm-gl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .sm-go svg{width:20px;height:20px}
+}
+.sm-acts{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;margin-right:-10px;padding:10px 12px 12px 38px;border-top:1px solid var(--c-rule);background:color-mix(in srgb,var(--c-base) 45%,transparent)}
+.sm-acts[hidden]{display:none}
+.sm-who{margin:0;font:500 13px/1.35 var(--f-text);color:var(--c-mute)}
+.sm-who b{color:var(--c-chalk);font-weight:700}
+.sm-acts .btns{display:flex;flex-wrap:wrap;gap:6px}
+:where(.screen) .sm-acts .btn.sm{min-height:40px}
+:where(.screen) .sm-acts .btn.sm-del{color:#FF9AA0}
+.sm-form{display:flex;flex-direction:column;gap:8px}
+.sm-form[hidden],.sm-tools[hidden]{display:none!important}
+.sm-warn{color:#FF9AA0!important}
+.sm-new{display:flex;flex-direction:column;gap:8px}
+.sm-nh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sm-nh .eyebrow{font:800 17px/1 var(--f-disp);letter-spacing:.03em;text-transform:uppercase;color:var(--c-chalk)}
+.sm-empty{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.sm-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:4px;border:1.5px dashed var(--c-rule2);border-radius:6px;background:color-mix(in srgb,var(--c-chalk) 4%,transparent);color:var(--c-mute);font:600 11.5px/1 var(--f-text);cursor:pointer}
+.sm-add:active{transform:scale(.97)}
+.sm-plus{font:800 20px/1 var(--f-disp);color:var(--c-chalk)}
+.sm-new:only-of-type .sm-add:first-child{grid-column:1/-1;flex-direction:row;gap:10px;min-height:60px;font-size:14px;color:var(--c-chalk)}
+:root[data-ui=team] .sm-add{border-color:color-mix(in srgb,var(--tm-acc) 45%,transparent)}
+:root[data-ui=team] .sm-plus{color:var(--tm-acc)}
+@media (orientation:landscape) and (max-height:520px){
+  #setup.title .sm-bar,#setup.title .sm-list,#setup.title .sm-new{grid-column:2}
+  #setup.title .sm-list{grid-template-columns:1fr}
+}
+/* slot pickers (Import save, Restore from file, Duplicate): twelve numbers in two rows of six */
+.setrow:has(>.slotpick){flex-direction:column;align-items:stretch;gap:6px}
+:where(.screen,#modal,#pausem) .seg.slotpick,.seg.slotpick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:3px;overflow:visible}
+:where(.screen,#modal,#pausem) .seg.slotpick button,.seg.slotpick button{min-height:40px;padding:0;border-radius:4px;box-shadow:none}
+.seg.slotpick button.full:not([aria-pressed="true"]){text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--c-mute) 60%,transparent)}
+
+/* Settings › Look: one tile per menu style, with its swatches */
+.lk-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lk-pick button{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;min-height:64px;padding:8px 8px 10px;border:0;border-radius:6px;background:var(--c-ctrl);box-shadow:inset 0 0 0 1px var(--c-rule2);color:var(--c-chalk);text-align:left;cursor:pointer}
+.lk-pick button[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--accent,var(--c-acc))}
+.lk-pick button[aria-checked="true"]::after{content:"";position:absolute;top:13px;right:13px;width:14px;height:14px;border-radius:50%;background:var(--accent,var(--c-acc)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m3.6 7.2 2.3 2.3 4.6-4.8' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 0 0 2px var(--c-ctrl)}
+.lk-sw{display:flex;height:24px;border-radius:3px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.lk-sw i{flex:1}.lk-sw i:first-child{flex:2}
+.lk-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lk-t b{font:800 17px/1 var(--f-disp);letter-spacing:.02em;text-transform:uppercase}
+.lk-t small{font:500 12px/1.3 var(--f-text);color:var(--c-mute)}
+
+/* settings rows with four or more choices fit without a hidden end (Difficulty showed "HEISMA") */
+:where(.screen) .sr>.seg.many>button{padding:0 7px;letter-spacing:.02em}
+/* the schedule's kickoff line shares a class name with the loading skeleton (90 .sk): no pulsing grey box behind it */
+table.sched small.sk{background:none;animation:none;border-radius:0}
+/* the coaches' hot-seat rows (04h) share .hs-row with the studio's Heisman rows (97b): keep them plain list rows, so the
+   News tab no longer runs 4px off the side of a phone */
+.lrow.hs-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px;border-left:0;border-radius:0;background:none;animation:none}
+/* call sheet: play names wrap onto a second line (and step down a little) instead of losing their end
+   ("FOUR VERTICALS", "BUBBLE SCREEN"), like the Playbook grid (47 .pbk-card) */
+#callRow .pbgrid .pcard b,.pbgrid.core .pcard b{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;line-height:1.02}
+@media (max-width:360px){#callRow .pbgrid .pcard b,.pbgrid.core .pcard b{font-size:14px}}
+
+/* =========================================================
+   99u · Menu style "Team colors" (html[data-ui="team"], set by 01c UI.apply). The Broadcast package (97) stays
+   underneath untouched; this layer points its tokens at the school's palette (--tm-*, all contrast-checked in 01c)
+   and restyles the parts that had fixed graphite. Score bugs and network graphics are left alone.
+     surfaces  bg0 screen · bg1 panel · bg2 raised · bg3 control, near-black tinted with the school's hue
+     band      the school's colour field: hub header, title strips, team picker hero; pinstripes on the right
+     pri       label-carrying fills: primary buttons, the active tab, selected chips and segments
+     acc       state on dark: focus ring, toggles, progress, underlines, the "you" row edge, small labels
+   Every fill keeps a solid background-color equal to its worst case for its text (the QA measures that); gradients
+   on top only move away from the text colour (white text: darker; dark text: lighter).
+   ========================================================= */
+:root[data-ui=team]{
+  --c-base:var(--tm-bg0);--c-raise:var(--tm-bg1);--c-ctrl:var(--tm-bg2);
+  --c-rule:color-mix(in srgb,var(--tm-line) 40%,transparent);--c-rule2:color-mix(in srgb,var(--tm-line) 78%,transparent);
+  --c-chalk:var(--tm-ink);--c-mute:var(--tm-mute);--c-faint:var(--tm-faint);
+  --p-top:var(--tm-bg2);--p-mid:var(--tm-bg1);--p-bot:var(--tm-bg1);
+  --g-panel:linear-gradient(180deg,var(--tm-bg2),var(--tm-bg1) 72px);
+  --g-bar:linear-gradient(100deg,var(--tm-strip) 0%,var(--tm-bg2) 78%);
+  --g-field:linear-gradient(112deg,var(--tm-band) 0%,var(--tm-band) 38%,var(--tm-band2) 100%);
+  --g-sheen:linear-gradient(180deg,var(--tm-bHi),transparent 52%,var(--tm-bLo));
+  --tm-pat:repeating-linear-gradient(-62deg,var(--tm-bPat) 0 2px,transparent 2px 10px);
+  --bevel:0 0 0 1px color-mix(in srgb,var(--tm-line) 34%,transparent),0 10px 24px rgba(0,0,0,.34);
+  --tm-r:6px;--glass:color-mix(in srgb,var(--tm-bg1) 95%,transparent);--glass2:color-mix(in srgb,var(--tm-bg2) 97%,transparent);
+  --hud-bar:linear-gradient(180deg,color-mix(in srgb,var(--tm-bg2) 92%,transparent),color-mix(in srgb,var(--tm-bg0) 92%,transparent));
+  --on:var(--tm-acc);--accent:var(--tm-acc);
+  --studio:repeating-conic-gradient(from 196deg at 50% -18%,rgba(255,255,255,.035) 0 2.5deg,transparent 2.5deg 8deg),radial-gradient(110% 46% at 50% -4%,color-mix(in srgb,var(--tm-band) 46%,transparent),transparent 72%),linear-gradient(180deg,var(--tm-bg1),var(--tm-bg0) 70%);   /* studio shows and the CFP reveal */
+}
+:root[data-ui=team] body{background:var(--tm-bg0)}
+:root[data-ui=team] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--tm-acc);outline-offset:2px}
+
+/* ---------- backdrops: the school's colour washes down from the top; the hub keeps its stadium, tinted ---------- */
+:root[data-ui=team] .screen{background:
+  radial-gradient(120% 52% at 50% -6%,color-mix(in srgb,var(--tm-band) 42%,transparent),transparent 70%),
+  linear-gradient(180deg,var(--tm-bg1) 0%,var(--tm-bg0) 46%),var(--tm-bg0)}
+:root[data-ui=team] #hub{background:linear-gradient(180deg,color-mix(in srgb,var(--tm-bg0) 22%,transparent) 0%,color-mix(in srgb,var(--tm-bg0) 74%,transparent) 40%,var(--tm-bg0) 88%),
+  linear-gradient(180deg,color-mix(in srgb,var(--tm-band) 30%,transparent),transparent 60%),var(--hub-bg,none) center 18%/cover no-repeat,var(--tm-bg0)}
+:root[data-ui=team] #hub::before{background:linear-gradient(180deg,color-mix(in srgb,var(--tm-bg0) 16%,transparent) 0%,color-mix(in srgb,var(--tm-bg0) 70%,transparent) 40%,var(--tm-bg0) 88%),
+  linear-gradient(180deg,color-mix(in srgb,var(--tm-band) 30%,transparent),transparent 60%),var(--hub-bg3,none) center 30%/cover no-repeat,var(--tm-bg0)}
+
+/* ---------- hub header: the school's band with pinstripes and its logo, a strap underneath ---------- */
+:root[data-ui=team] #hub .ht-band{border-radius:var(--tm-r) var(--tm-r) 0 0;background-color:var(--tm-band);background-image:var(--g-sheen),var(--g-field);color:var(--tm-bInk);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 28px rgba(0,0,0,.45)}
+:root[data-ui=team] #hub .ht-band::after{content:"";position:absolute;inset:auto -4% auto auto;top:50%;width:min(46%,230px);aspect-ratio:1;transform:translateY(-50%) rotate(-8deg);background:var(--tm-logo) center/contain no-repeat;filter:var(--tm-wmF);opacity:var(--tm-wmO);pointer-events:none}   /* the pack's logo, embossed (never drawn) */
+:root[data-ui=team] #hub .ht-band::before{right:0;width:58%;background:var(--tm-pat);-webkit-mask:linear-gradient(90deg,transparent,#000 40%);mask:linear-gradient(90deg,transparent,#000 40%)}
+:root[data-ui=team] #hub .ht-band .who small{opacity:1;font-weight:700}
+:root[data-ui=team] #hub .ht-band .who .nick{opacity:1;font-weight:600}
+:root[data-ui=team] #hub .ht-band .who b{text-shadow:none}
+:root[data-ui=team] #hub .ht-band .ht-stats div{background:var(--tm-band3);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tm-bInk) 14%,transparent);border-radius:4px}
+:root[data-ui=team] #hub .ht-band .ht-stats em{opacity:1}
+:root[data-ui=team] #hub .ht-band .ht-stats .g b{color:inherit;text-shadow:none}
+:root[data-ui=team] #hub .ht-band .ht-stats .g em::before{content:"";display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:currentColor;vertical-align:1px}
+:root[data-ui=team] #hub .ht-sub{border-radius:0 0 var(--tm-r) var(--tm-r);background:var(--tm-bg1);box-shadow:inset 0 -2px 0 var(--tm-acc),0 12px 26px rgba(0,0,0,.4)}
+:root[data-ui=team] #hub .ht-sub em{color:var(--tm-acc)}
+:root[data-ui=team] #hub .ht-name{background:var(--tm-bg3);box-shadow:inset 0 0 0 1px var(--c-rule2);color:var(--tm-ink)}
+
+/* ---------- sub-tabs and the tab bar ---------- */
+:root[data-ui=team] #hub>.subtabs{background:color-mix(in srgb,var(--tm-bg0) 94%,transparent);box-shadow:inset 0 -1px 0 var(--c-rule),0 6px 14px rgba(0,0,0,.25)}
+:root[data-ui=team] #hub>.subtabs button{color:var(--tm-mute)}
+:root[data-ui=team] #hub>.subtabs button[aria-selected="true"]{color:var(--tm-ink);background:linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--tm-acc) 14%,transparent))}
+:root[data-ui=team] #hub>.subtabs button[aria-selected="true"]::after{background:var(--tm-acc);box-shadow:none}
+:root[data-ui=team] #hub>.tabs{background:var(--tm-bg1);box-shadow:inset 0 1px 0 var(--c-rule),0 -6px 16px rgba(0,0,0,.35)}
+:root[data-ui=team] #hub>.tabs button{color:var(--tm-mute)}
+:root[data-ui=team] #hub>.tabs button svg{color:inherit}
+:root[data-ui=team] #hub>.tabs button[aria-selected="true"]{color:var(--tm-pInk);background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 60%,var(--tm-pLo));box-shadow:none}
+:root[data-ui=team] #hub>.tabs button[aria-selected="true"]::before{background:var(--tm-ind)}
+:root[data-ui=team] #hub>.tabs button[aria-selected="true"] svg{color:var(--tm-pInk)}
+:root[data-ui=team] #hub>.tabs button .dot{background:var(--tm-acc)}
+@media (orientation:landscape) and (max-height:520px){:root[data-ui=team] #hub>.tabs{box-shadow:inset -1px 0 0 var(--c-rule),6px 0 16px rgba(0,0,0,.3)}}
+
+/* ---------- ticker ---------- */
+:root[data-ui=team] #hub>.tkr,:root[data-ui=team] #ticker{background:var(--tm-bg0);box-shadow:inset 0 1px 0 var(--c-rule)}
+:root[data-ui=team] .tkr .lab{background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 60%,var(--tm-pLo));color:var(--tm-pInk)}
+:root[data-ui=team] .tkr .tt{color:var(--tm-mute)}:root[data-ui=team] .tkr .tt.w,:root[data-ui=team] .tkr .tt b{color:var(--tm-ink)}
+
+/* ---------- panels: tinted glass, a title strip in the school's colour, one accent notch ---------- */
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card:not(.ng){background-color:var(--tm-bg1);background-image:var(--g-panel);border-radius:var(--tm-r);box-shadow:var(--bevel)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card.hero:not(.ng){background-image:linear-gradient(180deg,var(--tm-strip),var(--tm-bg1) 70%)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card:not(.ng)>:is(.h2,.eyebrow):first-child{border-radius:var(--tm-r) var(--tm-r) 0 0;background-color:var(--tm-strip);background-image:var(--g-bar);color:var(--tm-ink);box-shadow:inset 0 -1px 0 var(--c-rule)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card:not(.ng)>.eyebrow:first-child{color:var(--tm-ink)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card:not(.ng)>:is(.h2,.eyebrow):first-child::before{top:9px;bottom:9px;width:4px;border-radius:0 2px 2px 0;background:var(--tm-acc)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card.tour{box-shadow:var(--bevel),inset 0 3px 0 var(--tm-acc)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card.tour>:is(.h2,.eyebrow):first-child::before{background:var(--tm-acc)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .card.dec{box-shadow:var(--bevel),inset 0 3px 0 var(--tm-acc)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .eyebrow{color:var(--tm-mute)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .note{color:var(--tm-mute)}
+:root[data-ui=team] .stars i{color:color-mix(in srgb,var(--tm-ink) 22%,transparent)}
+
+/* ---------- buttons ---------- */
+:root[data-ui=team] .btn,:root[data-ui=team] :where(.screen,#modal,#pausem) .btn{border-radius:5px;color:var(--tm-pInk);background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 55%,var(--tm-pLo));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.28);text-shadow:none}
+:root[data-ui=team] .btn.ghost,:root[data-ui=team] :where(.screen,#modal,#pausem) .btn.ghost,:root[data-ui=team] :where(.screen,#modal,#pausem) .card.tour .btns .btn{color:var(--tm-ink);background-color:var(--tm-bg2);background-image:linear-gradient(180deg,var(--tm-bg3),var(--tm-bg2) 70%);
+  box-shadow:inset 0 0 0 1px var(--c-rule2),0 4px 10px rgba(0,0,0,.22)}
+:root[data-ui=team] .btn.light,:root[data-ui=team] :where(.screen,#modal,#pausem) .btn.light{color:#121316;background-color:#F2F0EB;background-image:linear-gradient(180deg,#FFFFFF,#E6E3DC);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.28)}
+:root[data-ui=team] .btn.danger,:root[data-ui=team] :where(.screen,#modal,#pausem) .btn.danger{color:#fff;background-color:#B3262C;background-image:linear-gradient(180deg,#D23A40,#B3262C)}
+:root[data-ui=team] .btn.sm[aria-pressed="true"],:root[data-ui=team] :where(.screen,#modal,#pausem) .btn.sm[aria-pressed="true"]{color:var(--tm-pInk);background-color:var(--tm-pri);background-image:none}
+:root[data-ui=team] .linkbtn,:root[data-ui=team] :where(.screen,#modal,#pausem) .linkbtn{border-radius:4px;background:var(--tm-bg3);box-shadow:inset 0 0 0 1px var(--c-rule2);color:var(--tm-ink)}
+
+/* ---------- chips, segmented controls, toggles, tags, inputs ---------- */
+:root[data-ui=team] :where(.screen,#modal,#pausem) .chipbtn,:root[data-ui=team] .chipbtn{border-radius:999px;background:var(--tm-bg2);box-shadow:inset 0 0 0 1px var(--c-rule2);color:var(--tm-mute)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .chipbtn[aria-pressed="true"],:root[data-ui=team] .chipbtn[aria-pressed="true"]{color:var(--tm-pInk);background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 60%,var(--tm-pLo));box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .seg,:root[data-ui=team] .seg{border-radius:6px;background:var(--tm-bg0);box-shadow:inset 0 0 0 1px var(--c-rule2)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .seg button,:root[data-ui=team] .seg button{border-radius:4px;color:var(--tm-mute)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .seg button[aria-pressed="true"],:root[data-ui=team] .seg button[aria-pressed="true"]{color:var(--tm-pInk);background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 60%,var(--tm-pLo));box-shadow:0 1px 3px rgba(0,0,0,.35)}
+:root[data-ui=team] .seg.tg{background:none;box-shadow:none}
+:root[data-ui=team] .seg.tg button{border-radius:999px;background:var(--tm-bg3);box-shadow:inset 0 0 0 1px var(--c-rule2)}
+:root[data-ui=team] .seg.tg button i{border-radius:50%;background:var(--tm-mute)}
+:root[data-ui=team] .seg.tg button[aria-checked="true"]{background:var(--tm-acc);box-shadow:none}
+:root[data-ui=team] .seg.tg button[aria-checked="true"] i{background:var(--tm-aInk)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) .tag,:root[data-ui=team] .tag{border-radius:3px;background:color-mix(in srgb,var(--tm-ink) 11%,transparent);box-shadow:none;color:var(--tm-ink)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) :is(input[type=text],input[type=search],select,textarea){border-radius:5px;background-color:var(--tm-bg0);border-color:var(--c-rule2);color:var(--tm-ink)}
+:root[data-ui=team] :where(.screen,#modal,#pausem) :is(input,select,textarea):focus{border-color:var(--tm-acc)}
+:root[data-ui=team] input[type=range]{accent-color:var(--tm-acc)}
+
+/* ---------- tables, rows, tiles, meters ---------- */
+:root[data-ui=team] :is(.screen,#modal,#pausem) th{background:var(--tm-bg2);color:var(--tm-mute);box-shadow:inset 0 -1px 0 var(--c-rule2)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) td{border-bottom-color:var(--c-rule)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--tm-ink) 3%,transparent)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) tr.me td{background:var(--tm-hl)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) tr.me td:first-child{box-shadow:inset 3px 0 0 var(--tm-acc)}
+:root[data-ui=team] .mtab tr.me td.mrk,:root[data-ui=team] .mtab tr.me td.mtm{background:var(--tm-hl)}
+:root[data-ui=team] :is(.aw-t.me,.lrow.me,.res-g.me){box-shadow:inset 3px 0 0 var(--tm-acc)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) :is(.lrow,.rrow){border-bottom-color:var(--c-rule)}
+:root[data-ui=team] :is(.screen,#modal,#pausem) .kpis div,:root[data-ui=team] :is(.screen,#modal,#pausem) .tcase .tile{border-radius:5px;background:var(--tm-bg0);box-shadow:inset 0 0 0 1px var(--c-rule)}
+:root[data-ui=team] .meter,:root[data-ui=team] :where(.screen,#modal,#pausem) .meter{border-radius:3px;background:var(--tm-bg0);box-shadow:inset 0 0 0 1px var(--c-rule)}
+:root[data-ui=team] .meter i{border-radius:3px}
+:root[data-ui=team] .sp-track i.now{background:var(--tm-acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--tm-acc) 35%,transparent)}
+:root[data-ui=team] .ovr{box-shadow:none}
+
+/* ---------- modals, sheets ---------- */
+:root[data-ui=team] #modal>.panel,:root[data-ui=team] #pausem>.panel{background-color:var(--tm-bg1);background-image:var(--g-panel);border-radius:8px;box-shadow:inset 0 3px 0 var(--tm-acc),0 0 0 1px color-mix(in srgb,var(--tm-line) 40%,transparent),0 18px 40px rgba(0,0,0,.55)}
+@media (max-width:600px) and (orientation:portrait){:root[data-ui=team] #modal>.panel{border-radius:12px 12px 0 0}}
+:root[data-ui=team] #modal .btns.cta{background:color-mix(in srgb,var(--tm-bg1) 97%,transparent);box-shadow:inset 0 1px 0 var(--c-rule)}
+:root[data-ui=team] #toast{box-shadow:inset 3px 0 0 var(--tm-acc),0 4px 12px rgba(0,0,0,.45)}
+
+/* ---------- next game board ---------- */
+:root[data-ui=team] :is(.screen,#modal) .card.ng{border-radius:var(--tm-r);background-color:var(--tm-bg1);background-image:var(--g-panel);box-shadow:var(--bevel)}
+:root[data-ui=team] .ng-bar{background-color:var(--tm-strip);background-image:var(--g-bar);color:var(--tm-ink)}
+:root[data-ui=team] .ng-mid .ln{background:var(--tm-bg0);box-shadow:inset 0 0 0 1px var(--c-rule2);color:var(--tm-ink)}
+:root[data-ui=team] .ng-wp{background:var(--tm-bg0)}
+
+/* ---------- play calling, Adjust, the snap bar (in game) ---------- */
+:root[data-ui=team] #call,:root[data-ui=team] #opt{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--tm-bg0) 96%,transparent) 26px)}
+:root[data-ui=team] .sheet{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--tm-bg0) 90%,transparent) 30%,color-mix(in srgb,var(--tm-bg0) 97%,transparent))}
+:root[data-ui=team] .play{border-radius:5px;background-color:var(--tm-bg1);background-image:linear-gradient(180deg,var(--tm-bg2),var(--tm-bg1) 60%);box-shadow:0 0 0 1px color-mix(in srgb,var(--tm-line) 40%,transparent),0 6px 14px rgba(0,0,0,.3)}
+:root[data-ui=team] .play::before{background:linear-gradient(180deg,var(--tm-acc),var(--tm-pri))}
+:root[data-ui=team] .cs-tabs{border-radius:6px;border-color:var(--c-rule2);background:var(--tm-bg0)}
+:root[data-ui=team] .cs-tabs button{color:var(--tm-mute)}
+:root[data-ui=team] .cs-tabs button[aria-pressed="true"]{color:var(--tm-pInk);background-color:var(--tm-pri);background-image:linear-gradient(180deg,var(--tm-pHi),transparent 60%,var(--tm-pLo))}
+:root[data-ui=team] .cs-q{border-radius:6px;background:var(--tm-bg1);border-color:var(--c-rule2)}
+:root[data-ui=team] #adjMenu{background:linear-gradient(180deg,color-mix(in srgb,var(--tm-bg2) 97%,transparent),color-mix(in srgb,var(--tm-bg0) 97%,transparent));box-shadow:inset 0 2px 0 var(--tm-acc),0 12px 30px rgba(0,0,0,.45)}
+:root[data-ui=team] #adjMenu button{background:color-mix(in srgb,var(--tm-ink) 7%,transparent)}
+:root[data-ui=team] #adjMenu button[aria-pressed="true"],:root[data-ui=team] .adj-tools button[aria-pressed="true"]{color:var(--tm-pInk);background:var(--tm-pri)}
+:root[data-ui=team] #snapBar #snapAdj[aria-expanded="true"]{background:color-mix(in srgb,var(--tm-acc) 22%,transparent)}
+
+/* ---------- title, team picker ---------- */
+:root[data-ui=team] .ttl-word .l{background:linear-gradient(180deg,var(--tm-pri),var(--tm-pri2));color:var(--tm-pInk)}
+:root[data-ui=team] .ttl-new{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tm-acc) 55%,transparent)}
+:root[data-ui=team] .ttl-new i,:root[data-ui=team] .ttl-sub span+span::before{background:var(--tm-acc)}
+:root[data-ui=team] #setup .tp{border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 26%,var(--tm-bg2)),var(--tm-bg1) 50%);box-shadow:var(--bevel);border-left:5px solid var(--c1)}
+:root[data-ui=team] :where(.screen) .card.ttl-act{background:var(--tm-bg1)}
+
+/* =========================================================
+   99v · Soft shapes, both menu styles (after the user's "I don't like the boxy look", and earlier "less boxy, more
+   clean"). Only shape and surface change here: layouts, flows, colours and type stay with 97 (Broadcast) and 99u (Team
+   colors). Loaded last, so it settles both.
+     radius   buttons, chips, tags, segments, nav indicator: full pills · cards and panels 20 · rows and tiles 14
+              · sheets 24 (bottom sheets in portrait round only the top)
+     surface  no hairline outlines or double borders: panels lift off the page with a soft shadow and a slightly
+              lighter fill; section titles sit on the panel; secondary buttons are a soft tint, not an outline
+     space    12 / 16 / 24
+   The TV score bugs (96/98) are not touched.
+   ========================================================= */
+:root{--r-pill:999px;--r-card:20px;--r-row:14px;--r-sheet:24px;--r-ctl:14px;
+  --lift:0 12px 30px -12px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.16);--lift-s:0 6px 16px -8px rgba(0,0,0,.55);
+  --soft:color-mix(in srgb,var(--c-chalk) 9%,transparent);--soft2:color-mix(in srgb,var(--c-chalk) 14%,transparent)}
+
+/* ---------- spacing ---------- */
+:root[data-ui] .wrap{gap:16px}
+:root[data-ui] :where(.screen,#modal,#pausem) .grid2{gap:16px}
+:root[data-ui] #hubScroll{padding-top:16px}
+
+/* ---------- panels: rounded, lifted, no outline; the title sits on the panel ---------- */
+:root[data-ui] :is(.screen,#modal,#pausem) .card:not(.ng){border:0;border-radius:var(--r-card);padding:16px 18px 18px;gap:12px;box-shadow:var(--lift)}
+:root[data-ui] :is(.screen,#modal,#pausem) .card:not(.ng)>:is(.h2,.eyebrow):first-child{margin:0 0 2px;padding:0;border-radius:0;background:none;box-shadow:none}
+:root[data-ui] :is(.screen,#modal,#pausem) .card:not(.ng)>:is(.h2,.eyebrow):first-child::before{display:none}
+:root[data-ui] :is(.screen,#modal,#pausem) :is(.card.tour,.card.dec){box-shadow:var(--lift);background-image:linear-gradient(180deg,color-mix(in srgb,var(--accent,var(--c-acc)) 16%,transparent),transparent 70%)}
+:root[data-ui] #modal .card:not(.ng){box-shadow:none;background:var(--soft)}
+:root[data-ui] .card.ss-card{background:linear-gradient(180deg,color-mix(in srgb,var(--c-acc) 13%,transparent),transparent 70%),var(--c-raise)!important;box-shadow:var(--lift)!important}
+:root[data-ui] :is(.screen,#modal) .card.ng{border:0;border-radius:var(--r-card);box-shadow:var(--lift)}
+:root[data-ui] .ng-bar{background:none!important;box-shadow:none}
+:root[data-ui] .ng-mid .ln{border-radius:var(--r-pill);box-shadow:none}
+:root[data-ui] .ng-wp{background:none}
+:root[data-ui] .ng-wp .bar,:root[data-ui] .ng-wp .bar i{border-radius:var(--r-pill)}
+
+/* ---------- hub header: one rounded block; the stat squares become a row of numbers with thin dividers ---------- */
+:root[data-ui] #hub .ht-band{border-radius:var(--r-card) var(--r-card) 0 0}
+:root[data-ui] #hub .ht-sub{border-radius:0 0 var(--r-card) var(--r-card);box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+:root[data-ui] #hub .ht-band .ht-stats{gap:0}
+:root[data-ui] #hub .ht-band .ht-stats div{background:none;box-shadow:none;border-radius:0;padding:4px 12px;border-left:1px solid color-mix(in srgb,currentColor 26%,transparent)}
+:root[data-ui] #hub .ht-band .ht-stats div:first-child{border-left:0;padding-left:4px}
+/* off its dark square the rank reads in the band's own ink (gold on a gold band would vanish); a dot marks it */
+:root[data-ui] #hub .ht-band .ht-stats .g b{color:inherit;text-shadow:none}
+:root[data-ui] #hub .ht-band .ht-stats .g em::before{content:"";display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:currentColor;vertical-align:1px}
+:root[data-ui] #hub .ht-name{border-radius:var(--r-pill);box-shadow:none;background:var(--soft2)}
+
+/* ---------- tab bar: no boxed cells; a pill behind the active icon ---------- */
+:root[data-ui] #hub>.tabs button,:root[data-ui] #hub>.tabs button[aria-selected="true"]{background:none;background-image:none;box-shadow:none;border-radius:var(--r-row)}
+:root[data-ui] #hub>.tabs button::before,:root[data-ui] #hub>.tabs button[aria-selected="true"]::before{display:none}
+:root[data-ui] #hub>.tabs button svg{box-sizing:content-box;padding:4px 16px;border-radius:var(--r-pill);transition:background-color var(--t-med) var(--ease-out)}
+:root[data-ui] #hub>.tabs button[aria-selected="true"] svg{background:var(--team);color:var(--btn-ink)}
+:root[data-ui] #hub>.tabs button[aria-selected="true"]{color:var(--c-chalk)}
+:root[data-ui=broadcast] #hub>.tabs button[aria-selected="true"]{color:#fff}
+@media (orientation:landscape) and (max-height:520px){:root[data-ui] #hub>.tabs button svg{padding:4px 12px}}
+/* sub-tabs: the active one is a soft pill, no underline */
+:root[data-ui] #hub>.subtabs{box-shadow:0 8px 18px -12px rgba(0,0,0,.6);gap:4px;padding-top:6px;padding-bottom:6px}
+:root[data-ui] #hub>.subtabs button{min-height:40px;border-radius:var(--r-pill)}
+:root[data-ui] #hub>.subtabs button[aria-selected="true"]{background:color-mix(in srgb,var(--accent,var(--team)) 20%,transparent)}
+:root[data-ui=broadcast] #hub>.subtabs button[aria-selected="true"]{background:color-mix(in srgb,var(--team) 34%,transparent)}
+:root[data-ui] #hub>.subtabs button[aria-selected="true"]::after{display:none}
+
+/* ---------- buttons: pills; secondary is a soft tint, never an outline ---------- */
+:root[data-ui] .btn,:root[data-ui] :where(.screen,#modal,#pausem) .btn{border-radius:var(--r-pill);border:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px -8px color-mix(in srgb,var(--team) 70%,#000)}
+:root[data-ui] .btn.ghost,:root[data-ui] :where(.screen,#modal,#pausem) .btn.ghost,:root[data-ui] :where(.screen,#modal,#pausem) .card.tour .btns .btn{background:var(--soft);background-image:none;box-shadow:none;color:var(--c-chalk);text-shadow:none}
+:root[data-ui] .btn.ghost:not(:disabled):active{background:var(--soft2)}
+:root[data-ui] .btn.light,:root[data-ui] :where(.screen,#modal,#pausem) .btn.light{box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
+:root[data-ui] .btn.danger,:root[data-ui] :where(.screen,#modal,#pausem) .btn.danger{box-shadow:0 8px 18px -10px rgba(180,30,40,.7)}
+:root[data-ui] .btn.sm,:root[data-ui] :where(.screen,#modal,#pausem) .btn.sm{border-radius:var(--r-pill)}
+:root[data-ui] .linkbtn,:root[data-ui] :where(.screen,#modal,#pausem) .linkbtn{min-height:36px;padding:0 14px;border:0;border-radius:var(--r-pill);background:var(--soft);box-shadow:none}
+:root[data-ui] .ttl-new{border-radius:var(--r-pill);box-shadow:none;background:var(--soft)}
+/* touch targets: 40 pt at least for every pill */
+:root[data-ui] :is(.btn.sm,.linkbtn,.chipbtn,.ttl-new),:root[data-ui] :where(.screen,#modal,#pausem) :is(.btn.sm,.linkbtn,.chipbtn),:root[data-ui] :where(.screen,#modal,#pausem) .seg:not(.tg) button,:root[data-ui] .seg:not(.tg) button{min-height:40px}
+
+/* ---------- chips, tags, segments, toggles, inputs ---------- */
+:root[data-ui] :where(.screen,#modal,#pausem) .chipbtn,:root[data-ui] .chipbtn{border:0;border-radius:var(--r-pill);background:var(--soft);box-shadow:none}
+:root[data-ui] :where(.screen,#modal,#pausem) .chipbtn[aria-pressed="true"],:root[data-ui] .chipbtn[aria-pressed="true"]{box-shadow:0 6px 14px -8px color-mix(in srgb,var(--team) 80%,#000)}
+:root[data-ui] :where(.screen,#modal,#pausem) .tag,:root[data-ui] .tag{border-radius:var(--r-pill);padding:4px 9px 3px;box-shadow:none}
+:root[data-ui] :where(.screen,#modal,#pausem) .seg,:root[data-ui] .seg{position:relative;border:0;border-radius:var(--r-pill);padding:3px;gap:2px;background:color-mix(in srgb,var(--c-base) 70%,#000);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+:root[data-ui] :where(.screen,#modal,#pausem) .seg button,:root[data-ui] .seg button{position:relative;z-index:1;border-radius:var(--r-pill);box-shadow:none}
+:root[data-ui] :where(.screen,#modal,#pausem) .seg button+button,:root[data-ui] .seg button+button{box-shadow:none}
+:root[data-ui] :where(.screen,#modal,#pausem) .seg button[aria-pressed="true"],:root[data-ui] .seg button[aria-pressed="true"]{box-shadow:0 4px 12px -6px rgba(0,0,0,.7)}
+/* the sliding highlight (01c UI.slide): while it travels, the pressed fill rides on .seg-hl */
+.seg-hl{position:absolute;z-index:0;border-radius:var(--r-pill);background:var(--team);pointer-events:none;transition:left .2s var(--ease-out),top .2s var(--ease-out),width .2s var(--ease-out),height .2s var(--ease-out)}
+.seg.sliding>button[aria-pressed="true"]{background:transparent!important;background-image:none!important;box-shadow:none!important}
+:root[data-ui] .seg.slotpick,:root[data-ui] :where(.screen,#modal,#pausem) .seg.slotpick{border-radius:22px;padding:4px;gap:4px}
+:root[data-ui] .seg.tg{background:none;box-shadow:none;padding:0}
+:root[data-ui] .seg.tg button{border-radius:var(--r-pill);box-shadow:none}
+:root[data-ui] .seg.tg button i{border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+:root[data-ui] :where(.screen,#modal,#pausem) :is(input[type=text],input[type=search],select,textarea){border:0;border-radius:var(--r-ctl);background-color:var(--soft);box-shadow:inset 0 0 0 1px transparent}
+:root[data-ui] :where(.screen,#modal,#pausem) :is(input,select,textarea):focus{box-shadow:inset 0 0 0 2px var(--accent,var(--c-acc))}
+:root[data-ui] .lk-pick button{border-radius:var(--r-row);box-shadow:none;background:var(--soft)}
+:root[data-ui] .lk-pick button[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--accent,var(--c-acc))}
+:root[data-ui] .lk-sw{border-radius:var(--r-pill);box-shadow:none}
+
+/* ---------- rows, tables, tiles: fewer dividers, rounded highlights ---------- */
+:root[data-ui] :is(.screen,#modal,#pausem) :is(.lrow,.rrow){border-bottom:0;border-radius:var(--r-row)}
+:root[data-ui] :is(.screen,#modal,#pausem) .lrow{padding:10px 10px}
+:root[data-ui] :is(.screen,#modal,#pausem) th{background:none;box-shadow:none;border:0}
+:root[data-ui] :is(.screen,#modal,#pausem) td{border-bottom:0}
+:root[data-ui] :is(.screen,#modal,#pausem) tr>:first-child{border-radius:12px 0 0 12px}
+:root[data-ui] :is(.screen,#modal,#pausem) tr>:last-child{border-radius:0 12px 12px 0}
+:root[data-ui] :is(.screen,#modal,#pausem) th:first-child,:root[data-ui] :is(.screen,#modal,#pausem) th:last-child{border-radius:0}
+:root[data-ui] :is(.screen,#modal,#pausem) tr.me td:first-child{box-shadow:inset 4px 0 0 var(--accent,var(--team))}
+:root[data-ui] :is(.screen,#modal,#pausem) .kpis div,:root[data-ui] :is(.screen,#modal,#pausem) .tcase .tile{border:0;border-radius:var(--r-row);box-shadow:none;background:var(--soft)}
+:root[data-ui] .meter,:root[data-ui] :where(.screen,#modal,#pausem) .meter{border-radius:var(--r-pill);box-shadow:none}
+:root[data-ui] .meter i{border-radius:var(--r-pill)}
+:root[data-ui] .sp-k div{border-left-color:color-mix(in srgb,var(--c-chalk) 14%,transparent)}
+:root[data-ui] .ovr{border-radius:8px}
+:root[data-ui] .grade{border-radius:10px;box-shadow:none}
+:root[data-ui] .badge:not(.hl){border-radius:10px}
+
+/* ---------- modals and sheets: large rounded corners, a soft scrim ---------- */
+:root[data-ui] #modal{background:rgba(4,5,7,.58);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root[data-ui] #modal>.panel,:root[data-ui] #pausem>.panel{border:0;border-radius:var(--r-sheet);box-shadow:0 24px 60px -20px rgba(0,0,0,.75),0 2px 8px rgba(0,0,0,.25)}
+@media (max-width:600px) and (orientation:portrait){:root[data-ui] #modal>.panel{border-radius:var(--r-sheet) var(--r-sheet) 0 0}
+  :root[data-ui] #modal>.panel::before{width:40px;height:5px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--c-chalk) 28%,transparent)}}
+:root[data-ui] #modal .btns.cta{box-shadow:0 -10px 20px -14px rgba(0,0,0,.7);border-top:0}
+:root[data-ui] #toast,:root[data-ui] #app:has(>.screen:not([hidden])) #toast{border-radius:var(--r-pill);padding:11px 18px}
+:root[data-ui] .td-hero{border-radius:var(--r-card)}
+:root[data-ui] .cfpb{border-top:0;border-image:none;border-radius:var(--r-card);overflow:hidden}   /* CFP board: no silver rule across the top (its width stays, so Replay show clears the title) */
+
+/* ---------- title and team picker ---------- */
+:root[data-ui] #setup .tp{border:0;border-radius:var(--r-row);box-shadow:var(--lift-s);background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 30%,var(--c-raise)),var(--c-raise) 55%)}
+:root[data-ui] .ta-ic{border-radius:50%;box-shadow:none;background:var(--soft)}
+:root[data-ui] .su-q input{border-radius:var(--r-pill)}
+/* slot list: rounder rows, and the empty slots as a row of soft pills */
+:root[data-ui] .sm-row{border-radius:18px;box-shadow:var(--lift-s)}
+:root[data-ui] .sm-row.open{box-shadow:var(--lift)}
+:root[data-ui] .sm-acts{border-top:0}
+:root[data-ui] .sm-n{box-shadow:none}
+:root[data-ui] .sm-empty{display:flex;flex-wrap:wrap;gap:8px}
+:root[data-ui] .sm-add{flex:0 0 auto;flex-direction:row;gap:6px;min-height:40px;padding:0 14px 0 12px;border:0;border-radius:var(--r-pill);background:var(--soft);font-size:13px}
+:root[data-ui] .sm-plus{font-size:17px}
+:root[data-ui] .sm-new:only-of-type .sm-add:first-child{flex:1 1 100%;min-height:52px;justify-content:center}
+
+/* ---------- in game: call sheets, Adjust, the snap bar ---------- */
+:root[data-ui] :is(.play,.pcard,.cp){border:0;border-radius:16px;box-shadow:var(--lift-s)}
+:root[data-ui] .play::before{top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0}
+:root[data-ui] .pbgrid.core .pcard{padding:6px 6px 8px;gap:4px}
+:root[data-ui] .pbgrid.core .pcard svg{border-radius:10px}
+:root[data-ui] #callRow .pbgrid.core{gap:8px}
+:root[data-ui] .cs-picks{gap:8px}
+:root[data-ui] .cs-tabs{border:0;border-radius:var(--r-pill);padding:3px;gap:2px;background:color-mix(in srgb,var(--c-base) 80%,#000)}
+:root[data-ui] .cs-tabs button{border-radius:var(--r-pill);box-shadow:none}
+:root[data-ui] .cs-tabs button+button{box-shadow:none}
+:root[data-ui] .cs-q{border:0;border-radius:16px;box-shadow:var(--lift-s)}
+:root[data-ui] :is(#adjMenu,#dadjMenu){border:0;border-radius:var(--r-sheet);box-shadow:0 18px 40px -16px rgba(0,0,0,.8)}
+:root[data-ui] :is(#adjMenu,#dadjMenu) button{border:0;border-radius:var(--r-pill)}
+:root[data-ui] :is(#adjMenu,#dadjMenu) :is(.adj-aud,.adj-aud *) button,:root[data-ui] #adjMenu .adj-aud button{border-radius:14px}
+:root[data-ui] :is(#hotBar,#apBar,#replayBar){border-radius:var(--r-sheet)}
+:root[data-ui] :is(#hotBar,#apBar,#replayBar) button{border-radius:var(--r-pill)}
+:root[data-ui] .cp::before{top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0}
+/* settings: rows separated by space, not rules */
+:root[data-ui] .sr{border-top:0;padding:10px 0}
+:root[data-ui] .set details.more{border-top:0}
 
 </style>
 </head>
@@ -8626,7 +9043,7 @@ window.__kvReply=(id,vals)=>{
   try{const n=window.__NATIVE_KV__=window.__NATIVE_KV__||{};vals=vals||{};
     for(const k of Object.keys(vals))if(KV.lazy.has(k)){if(typeof vals[k]==='string')n[k]=vals[k];KV.lazy.delete(k)}}catch(e){console.error(e)}
   const w=KV.waits[id];if(w)w()};
-const SLOTS=[1,2,3,4,5];   /* save slots: gl3.slotN / gl3.liveN / gl3.bakN keys and gl3.meta.slots[N] are all keyed by number */
+const SLOTS=[1,2,3,4,5,6,7,8,9,10,11,12];   /* save slots: gl3.slotN / gl3.liveN / gl3.bakN keys and gl3.meta.slots[N] are all keyed by number (5 before step 9) */
 /* ---------- save format ----------
    'Y:' (v2, Gridiron Live 7 step 16): LZ(JSON of the league without rosters) + '~' + every roster as dense base-64 text
    (names/hometowns interned in a table sorted by use, ratings one character each, season/career stats as a field mask
@@ -8741,7 +9158,14 @@ const unpack=raw=>{if(!raw)return null;
     return L}
   if(raw.startsWith('Z:'))return JSON.parse(LZString.decompressFromBase64(raw.slice(2)));return JSON.parse(raw)};
 const Saves={
-  meta(){try{return JSON.parse(KV.get('gl3.meta'))||{slots:{},last:null}}catch(e){return {slots:{},last:null}}},
+  /* gl3.meta v2 (12 slots): {v:2, slots:{N:card}, last:N, sort:'recent'|'slot'}. A v1 meta (five slots, no v) is carried
+     over once: same slot numbers, broken or out-of-range entries dropped, `last` kept only if that slot still exists. */
+  meta(){let m=null;try{m=JSON.parse(KV.get('gl3.meta'))}catch(e){}
+    if(!m||typeof m!=='object')return {v:2,slots:{},last:null,sort:'recent'};
+    if((m.v|0)<2){const s=m.slots&&typeof m.slots==='object'?m.slots:{},o={};
+      for(const k of Object.keys(s)){const n=+k;if(SLOTS.includes(n)&&s[k]&&typeof s[k]==='object')o[n]=s[k]}
+      m={v:2,slots:o,last:o[+m.last]?+m.last:null,sort:m.sort==='slot'?'slot':'recent'};try{this.writeMeta(m)}catch(e){}}
+    if(!m.slots||typeof m.slots!=='object')m.slots={};return m},
   writeMeta(m){KV.set('gl3.meta',JSON.stringify(m))},
   keys(slot){return ['gl3.slot'+slot,'gl3.live'+slot]},
   loadAsync(slot){return KV.need(this.keys(slot).concat([...KV.lazy].filter(k=>k.startsWith('gl.aud.')))).then(()=>this.load(slot))},
@@ -8761,9 +9185,18 @@ const Saves={
   },
   saveLive(slot,L){if(!slot||!L)return;KV.set('gl3.live'+slot,L.live?JSON.stringify(L.live):null);this.touch(slot,L)},
   touch(slot,L){const m=this.meta(),u=L.teams[L.user];
-    m.slots[slot]={name:L.name,coach:L.coach.name,team:teamName(u),abbr:u.abbr,c1:u.c1,c2:u.c2,season:L.season,label:weekLabel(L),rec:`${u.rec.w}–${u.rec.l}`,updated:Date.now(),live:!!L.live,titles:L.coach.natties,div:u.div};
+    m.slots[slot]={name:L.name,coach:L.coach.name,team:teamName(u),city:u.city,nick:u.name,abbr:u.abbr,c1:u.c1,c2:u.c2,season:L.season,label:weekLabel(L),rec:`${u.rec.w}–${u.rec.l}`,updated:Date.now(),live:!!L.live,titles:L.coach.natties,div:u.div};
     m.last=slot;this.writeMeta(m)},
   del(slot){if(this._pre&&this._pre.n==slot)this._pre=null;KV.set('gl3.bak'+slot,null);KV.set('gl3.bakt'+slot,null);KV.set('gl3.slot'+slot,null);KV.set('gl3.live'+slot,null);const m=this.meta();delete m.slots[slot];if(m.last==slot)m.last=null;this.writeMeta(m)},
+  /* the slot manager (04 showSlots): rename a dynasty or copy it into an empty slot without opening it; the card keeps its
+     "last played" time and the last-played slot stays the same */
+  async rename(slot,name){await KV.need(this.keys(slot));const L=this.load(slot);name=String(name||'').trim().slice(0,28);if(!L||!name)return false;
+    const m0=this.meta(),was=m0.slots[slot]&&m0.slots[slot].updated,last=m0.last;L.name=name;this.save(slot,L);
+    const m=this.meta();if(m.slots[slot]&&was)m.slots[slot].updated=was;m.last=last;this.writeMeta(m);return true},
+  async dup(from,to){if(from===to||!SLOTS.includes(to)||this.meta().slots[to])return false;await KV.need(this.keys(from).concat(this.keys(to)));
+    const L=this.load(from);if(!L)return false;const m0=this.meta(),was=m0.slots[from]&&m0.slots[from].updated,last=m0.last;
+    L.name=String(L.name||'Dynasty').replace(/ \(copy\)$/,'').slice(0,21)+' (copy)';this.save(to,L);
+    const m=this.meta();if(m.slots[to])m.slots[to].updated=was||Date.now();m.last=last;this.writeMeta(m);return true},
   exportCode(L){return 'GL3'+pack(L)},
   importCode(code){code=String(code).trim().replace(/\s+/g,'');let L;if(code.startsWith('GL3Y:'))L=unpack(code.slice(3));else if(code.startsWith('GL3Z:'))L=JSON.parse(LZString.decompressFromBase64(code.slice(5)));else{if(code.startsWith('GL3:'))code=code.slice(4);L=JSON.parse(decodeURIComponent(escape(atob(code))))}return migrate(L)}
 };
@@ -8777,6 +9210,7 @@ function importLegacy(){
   try{const L=migrate(JSON.parse(raw));if(L){Saves.save(1,L)}}catch(e){console.error(e)}
 }
 function bumpUID(L){for(const t of L.teams)for(const p of t.roster)UID=Math.max(UID,p.id||0);for(const k of ['recruits','portal'])if(L.off&&L.off[k])for(const p of L.off[k])UID=Math.max(UID,p.id||0)}
+const timeShort=ts=>{const s=(Date.now()-(+ts||0))/1000;return s<60?'now':s<3600?Math.round(s/60)+'m ago':s<86400?Math.round(s/3600)+'h ago':s<86400*60?Math.round(s/86400)+'d ago':new Date(+ts).toLocaleDateString('en-US',{month:'short',day:'numeric'})};   /* slot rows */
 const timeAgo=ts=>{const s=(Date.now()-ts)/1000;if(s<60)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' hr ago';return Math.round(s/86400)+' days ago'};
 
 /* =========================================================
@@ -8802,6 +9236,118 @@ const timeAgo=ts=>{const s=(Date.now()-ts)/1000;if(s<60)return 'just now';if(s<3
 const FX_SUBS={};
 function onFx(name,fn){(FX_SUBS[name]||(FX_SUBS[name]=[])).push(fn)}
 function fx(name,data){const l=FX_SUBS[name];if(!l)return;for(const f of l){try{f(data||{})}catch(e){console.error('fx '+name,e)}}}
+
+/* =========================================================
+   01c · Menu styles. Settings › Look › Menu style picks one for the device (KV 'gl.ui'):
+     team       Team colors (the default, also for saves made before it existed): every menu is themed from the
+                user's school, c1/c2 run through the contrast math below
+     broadcast  the step 7 TV-graphics look, unchanged
+   One root attribute (html[data-ui]) and custom properties carry it; the stylesheets read tokens, not team colours.
+   Network score bugs (07c/07d) never read these: they are the networks' graphics.
+
+   Palette (uiPalette): colours are handled in OKLCH so a lightness change keeps the hue, and every pair that carries
+   text is checked with the WCAG 2 contrast ratio (relative luminance), moving lightness until it passes:
+     band   the big team surface (hub header, title strips, backdrop tint): c1, or c2 when c1 is pale and c2 is deep
+            (Carolina blue and navy: a navy header); a pale grey/white pair becomes graphite
+     bg0-3  near-black surfaces tinted with the band's hue (less chroma for oranges and yellows, which go muddy)
+     pri    fills that carry a label (primary buttons, the active tab, selected chips): c1, or c2 when c1 is black,
+            white or grey; an all-black school gets chalk. Lifted off the dark surfaces, then fitted to its ink
+     acc    the accent for state on dark surfaces (focus ring, toggles, progress, underlines, highlighted text): the
+            partner colour (or the primary when the partner is black), lifted to 4.5:1 on the lightest panel
+     ink    each fill's text is white or near-black, whichever reads better, and the fill moves until it reaches 4.5:1
+   The QA (tools/qa/uitheme.js) measures the rendered result for eight schools.
+   ========================================================= */
+const UI_INK_D='#0B0E14',UI_INK_L='#FFFFFF',UI_FALL={c1:'#1F3354',c2:'#F2C230'};   /* title and setup before a school is picked: slate and goalpost gold */
+const uiHex=h=>{let s=String(h||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(s))s=s.replace(/./g,c=>c+c);if(!/^[0-9a-f]{6}$/i.test(s))return null;const n=parseInt(s,16);return [n>>16&255,n>>8&255,n&255]};
+const uiToHex=a=>'#'+a.map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('').toUpperCase();
+const uiLin=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4};
+/* WCAG relative luminance and contrast ratio */
+const uiRL=h=>{const a=uiHex(h)||[0,0,0];return .2126*uiLin(a[0])+.7152*uiLin(a[1])+.0722*uiLin(a[2])};
+const uiCR=(a,b)=>{const x=uiRL(a),y=uiRL(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+/* sRGB hex ⇄ OKLCH [L 0-1, C, H degrees]; out-of-gamut colours lose chroma until they fit */
+function uiLch(h){const [r,g,b]=(uiHex(h)||[0,0,0]).map(uiLin);
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  const L=.2104542553*l+.793617785*m-.0040720468*s,A=1.9779984951*l-2.428592205*m+.4505937099*s,B=.0259040371*l+.7827717662*m-.808675766*s;
+  return [L,Math.hypot(A,B),(Math.atan2(B,A)*180/Math.PI+360)%360]}
+function uiFromLch(L,C,H){L=clamp(L,0,1);const enc=v=>{v=clamp(v,0,1);return 255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)};
+  for(let c=Math.max(0,C),i=0;;c*=.9,i++){const a=c*Math.cos(H*Math.PI/180),b=c*Math.sin(H*Math.PI/180);
+    const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
+    const r=4.0767416621*l-3.3077115913*m+.2309699292*s,g=-1.2684380046*l+2.6097574011*m-.3413193965*s,bb=-.0041960863*l-.7034186147*m+1.707614701*s;
+    if(r>-.0005&&r<1.0005&&g>-.0005&&g<1.0005&&bb>-.0005&&bb<1.0005||c<.001||i>60)return uiToHex([enc(r),enc(g),enc(bb)])}}
+const uiShift=(h,dL)=>{const o=uiLch(h);return uiFromLch(o[0]+dL,o[1],o[2])};
+/* move a fill's lightness away from its ink until the pair reaches `min` (white ink darkens it, dark ink lightens it) */
+function uiFit(fill,ink,min,dir){let o=uiLch(fill),c=fill;const d=dir||(uiRL(ink)>.5?-1:1);for(let i=0;i<100&&uiCR(c,ink)<min;i++){o=[o[0]+d*.01,o[1],o[2]];c=uiFromLch(o[0],o[1],o[2]);if(o[0]<=0||o[0]>=1)break}return c}
+/* lighten a colour (hue kept) until it stands `min`:1 off a dark surface */
+function uiLift(c,bg,min){let o=uiLch(c);for(let i=0;i<100&&uiCR(c,bg)<min;i++){o=[o[0]+.01,o[1],o[2]];c=uiFromLch(o[0],o[1],o[2]);if(o[0]>=1)break}return c}
+const uiInkFor=c=>uiCR(c,UI_INK_L)>=uiCR(c,UI_INK_D)?UI_INK_L:UI_INK_D;
+function uiPalette(c1,c2){
+  c1=uiHex(c1)?uiToHex(uiHex(c1)):UI_FALL.c1;c2=uiHex(c2)?uiToHex(uiHex(c2)):c1;
+  const o1=uiLch(c1),o2=uiLch(c2),L1=uiRL(c1),L2=uiRL(c2),chrom=o=>o[1]>=.045,usable=c=>chrom(uiLch(c))||uiRL(c)>.35;
+  /* band: the big team surface */
+  let band=c1;if(L1>.42&&L2<.2&&(chrom(o2)||L2<.03))band=c2;
+  if(!chrom(uiLch(band))&&uiRL(band)>.42)band='#30333A';
+  const ob=uiLch(band),hue=ob[2],cap=hue>=50&&hue<=115?.016:hue>=25&&hue<50?.026:.036,tint=ob[1]<.03?0:Math.min(ob[1]*.34,cap);
+  const bg0=uiFromLch(.165,tint,hue),bg1=uiFromLch(.215,tint*.92,hue),bg2=uiFromLch(.262,tint*.85,hue),bg3=uiFromLch(.33,tint*.8,hue),line=uiFromLch(.46,tint*.9,hue);
+  const ink='#F4F2ED',mute=uiLift(uiFromLch(.79,Math.min(tint*.6,.02),hue),bg3,4.6),faint=uiLift(uiFromLch(.6,Math.min(tint*.6,.02),hue),bg1,3.2);
+  const bInk=uiInkFor(band);band=uiFit(band,bInk,4.6);const band2=uiFit(uiShift(band,bInk===UI_INK_L?-.075:-.045),bInk,4.6);
+  /* primary fills */
+  let pri=c1,from=1;if(!chrom(o1)&&(chrom(o2)||L2>.35)||L1<.035&&chrom(o2)&&L2>.18){pri=c2;from=2}   /* black/white/grey primary, or near-black with a bright partner (navy & gold): the partner */
+  if(!chrom(uiLch(pri))&&uiRL(pri)<.2)pri='#E9E6E0';
+  if(uiCR(pri,bg1)<1.9)pri=uiLift(pri,bg1,1.9);
+  const pInk=uiInkFor(pri);pri=uiFit(pri,pInk,4.6);const pri2=uiFit(uiShift(pri,pInk===UI_INK_L?-.07:-.05),pInk,4.6);
+  /* accent */
+  let acc=from===2?(L1>.35?c1:pri):band===c2?pri:usable(c2)?c2:pri;
+  if(!chrom(uiLch(acc))&&uiRL(acc)<.35)acc=ink;
+  acc=uiLift(acc,bg3,4.6);const aInk=uiInkFor(acc);
+  /* derived surfaces, each checked against the text it carries */
+  const mix=(a,b,t)=>{const x=uiHex(a),y=uiHex(b);return uiToHex(x.map((v,i)=>v*t+y[i]*(1-t)))};
+  const strip=uiFit(uiFit(mix(band,bg2,.38),ink,4.6),mute,4.6,-1),hl=uiFit(uiFit(mix(pri,bg1,.28),ink,4.6),mute,4.6,-1),   /* strips and the you-row carry grey labels too */
+    band3=uiFit(uiShift(band,bInk===UI_INK_L?-.1:.07),bInk,4.6);
+  const ind=uiCR(acc,pri)>=1.6?acc:pInk;   /* the indicator bar on a team fill: the accent, or the fill's ink when the two are too alike */
+  /* light/shade overlays that only ever move a fill away from its ink (white text: darker below; dark text: lighter above) */
+  const sh=ink2=>ink2===UI_INK_L?['rgba(255,255,255,0)','rgba(0,0,0,.24)','rgba(0,0,0,.16)']:['rgba(255,255,255,.26)','rgba(255,255,255,0)','rgba(255,255,255,.22)'];
+  const [bHi,bLo,bPat]=sh(bInk),[pHi,pLo]=sh(pInk);
+  return {c1,c2,band,band2,band3,bInk,bg0,bg1,bg2,bg3,line,ink,mute,faint,pri,pri2,pInk,acc,aInk,strip,hl,ind,bHi,bLo,bPat,pHi,pLo};
+}
+const UI={
+  cur:null,pal:null,logo:'',
+  style(){const v=KV.get('gl.ui');return v==='broadcast'?'broadcast':'team'},
+  set(v){KV.set('gl.ui',v==='broadcast'?'broadcast':'team');this.apply(this.cur)},
+  /* the palette for a school (null: the fallback); applyTeamTheme (04) and the title screen call this */
+  apply(t){
+    this.cur=t||null;const team=this.style()==='team',d=document.documentElement,r=d.style;d.dataset.ui=team?'team':'broadcast';
+    const c1=t?t.c1:UI_FALL.c1,c2=t?t.c2:UI_FALL.c2,P=this.pal=uiPalette(c1,c2);
+    for(const k of ['band','band2','band3','bInk','bg0','bg1','bg2','bg3','line','ink','mute','faint','pri','pri2','pInk','acc','aInk','strip','hl','ind','bHi','bLo','bPat','pHi','pLo'])r.setProperty('--tm-'+k,P[k]);
+    /* the tokens the older stylesheets use: the raw school colours in Broadcast (as before), the fitted ones in Team colors */
+    const raw=c=>uiHex(c)?c:UI_FALL.c1;
+    if(team||t){r.setProperty('--team',team?P.pri:raw(c1));r.setProperty('--team2',team?P.acc:raw(c2));r.setProperty('--btn-ink',team?P.pInk:inkOn(raw(c1)))}   /* Broadcast title: untouched, as before */
+    let lg='';try{lg=t&&typeof teamLogoURL==='function'?teamLogoURL(t,true)||t.logo||'':t&&t.logo||''}catch(e){}
+    r.setProperty('--tm-wmF',P.bInk===UI_INK_L?'brightness(0)':'brightness(0) invert(1)');r.setProperty('--tm-wmO',P.bInk===UI_INK_L?'.2':'.34');   /* the header watermark only ever deepens the contrast */
+    this.logo=lg;r.setProperty('--tm-logo',lg?`url("${String(lg).replace(/["\\]/g,'')}")`:'none');
+    try{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=team?P.bg0:'#090C12'}catch(e){}
+  }
+};
+document.documentElement.dataset.ui=UI.style();
+/* segmented controls (both styles, 99v): menus redraw on every tap, so the pressed pill slides from where the last
+   drawing of the same control (by id) had it to the new choice; aria-pressed flips in place slide too. Skipped with
+   reduced motion and for controls without an id. The pressed button's own fill comes back when the pill lands. */
+const SEG_POS=new Map();
+function uiSegSlide(seg){
+  if(!seg||!seg.id||!seg.isConnected||seg.classList.contains('tg'))return;const b=seg.querySelector(':scope>button[aria-pressed="true"]');if(!b){SEG_POS.delete(seg.id);return}
+  const n={x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight,v:b.dataset.v},o=SEG_POS.get(seg.id);if(!n.w)return;SEG_POS.set(seg.id,n);
+  if(!o||o.v===n.v||o.w===0||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cs=getComputedStyle(b),hl=document.createElement('i'),put=p=>{hl.style.left=p.x+'px';hl.style.top=p.y+'px';hl.style.width=p.w+'px';hl.style.height=p.h+'px'};
+  hl.className='seg-hl';hl.setAttribute('aria-hidden','true');hl.style.backgroundColor=cs.backgroundColor;hl.style.backgroundImage=cs.backgroundImage;
+  for(const x of seg.querySelectorAll(':scope>.seg-hl'))x.remove();
+  put(o);seg.classList.add('sliding');seg.prepend(hl);void hl.offsetWidth;put(n);
+  setTimeout(()=>{hl.remove();if(!seg.querySelector(':scope>.seg-hl'))seg.classList.remove('sliding')},240)}
+(()=>{if(typeof MutationObserver==='undefined')return;
+  const seen=new Set(),mo=new MutationObserver(recs=>{seen.clear();
+    for(const r of recs){if(r.type==='attributes'){const s=r.target.parentElement;if(s&&s.classList.contains('seg'))seen.add(s);continue}
+      for(const nd of r.addedNodes){if(nd.nodeType!==1)continue;if(nd.matches('.seg[id]'))seen.add(nd);for(const s of nd.querySelectorAll('.seg[id]'))seen.add(s)}}
+    for(const s of seen)try{uiSegSlide(s)}catch(e){}});
+  const go=()=>{for(const id of ['hubBody','setupBody','modalBody']){const e=document.getElementById(id);if(e)mo.observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']})}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 
 /* =========================================================
    02 · League data: schools, players, ratings, staff
@@ -10758,7 +11304,7 @@ function devRepHome(){if(DEV_PEND==null)return;if(!LG||DEV_PEND!==LG.season||!LG
 const badge=(t,cls='')=>{if(t.bdg&&typeof bdgURL==='function')return `<span class="badge bd ${cls}"><img src="${bdgURL(t)}" alt="${esc(t.abbr)}" decoding="async"></span>`;const u=typeof teamLogoURL==='function'?teamLogoURL(t,true):'';return `<span class="badge ${cls}${u?' hl':''}" style="--c1:${t.c1};--c2:${t.c2};--bt:${inkOn(t.c1)}">${u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"><span class="ab">${esc(t.abbr)}</span>`:esc(t.abbr)}</span>`};
 const recStr=t=>`${t.rec.w}–${t.rec.l}`;
 const tcell=(t,label)=>`<div class="tname" data-team="${t.id}" style="cursor:pointer">${badge(t,'sm')}<span>${esc(label||rankTag(t.id)+t.city)}</span></div>`;
-function applyTeamTheme(t){const r=document.documentElement.style;r.setProperty('--team',t.c1);r.setProperty('--team2',t.c2);r.setProperty('--btn-ink',inkOn(t.c1))}
+function applyTeamTheme(t){UI.apply(t)}   /* 01c: the school's palette (Team colors) or its raw colours (Broadcast) */
 /* art style: 3D broadcast (08t: the Modern broadcast UI theme over a WebGL scene) is the only one. Every dynasty moves to
    it once (settings.v3d; older saves may say 'retro', the removed Pixel style). If WebGL 2 is missing or 3D can't start,
    the Modern 2D view (drawModern, 08) stands in for the rest of the session (settings.style 'modern'), with one toast;
@@ -10825,7 +11371,8 @@ const Stage={raf:0,
 addEventListener('resize',()=>{const sc=$('#setup');if(sc&&!sc.hidden&&sc.classList.contains('title'))Stage.run()});
 
 const WHATS_NEW=[
-  ['Five dynasty slots','Run up to five dynasties side by side. Empty slots fold into one line on the title screen.'],
+  ['Team colors','Every menu now wears your school’s colors, tuned so text stays easy to read. Prefer the TV look? Settings › Look › Menu style.'],
+  ['Twelve dynasty slots','Run up to twelve dynasties. Sort them by last played or by slot; tap one to rename, duplicate, back up or delete it.'],
   ['Real player photos','Imported players show their real headshot on the roster, player card, broadcast graphics and award cards (online; Settings › Rosters & data).'],
   ['112-play playbook','12 formations with real RPO and option reads: the QB gives, keeps, pulls or throws off the read defender.'],
   ['New play calling','Category tabs, formation chips, route art, three Coach’s picks, and a snap bar with audibles, motion, hard counts and hot routes.'],
@@ -10844,61 +11391,88 @@ function openWhatsNew(){openModal(`<div class="eyebrow">Gridiron Live 7</div><di
 function showLoading(label){hideAll();const s=$('#setup');s.classList.remove('title');
   $('#setupBody').innerHTML=`<div class="skel" role="status" aria-live="polite"><div class="sk-top"><i class="sk sk-b"></i><span><i class="sk sk-l"></i><i class="sk sk-s"></i></span></div><i class="sk sk-card"></i><span class="grid2"><i class="sk sk-card sm"></i><i class="sk sk-card sm"></i></span><p class="note">${esc(label||'Loading…')}</p></div>`;s.hidden=false}
 
-/* ---------- title screen + save slots ---------- */
-function showSlots(){
-  hideAll();S.phase='menu';LG=null;SLOT=null;applyStyle();if(typeof g3Show==='function')g3Show(false);if(typeof ath3dReset==='function')try{ath3dReset()}catch(e){}
-  const m=Saves.meta();$('#setup').classList.add('title');
-  const card=n=>{const s=m.slots[n];
-    if(!s)return `<button class="slot empty" id="slotNew-${n}"><span class="sl-plus" aria-hidden="true">+</span><span class="sl-et"><span class="h2">New dynasty</span><span class="note">Slot ${n} is empty</span></span></button>`;
-    const t={abbr:s.abbr,c1:s.c1,c2:s.c2,logo:s.logo},wk=/^Week (\d+)$/.exec(s.label||''),bak=KV.lazy.has('gl3.bak'+n)||!!KV.get('gl3.bakt'+n);   // the small timestamp key, not the whole backup
-    return `<div class="slot full" style="--c1:${s.c1};--c2:${s.c2};--d:${deepC(t)}">
-      <div class="sl-head"><span class="sl-wm" aria-hidden="true">${esc(s.abbr)}</span>${badge(t,'lg')}<div class="sl-id"><small>Slot ${n}${s.live?' · <i class="sl-live">Game in progress</i>':''}</small><b>${esc(s.team)}</b><span>${esc(s.coach)} · ${esc(s.name)}</span></div></div>
-      <div class="sl-stats"><div><em>Record</em><b>${esc(s.rec)}</b></div><div><em>Season</em><b>${s.season}</b></div><div><em>Week</em><b class="${wk?'':'sm'}">${esc(wk?wk[1]:s.label||'—')}</b></div><div><em>Titles</em><b>${s.titles||0}</b></div></div>
-      <div class="sl-foot"><span>Last played ${timeAgo(s.updated)}</span>${s.titles?`<span class="tag gold">${s.titles}× champion</span>`:''}</div>
-      <div class="btns"><button class="btn" id="slotGo-${n}">${s.live?'Resume':'Continue'}</button><button class="btn ghost sm" id="slotDel-${n}">Delete</button>${bak?`<button class="btn ghost sm" id="slotBak-${n}">Restore backup · ${timeAgo(+KV.get('gl3.bakt'+n))}</button>`:''}</div>
-      <div id="slotConf-${n}" class="sl-conf" hidden><p class="note" style="color:#FF8A96">Delete this dynasty for good?</p><div class="btns"><button class="btn danger sm" id="slotYes-${n}">Delete</button><button class="btn ghost sm" id="slotNo-${n}">Keep</button></div></div></div>`};
+/* ---------- title screen + slot manager (12 slots) ----------
+   One compact row per dynasty: slot number, team mark, school, record, season and week, last played, Continue. Rows sort
+   by last played or by slot number (meta.sort). Tapping a row opens its tools: rename, duplicate into an empty slot, back
+   up to a file (10b), restore the automatic backup, delete (with a confirmation). Empty slots are one strip of tiles. */
+let SLOT_OPEN=null;
+/* week labels in a slot row: short enough for one line at 390 pt */
+const slotWk=l=>{l=String(l||'');const m=/^Week (\d+)$/.exec(l);return m?'Wk '+m[1]:{'Rivalry Week':'Rivalry','Championship Week':'Conf. title','Bowls & Playoffs':'Bowls','Playoff Quarterfinals':'CFP QF','Playoff Semifinals':'CFP semis','National Championships':'Title game','Season complete':'Final'}[l]||l};
+function showSlots(keep){
+  const y=keep===true&&$('#setup .scroll')?$('#setup .scroll').scrollTop:0;
+  hideAll();S.phase='menu';LG=null;SLOT=null;applyStyle();UI.apply(null);if(typeof g3Show==='function')g3Show(false);if(typeof ath3dReset==='function')try{ath3dReset()}catch(e){}
+  const m=Saves.meta(),used=SLOTS.filter(n=>m.slots[n]),free=SLOTS.filter(n=>!m.slots[n]),sort=m.sort==='slot'?'slot':'recent';$('#setup').classList.add('title');
+  if(SLOT_OPEN&&!m.slots[SLOT_OPEN])SLOT_OPEN=null;
+  const order=used.slice().sort(sort==='slot'?(a,b)=>a-b:(a,b)=>(m.slots[b].updated||0)-(m.slots[a].updated||0)||a-b);
+  const row=n=>{const s=m.slots[n],t={abbr:s.abbr,c1:s.c1,c2:s.c2,logo:s.logo},wk=/^Week (\d+)$/.exec(s.label||''),bak=KV.lazy.has('gl3.bak'+n)||!!KV.get('gl3.bakt'+n),open=SLOT_OPEN===n,d=deepC(t);   // bakt: the small timestamp key, not the whole backup
+    return `<div class="sm-row${open?' open':''}" id="slotRow-${n}" style="--c1:${s.c1};--c2:${s.c2};--d:${d};--di:${inkOn(d)}">
+      <button class="sm-tap" id="slotMore-${n}" aria-expanded="${open}" aria-controls="slotActs-${n}" aria-label="Slot ${n}, ${esc(s.team)}, ${esc(s.rec)}, ${s.season} ${esc(s.label||'')}. Show options">
+        <span class="sm-n" aria-hidden="true">${n}<svg class="sm-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span>${badge(t,'smb')}
+        <span class="sm-id"><b><span class="sm-cy">${esc(s.city||s.team)}</span>${s.city&&s.nick?`<span class="sm-nk">${esc(s.nick)}</span>`:''}</b><small>${s.live?'<i class="sm-live">Live</i>':''}<span class="sm-rec">${esc(s.rec)}</span><span>${s.season}</span><span>${esc(slotWk(s.label))}</span><span class="sm-t">${timeShort(s.updated)}</span></small></span></button>
+      <button class="btn sm-go" id="slotGo-${n}" aria-label="${s.live?'Resume':'Continue'} ${esc(s.team)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span class="sm-gl">${s.live?'Resume':'Continue'}</span></button>
+      <div class="sm-acts" id="slotActs-${n}"${open?'':' hidden'}>
+        <p class="sm-who">${esc(s.coach)} · <b>${esc(s.name)}</b>${s.titles?` <span class="tag gold">${s.titles}× champion</span>`:''}</p>
+        <div class="btns sm-tools" id="slotTools-${n}"><button class="btn ghost sm" id="slotRen-${n}">Rename</button><button class="btn ghost sm" id="slotDup-${n}"${free.length?'':' disabled'}>Duplicate</button><button class="btn ghost sm" id="slotExp-${n}">Back up</button>${bak?`<button class="btn ghost sm" id="slotBak-${n}">Restore backup · ${timeAgo(+KV.get('gl3.bakt'+n))}</button>`:''}<button class="btn ghost sm sm-del" id="slotDel-${n}">Delete</button></div>
+        <div class="sm-form" id="slotRenF-${n}" hidden><div class="field-row"><label for="slotRenI-${n}">Dynasty name</label><input type="text" id="slotRenI-${n}" maxlength="28" value="${esc(s.name)}"></div><div class="btns"><button class="btn sm" id="slotRenGo-${n}">Save name</button><button class="btn ghost sm" id="slotRenX-${n}">Cancel</button></div></div>
+        <div class="sm-form" id="slotDupF-${n}" hidden><span class="eyebrow">Copy into an empty slot</span><div class="seg slotpick" id="slotDupS-${n}">${free.map((f,i)=>`<button data-v="${f}" aria-pressed="${i===0}" aria-label="Slot ${f}">${f}</button>`).join('')}</div><div class="btns"><button class="btn sm" id="slotDupGo-${n}">Duplicate</button><button class="btn ghost sm" id="slotDupX-${n}">Cancel</button></div></div>
+        <div id="slotConf-${n}" class="sl-conf sm-form" hidden><p class="note sm-warn">Delete <b>${esc(s.name)}</b> for good? Its backup is deleted too.</p><div class="btns"><button class="btn danger sm" id="slotYes-${n}">Delete</button><button class="btn ghost sm" id="slotNo-${n}">Keep</button></div></div>
+      </div></div>`};
   $('#setupBody').innerHTML=`
     <header class="ttl"><h1 class="ttl-word" aria-label="Gridiron Live"><span class="g">Gridiron</span><span class="l">Live</span></h1>
       <p class="ttl-sub">College football dynasty. 265 programs, 2026 season.</p>
       <button class="ttl-new" id="whatsNew">What’s new</button></header>
-    <div class="eyebrow ttl-h">Dynasties <span class="ttl-cnt">${SLOTS.filter(n=>m.slots[n]).length} of ${SLOTS.length} slots used</span></div>
-    <div class="slots">${SLOTS.map(card).join('')}</div>
+    <div class="sm-bar"><div class="eyebrow ttl-h">Dynasties <span class="ttl-cnt">${used.length} of ${SLOTS.length}<span class="sm-used"> slots used</span></span></div>
+      ${used.length>1?`<div class="seg sm-sort" id="slotSort" role="group" aria-label="Sort dynasties">${[['recent','Recent','Sort by last played'],['slot','Slot','Sort by slot number']].map(([v,l,a])=>`<button data-v="${v}" aria-pressed="${sort===v}" aria-label="${a}">${l}</button>`).join('')}</div>`:''}</div>
+    ${used.length?`<div class="sm-list" id="slotList">${order.map(row).join('')}</div>`:''}
+    ${free.length?`<div class="sm-new"><div class="sm-nh"><span class="eyebrow">${used.length?'New dynasty':'Start a dynasty'}</span><span class="ttl-cnt">${free.length} empty</span></div><div class="sm-empty">${free.map(n=>`<button class="sm-add" id="slotNew-${n}" aria-label="New dynasty in slot ${n}"><span class="sm-plus" aria-hidden="true">+</span><span>Slot ${n}</span></button>`).join('')}</div></div>`:''}
     <div class="grid2 ttl-more">
       <div class="card ttl-act"><span class="ta-ic">${ICO.play}</span><div><div class="h2">Quick play</div><p class="note">One game between any two programs. Nothing is saved.</p></div><button class="btn ghost" id="quickPlay">Play</button></div>
       <div class="card ttl-act"><span class="ta-ic">${ICO.code}</span><div><div class="h2">Restore</div><p class="note">From a backup file or a save code.</p></div><span style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost sm" id="restoreFile">File</button><button class="btn ghost sm" id="importCode">Code</button></span></div></div>`;
   on('restoreFile',()=>openRestoreFile(showSlots));
   on('quickPlay',()=>{ac();openQuickPlay()});
   on('whatsNew',openWhatsNew);
+  document.querySelectorAll('#slotSort button').forEach(b=>b.onclick=()=>{const mm=Saves.meta();mm.sort=b.dataset.v==='slot'?'slot':'recent';Saves.writeMeta(mm);showSlots(true)});
   /* Continue opens at once: the last-played slot is unpacked in an idle moment on this screen (01 Saves.pre) */
   if(typeof hbIdle==='function'&&m.last&&m.slots[m.last])hbIdle(()=>{if(S.phase==='menu'&&!LG)Saves.pre(m.last)},900);
+  const form=(n,id)=>{for(const f of ['slotRenF-','slotDupF-','slotConf-']){const e=document.getElementById(f+n);if(e)e.hidden=f+n!==id}const tl=document.getElementById('slotTools-'+n);if(tl)tl.hidden=!!id;if(id){const e=document.getElementById(id),i=e&&e.querySelector('input');if(i){i.focus();i.select()}}};
   for(const n of SLOTS){
     on('slotNew-'+n,async()=>{await KV.need(typeof PACK_KEY!=='undefined'?[PACK_KEY]:[]);if(S.phase==='menu'&&!LG)showSetup(n)});
-    on('slotBak-'+n,()=>{openModal(`<div class="h2">Restore the backup?</div><p class="note">Slot ${n} goes back to the version saved ${timeAgo(+KV.get('gl3.bakt'+n))}. Anything after that is lost.</p><div class="btns"><button class="btn" id="bakYes">Restore</button><button class="btn ghost" id="bakNo">Cancel</button></div>`);on('bakNo',closeModal);on('bakYes',async()=>{closeModal();await KV.need(['gl3.bak'+n,'gl3.slot'+n]);toast(restoreBackup(n)?'Backup restored':'Backup could not be read');showSlots()})});
+    on('slotMore-'+n,()=>{const was=SLOT_OPEN===n;SLOT_OPEN=was?null:n;
+      document.querySelectorAll('.sm-row').forEach(r=>{const k=+r.id.slice(8),o=k===SLOT_OPEN;r.classList.toggle('open',o);const a=document.getElementById('slotActs-'+k);if(a)a.hidden=!o;const t=document.getElementById('slotMore-'+k);if(t)t.setAttribute('aria-expanded',String(o));if(!o)form(k,null)})});
+    on('slotRen-'+n,()=>form(n,'slotRenF-'+n));on('slotRenX-'+n,()=>form(n,null));
+    on('slotRenGo-'+n,async()=>{const v=($('#slotRenI-'+n).value||'').trim();if(!v){toast('Type a name first');return}const ok=await Saves.rename(n,v);toast(ok?'Dynasty renamed':'That save could not be opened');showSlots(true)});
+    on('slotDup-'+n,()=>form(n,'slotDupF-'+n));on('slotDupX-'+n,()=>form(n,null));
+    document.querySelectorAll(`#slotDupS-${n} button`).forEach(b=>b.onclick=()=>document.querySelectorAll(`#slotDupS-${n} button`).forEach(x=>x.setAttribute('aria-pressed',String(x===b))));
+    on('slotDupGo-'+n,async()=>{const b=document.querySelector(`#slotDupS-${n} [aria-pressed="true"]`),to=b?+b.dataset.v:0;if(!to)return;const ok=await Saves.dup(n,to);toast(ok?`Copied to slot ${to}`:'That copy could not be made');SLOT_OPEN=ok?to:n;showSlots(true)});
+    on('slotExp-'+n,async()=>{const s=Saves.meta().slots[n];if(!s)return;try{const text=await backupText([n]);if(!text)throw new Error('empty');
+      const how=saveTextFile(`GridironLive-${String(s.abbr).replace(/[^A-Za-z0-9]/g,'')||'dynasty'}-${s.season}-${ymd()}.json`,text);if(!how)throw new Error('save');toast(how==='native'?'Choose where to keep the backup':'Backup downloaded')}
+      catch(e){console.error(e);toast('The backup could not be made')}});
+    on('slotBak-'+n,()=>{openModal(`<div class="h2">Restore the backup?</div><p class="note">Slot ${n} goes back to the version saved ${timeAgo(+KV.get('gl3.bakt'+n))}. Anything after that is lost.</p><div class="btns"><button class="btn" id="bakYes">Restore</button><button class="btn ghost" id="bakNo">Cancel</button></div>`);on('bakNo',closeModal);on('bakYes',async()=>{closeModal();await KV.need(['gl3.bak'+n,'gl3.slot'+n]);toast(restoreBackup(n)?'Backup restored':'Backup could not be read');showSlots(true)})});
     /* saves the shell did not inject at launch arrive on demand: a brief loading state on the button */
-    on('slotGo-'+n,async()=>{flushSave();const btn=document.getElementById('slotGo-'+n),wait=Saves.keys(n).some(k=>!KV.ready(k));if(wait&&btn){btn.disabled=true;btn.textContent='Loading…'}
+    on('slotGo-'+n,async()=>{flushSave();const btn=document.getElementById('slotGo-'+n),wait=Saves.keys(n).some(k=>!KV.ready(k));if(wait&&btn){btn.disabled=true;btn.classList.add('busy');btn.querySelector('.sm-gl').textContent='Loading…'}
       const sk=wait?setTimeout(()=>{if(S.phase==='menu'&&!LG)showLoading('Opening your dynasty…')},250):0;
-      const L=await Saves.loadAsync(n);clearTimeout(sk);if(btn){btn.disabled=false;btn.textContent=Saves.meta().slots[n]&&Saves.meta().slots[n].live?'Resume':'Continue'}if(LG||S.phase!=='menu')return;if(!L){toast('That save could not be opened');showSlots();return}LG=L;SLOT=n;bumpUID(LG);if(typeof packMetaOnLoad==='function')packMetaOnLoad(LG);muted=!!LG.settings.muted;applyStyle();showHub('home')});
-    on('slotDel-'+n,()=>{$('#slotConf-'+n).hidden=false});on('slotNo-'+n,()=>{$('#slotConf-'+n).hidden=true});on('slotYes-'+n,()=>{Saves.del(n);showSlots()});
+      const L=await Saves.loadAsync(n);clearTimeout(sk);if(btn){btn.disabled=false;btn.classList.remove('busy');btn.querySelector('.sm-gl').textContent=Saves.meta().slots[n]&&Saves.meta().slots[n].live?'Resume':'Continue'}if(LG||S.phase!=='menu')return;if(!L){toast('That save could not be opened');showSlots();return}SLOT_OPEN=null;LG=L;SLOT=n;bumpUID(LG);if(typeof packMetaOnLoad==='function')packMetaOnLoad(LG);muted=!!LG.settings.muted;applyStyle();showHub('home')});
+    on('slotDel-'+n,()=>form(n,'slotConf-'+n));on('slotNo-'+n,()=>form(n,null));on('slotYes-'+n,()=>{Saves.del(n);SLOT_OPEN=null;toast(`Slot ${n} deleted`);showSlots(true)});
   }
   on('importCode',()=>{
     openModal(`<div class="eyebrow">Import save</div><div class="h2">Paste your save code</div><textarea id="codeIn" placeholder="GL3:…"></textarea>
-      <div class="setrow"><span class="eyebrow">Into slot</span><div class="seg" id="codeSlot">${SLOTS.map(n=>`<button data-v="${n}" class="${m.slots[n]?'full':''}" aria-label="Slot ${n}${m.slots[n]?', in use':', empty'}">${n}</button>`).join('')}</div></div>
+      <div class="setrow"><span class="eyebrow">Into slot</span><div class="seg slotpick" id="codeSlot">${SLOTS.map(n=>`<button data-v="${n}" class="${m.slots[n]?'full':''}" aria-label="Slot ${n}${m.slots[n]?', in use':', empty'}">${n}</button>`).join('')}</div></div>
       <p class="note" id="codeTo"></p><p class="note" id="codeErr"></p><div class="btns"><button class="btn light" id="codeGo">Import</button><button class="btn ghost" id="codeX">Cancel</button></div>`);
-    /* five slots: the first empty one is picked; an occupied slot says which dynasty the import replaces */
+    /* the first empty slot is picked; an occupied slot says which dynasty the import replaces */
     let slot=SLOTS.find(n=>!m.slots[n])||SLOTS[0];
     const pickSlot=v=>{slot=v;document.querySelectorAll('#codeSlot button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===v));const s=m.slots[v];
-      $('#codeTo').innerHTML=s?`<b style="color:#FF8A96">Replaces slot ${v}:</b> ${esc(s.team)} · ${esc(s.coach)} · ${esc(s.name)}`:`Slot ${v} is empty.`};
+      $('#codeTo').innerHTML=s?`<b class="sm-warn">Replaces slot ${v}:</b> ${esc(s.team)} · ${esc(s.coach)} · ${esc(s.name)}`:`Slot ${v} is empty.`};
     document.querySelectorAll('#codeSlot button').forEach(b=>b.onclick=()=>pickSlot(+b.dataset.v));pickSlot(slot);
     on('codeX',closeModal);
     on('codeGo',async()=>{let L=null;try{L=Saves.importCode($('#codeIn').value);if(!L)throw 0}catch(e){$('#codeErr').textContent='That code could not be read. Make sure you copied all of it.';return}
       await KV.need(Saves.keys(slot));Saves.save(slot,L);closeModal();showSlots();toast('Save imported')});
   });
-  $('#setup').hidden=false;$('#setup .scroll').scrollTop=0;Stage.run();
+  $('#setup').hidden=false;$('#setup .scroll').scrollTop=y;Stage.run();
 }
 
 /* ---------- new dynasty: team picker ---------- */
 function showSetup(slot){
-  hideAll();S.phase='menu';$('#setup').classList.remove('title');
+  hideAll();S.phase='menu';$('#setup').classList.remove('title');UI.apply(null);
   SETUP={L:genNCAALeague(),slot,coach:'',name:'',diff:1,conf:'all',div:'FBS',sort:'prestige',q:'',league:'ncaa'};if(typeof packAutoApply==='function')packAutoApply(SETUP.L);
   renderSetup();$('#setup').hidden=false;$('#setup .scroll').scrollTop=0;
 }
@@ -10966,7 +11540,7 @@ function openTeamDetail(id){
     </div>
     <div><div class="eyebrow" style="margin-bottom:4px">Best players</div><div class="list">${top.map(p=>`<div class="lrow"><span class="l"><span class="num">${p.pos}</span><span>${esc(fullName(p))} · ${yrStr(p)}</span></span>${ovrTag(p)}</div>`).join('')}</div></div>
     <div class="btns cta"><button class="btn" id="coachHere">Coach here</button><button class="btn ghost" id="tdEdit">Edit look</button><button class="btn ghost" id="tdX">Back</button></div>`);
-  on('tdX',closeModal);on('tdEdit',()=>openEditor(id,()=>openTeamDetail(id),SETUP.L));
+  on('tdX',()=>{closeModal();UI.apply(null)});on('tdEdit',()=>openEditor(id,()=>openTeamDetail(id),SETUP.L));
   on('coachHere',()=>startDynasty(id));
 }
 /* create-a-school (10c school builder): name, colors, badge, stadium style, and the team it replaces */
@@ -11304,7 +11878,15 @@ function bindSettingsExtra(seg){
 /* Settings: eight sections, most-used first; the rest of each section folds under "More".
    Registry entries (SETTINGS_EXTRA) land in the section their card maps to; unknown cards get their own section before About. */
 const SET_OPEN=new Set();
-const SET_CARD={'Broadcast':'bc','Controls & camera':'ctl','Gameplay':'play','Realism':'play','Recruiting':'play','Graphics':'gfx','Fight songs':'fs','Rosters & data':'data'};
+const SET_CARD={'Look':'look','Broadcast':'bc','Controls & camera':'ctl','Gameplay':'play','Realism':'play','Recruiting':'play','Graphics':'gfx','Fight songs':'fs','Rosters & data':'data'};
+/* Settings › Look (#lookCard): the menu style for this device (01c UI); other looks join through SETTINGS_EXTRA card:'Look' */
+const UI_STYLES=[['team','Team colors','Menus in your school’s colors'],['broadcast','Broadcast','The TV graphics package']];
+function lookCardHTML(regs){const cur=UI.style(),P=uiPalette(T(LG.user).c1,T(LG.user).c2);
+  const sw=v=>v==='team'?`<span class="lk-sw" aria-hidden="true"><i style="background:${P.band}"></i><i style="background:${P.pri}"></i><i style="background:${P.acc}"></i><i style="background:${P.bg1}"></i></span>`:`<span class="lk-sw bc" aria-hidden="true"><i style="background:#2A2C33"></i><i style="background:${T(LG.user).c1}"></i><i style="background:#F2C230"></i><i style="background:#16181D"></i></span>`;
+  return `<section class="card set" id="lookCard"><div class="h2">Look</div>
+    <div class="sr stack"><span class="sr-l">Menu style<small>Applies on this device, to every dynasty.</small></span>
+      <div class="lk-pick" id="setUI" role="radiogroup" aria-label="Menu style">${UI_STYLES.map(([v,l,d])=>`<button role="radio" data-v="${v}" aria-checked="${cur===v}">${sw(v)}<span class="lk-t"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div></div>
+    ${regs||''}</section>`}
 const SET_MORE=new Set(['penalties','recAuto','officials','showLogos','expRoster','rmPack']);
 const SET_NOTE={playStyle:'Coach mode: you call the plays and the AI runs them. Key moments: drives are simmed and you take over when it counts.',
   penalties:'',recAuto:'Your staff spends the weekly recruiting hours for you.',gfxQ:'Battery saver keeps the crowd still and skips stadium extras.',
@@ -11329,6 +11911,7 @@ function hubSettings(){
   const sec=(k,title,main,more)=>`<section class="card set" id="set-${k}"><div class="h2">${title}</div>${main}${more?`<details class="more" data-k="${k}"${SET_OPEN.has(k)?' open':''}><summary>More</summary><div class="more-b">${more}</div></details>`:''}</section>`;
   const sl=[['acc','Your QB accuracy'],['run','Your run blocking'],['cov','CPU pass coverage'],['tkl','CPU tackling'],['inj','Injury frequency']].map(([k,l])=>row(l,seg('sl-'+k,[[.8,'Low'],[1,'Normal'],[1.25,'High']],(s.sl&&s.sl[k])||1))).join('');
   return `<div class="set-wrap">`
+  +lookCardHTML(regs('look','main')+regs('look','more'))
   +sec('play','Gameplay',
      row('Difficulty',seg('setD',[[0,'Rookie'],[1,'Varsity'],[2,'All-American'],[3,'Heisman']],s.diff))
     +row('Quarter length',seg('setQ',[[120,'2 min'],[180,'3 min'],[300,'5 min']],s.qlen))
@@ -11441,6 +12024,7 @@ function bindHub(){
   for(const [k] of (typeof AUD_EVENTS!=='undefined'?AUD_EVENTS:[])){const sel=document.getElementById('aud-'+k);if(sel)sel.onchange=()=>{LG.settings.audioMap=LG.settings.audioMap||{};LG.settings.audioMap[k]=sel.value;saveNow();ac();BC.sound(k)};
     const f=document.getElementById('audf-'+k);if(f)f.onchange=()=>{const file=f.files[0];if(!file)return;if(file.size>600000){toast('That clip is too big (600 KB max)');return}const rd=new FileReader();rd.onload=()=>{try{KV.set('gl.aud.'+k,rd.result);LG.settings.audioMap=LG.settings.audioMap||{};LG.settings.audioMap[k]='custom';saveNow();toast('Sound saved');rerender()}catch(e){toast('Could not store that clip')}};rd.readAsDataURL(file)}}
   bindSettingsExtra(seg);
+  document.querySelectorAll('#setUI button').forEach(b=>b.onclick=()=>{UI.set(b.dataset.v);rerender()});   /* Look › Menu style (01c, device-wide) */
   seg('focusSeg',v=>LG.focus=v);seg('regSeg',v=>LG.regime=v);seg('setARS',v=>LG.settings.autoRS=v==='1');
   document.querySelectorAll('[id^="awView-"]').forEach(b=>b.onclick=()=>openAwards(+b.id.slice(7)));
   for(const k of ['stadium','training','rehab'])on('fac-'+k,()=>{const c=LG.fac[k]*6;if(LG.credits>=c&&LG.fac[k]<5){LG.credits-=c;LG.fac[k]++;saveNow();rerender();toast('Upgraded')}});
@@ -22281,21 +22865,25 @@ const t3StageOf=s=>s<0?'day':s>=.8?'night':s>=.6?'sunset':'day';
 const T3POOL={value:0};   // turf pools of light (0 by day, 1 at night): one uniform shared by the turf, its paint and the ground round it
 /* the light banks' extra shadows (the key light casts the real one): up to 24 players as soft capsules on the turf, one
    from each of three more banks (direction away from the bank × length); uMS 0 turns them off (by day, Performance) */
-const T3MS={uMS:{value:0},uPl:{value:Array.from({length:24},()=>new THREE.Vector4())},uLs:{value:[[.68,.73,1.5],[-.68,.73,1.6],[-.7,-.71,1.45]].map(v=>new THREE.Vector3(...v))}};
+const T3MS={uMS:{value:0},uPl:{value:Array.from({length:24},()=>new THREE.Vector4())},uLs:{value:[[.68,.73,1.5],[-.68,.73,1.6],[-.7,-.71,1.45]].map(v=>new THREE.Vector3(...v))},
+  uCS:{value:0},uDQ:{value:1},uDet:{value:(()=>{const t=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);t.needsUpdate=true;return t})()}};   // 08v-look: contact shadows (strength; uPl.z fades a man off the ground) and the grass detail map
+/* (the Realistic look, 08v-look) uDetK per material: how much of the grass-blade detail shows (turf 1, paint about .5, 0 off) */
 /* turf, its paint and the ground round it: at night the field sits in pools of light, brightest between the hashes and
    falling away toward the sidelines and the end zones, the ground beyond going dark; every player throws a shadow from
    each bank */
-function t3PoolMat(m){m.onBeforeCompile=sh=>{sh.uniforms.uPool=T3POOL;Object.assign(sh.uniforms,T3MS);
+function t3PoolMat(m){m.userData.t3dk={value:0};m.onBeforeCompile=sh=>{sh.uniforms.uPool=T3POOL;Object.assign(sh.uniforms,T3MS);sh.uniforms.uDetK=m.userData.t3dk;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vPw;').replace('#include <project_vertex>','#include <project_vertex>\n\tvPw=(modelMatrix*vec4(transformed,1.)).xz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec2 vPw;uniform float uPool,uMS;uniform vec4 uPl[24];uniform vec3 uLs[3];
-float t3Pool(vec2 p){if(uPool<.004)return 1.;float zc=abs(p.y-${(FW/2).toFixed(2)}),xc=abs(p.x-60.);
+varying vec2 vPw;uniform float uPool,uMS,uCS,uDetK,uDQ;uniform sampler2D uDet;uniform vec4 uPl[24];uniform vec3 uLs[3];
+float t3Pool(vec2 p){float ct=1.;if(uCS>.001){for(int i=0;i<24;i++){vec4 q=uPl[i];vec2 d=p-q.xy;float r2=dot(d,d);if(q.w<.5||r2>2.2)continue;ct*=1.-uCS*q.z*exp(-r2*2.6);}}
+  if(uPool<.004)return ct;float zc=abs(p.y-${(FW/2).toFixed(2)}),xc=abs(p.x-60.);
   float b=(1.-.5*smoothstep(6.,${(FW/2).toFixed(2)},zc))*(1.-.72*smoothstep(${(FW/2).toFixed(2)},${(FW/2+18).toFixed(2)},zc));   // the hashes 1, the sidelines .5, beyond them dark
   b*=(1.-.26*smoothstep(42.,62.,xc))*(1.-.65*smoothstep(60.,76.,xc));   // the end zones dimmer, past the end lines dark
   float pl=0.;for(int i=0;i<4;i++){vec2 a=(p-vec2(22.+25.33*float(i),${(FW/2).toFixed(2)}))/vec2(14.,10.);pl+=exp(-dot(a,a));}b*=.9+.14*min(pl,1.);
   float sh=1.;if(uMS>.5){for(int i=0;i<24;i++){vec4 q=uPl[i];vec2 d=p-q.xy;if(q.w<.5||dot(d,d)>5.)continue;
       for(int j=0;j<3;j++){vec2 s=uLs[j].xy*uLs[j].z;float t=clamp(dot(d,s)/dot(s,s),0.,1.),r=length(d-s*t);sh*=1.-.34*(1.-smoothstep(.13-.05*t,.3-.1*t,r));}}}
-  return mix(1.,b*sh,uPool);}`).replace('#include <opaque_fragment>','outgoingLight*=t3Pool(vPw);\n\t#include <opaque_fragment>')};
+  return mix(1.,b*sh,uPool)*ct;}`).replace('#include <opaque_fragment>','outgoingLight*=t3Pool(vPw);\n\t#include <opaque_fragment>')
+    .replace('#include <map_fragment>','#include <map_fragment>\n\tif(uDetK>0.){float dd=texture2D(uDet,vPw*.4).g;if(uDQ>.5)dd=dd*.62+texture2D(uDet,vPw*.0883+.37).g*.38;diffuseColor.rgb*=mix(1.,.5+dd,uDetK);}')};
   m.customProgramCacheKey=()=>'t3pool';return m}
 /* ---------- every frame: ease s toward the game state, then set everything from its keyframe ---------- */
 function t3Tod(dt){const env=G3.env;if(!env)return null;t3TodColors();
@@ -22331,6 +22919,7 @@ function t3Tod(dt){const env=G3.env;if(!env)return null;t3TodColors();
     if(cu){const z0=BOWL.cz+BOWL.hz+.2,c=G3.cam.position,dz=Math.max(5,c.z-z0),dh=c.y-7;cu.value.set(cut?1:0,z0,dh/dz)}}
   if(env.og)env.og.color.copy(T3C.og0).lerp(T3C.og1,D);
   if(env.std3&&typeof s3Tod==='function')s3Tod(env.std3,T);
+  if(typeof g3lTod==='function')g3lTod(T,env,wet);   // 08v-look: the Realistic look's light, sky light, haze, contact shadows
   return T}
 const T3C={};
 function t3TodColors(){if(T3C.wet)return;Object.assign(T3C,{wet:t3Col('#8a929c'),nfog:t3Col('#020308'),dfog:t3Col('#2b3038'),sunc:t3Col('#fff0d0'),sunl:t3Col('#ff8a3c'),og0:t3Col('#2a2e33'),og1:t3Col('#15171b')})}
@@ -22554,7 +23143,7 @@ function t3Crowd(o){
     for(const k of segs){const s=S[k],L=segLen(s),n=Math.floor(L/.82);for(let j=0;j<n;j++){if(r()<.07)continue;const a=segAt(s,(j+.5+(r()-.5)*.3)/n);
       let stud=0,away=0;if(kind==='low'&&(k===6||k===7&&j<n*.55||k===0&&j<n*.12))stud=1;if(kind==='up'&&(k===2&&j<n*.4||k===1&&j>n*.5))away=1;
       const q=r();const col=stud?(q<.82?c1:wh):away?(q<.7?a1:q<.85?a2:misc[r()*6|0]):(q<.5?c1:q<.64?c2:q<.74?wh:misc[r()*6|0]);
-      const sk=skins[r()*4|0];inst.push(a[0],h,a[1],Math.atan2(a[5],a[4]),col.r,col.g,col.b,sk.r,sk.g,sk.b,r(),stud?1:away?2:0);
+      const sk=skins[r()*4|0],cf=typeof g3lFan==='function'?g3lFan(col,r,stud?1:away?2:0):col;inst.push(a[0],h,a[1],Math.atan2(a[5],a[4]),cf.r,cf.g,cf.b,sk.r,sk.g,sk.b,r(),stud?1:away?2:0);
       if(stud){const c2=r()<.8?c1:r()<.5?c2s:wh,s2=skins[r()*4|0],o=.41;inst.push(a[0]+a[4]*o,h+.05,a[1]+a[5]*o,Math.atan2(a[5],a[4]),c2.r,c2.g,c2.b,s2.r,s2.g,s2.b,r(),1)}}}}};
   tier(SEG_ALL,T3P.low[0],T3P.low[1],1.05,'low');tier(SEG_ALL,T3P.up[0],T3P.up[1],1.12,'up');
   return t3CrowdMesh(inst,t3Fan(),.62,1)}
@@ -22570,9 +23159,10 @@ function t3CrowdMesh(inst,tex,sx,sy){const T=inst.pos?inst:null,n=T?T.n:inst.len
   G.setAttribute('iPos',f(0,3,'pos'));G.setAttribute('iAng',f(3,1,'ang'));G.setAttribute('iCol',f(4,3,'col'));G.setAttribute('iSkin',f(7,3,'skin'));G.setAttribute('iPh',f(10,1,'ph'));G.setAttribute('iKind',f(11,1,'kind'));
   G.boundingSphere=new THREE.Sphere(new THREE.Vector3(60,20,CEN),220);
   const M=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uJ:{value:0},uJa:{value:0},uSt:{value:0},uSta:{value:0},uSw:{value:0},uL:{value:1},uN:{value:0},uTex:{value:t3Tex(tex,false)},uSz:{value:new THREE.Vector2(sx,sy)},uCut:{value:new THREE.Vector3()},
-      uCard:{value:new THREE.Vector4(0,1,0,1)},uCardZ:{value:-1e4},uCardOn:{value:0},uCardTex:{value:t3CardBlank()},uCardA:{value:new THREE.Color(1,1,1)},uCardB:{value:new THREE.Color(0,0,0)}},side:THREE.DoubleSide,
-    vertexShader:`attribute vec3 iPos;attribute float iAng,iPh,iKind;attribute vec3 iCol,iSkin;uniform float uT,uJ,uJa,uSt,uSta,uSw,uCardZ,uCardOn;uniform vec2 uSz;uniform vec3 uCut,uCardA,uCardB;uniform vec4 uCard;uniform sampler2D uCardTex;
-      varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF,vK;
+      uCard:{value:new THREE.Vector4(0,1,0,1)},uCardZ:{value:-1e4},uCardOn:{value:0},uCardTex:{value:t3CardBlank()},uCardA:{value:new THREE.Color(1,1,1)},uCardB:{value:new THREE.Color(0,0,0)},
+      uHz:{value:new THREE.Vector4(0,0,0,0)},uHzR:{value:new THREE.Vector2(40,760)}},side:THREE.DoubleSide,
+    vertexShader:`attribute vec3 iPos;attribute float iAng,iPh,iKind;attribute vec3 iCol,iSkin;uniform float uT,uJ,uJa,uSt,uSta,uSw,uCardZ,uCardOn;uniform vec2 uSz;uniform vec3 uCut,uCardA,uCardB;uniform vec4 uCard;uniform sampler2D uCardTex;uniform vec2 uHzR;
+      varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF,vK,vHz;
       void main(){vec4 wb=modelMatrix*vec4(iPos,1.);float stu=step(.5,iKind)*step(iKind,1.5),aw=step(1.5,iKind);
         vec2 cq=vec2((wb.x-uCard.x)/(uCard.y-uCard.x),(wb.y-uCard.z)/(uCard.w-uCard.z));
         float card=uCardOn*(1.-aw)*step(0.,cq.x)*step(cq.x,1.)*step(0.,cq.y)*step(cq.y,1.)*step(wb.z,uCardZ);
@@ -22585,13 +23175,13 @@ function t3CrowdMesh(inst,tex,sx,sy){const T=inst.pos?inst:null,n=T?T.n:inst.len
         vec3 col=iCol,sk=iSkin;
         if(card>.5){float cyc=fract(uT*.1-cq.x*.05),fr=step(.6,cyc),m=texture2D(uCardTex,vec2(cq.x,(cq.y+1.-fr)*.5)).r;col=mix(uCardB,uCardA,step(.5,m));
           col=mix(col,vec3(.92),1.-step(.012,abs(cyc-.6))*step(.012,min(cyc,1.-cyc)));sk=col;}
-        vUv=vec2(position.x+.5,position.y);vC=col;vS=sk;vH=iPos.y;vK=card;vF=fract(sin(iPh*913.7+floor(uT*2.3+iPh*7.))*4375.5);gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);
+        vUv=vec2(position.x+.5,position.y);vC=col;vS=sk;vH=iPos.y;vK=card;vF=fract(sin(iPh*913.7+floor(uT*2.3+iPh*7.))*4375.5);vec4 mv=viewMatrix*modelMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;vHz=smoothstep(uHzR.x,uHzR.y,-mv.z);
         if(uCut.x>.5&&wb.z>uCut.y&&wb.y>4.+uCut.z*(wb.z-uCut.y))gl_Position=vec4(0.,0.,2.,1.);}`,
-    fragmentShader:`uniform sampler2D uTex;uniform float uL,uN;varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF,vK;
+    fragmentShader:`uniform sampler2D uTex;uniform float uL,uN;uniform vec4 uHz;varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF,vK,vHz;
       void main(){vec4 t=texture2D(uTex,vUv);float a=vK>.5?step(.1,vUv.y)*step(vUv.y,.98):t.a;if(a<.5)discard;
         vec3 c=vK>.5?vC*(.88+.12*vUv.y):mix(vC*(.55+.45*t.r),vS,step(.5,t.g));c*=uL;
         /* under the lights the lower bowl catches the spill and the upper deck falls back; phones flash at night */
-        c*=1.-uN*smoothstep(6.,30.,vH)*.6;c=mix(c,vec3(2.4),uN*step(.9965,vF)*step(.55,vUv.y)*(1.-vK));gl_FragColor=vec4(c,1.);
+        c*=1.-uN*smoothstep(6.,30.,vH)*.6;c=mix(c,vec3(2.4),uN*step(.9965,vF)*step(.55,vUv.y)*(1.-vK));c=mix(c,uHz.rgb,uHz.a*vHz);gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`});
@@ -22688,7 +23278,7 @@ function t3Sky(st){const c=SKY3[st]||SKY3.day,M=new THREE.ShaderMaterial({side:T
     }`});
   const m=new THREE.Mesh(new THREE.SphereGeometry(1800,32,16),M);m.renderOrder=-10;m.frustumCulled=false;return m}
 /* ---------- build the whole environment ---------- */
-function t3EnvKey(){const h=hostT();return [h.id,h.c1,h.c2,h.city,h.name,S.home.id,S.away.id,S.home.c1,S.away.c1,t3LightKind(),wxKind(),G3.fontOk?1:0,S.neutral?1:0,t3Venue(),typeof stadOf==='function'&&stadOf(h).mid===0?0:1,typeof stdOf==='function'&&!S.neutral?JSON.stringify(stdOf(h)||0):0].join('|')}
+function t3EnvKey(){const h=hostT();return [h.id,h.c1,h.c2,h.city,h.name,S.home.id,S.away.id,S.home.c1,S.away.c1,t3LightKind(),wxKind(),G3.fontOk?1:0,S.neutral?1:0,t3Venue(),typeof stadOf==='function'&&stadOf(h).mid===0?0:1,typeof stdOf==='function'&&!S.neutral?JSON.stringify(stdOf(h)||0):0,typeof g3lWant==='function'?g3lWant():''].join('|')}
 function t3Build(){
   const h=hostT(),lk=t3LightKind(),st=lk==='pm'?'night':'day',wk=wxKind(),o={host:h,away:h===S.home?S.away:S.home,snow:wk==='snow',wet:wk==='wet',night:st==='night',dusk:false,kind:lk,neutral:!!S.neutral},E=new THREE.Group(),own=[];
   /* a real stadium design (08t-stadium3d) replaces the generic bowl below; its turf colour and end zones go into the turf */
@@ -22696,7 +23286,7 @@ function t3Build(){
   o.bowl=typeof cerBowlField==='function'?cerBowlField(o):null;   /* 08y: a neutral-site bowl or playoff game paints its own end zones */
   const keep=x=>{own.push(x);return x};
   /* turf */
-  const turf=keep(t3Tex(t3Turf(o)));turf.generateMipmaps=true;turf.minFilter=THREE.LinearMipmapLinearFilter;
+  const real=typeof g3Real==='function'&&g3Real(),turf=keep(t3Tex(real?g3lTurf(o):t3Turf(o)));turf.generateMipmaps=true;turf.minFilter=THREE.LinearMipmapLinearFilter;
   const grain=keep(t3Tex(t3Grain(),false,true));grain.repeat.set((T3F.x1-T3F.x0)/2.4,(T3F.y1-T3F.y0)/2.4);
   const tg=new THREE.PlaneGeometry(T3F.x1-T3F.x0,T3F.y1-T3F.y0);tg.rotateX(-Math.PI/2);tg.translate((T3F.x0+T3F.x1)/2,0,(T3F.y0+T3F.y1)/2);
   const field=new THREE.Mesh(tg,keep(t3PoolMat(new THREE.MeshStandardMaterial({map:turf,color:'#ffffff',bumpMap:grain,bumpScale:o.snow?.6:1.1,roughness:o.wet?.58:o.night?.7:.92,metalness:0}))));field.receiveShadow=true;E.add(field);
@@ -22712,6 +23302,7 @@ function t3Build(){
   const decM=tx=>keep(t3PoolMat(new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:.85,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})));
   for(const [k,gm,n] of [['mf',ld.mid,512],['ez',ld.ez,256]]){if(!gm)continue;const cv=document.createElement('canvas');cv.width=cv.height=n;const tx=keep(t3Tex(cv));tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;
     const m=new THREE.Mesh(gm,decM(tx));m.receiveShadow=true;m.renderOrder=1;E.add(m);lgo[k]={cv,tex:tx,mesh:m}}
+  if(real)g3lField(o,field,lines,[dec.material,...['mf','ez'].filter(k=>lgo[k]).map(k=>lgo[k].mesh.material)]);   // 08v-look
   /* props */
   const props=new THREE.Mesh(t3Props(o),keep(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.15})));props.castShadow=true;E.add(props);
   /* the ribbon boards' canvas and the live video board: shared by the generic bowl and a real design */
@@ -22721,7 +23312,8 @@ function t3Build(){
   if(!sd){
   /* the bowl */
   const nk=o.night?.2:1,conc=keep(new THREE.MeshStandardMaterial({color:t3Col('#5b616a').multiplyScalar(nk),roughness:.95,side:THREE.DoubleSide})),dark=keep(new THREE.MeshStandardMaterial({color:t3Col('#2b3038').multiplyScalar(nk),roughness:.95,side:THREE.DoubleSide}));
-  const seatT=keep(t3Tex(t3Seats(o),true,true)),seat=keep(new THREE.MeshStandardMaterial({map:seatT,color:t3Col('#ffffff').multiplyScalar(o.night?.2:1),roughness:.9,side:THREE.DoubleSide}));
+  const metal=real?keep(new THREE.MeshStandardMaterial({color:'#9ea4ab',metalness:.75,roughness:.38})):conc;if(real){g3lConc(conc);g3lConc(dark,.6)}   // 08v-look: concrete grain, metal towers
+  const seatT=keep(t3Tex(real?g3lSeats(t3Seats(o),4,4):t3Seats(o),true,true)),seat=keep(new THREE.MeshStandardMaterial({map:seatT,color:t3Col('#ffffff').multiplyScalar(o.night?.2:1),roughness:.9,side:THREE.DoubleSide}));
   const rib=keep(new THREE.MeshStandardMaterial({map:ribT,emissiveMap:ribT,emissive:'#ffffff',emissiveIntensity:o.night?1.25:.45,roughness:.6,side:THREE.DoubleSide}));
   /* the boards are seen from the field (their back faces): from outside the bowl, e.g. the TV camera behind the near
      stands, the front faces show a plain dark board, never mirrored text */
@@ -22752,19 +23344,19 @@ function t3Build(){
   const bm=keep(new THREE.MeshBasicMaterial({map:bt,toneMapped:false}));
   const board=new THREE.Mesh(new THREE.PlaneGeometry(34,17),bm);board.rotation.y=-Math.PI/2;board.position.set(BOWL.cx+BOWL.hx+50,50,CEN);E.add(board);
   const bfr=new THREE.Mesh(new THREE.BoxGeometry(2,19,37),dark);bfr.position.set(board.position.x+1.1,50,CEN);E.add(bfr);
-  for(const dz of [-12,12]){const leg=new THREE.Mesh(new THREE.BoxGeometry(1.5,14,1.5),conc);leg.position.set(board.position.x+1,36,CEN+dz);E.add(leg)}
+  for(const dz of [-12,12]){const leg=new THREE.Mesh(new THREE.BoxGeometry(1.5,14,1.5),metal);leg.position.set(board.position.x+1,36,CEN+dz);E.add(leg)}
   /* light towers at the four corners, banks aimed at the field */
   const lpT=keep(t3Tex(t3LightPanel())),lpm=keep(new THREE.MeshStandardMaterial({map:lpT,emissiveMap:lpT,emissive:'#ffffff',emissiveIntensity:o.night||st==='sunset'?2.2:.05,roughness:.5}));
   const glowT=keep(t3Tex(t3Glow())),glowM=keep(new THREE.SpriteMaterial({map:glowT,color:'#ffffff',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:o.night?.95:st==='sunset'?.45:0,toneMapped:false}));
   for(const [tx,tz] of [[-53,-53],[173,-53],[-53,FW+53],[173,FW+53]]){
-    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.6,72,8),conc);pole.position.set(tx,36,tz);E.add(pole);
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.6,72,8),metal);pole.position.set(tx,36,tz);E.add(pole);
     const bank=new THREE.Mesh(new THREE.BoxGeometry(16,9,1.2),[dark,dark,dark,dark,lpm,dark]);bank.position.set(tx,76,tz);bank.lookAt(60,0,CEN);E.add(bank);
     const sp=new THREE.Sprite(glowM);sp.scale.set(70,70,1);sp.position.copy(bank.position);E.add(sp)}
   /* the crowd */
   crowd=t3Crowd(o);E.add(crowd);own.push(crowd.material,crowd.geometry,crowd.material.uniforms.uTex.value);
   /* card stunts in the far lower deck between the 30s (big games) */
   own.push(t3CardSetup(crowd,h,[34,86,T3P.low[0][1]+.6,T3P.low[1][1]+.01,BOWL.cz-BOWL.hz+1],t3CardsOn(null)));
-  tl={conc,dark,seat,rib,sui,ws:wsM,pbm,lpm,glowM,nearLow,nearUp,c0:t3Col('#5b616a'),c1:t3Col('#2b3038')};
+  tl={conc,dark,seat,rib,sui,ws:wsM,pbm,lpm,glowM,nearLow,nearUp,c0:t3Col(real?'#77736c':'#5b616a'),c1:t3Col(real?'#3b3a38':'#2b3038'),metal:real?metal:null,mc:t3Col('#9ea4ab')};
   }
   const side=t3Sideline(o);E.add(side);own.push(side.material,side.geometry,side.material.uniforms.uTex.value);
   /* sky */
@@ -22944,9 +23536,9 @@ function s3Build(n,o,tx){
   const towers=[],B={st:s3Acc(false),near:s3Acc(false),seat:s3Acc(true),rib:s3Acc(true),glass:s3Acc(true),lp:s3Acc(true),fac:s3Acc(true),seatL:s3Acc(true),board:s3Acc(true),white:t3Col('#ffffff'),srv:V3?8:1,gl3:V3,ssc:V3?(M3.seats.p==='sections'?48:32):24},tm={t0:performance.now()},glows=[],pyro=[],ext={x:0,z:0,h:0};
   const clip=[S3.clipA||(S3.clipA=new THREE.Plane(new THREE.Vector3(0,0,-1),1e6)),S3.clipB||(S3.clipB=new THREE.Plane(new THREE.Vector3(0,-1,.5).normalize(),1e6))];
   const mat=(M,cut)=>{if(cut!==false){M.clippingPlanes=clip;M.clipIntersection=true}return keep(M)};
-  const M={st:mat(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0,side:THREE.DoubleSide}))};
-  const seatT=keep(t3Tex(V3?s3SeatCv3(M3,h):s3SeatCv(n,h),true,true));M.seat=mat(new THREE.MeshStandardMaterial({map:seatT,roughness:n.sc==='metal'?.45:.85,metalness:n.sc==='metal'?.35:0,side:THREE.DoubleSide}));
-  if(V3){const fT=keep(t3Tex(s3FacCv(M3),true,true)),gl=M3.ext.st==='glass';fT.generateMipmaps=true;fT.minFilter=THREE.LinearMipmapLinearFilter;M.fac=mat(new THREE.MeshStandardMaterial({map:fT,roughness:gl?.3:.88,metalness:gl?.35:0,side:THREE.DoubleSide}))}
+  const real=typeof g3Real==='function'&&g3Real(),M={st:mat(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0,side:THREE.DoubleSide}))};if(real)g3lConc(M.st);   // 08v-look: concrete grain
+  const seatT=keep(t3Tex(real?g3lSeats(V3?s3SeatCv3(M3,h):s3SeatCv(n,h),4,4):V3?s3SeatCv3(M3,h):s3SeatCv(n,h),true,true));M.seat=mat(new THREE.MeshStandardMaterial({map:seatT,roughness:n.sc==='metal'?.45:.85,metalness:n.sc==='metal'?.35:0,side:THREE.DoubleSide}));
+  if(V3){const FR=real?g3lFac(M3):null,fT=keep(t3Tex(FR?FR.cv:s3FacCv(M3),true,true)),gl=M3.ext.st==='glass';fT.generateMipmaps=true;fT.minFilter=THREE.LinearMipmapLinearFilter;M.fac=mat(new THREE.MeshStandardMaterial({map:fT,roughness:gl?.3:.88,metalness:gl?.35:0,side:THREE.DoubleSide}));if(real&&!gl)g3lConc(M.fac,.45);if(FR&&FR.h){const bT=keep(t3Tex(FR.h,false,true));bT.colorSpace=THREE.NoColorSpace;M.fac.bumpMap=bT;M.fac.bumpScale=4}}
   M.rib=mat(new THREE.MeshStandardMaterial({map:tx.rib,emissiveMap:tx.rib,emissive:'#ffffff',emissiveIntensity:.45,roughness:.6,side:THREE.DoubleSide}));
   M.rib.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n\tif(!gl_FrontFacing)diffuseColor.rgb=vec3(.05,.055,.065);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\tif(!gl_FrontFacing)totalEmissiveRadiance=vec3(0.);')};M.rib.customProgramCacheKey=()=>'s3ribFront';
   const suT=keep(t3Tex(t3Suites(),true,true));M.glass=mat(new THREE.MeshStandardMaterial({map:suT,emissiveMap:suT,emissive:'#ffffff',emissiveIntensity:.15,roughness:.35,side:THREE.DoubleSide}));
@@ -22960,7 +23552,7 @@ function s3Build(n,o,tx){
   let LT=null;const fan=(x,y,z,ang,k,id,row,nr,u)=>{let kind=0;
     if(k===0&&(studL?(id==='L'||id==='FL'):(id==='F'&&x<30)))kind=1;else if((k===lastF&&k>0&&(id==='FR'||id==='F'&&x>92))||(lastF===0&&(id==='R'||id==='FR'||id==='F'&&x>98)&&row>nr*.5))kind=2;
     const q=r();let col=kind===1?(q<.82?c1:wh):kind===2?(q<.7?a1:q<.85?a2:misc[r()*6|0]):(q<.5?c1:q<.64?c2:q<.74?wh:misc[r()*6|0]);
-    if(LT&&id===LT.id&&k===LT.k){col=LT.at(u,row,nr)?LT.c1:LT.c0;kind=0;LT.rec.push(FA.length,u,row,nr)}
+    if(LT&&id===LT.id&&k===LT.k){col=LT.at(u,row,nr)?LT.c1:LT.c0;kind=0;LT.rec.push(FA.length,u,row,nr)}else if(real)col=g3lFan(col,r,kind);
     const sk=skins[r()*4|0];FP.push(x,y,z);FA.push(ang);FC.push(col.r,col.g,col.b);FS.push(sk.r,sk.g,sk.b);FH.push(r());FK.push(kind);
     if(kind===1){const c=r()<.78?c1:r()<.5?c2:wh,s2=skins[r()*4|0];FP.push(x+Math.cos(ang)*.41,y+.05,z+Math.sin(ang)*.41);FA.push(ang);FC.push(c.r,c.g,c.b);FS.push(s2.r,s2.g,s2.b);FH.push(r());FK.push(1)}};
   /* ---- pieces ---- */
@@ -23102,7 +23694,7 @@ function s3Build(n,o,tx){
 function s3Free(st){if(!st)return;st.group.parent&&st.group.parent.remove(st.group);const seen=new Set();for(const x of st.own){if(!x||seen.has(x))continue;seen.add(x);if(x.dispose)x.dispose()}st.own.length=0}
 /* ---------- the cache: get or build, attach to the env's group, set the light-stage look ---------- */
 function s3Attach(n,o,E,tx){if(G3.R&&!G3.R.localClippingEnabled)G3.R.localClippingEnabled=true;
-  const h=o.host,key=[h.id,h.c1,h.c2,h.name,h.city,t3Venue(),o.away.c1,o.away.c2,n.sh,n.dF,n.dN,n.L,n.R,n.bd,n.bs,n.ft.join(','),JSON.stringify(n.sc),n.cap,n.rf|0,n.el,n.mh||'',G3.fontOk?1:0].join('|');
+  const h=o.host,key=[h.id,h.c1,h.c2,h.name,h.city,t3Venue(),o.away.c1,o.away.c2,n.sh,n.dF,n.dN,n.L,n.R,n.bd,n.bs,n.ft.join(','),JSON.stringify(n.sc),n.cap,n.rf|0,n.el,n.mh||'',G3.fontOk?1:0,typeof g3lWant==='function'?g3lWant():''].join('|');
   let st=S3.cache.get(key);
   if(st){S3.cache.delete(key);S3.cache.set(key,st);st.hit=(st.hit||0)+1}
   else{const t0=performance.now();st=s3Build(n,o,tx);st.ms=+(performance.now()-t0).toFixed(1);S3.ms=st.ms;S3.cache.set(key,st);
@@ -23567,7 +24159,7 @@ function g3Camera(dt){
      As the TV shot widens past its usual width (a deep drop-back, a long ball in the air) the rig climbs and backs off
      a little (G3PS.lift), driven by cs.lw: the requested width (before the fit), smoothed like the zoom, so the climb
      eases with it, never steps, and cannot feed back into the fit's own widening. */
-  let pitch=port?36:18.5,dist=port?64:88;
+  let pitch=port?36:18.5,dist=port?64:88;const LK=typeof g3lCam==='function'?g3lCam(port):null;if(LK){pitch+=LK[0];dist*=LK[1]}   // 08v-look: Realistic's longer, lower lens
   if(mode==='tv'){const L=G3PS.lift[port?1:0],q=clamp(((cs.lw==null?cs.w:cs.lw)-L[0])/(L[1]-L[0]),0,1),e=q*q*(3-2*q);pitch+=e*L[2];dist+=e*L[3]}
   let w=port?24:36,wMax=port?30:42,fx=S.los+w*(port?.06:.12),far=null,near=null,st=.5,wst=.8,bias=null;
   const live=(S.phase==='live'||S.phase==='dead'||S.phase==='replay')&&play;
@@ -23590,6 +24182,7 @@ function g3Camera(dt){
   else if(!live)tz=lerp(CEN,S.ballY,.45);
   fx=clamp(fx,-6+w*.4,126-w*.4);tz=clamp(tz,port?6:4,port?47:44);
   if(S.photo){g3Photo(cs,Pr);g3Rig(cs.x,cs.z,cs.w,pitch,dist,0);return}
+  if(LK){st*=LK[2];wst*=LK[2]}
   if(cut){cs.x=fx;cs.z=tz;cs.w=w;cs.xv=cs.zv=cs.wv=0}else{g3Damp(cs,'x',fx,st,dt);g3Damp(cs,'z',tz,st*1.6,dt);g3Damp(cs,'w',w,wst,dt)}
   /* keep the ball inside the frame when the spring lags (the spring keeps its velocity: no hitch) */
   if(live&&S.phase!=='dead'){const b=ball.state==='air'?ball:(play.carrier||Q);if(b){const hw=cs.w*.43;let o=b.x<cs.x-hw?b.x+hw-cs.x:b.x>cs.x+hw?b.x-hw-cs.x:0;if(o)cs.x+=o*Math.min(1,dt*10)}}
@@ -23703,7 +24296,7 @@ function draw3D(now){
   if(G3.fr%30===1){const sb=$('#sb'),bb=document.documentElement.dataset.bug==='bottom';let t=Math.max(14,SAFE.t||0)+6,bt=0;
     if(sb&&!sb.hidden){const r=sb.getBoundingClientRect();if(r.height>0){if(bb)bt=(H||innerHeight)-r.top+4;else t=Math.max(t,r.bottom+4)}}G3.bugY=t;G3.bugB=bt}
   const dt=Math.min(.1,Math.max(0,(now-(G3.last||now))/1000));G3.last=now;G3.t+=dt;
-  g3Size();const rb=G3.key;g3EnsureEnv();const rebuilt=rb!==G3.key;if(rebuilt&&typeof g3qEnv==='function')g3qEnv(G3.env);g3Camera(dt);if(typeof s3Frame==='function')s3Frame(G3.env);g3Light();g3Crowd(dt,now);g3Board(now);g3Weather(dt);g3KickBall();g3Overlays(now);
+  g3Size();if(typeof g3lSync==='function')g3lSync();const rb=G3.key;g3EnsureEnv();const rebuilt=rb!==G3.key;if(rebuilt&&typeof g3qEnv==='function')g3qEnv(G3.env);g3Camera(dt);if(typeof s3Frame==='function')s3Frame(G3.env);g3Light();g3Crowd(dt,now);g3Board(now);g3Weather(dt);g3KickBall();g3Overlays(now);
   if(typeof ath3dFrame==='function'){if(G3.ph)g3DropPlaceholders();try{ath3dFrame(G3.actors,now,dt)}catch(e){if(!G3.athErr){G3.athErr=1;console.warn('ath3dFrame',e)}}}else g3Placeholders();
   const tj=performance.now();if(!rebuilt)G3.js=G3.js?G3.js*.9+(tj-t0)*.1:tj-t0;
   g3Chains();
@@ -23730,7 +24323,7 @@ function g3Overlay2D(c,now){
   const vT=G3T.T,vn=vT&&!vT.dome?clamp((vT.D-.15)/.85,0,1):0;
   if(G3.env&&vn>.01&&S.phase!=='kick'){let gr=G3.vig&&G3.vig.w===W&&G3.vig.h===H?G3.vig.g:null;
     if(!gr){gr=c.createRadialGradient(W/2,H*.55,Math.min(W,H)*.35,W/2,H*.55,Math.hypot(W,H)*.62);gr.addColorStop(0,'rgba(0,0,8,0)');gr.addColorStop(.55,'rgba(0,2,12,.12)');gr.addColorStop(1,'rgba(0,2,12,.8)');G3.vig={w:W,h:H,g:gr}}
-    c.globalAlpha=vn;c.fillStyle=gr;c.fillRect(0,0,W,H);c.globalAlpha=1}
+    c.globalAlpha=vn*(typeof g3Real==='function'&&g3Real()?.45:1);c.fillStyle=gr;c.fillRect(0,0,W,H);c.globalAlpha=1}
   if(S.ts<.9){const a=(1-S.ts)*.9,bh=H*.07;c.fillStyle=`rgba(0,0,0,${a})`;c.fillRect(0,0,W,bh);c.fillRect(0,H-bh,W,bh)}
   if(G3.est&&G3.est.t0&&G3.est.kind!=='final'){const e=G3.est,p=(performance.now()-e.t0)/e.dur,a=clamp(Math.min((p-.06)/.14,(1-p)/.1),0,1);if(a>0)g3Lower3(c,e,a)}
 }
@@ -23758,7 +24351,8 @@ function g3EstCam(){const e=G3.est,now=performance.now();if(!e)return false;
     for(const c of [b0+.3,b0-.3,b0,b0+.8,b0-.8,b0+1.2,b0-1.2]){let m=9;for(const t of az){let d=Math.abs(Math.atan2(Math.sin(t-c),Math.cos(t-c)))-hw;m=Math.min(m,d)}if(m>.22){best=c;bs=m;break}if(m>bs){bs=m;best=c}}e.c=best}
   let a,rr,hh;if(e.kind==='open'){a=e.c+.6-q*1.2;rr=R*(1.16-.2*q);hh=Math.max(R*(.5-.12*q),X.h*1.3+24)}else{a=e.c-.3+q*.6;rr=R*1.08;hh=Math.max(R*.66,X.h*1.5+30)}
   if(port){rr*=1.25;hh*=1.15}
-  c.position.set(60+Math.cos(a)*rr,hh,CEN+Math.sin(a)*rr);c.lookAt(60,X.h*.12,CEN);c.fov=port?62:36;c.aspect=G3.w/Math.max(1,G3.h);c.updateProjectionMatrix();G3.cs.x=60;G3.cs.z=CEN;return true}
+  const LE=typeof g3lEst==='function'?g3lEst():null;if(LE){rr*=LE[0];hh=Math.max(hh*LE[1],X.h*LE[2])}   // 08v-look: Realistic flies higher, into the bowl
+  c.position.set(60+Math.cos(a)*rr,hh,CEN+Math.sin(a)*rr);c.lookAt(60,LE?0:X.h*.12,CEN);c.fov=port?62:36;c.aspect=G3.w/Math.max(1,G3.h);c.updateProjectionMatrix();G3.cs.x=60;G3.cs.z=CEN;return true}
 function g3Lower3(c,e,a){const h=hostT(),sd=typeof stdOf==='function'&&!S.neutral?stdOf(h):null,vn=(typeof t3Venue==='function'?t3Venue():'')||'';if(!vn)return;
   const port=H>W*1.2,s=port?.9:1,x0=(SAFE.l||0)+(port?14:22)-(1-a)*26,yb=H-Math.max(SAFE.b||0,10)-(port?96:22);
   const site=S.neutral&&S.game&&S.game.site?String(S.game.site).split(',').slice(1).join(',').trim():'';
@@ -24194,6 +24788,7 @@ function a3TmMake(team,U,hd,lk,env){
     mh:new THREE.MeshPhysicalMaterial({map:T.helm,roughness:HF[0],metalness:HF[1],clearcoat:HF[2],clearcoatRoughness:hi?.03:hf==='x'?.07:.05,side:THREE.DoubleSide,envMap:env,envMapIntensity:HF[3]*(hi?1.12:1)})};
   e.mb.roughnessMap=a3Rough();e.mb.roughness=1;e.mb.onBeforeCompile=a3Patch;
   e.mhn=T.hdig?new THREE.MeshPhysicalMaterial({map:T.hdig,alphaTest:.5,roughness:hf==='m'?.5:.3,metalness:0,clearcoat:hf==='m'?0:.8,clearcoatRoughness:.08,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}):null;
+  if(typeof g3lAth==='function')g3lAth(e,T,hf,HF);   // 08v-look: Realistic cloth, skin, helmets
   if(hd==='G')a3LogoLoad(team,U,e,T,hf);
   return e}
 /* free an uncached set (studio): materials + their textures */
@@ -24542,7 +25137,7 @@ function ath3dFrame(group,now,dt){
   if(typeof THREE==='undefined'||!group)return;if(A3.g!==group){if(A3.g)ath3dReset();A3.g=group}
   if(now==null)now=performance.now();if(dt==null)dt=A3.now<0?0:(now-A3.now)/1000;A3.now=now;dt=clamp(dt||0,0,.05);if(S.photo||S.paused)dt=0;
   if(S.phase==='dead'&&play&&A3.dp!==play){A3.dp=play;A3.da=now}
-  const st=G3.env?G3.env.stage:'day';if(A3.envSt!==st&&typeof g3EnvTex==='function'){A3.envSt=st;const ev=g3EnvTex(st);for(const e of A3.teams.values())e.mh.envMap=ev}
+  const st=G3.env?G3.env.stage:'day';if(A3.envSt!==st&&typeof g3EnvTex==='function'){A3.envSt=st;const ev=g3EnvTex(st);for(const e of A3.teams.values())if(!e.g3l)e.mh.envMap=ev}   // Realistic helmets keep the live sky (08v-look)
   let car=null;if(play&&ball&&ball.state==='held'){if(S.phase!=='replay')car=play.carrier;else{let bd=1.3;for(const p of P){const dd=Math.abs(p.x-ball.x)+Math.abs(p.y-ball.y);if(dd<bd){bd=dd;car=p}}}}
   /* 08d/08e read ATH.car / ATH.dt / ATH.deadAt: use this renderer's clock while evaluating, then restore */
   const c0=ATH.car,d0=ATH.dt,a0=ATH.deadAt,p0=ATH.deadPlay;ATH.car=car;ATH.dt=dt;if(A3.dp){ATH.deadAt=A3.da;ATH.deadPlay=A3.dp}A3.fr++;if(A3.carH)A3.carH.m=0;
@@ -24618,6 +25213,260 @@ function a3StudioNew(cv){
   return st}
 
 /* =========================================================
+   08v · Field look for the 3D view (Settings › Look › Field look, LG.settings.fieldLook):
+   Realistic ('real', the default, also for saves made before the setting existed) · Broadcast ('bc', the original
+   stylised look, unchanged). g3Real() is read wherever a look differs; 08t / 08u call the hooks below.
+   REALISTIC
+     grade    ACES filmic tone mapping (G3LP.real.tm: 'agx' switches to AgX) at its own exposure, white balance by the time
+              of day, natural saturation (no extra boost), a light S-curve and lens vignette (08v-quality's grade with G3LGR);
+              bloom only above display white: the light banks, their glows and specular glints
+     light    image-based ambient from the sky: the live sky gradient (and the sun's glow), a speckled ring of stands,
+              the turf's bounce and, after dark, the light banks, prefiltered with PMREM as scene.environment and re-made
+              as the light moves (quantised, at most about once a second); the hemisphere light drops to a trace; the
+              helmets reflect the same sky
+     shadows  the sun's box fitted to the players (and the goalposts in view) inside the visible field (g3lCasters, 08v
+              g3qShadowFit), so each shadow texel covers a fraction of the Broadcast fit's; soft contact shadows under
+              every player in the turf shader (08t-light t3PoolMat, uCS)
+     turf     natural greens with two-tone mowing stripes, colour drift and wear between the hashes and in the goal
+              mouths, painted end zones with grass showing through, a worn team area with its box lines; a tiling
+              grass-blade detail map (1k, 2k on Ultra; mipmaps and the preset's anisotropy) sampled at two scales over
+              the turf and, fainter, through the paint, so lines and numbers read as paint on grass (rough, not glowing)
+     players  jersey mesh roughness .82 with a cloth sheen, pants a slight sheen, warmer skin (a scatter tint on skin
+              texels), helmets clearcoated with sky reflections, metal facemasks (g3lAth on 08u's team materials)
+     stadium  warm concrete with a cast-in grain, metal light towers, seats that vary seat to seat, a crowd in team
+              colours mixed with everyday clothes (and per-fan brightness), light haze on the far stands and beyond
+     camera   a longer lens from lower (the TV rig's distance × 1.16, pitch −2.5°; portrait × 1.1, −3°) and a touch more
+              smoothing; depth of field on replays, focused on the play (08v pipeline pass, Balanced and Ultra)
+   QUALITY  the 08v presets scale it: Performance keeps the grade, the sky light, the turf and contact shadows and drops
+     the cloth sheen, the second detail octave and replay depth of field; Ultra doubles the detail map.
+   ========================================================= */
+const G3L={id:'',env:null,envK:'',envT:0,envS:-9,pm:null,es:null,det:null,detQ:0,conc:null,n:0};
+const G3LP={real:{tm:'aces',ex:.9,hemi:.2,ei:.65,pitch:[-2.5,-3],dist:[1.16,1.1],sm:1.12}};
+function g3lWant(){const v=typeof LG!=='undefined'&&LG&&LG.settings?LG.settings.fieldLook:'';return v==='bc'?'bc':'real'}
+function g3Real(){return g3lWant()==='real'}
+/* Settings › Look (the card the menu style shares) */
+if(typeof SETTINGS_EXTRA!=='undefined')SETTINGS_EXTRA.push({card:'Look',key:'fieldLook',label:'Field look',opts:[['real','Realistic'],['bc','Broadcast']],def:'real',when:()=>typeof G2D==='undefined'||G2D!=='nogl',
+  note:'Realistic: natural light and color, soft shadows, real grass. Broadcast: the bright, stylized TV look.',after:()=>{if(typeof g3lSync==='function')g3lSync()}});
+/* QA / console: g3Look('bc') · g3Look('real') */
+function g3Look(id){if(LG&&LG.settings)LG.settings.fieldLook=id==='bc'?'bc':'real';g3lSync();return g3lStats()}
+/* every frame (08t-view draw3D) and on a Settings change: apply the renderer-level parts when the look changes; the
+   stadium and turf follow through the env key (08t-scene t3EnvKey), the athletes are rebuilt here */
+function g3lSync(){const want=g3lWant();if(want===G3L.id||!G3.R)return;G3L.id=want;G3L.n++;const R=G3.R,real=want==='real';
+  R.toneMapping=real&&G3LP.real.tm==='agx'?THREE.AgXToneMapping:THREE.ACESFilmicToneMapping;
+  if(!real){if(G3.scene.environment===G3L.env)G3.scene.environment=null;G3.scene.environmentIntensity=1}
+  G3L.envK='';if(typeof GQ!=='undefined'){GQ.stage='';GQ.fit.ha=GQ.fit.hb=0}
+  /* athletes built in the other look (also by 08w's covered prewarm, before the first frame synced) are rebuilt */
+  if(typeof ath3dReset==='function'&&typeof A3!=='undefined'&&[...A3.teams.values()].some(e=>!!e.g3l!==real)){try{ath3dReset()}catch(e){}G3.warm=-1}}
+function g3lStats(){const R=G3.R,sc=G3.scene;return {look:g3lWant(),applied:G3L.id,tm:R?R.toneMapping:-1,filmic:R?R.toneMapping===THREE.ACESFilmicToneMapping||R.toneMapping===THREE.AgXToneMapping:false,ex:R?+R.toneMappingExposure.toFixed(3):0,
+  grade:typeof GQGR!=='undefined'&&g3lGrades()===GQGR?'bc':'real',
+  env:!!(sc&&sc.environment),envN:G3L.n,shadow:G3.sun?{map:G3.sun.shadow.mapSize.x,half:[G3.sun.shadow.camera.right,G3.sun.shadow.camera.top],type:R.shadowMap.type}:null,
+  contact:typeof T3MS!=='undefined'?+T3MS.uCS.value.toFixed(2):0,det:!!G3L.det,dof:typeof GQPP!=='undefined'&&GQPP.df?!!GQPP.df.enabled:false}}
+
+/* ---------- light: called at the end of 08t-light t3Tod ---------- */
+const G3LGR={day:{wb:[1,1,1.01],con:.08,sat:1.02,lift:0,vig:.14,th:.975,bs:.05},
+  late:{wb:[1.03,1,.96],con:.08,sat:1.03,lift:0,vig:.14,th:.975,bs:.06},
+  sunset:{wb:[1.05,.995,.935],con:.1,sat:1.04,lift:.002,vig:.12,th:.95,bs:.1},
+  night:{wb:[.985,1,1.02],con:.12,sat:1.02,lift:0,vig:.12,th:.9,bs:.26},
+  dome:{wb:[1.01,1,.985],con:.08,sat:1.02,lift:0,vig:.1,th:.95,bs:.1}};
+function g3lGrades(){return g3Real()?G3LGR:GQGR}
+const G3LC={};
+function g3lTod(T,env,wet){const sc=G3.scene,real=g3Real();
+  if(typeof T3MS!=='undefined'){T3MS.uCS.value=real?(T.dome?.4:.46-.12*T.D):0;T3MS.uDQ.value=typeof GQ!=='undefined'&&GQ.id==='perf'?0:1}
+  if(!real){if(sc.environment&&sc.environment===G3L.env)sc.environment=null;return}
+  const LP=G3LP.real,D=T.D;if(!G3LC.hz)Object.assign(G3LC,{hz:t3Col('#c9d3de'),nt:t3Col('#05070c'),wt:t3Col('#9aa2ab')});
+  G3.R.toneMappingExposure=T.ex*LP.ex*(wet?.94:1);G3.hemi.intensity*=LP.hemi;
+  sc.environment=g3lEnv(T,env,wet);sc.environmentIntensity=LP.ei*(T.dome?.9:1-.45*D);
+  /* haze: the horizon's colour by day (greyer in rain or snow), black at night; linear fog that starts at the camera */
+  const fg=sc.fog;if(fg&&fg.isFog){const nf=T.dome?0:clamp((D-.15)/.75,0,1);fg.color.copy(T.sky[1]).lerp(G3LC.hz,.45);if(wet)fg.color.lerp(G3LC.wt,.6);fg.color.lerp(G3LC.nt,nf);
+    fg.near=wet?30:60;fg.far=(wet?1100:2600)+(2000-(wet?1100:2600))*nf}
+  const cu=env.crowd&&env.crowd.material.uniforms;if(cu&&cu.uHz&&fg&&fg.isFog){cu.uHz.value.set(fg.color.r,fg.color.g,fg.color.b,1);cu.uHzR.value.set(fg.near,fg.far)}
+  /* contact shadows: every player's spot on the turf (fading as he leaves the ground) */
+  const pl=T3MS.uPl.value,ps=typeof P!=='undefined'&&Array.isArray(P)?P:[];
+  for(let i=0;i<24;i++){const q=ps[i];if(q&&isFinite(q.x)&&isFinite(q.y))pl[i].set(q.x,q.y,clamp(1-(q.z||0)/1.4,0,1),1);else pl[i].w=0}
+  const tl=env.tl;if(tl&&tl.metal)tl.metal.color.copy(tl.mc).multiplyScalar(1-.8*D);
+  if(env.field)env.field.material.roughness=env.o&&env.o.wet?.55:.95-.2*D}   // grass keeps a soft sheen under the lights, never a gloss
+/* the sky light: a small scene (the live sky's shader with its colours, a ring of stands, the turf, the light banks)
+   rendered into a PMREM; re-made when the light has moved a step (at once on a jump), the old one disposed */
+function g3lEnv(T,env,wet){const k=(T.dome?'d':Math.round(T.s*24))+(wet?'w':'')+(env.night?'n':''),now=performance.now();
+  if(G3L.env&&k===G3L.envK)return G3L.env;
+  const jump=!G3L.env||!!T.dome!==!!G3L.envD||wet!==!!G3L.envW||Math.abs(T.s-G3L.envS)>.12;
+  if(G3L.env&&!jump&&now-G3L.envT<1200)return G3L.env;
+  try{const es=g3lEnvScene(),sk=env.sky&&env.sky.material.uniforms,u=es.sky.material.uniforms;
+    if(sk)for(const n of ['cT','cH','cG','uSun','uSunC'])u[n].value.copy(sk[n].value);
+    const D=T.D,L=T.L,lit=1-.85*D,turf=G3LC.tf||(G3LC.tf=t3Col('#46672f'));
+    es.gm.color.copy(turf).multiplyScalar((T.ki*Math.max(.15,T.dir.y)*.55+T.hi*.5)*lit+(T.dome?.6:L*.5));
+    es.sm.color.setRGB(.34,.33,.32).multiplyScalar((.55+.45*T.hi)*lit+(T.dome?.25:L*.12));
+    es.lm.color.setScalar(T.dome?4:L*7);es.banks.visible=T.dome||L>.05;
+    G3L.pm=G3L.pm||new THREE.PMREMGenerator(G3.R);const rt=G3L.pm.fromScene(es.sc,0,.1,400),old=G3L.rt;
+    G3L.rt=rt;G3L.env=rt.texture;G3L.envK=k;G3L.envT=now;G3L.envS=T.s;G3L.envD=!!T.dome;G3L.envW=wet;if(old)old.dispose();
+    if(typeof A3!=='undefined')for(const e of A3.teams.values())if(e.mh&&e.g3l){e.mh.envMap=G3L.env}
+  }catch(e){console.warn('g3lEnv',e);G3L.envK=k}
+  return G3L.env}
+function g3lEnvScene(){if(G3L.es)return G3L.es;const sc=new THREE.Scene(),sky=t3Sky('day');sky.geometry.dispose();sky.geometry=new THREE.SphereGeometry(300,48,24);sc.add(sky);
+  /* the stands: a ring from the horizon up to about 24°, speckled (people, seats, aisles) */
+  const rg=new THREE.CylinderGeometry(120,120,52,96,8,true),n=rg.attributes.position.count,col=new Float32Array(n*3),r=t3Rng(5);
+  for(let i=0;i<n;i++){const v=.55+r()*.7;col[i*3]=v*(.95+r()*.15);col[i*3+1]=v;col[i*3+2]=v*(.9+r()*.12)}
+  rg.setAttribute('color',new THREE.BufferAttribute(col,3));rg.translate(0,22,0);const sm=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide});sc.add(new THREE.Mesh(rg,sm));
+  const gd=new THREE.CircleGeometry(200,24);gd.rotateX(-Math.PI/2);gd.translate(0,-4,0);const gm=new THREE.MeshBasicMaterial({color:'#46672f'});sc.add(new THREE.Mesh(gd,gm));
+  const banks=new THREE.Group(),lm=new THREE.MeshBasicMaterial({color:'#ffffff'}),bg=new THREE.BoxGeometry(22,7,1);
+  for(let j=0;j<8;j++){const a=j/8*Math.PI*2+.39,b=new THREE.Mesh(bg,lm);b.position.set(Math.cos(a)*110,62,Math.sin(a)*110);b.lookAt(0,0,0);banks.add(b)}sc.add(banks);
+  G3L.es={sc,sky,sm,gm,lm,banks};return G3L.es}
+
+/* ---------- shadows: the casters' box for 08v g3qShadowFit (x0, x1, z0, z1) ---------- */
+function g3lCasters(){if(!g3Real()||typeof P==='undefined'||!P.length)return null;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+  for(const p of P){if(!isFinite(p.x)||!isFinite(p.y))continue;if(p.x<x0)x0=p.x;if(p.x>x1)x1=p.x;if(p.y<z0)z0=p.y;if(p.y>z1)z1=p.y}
+  if(typeof ball!=='undefined'&&isFinite(ball.x)){x0=Math.min(x0,ball.x);x1=Math.max(x1,ball.x);z0=Math.min(z0,ball.y);z1=Math.max(z1,ball.y)}
+  if(x0>x1)return null;const c=G3.cs;if(c&&c.x-c.w*.8<4){x0=Math.min(x0,-3)}if(c&&c.x+c.w*.8>116){x1=Math.max(x1,123)}
+  if(x0<4||x1>116){z0=Math.min(z0,CEN-4);z1=Math.max(z1,CEN+4)}
+  return [x0-7,x1+7,z0-6,z1+6]}
+
+/* ---------- turf ---------- */
+/* a natural grass hue for a design's turf colour: hue near 95°, saturation and lightness held in grass's range */
+function g3lNat(hex){const c=t3Col(hex),h={};c.getHSL(h,THREE.SRGBColorSpace);const o=new THREE.Color();o.setHSL(clamp(h.h,.25,.3),clamp(h.s,.42,.5),clamp(h.l,.31,.35),THREE.SRGBColorSpace);return '#'+o.getHexString(THREE.SRGBColorSpace)}
+/* value noise on a wrapped grid (n×m cells), bilinear */
+function g3lNoise(n,m,seed){const r=t3Rng(seed),a=new Float32Array(n*m);for(let i=0;i<a.length;i++)a[i]=r();
+  return (x,y)=>{x=(x%n+n)%n;y=(y%m+m)%m;const i=x|0,j=y|0,fx=x-i,fy=y-j,i1=(i+1)%n,j1=(j+1)%m,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+    const v0=a[j*n+i]+(a[j*n+i1]-a[j*n+i])*sx,v1=a[j1*n+i]+(a[j1*n+i1]-a[j1*n+i])*sx;return v0+(v1-v0)*sy}}
+function g3lTurf(o){
+  const p=T3F.ppy,w=Math.round((T3F.x1-T3F.x0)*p),h=Math.round((T3F.y1-T3F.y0)*p),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const g=cv.getContext('2d'),X=x=>(x-T3F.x0)*p,Y=y=>(y-T3F.y0)*p,sd=o.sd,tf=sd&&sd.tf,art=sd&&!sd.gr&&!tf;
+  const base=t3Col(tf?g3lNat(tf):art?'#3f7a33':'#427a2e'),hx=c=>[Math.round(c.r*255),Math.round(c.g*255),Math.round(c.b*255)],sr=new THREE.Color().copy(base).convertLinearToSRGB(),B=hx(sr);
+  /* the paint layer: end zones (the host's colour or the design's, its pattern), the 6-ft border, the team areas' box lines */
+  const pc=document.createElement('canvas');pc.width=w;pc.height=h;const q=pc.getContext('2d');
+  const ezs=sd&&sd.ez||'',ezc=sd&&sd.ezc||'',grn=!o.bowl&&!!ezc&&t3Green(ezc),ez=o.bowl?o.bowl.ez:ezc&&!grn?ezc:o.host.c1;
+  if(!grn){q.fillStyle=ez;q.fillRect(X(0),Y(0),10*p,FW*p);q.fillRect(X(110),Y(0),10*p,FW*p)}
+  if(ezs==='diagonal')for(const x0 of [0,110]){q.save();q.beginPath();q.rect(X(x0),Y(0),10*p,FW*p);q.clip();q.strokeStyle=lum(ez)>.7?shade(o.host.c1,-.1):'rgba(236,234,226,.92)';q.lineWidth=.45*p;
+    for(let k=-12;k<FW+12;k+=3.2){q.beginPath();q.moveTo(X(x0),Y(k));q.lineTo(X(x0+10),Y(k+(x0?-10:10)));q.stroke()}q.restore()}
+  if(sd&&(ezs==='checker'||!ezs&&sd.has('checker'))){const s=10/3;q.fillStyle='#E9E8E0';for(const x0 of [0,110])for(let i=0;i<3;i++)for(let j=0;j<16;j++)if((i+j)%2)q.fillRect(X(x0+i*s),Y(j*s),s*p+1,Math.min(s,FW-j*s)*p+1)}
+  q.fillStyle='#E6E6DE';q.fillRect(X(-2),Y(-2),124*p,2*p);q.fillRect(X(-2),Y(FW),124*p,2*p);q.fillRect(X(-2),Y(-2),2*p,(FW+4)*p);q.fillRect(X(120),Y(-2),2*p,(FW+4)*p);
+  /* the coaches' box: a line 4 yd off each sideline between the 25s, closed at the 25s back to the team area */
+  q.fillStyle='rgba(230,230,222,.9)';for(const [y,d] of [[-4.1,-1],[FW+4.1,1]]){q.fillRect(X(35),Y(y)-.06*p,50*p,.12*p);for(const x of [35,85])q.fillRect(X(x)-.06*p,Y(Math.min(y,y+d*8)),.12*p,8*p)}
+  const pd=q.getImageData(0,0,w,h).data;
+  /* the grass, pixel by pixel: mowing stripes (5 yd, continuing faintly past the sidelines), a slow drift of hue and
+     tone, fine mottling, wear between the hashes (bare, dry patches thickest between the 30s) and in the goal mouths,
+     the team areas trampled; paint over it lets a little grass show through */
+  const id=g.createImageData(w,h),d=id.data,N1=g3lNoise(64,36,3),N2=g3lNoise(128,72,9),N3=g3lNoise(256,144,17),r=t3Rng(7),snow=o.snow,wet=o.wet;
+  const dry=[58,74,34],dirt=[84,72,46],sk=wet?.84:1;
+  for(let j=0;j<h;j++){const y=T3F.y0+(j+.5)/p,inY=y>=0&&y<=FW,hz=Math.max(0,1-Math.max(0,Math.abs(y-CEN)-3.1)/3.4),side=y<-4.4||y>FW+4.4?1:0,tA=y<-4.4&&y>-12.5||y>FW+4.4&&y<FW+12.5;
+    for(let i=0;i<w;i++){const x=T3F.x0+(i+.5)/p,k=(j*w+i)*4;
+      const band=Math.floor((x-10)/5),stripe=(band%2+2)%2?1:-1,inX=x>=10&&x<=110,sA=inX&&inY?1:.35;
+      const n1=N1(x/2.4,y/2.4),n2=N2(x/.9,y/.9),n3=N3(x/.25,y/.25);
+      let l=1+stripe*.11*sA+(n1-.5)*.12+(n2-.5)*.07+(n3-.5)*.06,hue=(n1-.5)*.16+(N2(x/7+40,y/7)-.5)*.1;
+      let R=B[0]*l*(1+hue*.9),G=B[1]*l,Bc=B[2]*l*(1-hue*.6);
+      /* wear */
+      let wr=0;if(inY&&x>14&&x<106)wr=hz*Math.max(0,1-Math.abs(x-60)/42)*.95;if(Math.abs(y-CEN)<5.5&&(Math.abs(x-12)<5||Math.abs(x-108)<5))wr=Math.max(wr,.7*(1-Math.abs(y-CEN)/5.5));
+      if(tA&&x>33&&x<87)wr=Math.max(wr,.45);if(art||tf&&!sd.gr)wr*=.25;
+      if(wr>0){const m=clamp((N2(x/1.1+9,y/1.1)*.55+n3*.45-1+wr*.8)*2.2,0,1)*wr;const dc=m>.72?dirt:dry,f=m*.42;R+=(dc[0]-R)*f;G+=(dc[1]-G)*f;Bc+=(dc[2]-Bc)*f}
+      if(side&&!tA){R*=.94;G*=.95;Bc*=.94}
+      R*=sk;G*=sk*1.02;Bc*=sk;
+      /* paint */
+      const a=pd[k+3]/255;if(a>0){const pl=.9+n3*.12,cov=a*clamp(.86+(n2-.5)*.25+(n3-.5)*.2,0,1);R+=(pd[k]*pl-R)*cov;G+=(pd[k+1]*pl-G)*cov;Bc+=(pd[k+2]*pl-Bc)*cov}
+      if(snow){const s=clamp(.9+(n1-.5)*.16+(n2-.5)*.2+(n3-.5)*.34-(inY&&inX?hz*.5*Math.max(0,1-Math.abs(x-60)/45)*(.6+n2*.8):0),0,1)*.96;R+=(232-R)*s;G+=(237-G)*s;Bc+=(244-Bc)*s}
+      d[k]=R;d[k+1]=G;d[k+2]=Bc;d[k+3]=255}}
+  g.putImageData(id,0,0);return cv}
+/* the grass-blade detail map (grey, tiling): short strokes in every direction, clumps and thatch; mipmapped and
+   anisotropic, shared by every stadium (the turf's colour and bump, the paint's grain) */
+function g3lDetail(){const qn=typeof GQ!=='undefined'&&GQ.id==='ultra'?2:1;if(G3L.det&&G3L.detQ===qn)return G3L.det;if(G3L.det)G3L.det.dispose();
+  const n=1024*qn,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d'),r=t3Rng(23),s=qn;
+  g.fillStyle='#7c7c7c';g.fillRect(0,0,n,n);
+  for(let i=0;i<260;i++){const x=r()*n,y=r()*n,rr=(10+r()*40)*s,v=110+r()*40|0;g.fillStyle=`rgba(${v},${v},${v},.22)`;for(const [ox,oy] of [[0,0],[n,0],[-n,0],[0,n],[0,-n]]){g.beginPath();g.ellipse(x+ox,y+oy,rr,rr*.8,0,0,7);g.fill()}}
+  g.lineCap='round';for(let i=0;i<52000*qn*qn;i++){const x=r()*n,y=r()*n,a=r()*Math.PI*2,L=(3+r()*7)*s,v=r()<.5?60+r()*70|0:150+r()*95|0;g.strokeStyle=`rgb(${v},${v},${v})`;g.lineWidth=(.7+r()*1.1)*s;
+    const dx=Math.cos(a)*L,dy=Math.sin(a)*L,ox=x<L?n:x>n-L?-n:0,oy=y<L?n:y>n-L?-n:0;g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y+dy);if(ox){g.moveTo(x+ox,y);g.lineTo(x+ox+dx,y+dy)}if(oy){g.moveTo(x,y+oy);g.lineTo(x+dx,y+oy+dy)}g.stroke()}
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=G3.aniso||4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.colorSpace=THREE.NoColorSpace;
+  G3L.det=t;G3L.detQ=qn;return t}
+/* 08t-scene t3Build: the turf material and the paint in this look; returns the detail strengths for t3PoolMat */
+function g3lField(o,field,lines,decs){if(!g3Real())return;const det=g3lDetail();T3MS.uDet.value=det;
+  const fm=field.material;fm.bumpMap=det;det.repeat.set((T3F.x1-T3F.x0)/2.5,(T3F.y1-T3F.y0)/2.5);fm.bumpScale=o.snow?.5:1.5;fm.roughness=o.wet?.55:.95;fm.userData.t3dk.value=o.snow?.45:1;fm.needsUpdate=true;
+  for(const m of [lines.material]){m.color.set(o.snow?'#f2f4f6':'#dedfd8');m.roughness=.92;m.userData.t3dk.value=.5}
+  for(const m of decs){m.color.set('#e8e8e2');m.roughness=.92;m.userData.t3dk.value=.42}}
+
+/* ---------- stadium: concrete grain on the structure, seats, crowd colours ---------- */
+function g3lConcTex(){if(G3L.conc)return G3L.conc;const n=256,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d'),r=t3Rng(41),N=g3lNoise(16,16,4),M=g3lNoise(64,64,8),id=g.createImageData(n,n),d=id.data;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=150+(N(i/16,j/16)-.5)*60+(M(i/4,j/4)-.5)*34+(r()-.5)*26,k=(j*n+i)*4;d[k]=d[k+1]=d[k+2]=clamp(v,0,255);d[k+3]=255}
+  g.putImageData(id,0,0);const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;t.anisotropy=G3.aniso||4;G3L.conc=t;return t}
+/* structure materials (concrete, facades): a world-space grain (two projections blended by the normal) and warmer greys */
+function g3lConc(m,k){if(!g3Real())return m;const tx=g3lConcTex(),ob=m.onBeforeCompile;
+  m.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);sh.uniforms.uConc={value:tx};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vCw;varying vec3 vCn;').replace('#include <project_vertex>','#include <project_vertex>\n\tvCw=(modelMatrix*vec4(transformed,1.)).xyz;vCn=normalize(mat3(modelMatrix)*objectNormal);');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCw;varying vec3 vCn;uniform sampler2D uConc;').replace('#include <map_fragment>',`#include <map_fragment>
+	{vec3 an=abs(vCn);float cg=mix(texture2D(uConc,vCw.xz*.09).g,mix(texture2D(uConc,vCw.xy*.09).g,texture2D(uConc,vCw.zy*.09).g,an.x/(an.x+an.z+1e-3)),1.-an.y/(an.x+an.y+an.z+1e-3));
+	float cw=texture2D(uConc,vCw.xz*.011+vCw.y*.006+.5).g;diffuseColor.rgb*=mix(1.,(.62+.75*cg)*(.78+.42*cw),${(k==null?1:k).toFixed(2)})*vec3(1.05,1.,.93);}`)};
+  m.customProgramCacheKey=()=>'g3lConc'+(k==null?1:k)+(ob?'+'+ob.toString().length:'');return m}
+/* a v3 model's outer walls (08t-stadium3m s3FacCv, the model's style and colours) at twice the resolution with real
+   relief: piers at every bay edge (lit face, shadowed side), a dark recessed concourse band on each level, weathering
+   streaks under the openings, brick / panel variation; plus a height map (piers up, openings and the band down) used as
+   the bump map. Glass curtain walls keep their own look. */
+function g3lFac(M){const st=M.ext.st,src=s3FacCv(M);if(st==='glass')return {cv:src,h:null};const W=1024,H=512,bw=W/3,sh=H/2,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const g=cv.getContext('2d'),r=t3Rng(st.length*17+5),c=M.ext.c,hc=document.createElement('canvas');hc.width=W;hc.height=H;const h=hc.getContext('2d');
+  g.drawImage(src,0,0,W,H);
+  for(let i=0;i<7000;i++){g.fillStyle=r()<.5?'rgba(255,245,230,.06)':'rgba(20,12,6,.08)';g.fillRect(r()*W|0,r()*H|0,3+r()*9|0,2+r()*4|0)}
+  for(let i=0;i<46;i++){const x=r()*W,y=r()*H,w=3+r()*10,gr=g.createLinearGradient(0,y,0,y+40+r()*90);gr.addColorStop(0,'rgba(18,14,10,.2)');gr.addColorStop(1,'rgba(18,14,10,0)');g.fillStyle=gr;g.fillRect(x,y,w,130)}
+  /* the height map starts from the wall's own luminance (openings dark = recessed) */
+  h.filter='grayscale(1) contrast(1.5)';h.drawImage(cv,0,0);h.filter='none';
+  const pier=(x,w)=>{const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,shade(c,.1));gr.addColorStop(.7,shade(c,.02));gr.addColorStop(1,shade(c,-.2));g.fillStyle=gr;g.fillRect(x,0,w,H);
+    g.fillStyle='rgba(0,0,0,.38)';g.fillRect(x+w,0,7,H);g.fillStyle='rgba(255,250,240,.14)';g.fillRect(x,0,2,H);h.fillStyle='#f0f0f0';h.fillRect(x,0,w,H);h.fillStyle='#202020';h.fillRect(x+w,0,4,H)};
+  for(let i=0;i<=3;i++)pier(i*bw-14,28);
+  for(const y of [sh-13,H-13]){g.fillStyle='#1c1f23';g.fillRect(0,y,W,24);g.fillStyle='rgba(255,250,240,.18)';g.fillRect(0,y-3,W,3);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(0,y+24,W,5);h.fillStyle='#000';h.fillRect(0,y,W,24);h.fillStyle='#fff';h.fillRect(0,y-3,W,3)}
+  return {cv,h:hc}}
+/* the establishing flyover (08t-view g3EstCam) in this look: [radius ×, height ×, at least × the stands' height] */
+function g3lEst(){return g3Real()?[.84,1.5,1.9]:null}
+/* seats vary seat to seat (sun-faded, newer, darker): a jitter per small cell of a seat canvas */
+function g3lSeats(cv,cw,ch){if(!g3Real())return cv;const g=cv.getContext('2d'),w=cv.width,h=cv.height,id=g.getImageData(0,0,w,h),d=id.data,r=t3Rng(w*7+h);cw=cw||4;ch=ch||4;
+  for(let y=0;y<h;y+=ch)for(let x=0;x<w;x+=cw){const f=.8+r()*.32,fade=r()<.12?.18:0;for(let j=y;j<Math.min(h,y+ch);j++)for(let i=x;i<Math.min(w,x+cw);i++){const k=(j*w+i)*4;for(let c=0;c<3;c++)d[k+c]=clamp(d[k+c]*f+(200-d[k+c])*fade,0,255)}}
+  g.putImageData(id,0,0);return cv}
+/* a fan's shirt: team colours mixed with everyday clothes, every fan a little lighter or darker (kind 1 the students) */
+const G3LCL=['#1c1e22','#2b2e34','#41454c','#62676e','#8d9198','#c4c6c9','#e9e7e1','#26395a','#34496c','#4d6283','#5e4330','#7f6247','#a8936f','#6d2a27','#2f4836','#5a6148','#3d3148','#946f4f','#b8463c','#3f6f8f'].map(h=>t3Col(h));
+let G3LT=null;
+function g3lFan(col,r,kind){if(!g3Real())return col;const o=G3LT||(G3LT=new THREE.Color()),q=r();
+  if(q<(kind===1?.1:.42))o.copy(G3LCL[r()*G3LCL.length|0]);else o.copy(col);const f=.8+r()*.32;return o.multiplyScalar(f)}
+
+/* ---------- athletes (08u a3TmMake): cloth, skin, helmets ---------- */
+function g3lRough(){if(G3L.rough)return G3L.rough;const [cv,g]=a3Cv(128,128),RG=A3_RG,q=r=>[r[0]/4,r[1]/4,r[2]/4,r[3]/4],f=(v,r)=>a3Fill(g,`rgb(${v},${v},${v})`,q(r));
+  g.fillStyle='rgb(209,209,209)';g.fillRect(0,0,128,128);f(178,RG.SHO);f(150,RG.PAN);f(217,RG.SOK);f(107,RG.CLT);f(150,RG.GLV);for(const r of A3_SLV)f(150,r);for(const k in A3_GC)f(178,A3_GC[k]);
+  for(let i=0;i<4;i++){f(128,a3SKA(i));f(128,a3SKF(i));for(const v of [1,2])f(128,a3FV(i,v))}for(const k of [0,1]){f(128,a3XA(k));f(128,a3XF(k))}
+  const t=new THREE.CanvasTexture(cv);t.anisotropy=A3.an||4;G3L.rough=t;return t}
+/* sheen amount on the same layout: the jersey's mesh, more on the pants, none on skin */
+function g3lSheen(){if(G3L.shn)return G3L.shn;const [cv,g]=a3Cv(128,128),RG=A3_RG,q=r=>[r[0]/4,r[1]/4,r[2]/4,r[3]/4],f=(v,r)=>a3Fill(g,`rgb(${v},${v},${v})`,q(r));
+  g.fillStyle='rgb(120,120,120)';g.fillRect(0,0,128,128);f(150,RG.PAN);f(90,RG.SHO);f(40,RG.CLT);f(70,RG.GLV);for(let i=0;i<4;i++){f(0,a3SKA(i));f(0,a3SKF(i));for(const v of [1,2])f(0,a3FV(i,v))}for(const k of [0,1]){f(0,a3XA(k));f(0,a3XF(k))}
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=A3.an||4;G3L.shn=t;return t}
+/* helmet roughness (G) and metalness (B) on the helmet atlas layout, per finish: the shell as the finish, the facemask bare metal */
+function g3lHelm(hf,HF){const K=G3L.hm||(G3L.hm={});if(K[hf])return K[hf];const [cv,g]=a3Cv(64,64),q=r=>[r[0]/4,r[1]/4,r[2]/4,r[3]/4],f=(ro,me,r)=>a3Fill(g,`rgb(0,${Math.round(ro*255)},${Math.round(me*255)})`,q(r)),RG=A3_RG;
+  g.fillStyle=`rgb(0,${Math.round(HF[0]*255)},${Math.round(HF[1]*255)})`;g.fillRect(0,0,64,64);f(.3,.85,RG.FM);f(.06,.15,RG.VIS);f(.06,.15,A3_VC);f(.06,.15,A3_VI);f(.62,0,RG.CS);
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.NoColorSpace;K[hf]=t;return t}
+/* skin texels (roughness exactly .5 in g3lRough) get a warm scatter: light that went in comes out redder */
+const G3LSK=`#include <opaque_fragment>`;
+function g3lSkin(sh){sh.fragmentShader=sh.fragmentShader.replace(G3LSK,`{float a3sk=1.-smoothstep(.012,.03,abs(roughnessFactor-.5));
+	outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.05,.985,.95),a3sk)+(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*vec3(.16,.05,.018)*a3sk;}
+	${G3LSK}`)}
+function g3lAth(e,T,hf,HF){if(!g3Real())return;const hi=A3.det>=1,old=e.mb;
+  const mb=hi?new THREE.MeshPhysicalMaterial({map:T.body,roughness:1,metalness:0,sheen:1,sheenRoughness:.55,sheenColor:new THREE.Color(1,1,1),sheenColorMap:g3lSheen()}):new THREE.MeshStandardMaterial({map:T.body,roughness:1,metalness:0});
+  mb.roughnessMap=g3lRough();mb.onBeforeCompile=sh=>{a3Patch(sh);g3lSkin(sh)};mb.customProgramCacheKey=()=>'g3lBody'+(hi?1:0);e.mb=mb;if(old)old.dispose();
+  const h=e.mh,t=g3lHelm(hf,HF);h.roughnessMap=t;h.metalnessMap=t;h.roughness=1;h.metalness=1;h.clearcoat=hf==='m'?0:1;h.clearcoatRoughness=.035;
+  h.envMap=G3L.env||h.envMap;h.envMapIntensity=hf==='m'?.7:1.05;h.needsUpdate=true;e.g3l=1}
+
+/* ---------- camera (08t-view g3Camera): [pitch +°, distance ×, smoothing ×] ---------- */
+function g3lCam(port){if(!g3Real())return null;const P=G3LP.real,o=port?1:0;return [P.pitch[o],P.dist[o],P.sm]}
+
+/* ---------- depth of field on replays (08v pipeline: a pass after the scene, Balanced and Ultra) ---------- */
+function g3lDofOn(){return g3Real()&&typeof GQ!=='undefined'&&GQ.id!=='perf'&&G3.mode==='cine'&&S.phase==='replay'}
+const G3LDOF=`uniform sampler2D tColor,tDepth;uniform vec2 uRes;uniform float uFocus,uK,uMaxR,uNear,uFar;varying vec2 vUv;
+float lin(float d){return uNear*uFar/(uFar-d*(uFar-uNear));}
+float coc(float z){return clamp(abs(z-uFocus)/z*uK,0.,1.)*uMaxR;}
+void main(){vec4 c0=texture2D(tColor,vUv);float z0=lin(texture2D(tDepth,vUv).x),r0=coc(z0);
+  if(r0<.6){gl_FragColor=c0;return;}
+  vec3 acc=c0.rgb;float ws=1.;
+  for(int i=0;i<24;i++){float fi=float(i)+.5,rr=sqrt(fi/24.)*r0,a=fi*2.39996;vec2 uv=vUv+vec2(cos(a),sin(a))*rr/uRes;
+    float zs=lin(texture2D(tDepth,uv).x),w=zs<z0?smoothstep(rr-1.5,rr+.5,coc(zs)):1.;acc+=texture2D(tColor,uv).rgb*w;ws+=w;}
+  gl_FragColor=vec4(acc/ws,c0.a);}`;
+function g3lDofPass(){const A=THREE.Addons,m=new THREE.ShaderMaterial({uniforms:{tColor:{value:null},tDepth:{value:null},uRes:{value:new THREE.Vector2(1,1)},uFocus:{value:16},uK:{value:1.3},uMaxR:{value:6},uNear:{value:1.5},uFar:{value:4200}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:G3LDOF,depthTest:false,depthWrite:false});
+  const q=new A.FullScreenQuad(m);
+  return {enabled:false,needsSwap:true,clear:false,renderToScreen:false,m,q,w:1,h:1,setSize(w,h){this.w=w;this.h=h},
+    render(R,wb,rb){const u=m.uniforms,c=G3.cam;if(!rb.depthTexture)return;u.tColor.value=rb.texture;u.tDepth.value=rb.depthTexture;u.uRes.value.set(rb.width,rb.height);u.uNear.value=c.near;u.uFar.value=c.far;
+      const cs=G3.cs,fx=cs.cx==null?cs.x:cs.cx,fz=cs.cz==null?cs.z:cs.cz;u.uFocus.value=Math.max(3,Math.hypot(c.position.x-fx,c.position.y-1,c.position.z-fz));u.uMaxR.value=5.5*R.getPixelRatio();
+      R.setRenderTarget(wb);q.render(R)},dispose(){q.dispose();m.dispose()}}}
+
+/* =========================================================
    08v · Graphics quality for the 3D broadcast view (08t). Settings › Graphics › Quality (LG.settings.gq3d, the row
    is registered in 04-hub's SETTINGS_EXTRA): Auto (default) · Performance · Balanced · Ultra.
    PRESETS (Performance / Balanced / Ultra)
@@ -24660,8 +25509,8 @@ const GQGR={day:{wb:[1.012,1,.986],con:.16,sat:1.08,lift:.004,vig:.1,th:.93,bs:.
   dome:{wb:[1.004,1,.99],con:.15,sat:1.05,lift:.004,vig:.08,th:.9,bs:.09}};
 /* the grade for the time of day s (08t-light's G3T.s; -1 a dome): the stages blended where they sit on that scale */
 const GQGS=[[0,'day'],[.3,'late'],[.72,'sunset'],[.95,'night']];
-function g3qGrade(s){if(s<0)return GQGR.dome;const o=GQ.gb||(GQ.gb={wb:[1,1,1]});let i=1;while(i<GQGS.length-1&&s>GQGS[i][0])i++;
-  const A=GQGR[GQGS[i-1][1]],B=GQGR[GQGS[i][1]],f=clamp((s-GQGS[i-1][0])/(GQGS[i][0]-GQGS[i-1][0]),0,1);
+function g3qGrade(s){const GR=typeof g3lGrades==='function'?g3lGrades():GQGR;if(s<0)return GR.dome;const o=GQ.gb||(GQ.gb={wb:[1,1,1]});let i=1;while(i<GQGS.length-1&&s>GQGS[i][0])i++;   // the field look's grades (08v-look)
+  const A=GR[GQGS[i-1][1]],B=GR[GQGS[i][1]],f=clamp((s-GQGS[i-1][0])/(GQGS[i][0]-GQGS[i-1][0]),0,1);
   for(const k of ['con','sat','lift','vig','th','bs'])o[k]=A[k]+(B[k]-A[k])*f;for(let j=0;j<3;j++)o.wb[j]=A.wb[j]+(B.wb[j]-A.wb[j])*f;return o}
 
 /* ---------- presets ---------- */
@@ -24728,6 +25577,7 @@ function g3pInit(){
     rt.texture.internalFormat='RGBA8';rt.texture.colorSpace=THREE.SRGBColorSpace;rt.texture.name='g3.scene';rt.isXRRenderTarget=true;   // see the header: tone map + sRGB stay in the materials
     const comp=new A.EffectComposer(R,rt),fl=R.extensions.has('EXT_color_buffer_float')||R.extensions.has('EXT_color_buffer_half_float');
     const rp=new A.RenderPass(G3.scene,G3.cam);comp.addPass(rp);
+    const df=typeof g3lDofPass==='function'?g3lDofPass():null;if(df)comp.addPass(df);   // 08v-look: replay depth of field (off unless a Realistic replay)
     const ao=new A.GTAOPass(G3.scene,G3.cam,4,4);ao.output=A.GTAOPass.OUTPUT.Off;ao.needsSwap=false;ao.enabled=false;
     const aoSize=ao.setSize.bind(ao);ao.setSize=(w,h)=>aoSize(Math.max(2,Math.round(w/2)),Math.max(2,Math.round(h/2)));
     ao.updateGtaoMaterial({radius:.45,distanceExponent:1.2,thickness:1.5,scale:1,samples:12,distanceFallOff:1,screenSpaceRadius:false});
@@ -24738,7 +25588,7 @@ function g3pInit(){
     const bf={enabled:false,needsSwap:false,clear:false,renderToScreen:false,k:1,w:8,h:8,setSize(w,h){this.w=w;this.h=h;bl.setSize(Math.max(8,Math.round(w*this.k)),Math.max(8,Math.round(h*this.k)))},render:(r,w,rb)=>g3pBloom(r,bl,rb),dispose(){}};
     comp.addPass(bf);
     const out=new A.OutputPass();out.needsSwap=false;g3pGrade(out);comp.addPass(out);
-    Object.assign(GQPP,{ok:true,comp,rt,rp,ao,bl,bf,out,u:out.uniforms,blk:g3pTex(0),wht:g3pTex(255)});
+    Object.assign(GQPP,{ok:true,comp,rt,rp,df,ao,bl,bf,out,u:out.uniforms,blk:g3pTex(0),wht:g3pTex(255)});
     out.uniforms.tBloom.value=GQPP.blk;out.uniforms.tAO.value=GQPP.wht;
     comp.setPixelRatio(R.getPixelRatio());comp.setSize(G3.w||W||innerWidth,G3.h||H||innerHeight);R.info.autoReset=false;
   }catch(e){console.warn('3D post-processing unavailable:',e&&e.message);GQPP.err=String(e&&e.message||e);GQPP.ok=false}
@@ -24767,13 +25617,14 @@ function g3pBloom(R,b,rb){
 function g3pRung(e){
   const P=GQPP,rt=P.rt;let dirty=false;
   if(rt.samples!==e.msaa){rt.samples=e.msaa;dirty=true}
-  if(e.ao&&!rt.depthTexture){rt.depthTexture=new THREE.DepthTexture(rt.width,rt.height);dirty=true;P.ao.setGBuffer(rt.depthTexture)}
-  else if(!e.ao&&rt.depthTexture){rt.depthTexture.dispose();rt.depthTexture=null;dirty=true}
+  const dz=e.ao||!!P.dofOn;
+  if(dz&&!rt.depthTexture){rt.depthTexture=new THREE.DepthTexture(rt.width,rt.height);dirty=true;P.ao.setGBuffer(rt.depthTexture)}
+  else if(!dz&&rt.depthTexture){rt.depthTexture.dispose();rt.depthTexture=null;dirty=true}
   if(dirty)rt.dispose();
   P.ao.enabled=!!e.ao;P.u.tAO.value=e.ao?P.ao.pdRenderTarget.texture:P.wht;
   P.bf.enabled=e.bloom>0;if(e.bloom>0&&P.bf.k!==e.bloom){P.bf.k=e.bloom;P.bf.setSize(P.bf.w,P.bf.h)}P.u.tBloom.value=e.bloom>0?P.bl.renderTargetsHorizontal[0].texture:P.blk;GQ.stage=''}
 function g3pUniforms(){
-  const env=G3.env,T=typeof G3T!=='undefined'?G3T.T:null,ts=T?(T.dome?-1:T.s):env&&env.stage==='night'?1:0,wk=env?env.wk:'dry',k=Math.round(ts*500)+wk+(GQ.cur?GQ.i:'');if(GQ.stage===k)return;GQ.stage=k;
+  const env=G3.env,T=typeof G3T!=='undefined'?G3T.T:null,ts=T?(T.dome?-1:T.s):env&&env.stage==='night'?1:0,wk=env?env.wk:'dry',k=Math.round(ts*500)+wk+(GQ.cur?GQ.i:'')+(typeof g3lWant==='function'?g3lWant():'');if(GQ.stage===k)return;GQ.stage=k;
   const g=g3qGrade(ts),u=GQPP.u,wet=wk!=='dry',e=GQ.cur||{};
   u.uWB.value.set(g.wb[0],g.wb[1],g.wb[2]);u.uCon.value=g.con*(wet?.75:1);u.uSat.value=1+(g.sat-1)*(wet?.4:1)-(wet?.04:0);u.uLift.value=g.lift;u.uVig.value=g.vig;
   u.uBloom.value=e.bloom>0?g.bs*(wet?.8:1):0;u.uAO.value=e.ao?.6:0;GQPP.bl.threshold=g.th+(wet?.04:0)}
@@ -24783,11 +25634,12 @@ function g3qInit(){const ok=g3pInit();GQ.P=null;g3qSet();return ok}
 function g3qResize(){if(GQPP.ok)GQPP.comp.setSize(G3.w,G3.h)}
 function g3qRender(){
   const R=G3.R;R.info.reset();if(g3qWant()!==GQ.want)g3qSet();   // another save (or Settings) changed the preset
-  if(GQPP.ok&&GQ.cur){g3pUniforms();g3pLock(GQPP.out);const c=GQPP.comp;c.readBuffer=GQPP.rt;c.writeBuffer=c.renderTarget2;
+  if(GQPP.ok&&GQ.cur){g3pUniforms();g3pLock(GQPP.out);
+    if(GQPP.df){const on=typeof g3lDofOn==='function'&&g3lDofOn();if(on!==!!GQPP.dofOn){GQPP.dofOn=on;g3pRung(GQ.cur)}GQPP.df.enabled=on}const c=GQPP.comp;c.readBuffer=GQPP.rt;c.writeBuffer=c.renderTarget2;
     try{c.render(0);return}catch(e){console.warn('3D post-processing failed, drawing direct:',e&&e.message);GQPP.ok=false;GQPP.err='render: '+(e&&e.message);R.setRenderTarget(null)}}
   R.render(G3.scene,G3.cam)}
 /* QA: what each pass of one frame costs (gl.finish() around every pass; under software WebGL read it as ratios) */
-function g3qProfile(){if(!GQPP.ok||!GQ.cur)return null;const gl=G3.R.getContext(),c=GQPP.comp,out={},nm=['scene+shadows','gtao½+denoise','bloom','output+grade'],rs=c.passes.map(p=>p.render);
+function g3qProfile(){if(!GQPP.ok||!GQ.cur)return null;const gl=G3.R.getContext(),c=GQPP.comp,out={},nm=['scene+shadows'].concat(GQPP.df?['dof']:[],['gtao½+denoise','bloom','output+grade']),rs=c.passes.map(p=>p.render);
   c.passes.forEach((p,i)=>{p.render=function(){gl.finish();const t=performance.now();rs[i].apply(this,arguments);gl.finish();out[nm[i]]=+(performance.now()-t).toFixed(1)}});
   try{g3qRender()}finally{c.passes.forEach((p,i)=>{p.render=rs[i]})}return out}
 /* compile every program for the target the scene really renders into (same tone mapping / colour-space keys) */
@@ -24805,12 +25657,13 @@ function g3qShadowFit(dx,dy,dz,rx,rz,ux,uy,uz){
   const c=G3.cam,sun=G3.sun;if(!c||!sun||dy<.05)return null;const F=GQ.fit,v=F.v||(F.v=new THREE.Vector3()),o=c.position,fw=typeof FW==='number'?FW:53.33;
   c.updateMatrixWorld();let poly=[];
   for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){v.set(sx,sy,.5).unproject(c).sub(o).normalize();const t=v.y<-1e-4?Math.min(400,-o.y/v.y):400;poly.push([o.x+v.x*t,o.z+v.z*t])}
-  for(const [ax,lim,s] of [[0,-14,1],[0,134,-1],[1,-12,1],[1,fw+12,-1]]){const q=[];   // Sutherland-Hodgman against the field box
+  const cb=typeof g3lCasters==='function'?g3lCasters():null;   // 08v-look (Realistic): only where the players (and goalposts in view) are
+  for(const [ax,lim,s] of cb?[[0,Math.max(-14,cb[0]),1],[0,Math.min(134,cb[1]),-1],[1,Math.max(-12,cb[2]),1],[1,Math.min(fw+12,cb[3]),-1]]:[[0,-14,1],[0,134,-1],[1,-12,1],[1,fw+12,-1]]){const q=[];   // Sutherland-Hodgman against the field box
     for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=(a[ax]-lim)*s,db=(b[ax]-lim)*s;if(da>=0)q.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);q.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
     poly=q;if(!poly.length)break}
   let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;if(!poly.length)poly=[[G3.cs.x-30,G3.cs.z-30],[G3.cs.x+30,G3.cs.z+30]];
   for(const p of poly){const a=p[0]*rx+p[1]*rz,b=p[0]*ux+p[1]*uz;if(a<a0)a0=a;if(a>a1)a1=a;if(b<b0)b0=b;if(b>b1)b1=b}
-  const map=sun.shadow.mapSize.x||2048,step=2,fitH=(h,old)=>{h=Math.max(10,Math.min(120,Math.ceil((h+3)/step)*step));return old&&old>=h&&old-h<=2*step?old:h};
+  const map=sun.shadow.mapSize.x||2048,step=2,fitH=(h,old)=>{h=Math.max(cb?8:10,Math.min(120,Math.ceil((h+3)/step)*step));return old&&old>=h&&old-h<=2*step?old:h};
   const ha=F.ha=fitH((a1-a0)/2,F.ha),hb=F.hb=fitH((b1-b0)/2,F.hb),qa=2*ha/map,qb=2*hb/map,ac=Math.round((a0+a1)/2/qa)*qa,bc=Math.round((b0+b1)/2/qb)*qb,k=-bc*uy/dy;
   const sc=sun.shadow.camera;if(sc.right!==ha||sc.top!==hb){sc.left=-ha;sc.right=ha;sc.bottom=-hb;sc.top=hb;sc.updateProjectionMatrix()}
   return [ac*rx+bc*ux+k*dx,bc*uy+k*dy,ac*rz+bc*uz+k*dz]}
@@ -26651,7 +27504,7 @@ function restoreList(list,done){
 function restorePick(e,done){
   const m=Saves.meta();let slot=e.slot&&!m.slots[e.slot]?e.slot:SLOTS.find(n=>!m.slots[n])||e.slot||SLOTS[0];
   openModal(`<div class="eyebrow">Restore from file</div><div class="h2">${entryLine(e)}</div>
-    <div class="setrow"><span class="eyebrow">Into slot</span><div class="seg" id="rfSlot">${SLOTS.map(n=>`<button data-v="${n}" class="${m.slots[n]?'full':''}" aria-label="Slot ${n}${m.slots[n]?', in use':', empty'}">${n}</button>`).join('')}</div></div>
+    <div class="setrow"><span class="eyebrow">Into slot</span><div class="seg slotpick" id="rfSlot">${SLOTS.map(n=>`<button data-v="${n}" class="${m.slots[n]?'full':''}" aria-label="Slot ${n}${m.slots[n]?', in use':', empty'}">${n}</button>`).join('')}</div></div>
     <p class="note" id="rfTo"></p><div class="btns"><button class="btn light" id="rfGo">Restore</button><button class="btn ghost" id="rfX">Cancel</button></div>`);
   const pick=v=>{slot=v;document.querySelectorAll('#rfSlot button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===v));const s=m.slots[v];
     $('#rfTo').innerHTML=s?`<b style="color:#FF8A96">Replaces slot ${v}:</b> ${esc(s.team)} · ${esc(s.coach)} · ${esc(s.name)}. It is kept as that slot's backup.`:`Slot ${v} is empty.`};
