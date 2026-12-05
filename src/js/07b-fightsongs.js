@@ -1,19 +1,24 @@
 /* =========================================================
    07b · Fight songs (v7): a brass-band synth, per-team recordings and the fight-songs file.
    File (docs/PACKS.md): {"format":"gridiron-live-fight-songs","version":1,"songs":[{team,school,espnId,title,year,
-     composer,pd,alt:{title,year,composer,pd},melody:{song,tempo,meter,pickup,key,notes:[[midi,beats]…]}}]} on its own,
+     composer,pd,band,bandNick,alt:{title,year,composer,pd},melody:{song,tempo,meter,pickup,key,notes:[[midi,beats]…]}}]} on its own,
      or as "fightSongs" inside a roster pack. Imported through Settings › Rosters & data (02c calls fsList/fsPreview/fsSave).
    No real music ships with the app: melodies come only from the imported file, and the game plays a melody only for a
    song the file marks public domain ("pd"). Any other song plays from the user's own recording (Settings › Graphics & sound › Team songs,
    stored per team in KV like the custom stadium sounds) or, with neither, an ORIGINAL generic march written for this game.
    When it plays: the scoring team's song after a touchdown (fx td), a short intro of the host's song at the opening
    kickoff (fx kickoff), the winner's song at the final whistle (fx final). Respects `muted` and LG.settings.fightSongs.
+   The band (v8): an entry's "band" (and optional "bandNick") names the school's marching band; fsBand gives it, or generic
+   text from the game's own team data ("<School> Marching Band") when the file has none. Shown in the broadcast chip when the
+   band strikes up (touchdown, opening kickoff), the halftime show (08y-band), the entrance (08y-entrance), the team page
+   (04) and the Settings › Fight songs list.
    ========================================================= */
 const FS_KEY='gl.fs',FS_AUD='gl.fsa.',FS_MAX=600000;
 const FS={lib:null,ver:0,mapL:null,mapV:-1,map:null,cur:null,buf:{},seq:0};
 const fsList=pk=>{if(!pk||typeof pk!=='object'||Array.isArray(pk))return null;const l=pk.format==='gridiron-live-fight-songs'?pk.songs:pk.fightSongs;return Array.isArray(l)&&l.length?l:null};
 const fsIsFile=pk=>!!(fsList(pk)&&!(Array.isArray(pk.teams)&&pk.teams.length)&&!(Array.isArray(pk.players)&&pk.players.length)&&!(typeof stdList==='function'&&stdList(pk)));
 const fsStr=(v,n)=>v==null||v===''?undefined:String(v).slice(0,n);
+const fsTxt=(v,n)=>typeof v==='string'&&v.trim()?v.replace(/\s+/g,' ').trim().slice(0,n):undefined;   // a plain one-line string, or nothing
 const fsMeta=e=>e&&typeof e==='object'&&e.title?{title:fsStr(e.title,70),year:parseInt(e.year)>1800?parseInt(e.year):undefined,composer:fsStr(e.composer,120),pd:e.pd===true}:null;
 /* a melody is kept only for a song marked public domain; notes are clamped to sane values */
 function fsMel(m,e,alt){
@@ -22,21 +27,27 @@ function fsMel(m,e,alt){
   return {song:fsStr(m.song,70)||of.title,tempo:clamp(+m.tempo||120,40,280),meter:m.meter==='4/4'||m.meter==='3/4'?m.meter:'2/4',pickup:clamp(+m.pickup||0,0,4),key:fsStr(m.key,3)||'C',notes};
 }
 function fsClean(list){return (list||[]).filter(e=>e&&typeof e==='object'&&(e.team||e.abbr||e.school||e.espnId)).slice(0,400).map(e=>{const m=fsMeta(e)||{title:'Fight song',pd:false},alt=fsMeta(e.alt);
-  const o={team:fsStr(e.team||e.abbr,8),school:fsStr(e.school,40),espnId:e.espnId!=null?String(e.espnId).slice(0,14):undefined,...m};if(alt)o.alt=alt;const mel=fsMel(e.melody,m,alt);if(mel)o.melody=mel;return o})}
+  const o={team:fsStr(e.team||e.abbr,8),school:fsStr(e.school,40),espnId:e.espnId!=null?String(e.espnId).slice(0,14):undefined,...m};if(alt)o.alt=alt;const mel=fsMel(e.melody,m,alt);if(mel)o.melody=mel;
+  const band=fsTxt(e.band,80),nick=fsTxt(e.bandNick,80);if(band)o.band=band;if(nick)o.bandNick=nick;   // older files have neither: fsBand falls back
+  return o})}
 function fsLib(){if(FS.lib)return FS.lib;try{const raw=KV.get(FS_KEY);const l=raw?JSON.parse(raw):null;FS.lib=Array.isArray(l)?l:[]}catch(e){console.error(e);FS.lib=[]}return FS.lib}
 /* the song library is kept on this device for every dynasty (it is small: about 30 KB) */
 function fsSave(list){const c=fsClean(list);KV.set(FS_KEY,JSON.stringify(c));FS.lib=c;FS.ver++;return c.length}
 function fsClear(){KV.set(FS_KEY,null);FS.lib=[];FS.ver++}
 const fsMatch=(L,list)=>packMatch(L,{teams:list.map(e=>({...e,abbr:e.abbr||e.team}))});
-function fsFor(t){
-  if(!t||typeof LG==='undefined'||!LG)return null;const lib=fsLib();if(!lib.length)return null;
-  if(FS.mapL!==LG||FS.mapV!==FS.ver||!FS.map){FS.map=new Map();try{for(const [x,e] of fsMatch(LG,lib).pairs)FS.map.set(x.id,e)}catch(err){console.error(err)}FS.mapL=LG;FS.mapV=FS.ver}
+/* L: the league (LG by default; the new-dynasty screen passes SETUP.L) */
+function fsFor(t,L){
+  L=L||(typeof LG!=='undefined'?LG:null);if(!t||!L||!Array.isArray(L.teams))return null;const lib=fsLib();if(!lib.length)return null;
+  if(FS.mapL!==L||FS.mapV!==FS.ver||!FS.map){FS.map=new Map();try{for(const [x,e] of fsMatch(L,lib).pairs)FS.map.set(x.id,e)}catch(err){console.error(err)}FS.mapL=L;FS.mapV=FS.ver}
   return FS.map.get(t.id)||null;
 }
-function fsPreview(L,pk){const l=fsList(pk);if(!l)return null;const c=fsClean(l),m=fsMatch(L,c);return {teams:m.pairs.length,total:c.length,mel:m.pairs.filter(([,e])=>e.melody).length,miss:m.miss}}
+/* the school's marching band: {name, nick, real}; real is false when the name is the generic fallback */
+function fsBand(t,L){const e=fsFor(t,L),c=t?String(t.city||t.abbr||'').trim():'';return {name:(e&&e.band)||(c?c+' Marching Band':'The band'),nick:(e&&e.bandNick)||'',real:!!(e&&e.band)}}
+const fsBandText=(t,L)=>{const b=fsBand(t,L);return b.name+(b.nick?` · “${b.nick}”`:'')};
+function fsPreview(L,pk){const l=fsList(pk);if(!l)return null;const c=fsClean(l),m=fsMatch(L,c);return {teams:m.pairs.length,total:c.length,mel:m.pairs.filter(([,e])=>e.melody).length,band:m.pairs.filter(([,e])=>e.band).length,miss:m.miss}}
 const fsKpi=p=>p&&p.fs?`<div><em>Fight songs</em><b>${p.fs.teams}<small>/${p.fs.total}</small></b></div>`:'';
-function fsPrevHTML(p){const f=p.fs;return `<div class="ri-prev"><div class="kpis">${fsKpi(p)}<div><em>With a melody</em><b>${f.mel}</b></div></div>
-  <p class="note">Fight-song titles for each school. Public-domain songs (published before 1929) come with a melody the band plays; for any other song, add your own recording in Settings › Graphics &amp; sound › Team songs. Kept on this device for every dynasty.</p>
+function fsPrevHTML(p){const f=p.fs;return `<div class="ri-prev"><div class="kpis">${fsKpi(p)}<div><em>With a melody</em><b>${f.mel}</b></div>${f.band?`<div><em>Band names</em><b>${f.band}</b></div>`:''}</div>
+  <p class="note">Fight-song titles for each school${f.band?' and the name of its marching band':''}. Public-domain songs (published before 1929) come with a melody the band plays; for any other song, add your own recording in Settings › Graphics &amp; sound › Team songs. Kept on this device for every dynasty.</p>
   ${f.miss.length?`<p class="note">Not in this league (skipped): ${esc(f.miss.slice(0,8).join(', '))}${f.miss.length>8?` and ${f.miss.length-8} more`:''}</p>`:''}</div>`}
 /* per-team recordings (data: URLs under 600 KB, lazy KV keys like gl.aud.*) */
 const fsKey=t=>FS_AUD+(t.espnId?'e'+t.espnId:'a'+String(t.abbr||t.id).toUpperCase());
@@ -122,9 +133,13 @@ function fsVoice(c,e,at,spb){
 /* ---------- when the band plays ---------- */
 const fsHost=()=>typeof hostT==='function'?hostT():S.home;
 const fsBusy=()=>!S||!S.home||S.ff||S.simmed||S.phase==='hub';
+/* the broadcast names the band as it strikes up: a chip under the bug with the band, then the song (08b BC.chip; off with
+   Settings › Broadcast graphics). Only for a school the file knows or one with the user's recording, not the generic march. */
+function fsCaption(t){if(!t||typeof BC==='undefined'||!BC.chip||!S.home||S.ff||(!fsFor(t)&&!fsHasAudio(t)))return false;
+  try{BC.chip(fsBand(t).name,t.c1,fsSongName(t)||'Fight song','band');return true}catch(e){console.warn('band chip',e);return false}}
 if(typeof onFx==='function'){
-  onFx('td',e=>{if(S.conv||fsBusy()||!fsOn())return;const t=e.team||(typeof offT==='function'?offT():null);if(!t)return;const v=!S.neutral&&t!==fsHost()&&t!==S.home;setTimeout(()=>{if(S.home&&!S.ff)fsPlay(t,'td',{visitor:v})},1400)});
-  onFx('kickoff',e=>{if(e.why==='Opening kickoff'&&!S.neutral&&!fsBusy()&&fsOn())fsPlay(fsHost(),'intro')});
+  onFx('td',e=>{if(S.conv||fsBusy()||!fsOn())return;const t=e.team||(typeof offT==='function'?offT():null);if(!t)return;const v=!S.neutral&&t!==fsHost()&&t!==S.home;setTimeout(()=>{if(S.home&&!S.ff&&fsPlay(t,'td',{visitor:v}))fsCaption(t)},1400)});
+  onFx('kickoff',e=>{if(e.why==='Opening kickoff'&&!S.neutral&&!fsBusy()&&fsOn()&&fsPlay(fsHost(),'intro'))fsCaption(fsHost())});
   onFx('final',e=>{if(!fsOn()||!S.home)return;const w=S.score[0]===S.score[1]?null:S.score[0]>S.score[1]?S.home:S.away;if(w)setTimeout(()=>fsPlay(w,'win',{visitor:!S.neutral&&w!==fsHost()&&w!==S.home}),900);else fsStop(.6)});
 }
 
@@ -132,9 +147,9 @@ if(typeof onFx==='function'){
 function fsStatus(t){const e=fsFor(t);return fsHasAudio(t)?'Your recording':e&&e.melody?'Band melody · public domain':e?'Generic march · add your recording':'Generic march'}
 function fsOpenManager(){
   let q='';const T0=LG.teams,me=T(LG.user),g=typeof userGameThisWeek==='function'?userGameThisWeek():null,opp=g?T(g.h===LG.user?g.a:g.h):null;
-  const rows=()=>{const ql=packNorm(q);let L=T0.filter(t=>!ql||packNorm(t.city+' '+t.name+' '+t.abbr+' '+(fsSongName(t)||'')).includes(ql));
+  const rows=()=>{const ql=packNorm(q);let L=T0.filter(t=>!ql||packNorm(t.city+' '+t.name+' '+t.abbr+' '+(fsSongName(t)||'')+' '+fsBand(t).name).includes(ql));
     const rank=t=>t===me?0:t===opp?1:fsHasAudio(t)?2:fsFor(t)?3:4;L=L.slice().sort((a,b)=>rank(a)-rank(b)||String(a.city).localeCompare(b.city)).slice(0,60);
-    return L.map(t=>{const e=fsFor(t),nm=fsSongName(t);return `<div class="setrow"><span class="eyebrow" style="display:flex;gap:8px;align-items:center;min-width:0">${tvLogo(t,'xs')}<span style="min-width:0"><b>${esc(t.city)}</b>${t===me?' · you':''}<br><small class="note">${esc(nm||'No song imported')}${e&&e.year?' ('+e.year+')':''} · ${fsStatus(t)}</small></span></span>
+    return L.map(t=>{const e=fsFor(t),nm=fsSongName(t),bd=fsBand(t);return `<div class="setrow" data-fsrow="${t.id}"><span class="eyebrow" style="display:flex;gap:8px;align-items:center;min-width:0">${tvLogo(t,'xs')}<span style="min-width:0"><b>${esc(t.city)}</b>${t===me?' · you':''}<br><small class="note">${esc(nm||'No song imported')}${e&&e.year?' ('+e.year+')':''} · <span class="fs-band${bd.real?'':' gen'}">${esc(bd.name)}</span> · ${fsStatus(t)}</small></span></span>
       <span style="display:flex;gap:6px;align-items:center"><button class="btn sm ghost" data-fsp="${t.id}" aria-label="Play">▶</button><label class="btn sm ghost" style="cursor:pointer">Upload<input type="file" accept="audio/*" data-fsu="${t.id}" hidden></label>${fsHasAudio(t)?`<button class="btn sm ghost" data-fsx="${t.id}" aria-label="Remove recording">✕</button>`:''}</span></div>`}).join('')||'<p class="note">No team matches.</p>'};
   const bind=()=>{
     document.querySelectorAll('[data-fsp]').forEach(b=>b.onclick=()=>{ac();const t=T(+b.dataset.fsp);if(FS.cur&&FS.cur.team===t){fsStop(.3);return}fsPlay(t,'preview')});
@@ -143,7 +158,7 @@ function fsOpenManager(){
       const rd=new FileReader();rd.onload=()=>{try{KV.set(fsKey(t),rd.result);delete FS.buf[fsKey(t)];paint();toast(`Fight song saved for ${t.city}`)}catch(e){toast('Could not store that clip')}};rd.readAsDataURL(file)})};
   const paint=()=>{const l=$('#fsList');if(l){l.innerHTML=rows();bind()}};
   openModal(`<div class="eyebrow">Fight songs</div><div class="h2">Team fight songs</div>
-    <p class="note">Upload a recording (MP3/M4A/WAV under 600 KB) for any team: it plays instead of the band. Songs from an imported fight-songs file show their title; public-domain ones come with a melody.</p>
+    <p class="note">Upload a recording (MP3/M4A/WAV under 600 KB) for any team: it plays instead of the band. Songs from an imported fight-songs file show their title and the school’s band; public-domain ones come with a melody.</p>
     <input type="search" id="fsQ" placeholder="Search teams or songs" style="width:100%"><div id="fsList" style="max-height:52vh;overflow:auto">${rows()}</div>
     <div class="btns"><button class="btn ghost" id="fsX">Done</button></div>`);
   bind();const s=$('#fsQ');if(s)s.oninput=()=>{q=s.value;paint()};on('fsX',()=>{fsStop(.3);closeModal()});

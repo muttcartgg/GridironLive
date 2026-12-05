@@ -64,8 +64,10 @@ function entStart(cb){
     return {side:'o',role,key:'E'+i,team:t,user:t===S.home,x:x0-i*.32,y:cz+(r()-.5)*1.8,vx:0,vy:0,z:0,pl:p,num:p.num,face:1,phase:r()*6.28,fallen:false,fallP:0,stun:0,
       _t:1.25+i*.1+r()*.05,_v:7.6+r()*1.4,_sp:(r()-.5)*1.25,_end:24+r()*14,_y0:cz+(r()-.5)*1.6}});
   const name=String(t.name||t.city||'').trim();
+  /* the drumline plays them out: named when the fight-songs file gives the band (07b fsBand); the school is named already */
+  const bd=typeof fsBand==='function'?fsBand(t):null;
   const sh={kind:'entrance',dur:9.4,cb,P:runners,noChains:false,
-    html:`<div class="cer-l3" style="--c1:${t.c1};--c2:${c2};--k:${inkOn(t.c1)}">${tvLogo(t,'sm')}<div><em>Team entrance</em><b>Here come the ${esc(name)}</b><small>${esc(t.city)}${t.rec?' · '+esc(recStr(t)):''}</small></div></div>`,
+    html:`<div class="cer-l3" style="--c1:${t.c1};--c2:${c2};--k:${inkOn(t.c1)}">${tvLogo(t,'sm')}<div><em>Team entrance</em><b>Here come the ${esc(name)}</b><small>${esc(t.city)}${t.rec?' · '+esc(recStr(t)):''}${bd&&bd.real?` · <span class="cer-bd">♪ ${esc(bd.name)}</span>`:''}</small></div></div>`,
     build(sh){const G=sh.grp,sk=['#B07A52','#E0B08A','#7A4A2C','#C8946A'];
       /* the tunnel: an inflatable half-cylinder in the school's colours with its name down the side */
       if(sty.tunnel){const [cv,g]=cerCv(1024,256);g.fillStyle=t.c1;g.fillRect(0,0,1024,256);g.fillStyle=c2;for(const y of [18,226])g.fillRect(0,y,1024,12);

@@ -30,6 +30,11 @@
 #sit.rz b{background:#E5383B;color:#fff}#sit.rz{box-shadow:0 0 0 1px rgba(229,56,59,.7),0 10px 24px rgba(0,0,0,.45)}
 #sit.d4{box-shadow:0 0 0 1px rgba(255,210,63,.6),0 10px 24px rgba(0,0,0,.45)}
 #sit.to b{background:#E5383B;color:#fff}
+/* 07b: the band strikes up (the band's name, then the song); a long name gives way before the song does */
+#sit.band b{display:block;flex:0 1 auto;min-width:0;line-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sit.band small{display:block;flex:0 1 auto;min-width:72px;line-height:28px;white-space:nowrap}
+#sit.band small::before{content:"♪";margin-right:6px;opacity:.75}
+@media (max-width:540px){#sit.band{flex-direction:column;height:auto}#sit.band b,#sit.band small{white-space:normal;line-height:1.12;padding-top:5px;padding-bottom:5px;min-width:0}}   /* a phone stacks the song under the band */
 #toast{z-index:7;font:700 14px/1 var(--body);letter-spacing:0;text-transform:none;background:var(--glass2);padding:7px 14px;border-radius:2px;box-shadow:inset 0 0 0 1px var(--hair),0 8px 20px rgba(0,0,0,.4);overflow:hidden;text-overflow:ellipsis}
 @media (max-width:540px){#toast{top:calc(var(--sbB,72px) + 6px)!important}#sit,#toast{max-width:calc(100% - 108px)}}
 :root[data-bug="bottom"] #sit,:root[data-bug="bottom"] #toast{top:calc(env(safe-area-inset-top,0px) + 12px)!important}

@@ -74,3 +74,8 @@
 :root[data-est=cer] #pauseBtn{opacity:0;pointer-events:none}
 :root[data-est=cer] :is(#actBar,#apBar,#hotBar,#photoBar,#snapBar,#toBtn,#bulletBtn,#celebBtn,#replayBtn,#replayBar,#kickBtn,#ctlTip,#hint,#call,#opt,#kick,#card,#celebSheet,#lower,#rcard,#qcard,#sit,#wpG,#dbm,#drv){visibility:hidden!important;pointer-events:none!important}
 @media (max-width:540px){.cer-l3 b{white-space:normal;font-size:22px;line-height:1.05}}
+/* the halftime band: a long band name wraps instead of losing its end; the entrance keeps the band's name in one piece */
+.cer-l3.cer-band b{white-space:normal;line-height:1.02;overflow-wrap:anywhere}
+.cer-l3.cer-band.long b{font-size:25px}
+@media (max-width:540px){.cer-l3.cer-band.long b{font-size:20px}}
+.cer-l3 .cer-bd{white-space:nowrap}

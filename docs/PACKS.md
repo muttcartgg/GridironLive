@@ -97,11 +97,13 @@ Built by `python3 -I tools/data/build_fightsongs.py` → `gridiron-live-2026-fig
 ```json
 {"format":"gridiron-live-fight-songs","version":1,
  "songs":[{"team":"MICH","school":"Michigan","espnId":130,"title":"The Victors","year":1898,"composer":"Louis Elbel","pd":true,
+           "band":"…","bandNick":"…",
            "alt":{"title":"…","year":1919,"pd":true},
            "melody":{"song":"The Victors","approx":true,"tempo":208,"meter":"2/4","pickup":0,"key":"Bb","notes":[[67,2],[64,0.5],[0,1]]}}]}
 ```
 
 - Teams match like pack teams (espnId, then `team`/abbr, then school). **No lyrics.** `notes` are `[midi, beats]` (0 = rest).
+- `band` (optional, up to 80 characters) is the school's marching band and `bandNick` (optional) its nickname. They show in the halftime band show's lower third, the team entrance, the chip when the band strikes up (touchdown, opening kickoff), the team page and **Settings → Fight songs**. Without `band` the game says "<School> Marching Band" from its own team data. Files without these fields still import.
 - A melody is only allowed (builder check + game check) for a song marked `"pd": true`: first published before 1929, so public domain in the US. Melodies are approximate arrangements (`"approx": true`).
 - Every other song is metadata only (`"pd": false`). Add your own recording in **Settings → Fight songs → Play & upload…** (MP3/M4A/WAV under 600 KB, per team); a recording always wins over the band. Teams with neither get an original generic march.
 - The band plays the scoring team's song after a touchdown (the visiting band a little quieter), the host's opening phrase at the opening kickoff, and the winner's song at the final whistle. **Fight songs** On/Off and **Band volume** are in the same card; Sound Off mutes it.
