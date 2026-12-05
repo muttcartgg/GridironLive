@@ -74,7 +74,7 @@ function restoreList(list,done){
 function restorePick(e,done){
   const m=Saves.meta();let slot=e.slot&&!m.slots[e.slot]?e.slot:SLOTS.find(n=>!m.slots[n])||e.slot||SLOTS[0];
   openModal(`<div class="eyebrow">Restore from file</div><div class="h2">${entryLine(e)}</div>
-    <div class="setrow"><span class="eyebrow">Into slot</span><div class="seg" id="rfSlot">${SLOTS.map(n=>`<button data-v="${n}" class="${m.slots[n]?'full':''}" aria-label="Slot ${n}${m.slots[n]?', in use':', empty'}">${n}</button>`).join('')}</div></div>
+    <div class="setrow"><span class="eyebrow">Into slot</span><div class="seg slotpick" id="rfSlot">${SLOTS.map(n=>`<button data-v="${n}" class="${m.slots[n]?'full':''}" aria-label="Slot ${n}${m.slots[n]?', in use':', empty'}">${n}</button>`).join('')}</div></div>
     <p class="note" id="rfTo"></p><div class="btns"><button class="btn light" id="rfGo">Restore</button><button class="btn ghost" id="rfX">Cancel</button></div>`);
   const pick=v=>{slot=v;document.querySelectorAll('#rfSlot button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===v));const s=m.slots[v];
     $('#rfTo').innerHTML=s?`<b style="color:#FF8A96">Replaces slot ${v}:</b> ${esc(s.team)} · ${esc(s.coach)} · ${esc(s.name)}. It is kept as that slot's backup.`:`Slot ${v} is empty.`};
