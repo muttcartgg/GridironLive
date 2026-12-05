@@ -41,8 +41,8 @@ const GQGR={day:{wb:[1.012,1,.986],con:.16,sat:1.08,lift:.004,vig:.1,th:.93,bs:.
   dome:{wb:[1.004,1,.99],con:.15,sat:1.05,lift:.004,vig:.08,th:.9,bs:.09}};
 /* the grade for the time of day s (08t-light's G3T.s; -1 a dome): the stages blended where they sit on that scale */
 const GQGS=[[0,'day'],[.3,'late'],[.72,'sunset'],[.95,'night']];
-function g3qGrade(s){if(s<0)return GQGR.dome;const o=GQ.gb||(GQ.gb={wb:[1,1,1]});let i=1;while(i<GQGS.length-1&&s>GQGS[i][0])i++;
-  const A=GQGR[GQGS[i-1][1]],B=GQGR[GQGS[i][1]],f=clamp((s-GQGS[i-1][0])/(GQGS[i][0]-GQGS[i-1][0]),0,1);
+function g3qGrade(s){const GR=typeof g3lGrades==='function'?g3lGrades():GQGR;if(s<0)return GR.dome;const o=GQ.gb||(GQ.gb={wb:[1,1,1]});let i=1;while(i<GQGS.length-1&&s>GQGS[i][0])i++;   // the field look's grades (08v-look)
+  const A=GR[GQGS[i-1][1]],B=GR[GQGS[i][1]],f=clamp((s-GQGS[i-1][0])/(GQGS[i][0]-GQGS[i-1][0]),0,1);
   for(const k of ['con','sat','lift','vig','th','bs'])o[k]=A[k]+(B[k]-A[k])*f;for(let j=0;j<3;j++)o.wb[j]=A.wb[j]+(B.wb[j]-A.wb[j])*f;return o}
 
 /* ---------- presets ---------- */
@@ -109,6 +109,7 @@ function g3pInit(){
     rt.texture.internalFormat='RGBA8';rt.texture.colorSpace=THREE.SRGBColorSpace;rt.texture.name='g3.scene';rt.isXRRenderTarget=true;   // see the header: tone map + sRGB stay in the materials
     const comp=new A.EffectComposer(R,rt),fl=R.extensions.has('EXT_color_buffer_float')||R.extensions.has('EXT_color_buffer_half_float');
     const rp=new A.RenderPass(G3.scene,G3.cam);comp.addPass(rp);
+    const df=typeof g3lDofPass==='function'?g3lDofPass():null;if(df)comp.addPass(df);   // 08v-look: replay depth of field (off unless a Realistic replay)
     const ao=new A.GTAOPass(G3.scene,G3.cam,4,4);ao.output=A.GTAOPass.OUTPUT.Off;ao.needsSwap=false;ao.enabled=false;
     const aoSize=ao.setSize.bind(ao);ao.setSize=(w,h)=>aoSize(Math.max(2,Math.round(w/2)),Math.max(2,Math.round(h/2)));
     ao.updateGtaoMaterial({radius:.45,distanceExponent:1.2,thickness:1.5,scale:1,samples:12,distanceFallOff:1,screenSpaceRadius:false});
@@ -119,7 +120,7 @@ function g3pInit(){
     const bf={enabled:false,needsSwap:false,clear:false,renderToScreen:false,k:1,w:8,h:8,setSize(w,h){this.w=w;this.h=h;bl.setSize(Math.max(8,Math.round(w*this.k)),Math.max(8,Math.round(h*this.k)))},render:(r,w,rb)=>g3pBloom(r,bl,rb),dispose(){}};
     comp.addPass(bf);
     const out=new A.OutputPass();out.needsSwap=false;g3pGrade(out);comp.addPass(out);
-    Object.assign(GQPP,{ok:true,comp,rt,rp,ao,bl,bf,out,u:out.uniforms,blk:g3pTex(0),wht:g3pTex(255)});
+    Object.assign(GQPP,{ok:true,comp,rt,rp,df,ao,bl,bf,out,u:out.uniforms,blk:g3pTex(0),wht:g3pTex(255)});
     out.uniforms.tBloom.value=GQPP.blk;out.uniforms.tAO.value=GQPP.wht;
     comp.setPixelRatio(R.getPixelRatio());comp.setSize(G3.w||W||innerWidth,G3.h||H||innerHeight);R.info.autoReset=false;
   }catch(e){console.warn('3D post-processing unavailable:',e&&e.message);GQPP.err=String(e&&e.message||e);GQPP.ok=false}
@@ -148,13 +149,14 @@ function g3pBloom(R,b,rb){
 function g3pRung(e){
   const P=GQPP,rt=P.rt;let dirty=false;
   if(rt.samples!==e.msaa){rt.samples=e.msaa;dirty=true}
-  if(e.ao&&!rt.depthTexture){rt.depthTexture=new THREE.DepthTexture(rt.width,rt.height);dirty=true;P.ao.setGBuffer(rt.depthTexture)}
-  else if(!e.ao&&rt.depthTexture){rt.depthTexture.dispose();rt.depthTexture=null;dirty=true}
+  const dz=e.ao||!!P.dofOn;
+  if(dz&&!rt.depthTexture){rt.depthTexture=new THREE.DepthTexture(rt.width,rt.height);dirty=true;P.ao.setGBuffer(rt.depthTexture)}
+  else if(!dz&&rt.depthTexture){rt.depthTexture.dispose();rt.depthTexture=null;dirty=true}
   if(dirty)rt.dispose();
   P.ao.enabled=!!e.ao;P.u.tAO.value=e.ao?P.ao.pdRenderTarget.texture:P.wht;
   P.bf.enabled=e.bloom>0;if(e.bloom>0&&P.bf.k!==e.bloom){P.bf.k=e.bloom;P.bf.setSize(P.bf.w,P.bf.h)}P.u.tBloom.value=e.bloom>0?P.bl.renderTargetsHorizontal[0].texture:P.blk;GQ.stage=''}
 function g3pUniforms(){
-  const env=G3.env,T=typeof G3T!=='undefined'?G3T.T:null,ts=T?(T.dome?-1:T.s):env&&env.stage==='night'?1:0,wk=env?env.wk:'dry',k=Math.round(ts*500)+wk+(GQ.cur?GQ.i:'');if(GQ.stage===k)return;GQ.stage=k;
+  const env=G3.env,T=typeof G3T!=='undefined'?G3T.T:null,ts=T?(T.dome?-1:T.s):env&&env.stage==='night'?1:0,wk=env?env.wk:'dry',k=Math.round(ts*500)+wk+(GQ.cur?GQ.i:'')+(typeof g3lWant==='function'?g3lWant():'');if(GQ.stage===k)return;GQ.stage=k;
   const g=g3qGrade(ts),u=GQPP.u,wet=wk!=='dry',e=GQ.cur||{};
   u.uWB.value.set(g.wb[0],g.wb[1],g.wb[2]);u.uCon.value=g.con*(wet?.75:1);u.uSat.value=1+(g.sat-1)*(wet?.4:1)-(wet?.04:0);u.uLift.value=g.lift;u.uVig.value=g.vig;
   u.uBloom.value=e.bloom>0?g.bs*(wet?.8:1):0;u.uAO.value=e.ao?.6:0;GQPP.bl.threshold=g.th+(wet?.04:0)}
@@ -164,11 +166,12 @@ function g3qInit(){const ok=g3pInit();GQ.P=null;g3qSet();return ok}
 function g3qResize(){if(GQPP.ok)GQPP.comp.setSize(G3.w,G3.h)}
 function g3qRender(){
   const R=G3.R;R.info.reset();if(g3qWant()!==GQ.want)g3qSet();   // another save (or Settings) changed the preset
-  if(GQPP.ok&&GQ.cur){g3pUniforms();g3pLock(GQPP.out);const c=GQPP.comp;c.readBuffer=GQPP.rt;c.writeBuffer=c.renderTarget2;
+  if(GQPP.ok&&GQ.cur){g3pUniforms();g3pLock(GQPP.out);
+    if(GQPP.df){const on=typeof g3lDofOn==='function'&&g3lDofOn();if(on!==!!GQPP.dofOn){GQPP.dofOn=on;g3pRung(GQ.cur)}GQPP.df.enabled=on}const c=GQPP.comp;c.readBuffer=GQPP.rt;c.writeBuffer=c.renderTarget2;
     try{c.render(0);return}catch(e){console.warn('3D post-processing failed, drawing direct:',e&&e.message);GQPP.ok=false;GQPP.err='render: '+(e&&e.message);R.setRenderTarget(null)}}
   R.render(G3.scene,G3.cam)}
 /* QA: what each pass of one frame costs (gl.finish() around every pass; under software WebGL read it as ratios) */
-function g3qProfile(){if(!GQPP.ok||!GQ.cur)return null;const gl=G3.R.getContext(),c=GQPP.comp,out={},nm=['scene+shadows','gtao½+denoise','bloom','output+grade'],rs=c.passes.map(p=>p.render);
+function g3qProfile(){if(!GQPP.ok||!GQ.cur)return null;const gl=G3.R.getContext(),c=GQPP.comp,out={},nm=['scene+shadows'].concat(GQPP.df?['dof']:[],['gtao½+denoise','bloom','output+grade']),rs=c.passes.map(p=>p.render);
   c.passes.forEach((p,i)=>{p.render=function(){gl.finish();const t=performance.now();rs[i].apply(this,arguments);gl.finish();out[nm[i]]=+(performance.now()-t).toFixed(1)}});
   try{g3qRender()}finally{c.passes.forEach((p,i)=>{p.render=rs[i]})}return out}
 /* compile every program for the target the scene really renders into (same tone mapping / colour-space keys) */
@@ -186,12 +189,13 @@ function g3qShadowFit(dx,dy,dz,rx,rz,ux,uy,uz){
   const c=G3.cam,sun=G3.sun;if(!c||!sun||dy<.05)return null;const F=GQ.fit,v=F.v||(F.v=new THREE.Vector3()),o=c.position,fw=typeof FW==='number'?FW:53.33;
   c.updateMatrixWorld();let poly=[];
   for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){v.set(sx,sy,.5).unproject(c).sub(o).normalize();const t=v.y<-1e-4?Math.min(400,-o.y/v.y):400;poly.push([o.x+v.x*t,o.z+v.z*t])}
-  for(const [ax,lim,s] of [[0,-14,1],[0,134,-1],[1,-12,1],[1,fw+12,-1]]){const q=[];   // Sutherland-Hodgman against the field box
+  const cb=typeof g3lCasters==='function'?g3lCasters():null;   // 08v-look (Realistic): only where the players (and goalposts in view) are
+  for(const [ax,lim,s] of cb?[[0,Math.max(-14,cb[0]),1],[0,Math.min(134,cb[1]),-1],[1,Math.max(-12,cb[2]),1],[1,Math.min(fw+12,cb[3]),-1]]:[[0,-14,1],[0,134,-1],[1,-12,1],[1,fw+12,-1]]){const q=[];   // Sutherland-Hodgman against the field box
     for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=(a[ax]-lim)*s,db=(b[ax]-lim)*s;if(da>=0)q.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);q.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
     poly=q;if(!poly.length)break}
   let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;if(!poly.length)poly=[[G3.cs.x-30,G3.cs.z-30],[G3.cs.x+30,G3.cs.z+30]];
   for(const p of poly){const a=p[0]*rx+p[1]*rz,b=p[0]*ux+p[1]*uz;if(a<a0)a0=a;if(a>a1)a1=a;if(b<b0)b0=b;if(b>b1)b1=b}
-  const map=sun.shadow.mapSize.x||2048,step=2,fitH=(h,old)=>{h=Math.max(10,Math.min(120,Math.ceil((h+3)/step)*step));return old&&old>=h&&old-h<=2*step?old:h};
+  const map=sun.shadow.mapSize.x||2048,step=2,fitH=(h,old)=>{h=Math.max(cb?8:10,Math.min(120,Math.ceil((h+3)/step)*step));return old&&old>=h&&old-h<=2*step?old:h};
   const ha=F.ha=fitH((a1-a0)/2,F.ha),hb=F.hb=fitH((b1-b0)/2,F.hb),qa=2*ha/map,qb=2*hb/map,ac=Math.round((a0+a1)/2/qa)*qa,bc=Math.round((b0+b1)/2/qb)*qb,k=-bc*uy/dy;
   const sc=sun.shadow.camera;if(sc.right!==ha||sc.top!==hb){sc.left=-ha;sc.right=ha;sc.bottom=-hb;sc.top=hb;sc.updateProjectionMatrix()}
   return [ac*rx+bc*ux+k*dx,bc*uy+k*dy,ac*rz+bc*uz+k*dz]}

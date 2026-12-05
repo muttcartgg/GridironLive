@@ -390,6 +390,7 @@ function a3TmMake(team,U,hd,lk,env){
     mh:new THREE.MeshPhysicalMaterial({map:T.helm,roughness:HF[0],metalness:HF[1],clearcoat:HF[2],clearcoatRoughness:hi?.03:hf==='x'?.07:.05,side:THREE.DoubleSide,envMap:env,envMapIntensity:HF[3]*(hi?1.12:1)})};
   e.mb.roughnessMap=a3Rough();e.mb.roughness=1;e.mb.onBeforeCompile=a3Patch;
   e.mhn=T.hdig?new THREE.MeshPhysicalMaterial({map:T.hdig,alphaTest:.5,roughness:hf==='m'?.5:.3,metalness:0,clearcoat:hf==='m'?0:.8,clearcoatRoughness:.08,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}):null;
+  if(typeof g3lAth==='function')g3lAth(e,T,hf,HF);   // 08v-look: Realistic cloth, skin, helmets
   if(hd==='G')a3LogoLoad(team,U,e,T,hf);
   return e}
 /* free an uncached set (studio): materials + their textures */
@@ -738,7 +739,7 @@ function ath3dFrame(group,now,dt){
   if(typeof THREE==='undefined'||!group)return;if(A3.g!==group){if(A3.g)ath3dReset();A3.g=group}
   if(now==null)now=performance.now();if(dt==null)dt=A3.now<0?0:(now-A3.now)/1000;A3.now=now;dt=clamp(dt||0,0,.05);if(S.photo||S.paused)dt=0;
   if(S.phase==='dead'&&play&&A3.dp!==play){A3.dp=play;A3.da=now}
-  const st=G3.env?G3.env.stage:'day';if(A3.envSt!==st&&typeof g3EnvTex==='function'){A3.envSt=st;const ev=g3EnvTex(st);for(const e of A3.teams.values())e.mh.envMap=ev}
+  const st=G3.env?G3.env.stage:'day';if(A3.envSt!==st&&typeof g3EnvTex==='function'){A3.envSt=st;const ev=g3EnvTex(st);for(const e of A3.teams.values())if(!e.g3l)e.mh.envMap=ev}   // Realistic helmets keep the live sky (08v-look)
   let car=null;if(play&&ball&&ball.state==='held'){if(S.phase!=='replay')car=play.carrier;else{let bd=1.3;for(const p of P){const dd=Math.abs(p.x-ball.x)+Math.abs(p.y-ball.y);if(dd<bd){bd=dd;car=p}}}}
   /* 08d/08e read ATH.car / ATH.dt / ATH.deadAt: use this renderer's clock while evaluating, then restore */
   const c0=ATH.car,d0=ATH.dt,a0=ATH.deadAt,p0=ATH.deadPlay;ATH.car=car;ATH.dt=dt;if(A3.dp){ATH.deadAt=A3.da;ATH.deadPlay=A3.dp}A3.fr++;if(A3.carH)A3.carH.m=0;

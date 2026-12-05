@@ -175,7 +175,7 @@ function t3Crowd(o){
     for(const k of segs){const s=S[k],L=segLen(s),n=Math.floor(L/.82);for(let j=0;j<n;j++){if(r()<.07)continue;const a=segAt(s,(j+.5+(r()-.5)*.3)/n);
       let stud=0,away=0;if(kind==='low'&&(k===6||k===7&&j<n*.55||k===0&&j<n*.12))stud=1;if(kind==='up'&&(k===2&&j<n*.4||k===1&&j>n*.5))away=1;
       const q=r();const col=stud?(q<.82?c1:wh):away?(q<.7?a1:q<.85?a2:misc[r()*6|0]):(q<.5?c1:q<.64?c2:q<.74?wh:misc[r()*6|0]);
-      const sk=skins[r()*4|0];inst.push(a[0],h,a[1],Math.atan2(a[5],a[4]),col.r,col.g,col.b,sk.r,sk.g,sk.b,r(),stud?1:away?2:0);
+      const sk=skins[r()*4|0],cf=typeof g3lFan==='function'?g3lFan(col,r,stud?1:away?2:0):col;inst.push(a[0],h,a[1],Math.atan2(a[5],a[4]),cf.r,cf.g,cf.b,sk.r,sk.g,sk.b,r(),stud?1:away?2:0);
       if(stud){const c2=r()<.8?c1:r()<.5?c2s:wh,s2=skins[r()*4|0],o=.41;inst.push(a[0]+a[4]*o,h+.05,a[1]+a[5]*o,Math.atan2(a[5],a[4]),c2.r,c2.g,c2.b,s2.r,s2.g,s2.b,r(),1)}}}}};
   tier(SEG_ALL,T3P.low[0],T3P.low[1],1.05,'low');tier(SEG_ALL,T3P.up[0],T3P.up[1],1.12,'up');
   return t3CrowdMesh(inst,t3Fan(),.62,1)}
@@ -191,9 +191,10 @@ function t3CrowdMesh(inst,tex,sx,sy){const T=inst.pos?inst:null,n=T?T.n:inst.len
   G.setAttribute('iPos',f(0,3,'pos'));G.setAttribute('iAng',f(3,1,'ang'));G.setAttribute('iCol',f(4,3,'col'));G.setAttribute('iSkin',f(7,3,'skin'));G.setAttribute('iPh',f(10,1,'ph'));G.setAttribute('iKind',f(11,1,'kind'));
   G.boundingSphere=new THREE.Sphere(new THREE.Vector3(60,20,CEN),220);
   const M=new THREE.ShaderMaterial({uniforms:{uT:{value:0},uJ:{value:0},uJa:{value:0},uSt:{value:0},uSta:{value:0},uSw:{value:0},uL:{value:1},uN:{value:0},uTex:{value:t3Tex(tex,false)},uSz:{value:new THREE.Vector2(sx,sy)},uCut:{value:new THREE.Vector3()},
-      uCard:{value:new THREE.Vector4(0,1,0,1)},uCardZ:{value:-1e4},uCardOn:{value:0},uCardTex:{value:t3CardBlank()},uCardA:{value:new THREE.Color(1,1,1)},uCardB:{value:new THREE.Color(0,0,0)}},side:THREE.DoubleSide,
-    vertexShader:`attribute vec3 iPos;attribute float iAng,iPh,iKind;attribute vec3 iCol,iSkin;uniform float uT,uJ,uJa,uSt,uSta,uSw,uCardZ,uCardOn;uniform vec2 uSz;uniform vec3 uCut,uCardA,uCardB;uniform vec4 uCard;uniform sampler2D uCardTex;
-      varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF,vK;
+      uCard:{value:new THREE.Vector4(0,1,0,1)},uCardZ:{value:-1e4},uCardOn:{value:0},uCardTex:{value:t3CardBlank()},uCardA:{value:new THREE.Color(1,1,1)},uCardB:{value:new THREE.Color(0,0,0)},
+      uHz:{value:new THREE.Vector4(0,0,0,0)},uHzR:{value:new THREE.Vector2(40,760)}},side:THREE.DoubleSide,
+    vertexShader:`attribute vec3 iPos;attribute float iAng,iPh,iKind;attribute vec3 iCol,iSkin;uniform float uT,uJ,uJa,uSt,uSta,uSw,uCardZ,uCardOn;uniform vec2 uSz;uniform vec3 uCut,uCardA,uCardB;uniform vec4 uCard;uniform sampler2D uCardTex;uniform vec2 uHzR;
+      varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF,vK,vHz;
       void main(){vec4 wb=modelMatrix*vec4(iPos,1.);float stu=step(.5,iKind)*step(iKind,1.5),aw=step(1.5,iKind);
         vec2 cq=vec2((wb.x-uCard.x)/(uCard.y-uCard.x),(wb.y-uCard.z)/(uCard.w-uCard.z));
         float card=uCardOn*(1.-aw)*step(0.,cq.x)*step(cq.x,1.)*step(0.,cq.y)*step(cq.y,1.)*step(wb.z,uCardZ);
@@ -206,13 +207,13 @@ function t3CrowdMesh(inst,tex,sx,sy){const T=inst.pos?inst:null,n=T?T.n:inst.len
         vec3 col=iCol,sk=iSkin;
         if(card>.5){float cyc=fract(uT*.1-cq.x*.05),fr=step(.6,cyc),m=texture2D(uCardTex,vec2(cq.x,(cq.y+1.-fr)*.5)).r;col=mix(uCardB,uCardA,step(.5,m));
           col=mix(col,vec3(.92),1.-step(.012,abs(cyc-.6))*step(.012,min(cyc,1.-cyc)));sk=col;}
-        vUv=vec2(position.x+.5,position.y);vC=col;vS=sk;vH=iPos.y;vK=card;vF=fract(sin(iPh*913.7+floor(uT*2.3+iPh*7.))*4375.5);gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);
+        vUv=vec2(position.x+.5,position.y);vC=col;vS=sk;vH=iPos.y;vK=card;vF=fract(sin(iPh*913.7+floor(uT*2.3+iPh*7.))*4375.5);vec4 mv=viewMatrix*modelMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;vHz=smoothstep(uHzR.x,uHzR.y,-mv.z);
         if(uCut.x>.5&&wb.z>uCut.y&&wb.y>4.+uCut.z*(wb.z-uCut.y))gl_Position=vec4(0.,0.,2.,1.);}`,
-    fragmentShader:`uniform sampler2D uTex;uniform float uL,uN;varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF,vK;
+    fragmentShader:`uniform sampler2D uTex;uniform float uL,uN;uniform vec4 uHz;varying vec2 vUv;varying vec3 vC,vS;varying float vH,vF,vK,vHz;
       void main(){vec4 t=texture2D(uTex,vUv);float a=vK>.5?step(.1,vUv.y)*step(vUv.y,.98):t.a;if(a<.5)discard;
         vec3 c=vK>.5?vC*(.88+.12*vUv.y):mix(vC*(.55+.45*t.r),vS,step(.5,t.g));c*=uL;
         /* under the lights the lower bowl catches the spill and the upper deck falls back; phones flash at night */
-        c*=1.-uN*smoothstep(6.,30.,vH)*.6;c=mix(c,vec3(2.4),uN*step(.9965,vF)*step(.55,vUv.y)*(1.-vK));gl_FragColor=vec4(c,1.);
+        c*=1.-uN*smoothstep(6.,30.,vH)*.6;c=mix(c,vec3(2.4),uN*step(.9965,vF)*step(.55,vUv.y)*(1.-vK));c=mix(c,uHz.rgb,uHz.a*vHz);gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`});
@@ -309,7 +310,7 @@ function t3Sky(st){const c=SKY3[st]||SKY3.day,M=new THREE.ShaderMaterial({side:T
     }`});
   const m=new THREE.Mesh(new THREE.SphereGeometry(1800,32,16),M);m.renderOrder=-10;m.frustumCulled=false;return m}
 /* ---------- build the whole environment ---------- */
-function t3EnvKey(){const h=hostT();return [h.id,h.c1,h.c2,h.city,h.name,S.home.id,S.away.id,S.home.c1,S.away.c1,t3LightKind(),wxKind(),G3.fontOk?1:0,S.neutral?1:0,t3Venue(),typeof stadOf==='function'&&stadOf(h).mid===0?0:1,typeof stdOf==='function'&&!S.neutral?JSON.stringify(stdOf(h)||0):0].join('|')}
+function t3EnvKey(){const h=hostT();return [h.id,h.c1,h.c2,h.city,h.name,S.home.id,S.away.id,S.home.c1,S.away.c1,t3LightKind(),wxKind(),G3.fontOk?1:0,S.neutral?1:0,t3Venue(),typeof stadOf==='function'&&stadOf(h).mid===0?0:1,typeof stdOf==='function'&&!S.neutral?JSON.stringify(stdOf(h)||0):0,typeof g3lWant==='function'?g3lWant():''].join('|')}
 function t3Build(){
   const h=hostT(),lk=t3LightKind(),st=lk==='pm'?'night':'day',wk=wxKind(),o={host:h,away:h===S.home?S.away:S.home,snow:wk==='snow',wet:wk==='wet',night:st==='night',dusk:false,kind:lk,neutral:!!S.neutral},E=new THREE.Group(),own=[];
   /* a real stadium design (08t-stadium3d) replaces the generic bowl below; its turf colour and end zones go into the turf */
@@ -317,7 +318,7 @@ function t3Build(){
   o.bowl=typeof cerBowlField==='function'?cerBowlField(o):null;   /* 08y: a neutral-site bowl or playoff game paints its own end zones */
   const keep=x=>{own.push(x);return x};
   /* turf */
-  const turf=keep(t3Tex(t3Turf(o)));turf.generateMipmaps=true;turf.minFilter=THREE.LinearMipmapLinearFilter;
+  const real=typeof g3Real==='function'&&g3Real(),turf=keep(t3Tex(real?g3lTurf(o):t3Turf(o)));turf.generateMipmaps=true;turf.minFilter=THREE.LinearMipmapLinearFilter;
   const grain=keep(t3Tex(t3Grain(),false,true));grain.repeat.set((T3F.x1-T3F.x0)/2.4,(T3F.y1-T3F.y0)/2.4);
   const tg=new THREE.PlaneGeometry(T3F.x1-T3F.x0,T3F.y1-T3F.y0);tg.rotateX(-Math.PI/2);tg.translate((T3F.x0+T3F.x1)/2,0,(T3F.y0+T3F.y1)/2);
   const field=new THREE.Mesh(tg,keep(t3PoolMat(new THREE.MeshStandardMaterial({map:turf,color:'#ffffff',bumpMap:grain,bumpScale:o.snow?.6:1.1,roughness:o.wet?.58:o.night?.7:.92,metalness:0}))));field.receiveShadow=true;E.add(field);
@@ -333,6 +334,7 @@ function t3Build(){
   const decM=tx=>keep(t3PoolMat(new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:.85,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})));
   for(const [k,gm,n] of [['mf',ld.mid,512],['ez',ld.ez,256]]){if(!gm)continue;const cv=document.createElement('canvas');cv.width=cv.height=n;const tx=keep(t3Tex(cv));tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;
     const m=new THREE.Mesh(gm,decM(tx));m.receiveShadow=true;m.renderOrder=1;E.add(m);lgo[k]={cv,tex:tx,mesh:m}}
+  if(real)g3lField(o,field,lines,[dec.material,...['mf','ez'].filter(k=>lgo[k]).map(k=>lgo[k].mesh.material)]);   // 08v-look
   /* props */
   const props=new THREE.Mesh(t3Props(o),keep(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.15})));props.castShadow=true;E.add(props);
   /* the ribbon boards' canvas and the live video board: shared by the generic bowl and a real design */
@@ -342,7 +344,8 @@ function t3Build(){
   if(!sd){
   /* the bowl */
   const nk=o.night?.2:1,conc=keep(new THREE.MeshStandardMaterial({color:t3Col('#5b616a').multiplyScalar(nk),roughness:.95,side:THREE.DoubleSide})),dark=keep(new THREE.MeshStandardMaterial({color:t3Col('#2b3038').multiplyScalar(nk),roughness:.95,side:THREE.DoubleSide}));
-  const seatT=keep(t3Tex(t3Seats(o),true,true)),seat=keep(new THREE.MeshStandardMaterial({map:seatT,color:t3Col('#ffffff').multiplyScalar(o.night?.2:1),roughness:.9,side:THREE.DoubleSide}));
+  const metal=real?keep(new THREE.MeshStandardMaterial({color:'#9ea4ab',metalness:.75,roughness:.38})):conc;if(real){g3lConc(conc);g3lConc(dark,.6)}   // 08v-look: concrete grain, metal towers
+  const seatT=keep(t3Tex(real?g3lSeats(t3Seats(o),4,4):t3Seats(o),true,true)),seat=keep(new THREE.MeshStandardMaterial({map:seatT,color:t3Col('#ffffff').multiplyScalar(o.night?.2:1),roughness:.9,side:THREE.DoubleSide}));
   const rib=keep(new THREE.MeshStandardMaterial({map:ribT,emissiveMap:ribT,emissive:'#ffffff',emissiveIntensity:o.night?1.25:.45,roughness:.6,side:THREE.DoubleSide}));
   /* the boards are seen from the field (their back faces): from outside the bowl, e.g. the TV camera behind the near
      stands, the front faces show a plain dark board, never mirrored text */
@@ -373,19 +376,19 @@ function t3Build(){
   const bm=keep(new THREE.MeshBasicMaterial({map:bt,toneMapped:false}));
   const board=new THREE.Mesh(new THREE.PlaneGeometry(34,17),bm);board.rotation.y=-Math.PI/2;board.position.set(BOWL.cx+BOWL.hx+50,50,CEN);E.add(board);
   const bfr=new THREE.Mesh(new THREE.BoxGeometry(2,19,37),dark);bfr.position.set(board.position.x+1.1,50,CEN);E.add(bfr);
-  for(const dz of [-12,12]){const leg=new THREE.Mesh(new THREE.BoxGeometry(1.5,14,1.5),conc);leg.position.set(board.position.x+1,36,CEN+dz);E.add(leg)}
+  for(const dz of [-12,12]){const leg=new THREE.Mesh(new THREE.BoxGeometry(1.5,14,1.5),metal);leg.position.set(board.position.x+1,36,CEN+dz);E.add(leg)}
   /* light towers at the four corners, banks aimed at the field */
   const lpT=keep(t3Tex(t3LightPanel())),lpm=keep(new THREE.MeshStandardMaterial({map:lpT,emissiveMap:lpT,emissive:'#ffffff',emissiveIntensity:o.night||st==='sunset'?2.2:.05,roughness:.5}));
   const glowT=keep(t3Tex(t3Glow())),glowM=keep(new THREE.SpriteMaterial({map:glowT,color:'#ffffff',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:o.night?.95:st==='sunset'?.45:0,toneMapped:false}));
   for(const [tx,tz] of [[-53,-53],[173,-53],[-53,FW+53],[173,FW+53]]){
-    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.6,72,8),conc);pole.position.set(tx,36,tz);E.add(pole);
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.6,72,8),metal);pole.position.set(tx,36,tz);E.add(pole);
     const bank=new THREE.Mesh(new THREE.BoxGeometry(16,9,1.2),[dark,dark,dark,dark,lpm,dark]);bank.position.set(tx,76,tz);bank.lookAt(60,0,CEN);E.add(bank);
     const sp=new THREE.Sprite(glowM);sp.scale.set(70,70,1);sp.position.copy(bank.position);E.add(sp)}
   /* the crowd */
   crowd=t3Crowd(o);E.add(crowd);own.push(crowd.material,crowd.geometry,crowd.material.uniforms.uTex.value);
   /* card stunts in the far lower deck between the 30s (big games) */
   own.push(t3CardSetup(crowd,h,[34,86,T3P.low[0][1]+.6,T3P.low[1][1]+.01,BOWL.cz-BOWL.hz+1],t3CardsOn(null)));
-  tl={conc,dark,seat,rib,sui,ws:wsM,pbm,lpm,glowM,nearLow,nearUp,c0:t3Col('#5b616a'),c1:t3Col('#2b3038')};
+  tl={conc,dark,seat,rib,sui,ws:wsM,pbm,lpm,glowM,nearLow,nearUp,c0:t3Col(real?'#77736c':'#5b616a'),c1:t3Col(real?'#3b3a38':'#2b3038'),metal:real?metal:null,mc:t3Col('#9ea4ab')};
   }
   const side=t3Sideline(o);E.add(side);own.push(side.material,side.geometry,side.material.uniforms.uTex.value);
   /* sky */
