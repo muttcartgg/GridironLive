@@ -312,7 +312,7 @@ table.box{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 .btn.sm[aria-pressed="true"]{background:var(--team);color:var(--btn-ink)}
 /* ---------- v6.1: rankings, results, playoff bracket ---------- */
 .rtab td,.rtab th{white-space:nowrap}
-@media (max-width:620px){.hide-s{display:none}}@media (max-width:540px){.bt .badge{display:none}.bt{grid-template-columns:18px 1fr auto}.bracket2{grid-template-columns:repeat(4,minmax(150px,1fr))}}
+@media (max-width:620px){.hide-s{display:none}}@media (max-width:540px){.bt .badge{display:none}.bt{grid-template-columns:18px minmax(0,1fr) auto}.bracket2{grid-template-columns:repeat(4,minmax(150px,1fr))}}
 .res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .res-g{background:var(--panel2);border:1px solid var(--line);border-radius:2px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
 .res-g.me{border-color:var(--team)}
@@ -328,9 +328,9 @@ table.box{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 .bcol:not(.fin) .bmatch::after{content:"";position:absolute;right:-19px;top:50%;width:18px;height:2px;background:rgba(255,255,255,.18)}
 .bcol.fin .bmatch{border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,210,63,.3),0 4px 12px rgba(0,0,0,.45)}
 .blab{font:700 10px var(--body);letter-spacing:0;text-transform:none;color:var(--gold);padding:5px 10px 3px;background:rgba(0,0,0,.25)}
-.bt{display:grid;grid-template-columns:18px auto 1fr auto;align-items:center;gap:7px;padding:6px 10px;border-left:4px solid var(--c1,transparent);cursor:pointer}
+.bt{display:grid;grid-template-columns:18px auto minmax(0,1fr) auto;align-items:center;gap:7px;padding:6px 10px;border-left:4px solid var(--c1,transparent);cursor:pointer}
 .bt+.bt{border-top:1px solid var(--line)}
-.bt .sd{font:800 11px var(--body);color:var(--mute);text-align:right}.bt .nm{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bt .sd{font:800 11px var(--body);color:var(--mute);text-align:right}.bt .nm{font-size:13.5px;line-height:1.15;min-width:0;font-weight:600}/* long names wrap at spaces; one long word shrinks to fit (04m cfeFitBrackets) */
 .bt b{font:900 16px var(--disp);font-variant-numeric:tabular-nums}.bt.w{background:color-mix(in srgb,var(--c1) 22%,transparent)}.bt.w .nm{font-weight:800}.bt.l{opacity:.5}.bt.me .nm{color:var(--gold)}
 .bt.tbd{color:var(--mute);font-style:normal}.bt .cc{font-style:normal;color:var(--gold);margin-left:4px;font-size:11px}
 /* v7: src/css/*.css is inlined here by tools/build_web.py (later files override earlier rules) */
@@ -1776,6 +1776,101 @@ table.sched td.n{vertical-align:top}
 }
 @media (max-width:380px){.cm-two,.cm-cols{grid-template-columns:1fr}.cm-grid{grid-template-columns:1fr 1fr}.cm-b{width:40px}}
 
+/* =========================================================
+   48b · Commissioner CFP override (04m): the edit bar on the CFP board and the bracket, and the rankings / field editor:
+   a full-screen sheet over the hub (compact title row, Cancel / Save, the list filling the rest) with rows that carry a
+   drag handle, the number as a "Move to" picker, ▲ ▼ and remove / swap; the warning; the team picker. Soft shapes like
+   the rest of the menus: pill buttons, 14px rows, no outlines; team colour on the row's left edge; goalpost yellow only
+   for what changed. Names and meta lines wrap (and a single long word shrinks, 04m cfeFit), never cut.
+   ========================================================= */
+.cfe-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0}
+.cfe-bar .btn{display:inline-flex;align-items:center;gap:6px}
+.cfe-bar .btn svg,.cfe-add .btn svg,.cfe-o .btn svg{width:17px;height:17px;flex:none}
+.cfe-bar .tag{white-space:nowrap}
+.cfe-lk{margin:0;font-size:12.5px}
+.cfe-pbar .cfe-bar{margin:6px 0 10px}
+
+/* the sheet: portrait = title / list / actions; landscape = title and actions in one row over the list */
+.cfes{position:absolute;inset:0;z-index:41;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "body" "acts";
+  background:var(--studio,var(--c-base));color:var(--c-chalk);animation:cfeIn var(--t-med,.18s) var(--ease-out,ease-out)}
+@keyframes cfeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cfes{animation:none}}
+.cfe-top{grid-area:top;display:flex;align-items:flex-end;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));
+  box-shadow:0 10px 22px -18px rgba(0,0,0,.9)}
+.cfe-hd{min-width:0}
+.cfe-hd .eyebrow{color:var(--accent,var(--c-acc));font-size:11px}
+.cfe-hd .h2{margin:3px 0 0;font:800 26px/1 var(--f-disp);text-transform:uppercase;color:var(--c-chalk)}
+.cfe-body{grid-area:body;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px max(16px,env(safe-area-inset-right,0px)) 18px max(16px,env(safe-area-inset-left,0px))}
+.cfe-acts{grid-area:acts;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--c-base) 80%,transparent);box-shadow:0 -12px 22px -16px rgba(0,0,0,.8)}
+.cfe-st{flex:1;min-width:0;font:600 13px/1.2 var(--f-text);color:var(--c-mute)}
+.cfe-st.on{color:var(--c-acc)}
+.cfe-acts .btn{flex:none;min-height:44px;padding:0 20px}
+.cfe-acts .btn:disabled{opacity:.45}
+.cfe-help{margin:6px 0 12px;max-width:66ch}
+.cfe-warn{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:11px 14px 12px;border-radius:var(--r-row,14px);background:color-mix(in srgb,var(--c-warn) 17%,#16130e);box-shadow:inset 4px 0 0 var(--c-warn)}
+.cfe-warn b{font:800 18px/1.05 var(--f-disp);text-transform:uppercase;color:#F7C873}
+.cfe-warn span{font:500 13.5px/1.35 var(--f-text);color:var(--c-chalk)}
+
+.cfe-list{display:flex;flex-direction:column;gap:4px}
+.cfe-r,.cfe-o{display:flex;align-items:center;gap:2px;min-height:56px;padding:4px 4px 4px 6px;border-radius:var(--r-row,14px);background:color-mix(in srgb,var(--c-chalk) 7%,#121315);box-shadow:inset 4px 0 0 var(--c1)}
+.cfe-r.ch .cfe-n{background:color-mix(in srgb,var(--c-acc) 22%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c-acc) 55%,transparent)}
+.cfe-r.bye .cfe-n b{color:#E2BC5C}
+.cfe-r.drag{position:relative;z-index:2;background:color-mix(in srgb,var(--c-chalk) 15%,#121315);box-shadow:inset 4px 0 0 var(--c1),0 16px 30px -10px rgba(0,0,0,.85);transform:scale(1.012)}
+.cfe-list.dragging{user-select:none;-webkit-user-select:none}
+.cfe-h,.cfe-b{flex:none;display:grid;place-items:center;width:40px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--c-chalk);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cfe-h{color:var(--c-mute);cursor:grab;touch-action:none}
+.cfe-r.drag .cfe-h{cursor:grabbing;color:var(--c-chalk)}
+.cfe-h svg,.cfe-b svg{width:21px;height:21px}
+.cfe-b:disabled{opacity:.22;cursor:default}
+.cfe-b:not(:disabled):active,.cfe-h:active{background:var(--soft2,rgba(255,255,255,.14))}
+.cfe-x{color:#F0868A}
+.cfe-sw{color:var(--accent,var(--c-acc))}
+/* the number is the "Move to #…" picker: a native select laid over it */
+.cfe-n{position:relative;flex:none;display:flex;align-items:center;justify-content:center;gap:3px;width:50px;height:44px;margin-right:4px;border-radius:12px;background:var(--soft,rgba(255,255,255,.09));cursor:pointer}
+.cfe-n b{font:800 25px/1 var(--f-disp);color:var(--c-chalk);font-variant-numeric:tabular-nums}
+.cfe-n::after{content:"";width:0;height:0;margin-top:3px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--c-mute)}
+.cfe-n select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none}
+.cfe-n:focus-within{box-shadow:inset 0 0 0 2px var(--accent,var(--c-acc))}
+.cfe-m{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-right:2px}
+.cfe-m img,.cfe-m .cfpr-mono{width:30px;height:30px;font-size:11px}
+/* names and meta lines wrap; nothing is cut */
+.cfe-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:4px}
+.cfe-t b{font:800 20px/1 var(--f-disp);text-transform:uppercase;color:var(--c-chalk)}
+.cfe-t b.l1{font-size:18px}.cfe-t b.l2{font-size:16px}
+.cfe-t small{display:block;font:600 12px/1.45 var(--f-text);color:var(--c-mute)}
+.cfe-t small em{font-style:normal;color:var(--c-acc)}
+.cfe-t small>span,.cfe-pk small>span{white-space:nowrap}   /* wrap between the pieces of a meta line, not inside one */
+.cfe-tg{display:inline-block;margin-right:5px;padding:0 7px;border-radius:999px;font:700 10.5px/1.5 var(--f-text);font-style:normal;vertical-align:1px;background:var(--soft2,rgba(255,255,255,.14));color:var(--c-chalk)}
+.cfe-tg.au{background:#C9CBCF;color:#18181A}
+.cfe-tg.nw{background:color-mix(in srgb,var(--c-acc) 30%,transparent)}
+.cfe-add{margin:12px 0 0}
+.cfe-add .btn{display:inline-flex;align-items:center;gap:6px}
+.cfe-outs{margin-top:20px;display:flex;flex-direction:column;gap:4px}
+.cfe-oh{margin:0 0 6px;font:800 20px/1 var(--f-disp);text-transform:uppercase;color:var(--c-chalk)}
+.cfe-oh small{display:block;margin-top:5px;font:500 12.5px/1.3 var(--f-text);text-transform:none;color:var(--c-mute)}
+.cfe-o{gap:6px;padding-right:6px}
+.cfe-on{flex:none;width:30px;text-align:right;font:800 20px/1 var(--f-disp);color:var(--c-mute)}
+.cfe-o .btn{flex:none;display:inline-flex;align-items:center;gap:5px;padding:0 12px}
+/* picker sheet: names and meta wrap (04l's rows cut them) */
+.cfe-pick .h2{margin:4px 0 6px}
+.cfe-pk{gap:10px}
+.cfe-pk .l>span:last-child{overflow:visible;text-overflow:clip;white-space:normal}
+.cfe-go{flex:none;padding:9px 14px;border-radius:999px;background:var(--soft,rgba(255,255,255,.09));font:700 13px/1 var(--f-text);color:var(--c-chalk)}
+@media (orientation:landscape) and (max-height:520px){
+  .cfes{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top acts" "body body"}
+  .cfe-top{padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:8px;box-shadow:none}
+  .cfe-hd .h2{font-size:22px;white-space:nowrap}
+  .cfe-acts{background:none;box-shadow:none;padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) 8px 0}
+  .cfe-acts .btn{min-height:40px;padding:0 16px}
+  .cfe-body{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));box-shadow:inset 0 10px 14px -14px rgba(0,0,0,.9)}
+  .cfe-help{margin:2px 0 8px;font-size:12.5px;line-height:1.35}
+  .cfe-r,.cfe-o{min-height:48px;padding-top:2px;padding-bottom:2px}.cfe-h,.cfe-b,.cfe-n{height:40px}
+  .cfe-warn{padding:8px 12px 9px}.cfe-warn b{font-size:16px}.cfe-warn span{font-size:12.5px}}
+@media (max-width:540px){.cfe-m{display:none}.cfe-r{padding-left:4px}.cfe-t b.l1{font-size:17px}.cfe-t b.l2{font-size:15px}}
+@media (max-width:400px){.cfe-st{display:none}.cfe-acts .btn{flex:1}.cfe-hd .h2{font-size:24px}}
+@media (min-width:900px){.cfe-list,.cfe-outs,.cfe-help,.cfe-warn{max-width:780px}}
+
 /* 50 · roster & logo packs (02c-packs.js): import modal, logo badges, scorebug logos */
 .ri-file{position:relative;cursor:pointer}
 .ri-prev{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:rgba(255,255,255,.03)}
@@ -2458,10 +2553,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .res-g .rt b,.bt b{font:800 18px/1 var(--f-disp)}
 .bmatch{background:var(--c-raise);border:0;border-radius:0;box-shadow:none}
 .bcol.fin .bmatch{box-shadow:inset 0 0 0 1px var(--c-acc)}
-.blab{background:none;color:var(--c-mute);font:600 11.5px/1.2 var(--f-text);padding:6px 10px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blab{background:none;color:var(--c-mute);font:600 11.5px/1.25 var(--f-text);padding:6px 10px 2px;white-space:normal;overflow-wrap:break-word}   /* the venue wraps to a second line, never cut */
 .bhead{font:600 12.5px/1.2 var(--f-text);letter-spacing:0;text-transform:none;color:var(--c-mute);text-align:left}
 .bt.w{background:color-mix(in srgb,var(--c1) 26%,transparent)}
 .bt.me .nm{color:var(--c-acc)}
+.bt>.nm{grid-column:3}.bt>b{grid-column:4}
+@media (max-width:540px){.bracket2:not(.fcs){grid-template-columns:repeat(4,minmax(calc((100% - 18px)/2),1fr))}}   /* phones: exactly two rounds per screen, so no column sits half under the edge (the base rule after index.html's media query kept 165px) */   /* names always in the flexible column (a TBD row or a hidden badge left them in a 0px auto one) */
 .cfp .champ{border-radius:0;background:color-mix(in srgb,var(--c1) 40%,var(--c-raise))}
 .cfp .champ small{font:600 11.5px var(--f-text);letter-spacing:0;text-transform:none;color:var(--c-acc)}
 .cfp .champ b{font:800 22px var(--f-disp)}
@@ -2648,11 +2745,11 @@ table.box td{font-size:13.5px}
 .cfb-t{display:grid;grid-template-columns:20px 28px minmax(0,1fr);align-items:center;gap:8px;min-height:34px;padding:2px 8px 2px 0;background:#1D1E21;box-shadow:inset 4px 0 0 var(--c1)}
 .cfb-t+.cfb-t{margin-top:2px}
 .cfb-t i{font:800 17px/1 var(--f-disp);font-style:normal;text-align:right;color:var(--c-mute)}
-.cfb-t b{font:800 17px/1 var(--f-disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfb-t b{font:800 17px/1 var(--f-disp);text-transform:uppercase;min-width:0}   /* wraps at spaces; one long word shrinks to fit (04m cfeFitBrackets) */
 .cfb-t .cfpr-mono,.cfb-t img{width:28px;height:28px;font-size:11px}
 .cfb-bye .cfb-t{min-height:72px;background:#232427}.cfb-bye .cfb-t b{font-size:21px}
 .cfpr-t b.l1{font-size:20px}.cfpr-t b.l2{font-size:17px}/* long names in the bracket wrap to two tight lines instead of being cut */
-.cfb-t b.l1,.cfb-t b.l2{white-space:normal;line-height:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.cfb-t b.l1{font-size:15px}.cfb-t b.l2{font-size:14px}.cfb-bye .cfb-t b.l1{font-size:19px}.cfb-bye .cfb-t b.l2{font-size:17px}.cfb-bye .cfb-t i{color:#D8B257;font-size:22px}
+.cfb-t b.l1,.cfb-t b.l2{white-space:normal;line-height:.92}.cfb-t b.l1{font-size:15px}.cfb-t b.l2{font-size:14px}.cfb-bye .cfb-t b.l1{font-size:19px}.cfb-bye .cfb-t b.l2{font-size:17px}.cfb-bye .cfb-t i{color:#D8B257;font-size:22px}
 .cfb-qf b{display:block;font:800 18px/1.05 var(--f-disp);text-transform:uppercase}
 .cfb-path.one{grid-template-columns:1fr}.cfb-path.one .cfb-r1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}.cfb-path.one .cfb-r1 small{grid-column:1/-1}   /* 4- and 16-team fields (04e cfpBracketAlt): one game per row, the two teams side by side */
 @media (max-width:560px){.cfb-path{grid-template-columns:1fr 1fr}.cfb-path.one{grid-template-columns:1fr}.cfb-qf{grid-column:1/-1;display:flex;align-items:baseline;gap:8px}.cfb-qf small{margin:0}}
@@ -3147,7 +3244,7 @@ body:has(#snapBar:not([hidden])) #hint{bottom:calc(env(safe-area-inset-bottom,0p
 .tvl.hl img{inset:0;width:100%;height:100%}
 .tlogo{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 #drv .tvl{--s:14px}
-@media (max-width:540px){.bt .badge.hl.ok{display:grid;--s:18px}.bt:has(.badge.hl.ok){grid-template-columns:18px 18px 1fr auto}}
+@media (max-width:540px){.bt .badge.hl.ok{display:grid;--s:18px}.bt:has(.badge.hl.ok){grid-template-columns:18px 18px minmax(0,1fr) auto}}
 
 /* ---------- next game / pregame: the show's matchup board ---------- */
 :is(.screen,#modal) .card.ng{border-radius:4px;overflow:hidden;background:var(--g-panel);box-shadow:var(--bevel)}
@@ -9267,7 +9364,7 @@ const Saves={
     const L=this.load(slot);if(L)this._pre={n:slot,raw,live,L}},
   load(slot){
     const p=this._pre;if(p){this._pre=null;if(p.n===slot&&KV.get('gl3.slot'+slot)===p.raw&&(KV.get('gl3.live'+slot)||'')===p.live)return p.L}
-    try{const L=migrate(unpack(KV.get('gl3.slot'+slot)));if(!L)return null;if(typeof stdRefresh==='function')stdRefresh(L);let live=null;try{live=JSON.parse(KV.get('gl3.live'+slot)||'null')}catch(e){}L.live=live&&live.wk===L.week&&L.phase==='regular'?live:null;return L}
+    try{const L=migrate(unpack(KV.get('gl3.slot'+slot)));if(!L)return null;if(typeof stdRefresh==='function')stdRefresh(L);if(typeof cfpRelink==='function')cfpRelink(L);let live=null;try{live=JSON.parse(KV.get('gl3.live'+slot)||'null')}catch(e){}L.live=live&&live.wk===L.week&&L.phase==='regular'?live:null;return L}
     catch(e){console.error(e);return null}
   },
   save(slot,L){
@@ -11670,6 +11767,7 @@ const navOf=v=>NAV.find(n=>n[2].includes(v))||NAV[0];
 function showHub(tab){
   const prev=TAB,wasHidden=$('#hub').hidden;if(tab==='roster')tab='team';
   if(tab&&tab!=='rankings'&&typeof cfpClose==='function'&&$('#cfpShow'))cfpClose(true);
+  if(tab&&typeof cfeClose==='function'&&$('#cfe'))cfeClose();   /* 04m: leaving for another screen drops an open CFP editor */
   invalidate();hideAll();if(tab&&VIEWS[tab])TAB=tab;if(LG.rtg&&(TAB==='recruit'||TAB==='program'))TAB='home';S.phase='hub';applyStyle();ensureCareer(LG);
   if(typeof cmNav==='function')cmNav();   /* 04l: More › Commissioner while commissioner mode is on */
   const u=T(LG.user);applyTeamTheme(u);
@@ -11884,9 +11982,9 @@ function hubPlayoff(){
   const fin=c.final?game(c.final,null,null,fl):game(null,W(c.sf[0]),W(c.sf[1]),fl);
   const champ=LG.champ!=null&&LG.cfp?T(LG.champ):null;
   const bw=LG.weeks[LG.R+1]?LG.weeks[LG.R+1].games.filter(g=>g.bowl):[];
-  return `<div class="card cfp"><div class="setrow"><div><div class="eyebrow">${c.projected?(c.src==='cfp'?'Projected · from this week’s CFP rankings':'Projected · from the AP Top 25 (CFP rankings start after Week '+cfpFrom(LG)+')'):LG.season+' College Football Playoff'}</div><div class="h2">College Football Playoff</div></div>${champ?`<div class="champ" style="--c1:${champ.c1}">${badge(champ,'lg')}<div><small>National champion</small><b>${esc(champ.city)}</b></div></div>`:''}</div>
+  return `<div class="card cfp"><div class="setrow"><div><div class="eyebrow">${c.projected?(c.src==='cfp'?'Projected · from this week’s CFP rankings':'Projected · from the AP Top 25 (CFP rankings start after Week '+cfpFrom(LG)+')'):LG.season+' College Football Playoff'}</div><div class="h2">College Football Playoff</div></div>${champ?`<div class="champ" style="--c1:${champ.c1}">${badge(champ,'lg')}<div><small>National champion</small><b>${esc(champ.city)}</b></div></div>`:''}</div>${typeof cfePlayoffBar==='function'?cfePlayoffBar():''}
     <div class="bracket2"><div class="bcol"><div class="bhead">First round</div><div class="bms">${r1.join('')}</div></div><div class="bcol"><div class="bhead">Quarterfinals</div><div class="bms">${qf.join('')}</div></div><div class="bcol"><div class="bhead">Semifinals</div><div class="bms">${sf.join('')}</div></div><div class="bcol fin"><div class="bhead">Championship</div><div class="bms">${fin}</div></div></div>
-    <p class="note">Twelve teams picked from the final CFP rankings: ${p4Set(LG).size>=LG.confs.filter(x=>x.div==='FBS'&&!x.ind).length?'every conference champion gets an automatic bid':'each Power 4 champion and the highest-ranked Group of 5 champion get automatic bids, Notre Dame is in if ranked in the top 12,'} and the highest-ranked teams left fill the field (★ conference champion). Straight seeding by ranking: seeds 1–4 get byes and seeds 5–8 host first-round games on campus.${LG.kind==='ncaa'?' First round Dec 18–19; quarterfinals at the Fiesta, Peach, Rose and Cotton bowls; semifinals at the Orange and Sugar bowls; title game Jan. 25, 2027 at Allegiant Stadium, Las Vegas.':''} Swipe sideways to see the whole bracket.</p></div>
+    <p class="note">Twelve teams picked from the final CFP rankings: ${p4Set(LG).size>=LG.confs.filter(x=>x.div==='FBS'&&!x.ind).length?'every conference champion gets an automatic bid':'each Power 4 champion and the highest-ranked Group of 5 champion get automatic bids, Notre Dame is in if ranked in the top 12,'} and the highest-ranked teams left fill the field (★ conference champion). Straight seeding by ranking: seeds 1–4 get byes and seeds 5–8 host first-round games on campus.${LG.kind==='ncaa'?' First round Dec 18–19; quarterfinals at the Fiesta, Peach, Rose and Cotton bowls; semifinals at the Orange and Sugar bowls; title game Jan. 25, 2027 at Allegiant Stadium, Las Vegas.':''}${typeof cfeNote==='function'?cfeNote():''} Swipe sideways to see the whole bracket.</p></div>
     ${c.projected?`<div class="card"><div class="h2">Bubble watch</div>${cfpBubble(LG,c)||'<p class="note">Bubble watch starts in November.</p>'}</div>`:''}
     ${bw.length?`<div class="card"><div class="h2">Bowl season · ${bw.length} games</div><div class="res-grid">${bw.map(g=>{const H=T(g.h),A=T(g.a),done=g.hs!=null;return `<div class="res-g"><div class="rt ${done&&g.as>g.hs?'w':''}" data-team="${A.id}">${badge(A,'sm')}<span>${esc(A.city)}</span><b>${done?g.as:''}</b></div><div class="rt ${done&&g.hs>g.as?'w':''}" data-team="${H.id}">${badge(H,'sm')}<span>${esc(H.city)}</span><b>${done?g.hs:''}</b></div><small class="note">${esc(g.tag+(g.date?' · '+g.date:''))}</small></div>`}).join('')}</div></div>`:''}
     ${LG.fcsp?fcsBracket():''}`;
@@ -12095,6 +12193,7 @@ function bindHub(){
   if((TAB==='playbook'||TAB==='practice')&&typeof pbBind==='function')pbBind();   /* 10e */
   if(TAB==='commish'&&typeof cmBind==='function')cmBind();   /* 04l */
   if(TAB==='rankings'&&RANK_MODE==='cfp'&&typeof cfpBind==='function')cfpBind();
+  if(TAB==='playoff'&&typeof cfeBindBar==='function'){cfeBindBar();cfeFitBrackets($('#hubBody'))}   /* 04m: Edit field on the bracket; long names shrink to fit */
   if(TAB==='home'&&!LG.rtg){bindDecision();bindTour();if(typeof cfpHomeBind==='function')cfpHomeBind();on('homeNews',()=>{showHub('feed');$('#hubScroll').scrollTop=0})}
   document.querySelectorAll('details.more').forEach(d=>d.ontoggle=()=>{d.open?SET_OPEN.add(d.dataset.k):SET_OPEN.delete(d.dataset.k)});
   on('setHelp',()=>{showHub('help');$('#hubScroll').scrollTop=0});on('setNew',openWhatsNew);
@@ -13019,8 +13118,9 @@ const CFPS={t:0,i:0,d:null,stage:''};
 function cfpData(){
   const c=ensureCFP(LG);if(!c||!c.length)return null;
   const sel=!!LG.cfp,fin=sel||LG.week>LG.R||LG.phase==='offseason',P=LG.cfp||projectCFP(LG),N=LG.cfp&&LG.cfp.n||(typeof cmPoN==='function'?cmPoN(LG):12),seeds=(P.seeds||[]).slice(0,N);
-  const last=LG.week>0&&LG.weeks[LG.week-1]?LG.weeks[LG.week-1].label:'',out=c.filter(id=>!seeds.includes(id));
-  return {list:c.slice(0,25),seeds,N,auto:new Set(P.auto||[]),sel,fin,label:fin?'Final':last||'This week',key:LG.season+':'+(sel?'sel':'w'+LG.week),
+  const last=LG.week>0&&LG.weeks[LG.week-1]?LG.weeks[LG.week-1].label:'',out=c.filter(id=>!seeds.includes(id)),au=P.auto||[];
+  /* a commissioner-edited field (04m) can leave an automatic-bid champion out: flagged, never shown as an auto bid */
+  return {list:c.slice(0,25),seeds,N,auto:new Set(au.filter(id=>seeds.includes(id))),left:new Set(au.filter(id=>!seeds.includes(id))),sel,fin,ed:!!(sel&&LG.cfp.ed),label:fin?'Final':last||'This week',key:LG.season+':'+(sel?'sel':'w'+LG.week),
     out1:out.slice(0,4),out2:out.slice(4,8),prev:LG.cfpPrev||[],pos:id=>c.indexOf(id)+1};
 }
 const cfpUnseen=()=>{const d=LG&&!LG.rtg&&LG.phase!=='offseason'?cfpData():null;return d&&LG.cfpSeen!==d.key?d:null};
@@ -13030,7 +13130,7 @@ function cfpNm(t){const n=(t.city||'').length;return `<b${n>15?' class="l2"':n>1
 function cfpRow(d,id,i,link){
   const t=T(id),sd=d.seeds.indexOf(id)+1,au=d.auto.has(id),pv=d.prev.indexOf(id);
   const mv=!d.prev.length?'':pv<0?'<i class="nw">New</i>':pv>i?`<i class="up">Up ${pv-i}</i>`:pv<i?`<i class="dn">Down ${i-pv}</i>`:'';
-  const bye=d.N===12&&sd&&sd<=4,tags=(bye?'<span class="cft bye">Bye</span>':'')+(sd&&!bye?`<span class="cft sd">Seed ${sd}</span>`:'')+(au?'<span class="cft au">Auto bid</span>':'')+(!sd&&i<d.N?'<span class="cft out">Out</span>':'');
+  const lo=!sd&&d.left&&d.left.has(id),bye=d.N===12&&sd&&sd<=4,tags=(bye?'<span class="cft bye">Bye</span>':'')+(sd&&!bye?`<span class="cft sd">Seed ${sd}</span>`:'')+(au?'<span class="cft au">Auto bid</span>':'')+(lo?'<span class="cft out">Champion left out</span>':!sd&&i<d.N?'<span class="cft out">Out</span>':'');
   return `<div class="cfpr${sd?' in':''}${bye?' bye':''}${id===LG.user?' me':''}" data-r="${i+1}"${link?` data-team="${id}"`:''} style="--c1:${t.c1}">`
     +`<b class="cfpr-n">${i+1}</b><span class="cfpr-m">${cfpMark(t)}</span><span class="cfpr-t">${cfpNm(t)}<small>${recStr(t)} · ${esc(confName(t.conf))}${mv?' '+mv:''}</small></span><span class="cfpr-x">${tags}</span></div>`;
 }
@@ -13039,7 +13139,7 @@ function cfpLock(d,big){
 }
 function cfpListHTML(d,link){
   const rows=d.list.map((id,i)=>cfpRow(d,id,i,link));
-  rows.splice(Math.min(d.N,rows.length),0,`<div class="cfpb-cut" aria-hidden="true"><span>${d.sel?'Playoff field above this line':'Projected field above this line'}</span></div>`);
+  rows.splice(Math.min(d.N,rows.length),0,`<div class="cfpb-cut" aria-hidden="true"><span>${d.ed?`Top ${d.N} above this line · the commissioner set the field`:d.sel?'Playoff field above this line':'Projected field above this line'}</span></div>`);
   return `<div class="cfpb-list">${rows.join('')}</div>`;
 }
 function cfpOutHTML(d){
@@ -13065,12 +13165,13 @@ function cfpBracketAlt(d){
 function cfpBoardHTML(){
   const d=cfpData();
   if(!d)return `<div class="card"><div class="h2">CFP rankings</div><p class="note">${LG.phase==='offseason'?'No CFP rankings were kept for this season.':`The first rankings come out after Week ${cfpFrom(LG)}. Until then the playoff projection uses the AP Top 25.`}</p></div>`;
-  return `<section class="cfpb">${cfpLock(d)}<div class="cfpb-act"><button class="btn ghost sm" id="cfpReplay">Replay show</button></div>${cfpListHTML(d,true)}${cfpOutHTML(d)}${d.sel?cfpBracketHTML(d):''}
-    <p class="note cfpb-note">The committee ranks résumés and starts fresh every week. ${d.sel?`These final rankings pick and seed the ${d.N}-team field.`:d.N===12?'The field shown is the projection if the season ended today: five conference champions get automatic bids, and seeds 1–4 get byes.':d.N===4?'The field shown is the projection if the season ended today: the top four teams, no automatic bids.':'The field shown is the projection if the season ended today: five conference champions get automatic bids, and nobody gets a bye.'}</p></section>`;
+  return `<section class="cfpb">${cfpLock(d)}<div class="cfpb-act"><button class="btn ghost sm" id="cfpReplay">Replay show</button></div>${typeof cfeBar==='function'?cfeBar():''}${cfpListHTML(d,true)}${cfpOutHTML(d)}${d.sel?cfpBracketHTML(d):''}
+    <p class="note cfpb-note">The committee ranks résumés and starts fresh every week. ${d.ed?`The commissioner set the ${d.N}-team field and its seeds by hand.`:d.sel?`These final rankings pick and seed the ${d.N}-team field.`:d.N===12?'The field shown is the projection if the season ended today: five conference champions get automatic bids, and seeds 1–4 get byes.':d.N===4?'The field shown is the projection if the season ended today: the top four teams, no automatic bids.':'The field shown is the projection if the season ended today: five conference champions get automatic bids, and nobody gets a bye.'}</p></section>`;
 }
 function cfpBind(){
-  on('cfpReplay',()=>cfpShow(true));
-  const d=cfpUnseen();if(d)setTimeout(()=>{if(TAB==='rankings'&&RANK_MODE==='cfp'&&!$('#hub').hidden&&!$('#cfpShow'))cfpShow()},120);
+  on('cfpReplay',()=>cfpShow(true));if(typeof cfeBindBar==='function')cfeBindBar();   /* 04m: Edit rankings / Edit field */
+  if(typeof cfeFitBrackets==='function')cfeFitBrackets($('#hubBody'));
+  const d=cfpUnseen();if(d)setTimeout(()=>{if(TAB==='rankings'&&RANK_MODE==='cfp'&&!$('#hub').hidden&&!$('#cfpShow')&&!(typeof cfeActive==='function'&&cfeActive()))cfpShow()},120);
 }
 /* the reveal */
 function cfpShow(){
@@ -13095,7 +13196,7 @@ function cfpNext(){
     if(d.sel){CFPS.stage='br0';$('#cfpsHint').textContent='Tap for the bracket';CFPS.t=setTimeout(cfpNext,1800);return}
     return cfpDone();
   }
-  if(CFPS.stage==='br0'){const br=el.querySelector('.cfps-br');CFPS.stage='br';br.innerHTML=cfpBracketHTML(d);br.hidden=false;el.classList.add('brk');
+  if(CFPS.stage==='br0'){const br=el.querySelector('.cfps-br');CFPS.stage='br';br.innerHTML=cfpBracketHTML(d);br.hidden=false;el.classList.add('brk');if(typeof cfeFitBrackets==='function')cfeFitBrackets(br);
     br.querySelectorAll('.cfb-path').forEach(p=>p.classList.add('pre'));CFPS.i=0;$('#cfpsN').textContent='';}
   if(CFPS.stage==='br'){const p=el.querySelectorAll('.cfb-path')[CFPS.i];if(p){p.classList.remove('pre');p.classList.add('rv');p.scrollIntoView({block:'nearest'});CFPS.i++;$('#cfpsHint').textContent=CFPS.i<el.querySelectorAll('.cfb-path').length?'Tap for the next path':'';
       const np=el.querySelectorAll('.cfb-path').length;if(CFPS.i<np){CFPS.t=setTimeout(cfpNext,1600);return}}
@@ -13105,7 +13206,7 @@ function cfpNext(){
 function cfpAll(){
   const el=$('#cfpShow'),d=CFPS.d;if(!el||!d)return;clearTimeout(CFPS.t);
   el.querySelectorAll('.pre').forEach(r=>r.classList.remove('pre'));
-  if(d.sel){const br=el.querySelector('.cfps-br');if(br.hidden){br.innerHTML=cfpBracketHTML(d);br.hidden=false}el.classList.add('brk')}
+  if(d.sel){const br=el.querySelector('.cfps-br');if(br.hidden){br.innerHTML=cfpBracketHTML(d);br.hidden=false}el.classList.add('brk');if(typeof cfeFitBrackets==='function')cfeFitBrackets(br)}
   $('#cfpsBody').scrollTop=0;cfpDone();
 }
 function cfpDone(){CFPS.stage='done';const el=$('#cfpShow');if(!el)return;$('#cfpsHint').textContent=CFPS.d.sel?'The field is set':`${CFPS.d.label} rankings`;$('#cfpsN').textContent='';$('#cfpSkip').textContent='Done';
@@ -14820,7 +14921,7 @@ const CM_UNDO={
   pt(u){const tp=LG.off&&LG.off.tp;if(!tp)throw new Error('portal closed');if(u.add!=null)tp.e=tp.e.filter(e=>e.id!==u.add);if(u.es)for(const e of u.es)if(!tp.e.some(x=>x.id===e.id))tp.e.push(e)}};
 function cmUndo(){
   const c=cmState(),u=c.u;if(!u)return 'Nothing to undo';
-  try{CM_UNDO[u.op](u)}catch(e){console.error(e);return 'That change can no longer be undone'}
+  try{CM_UNDO[u.op](u)}catch(e){if(!e||!e.quiet)console.error(e);return 'That change can no longer be undone'}   /* quiet: simply too late (04m) */
   const n=c.log.filter(e=>e[6]===u.g);c.log=c.log.filter(e=>e[6]!==u.g);
   if(c.ed[u.s]){c.ed[u.s]--;if(c.ed[u.s]<=0)delete c.ed[u.s]}
   c.u=null;invalidate();saveNow();return n.length?'':'Undone'}
@@ -15299,6 +15400,7 @@ function cmLeagueHTML(){
      ${cmRow('Coaches can be fired',tg('cmFire',!s.noFire,'Coaches can be fired'),'Off: no firings, midseason or after the season (you included)')}
      ${cmRow('Playoff size',sg('cmPo',[[4,'4 teams'],[12,'12 teams'],[16,'16 teams']],po),poNow?'Used when the field is picked this season':'Used from next season (this year’s field is set)')}
      ${cmRow('Conference title games',tg('cmCg',s.ccg!==false,'Conference title games'),'Off: the standings leader is champion'+(cgNow?'':' · from next season'))}</section>
+   ${typeof cfeLeagueHTML==='function'?cfeLeagueHTML():''}
    <section class="card set"><div class="h2">Schedule</div>
      ${cmRow('2026 schedule',sg('cmRS',[['real','Real 2026'],['gen','Generated']],real?'real':'gen'),rok?'Switching rebuilds the 2026 schedule before kickoff':LG.kind!=='ncaa'?'Real schedules need the college league':'Set before the first game of 2026. Later seasons use the generator with the pack’s rules (rivalries, protected games, home-and-home).')}
      ${rok?'':'<p class="note">Schedules keep working after edits: game moves, adds and removes stay inside these rules, and next season is built fresh by the generator.</p>'}</section></div>`}
@@ -15314,6 +15416,7 @@ function cmBindLeague(){
   seg('cmRS',v=>{const want=v==='real';if(want===!!LG.realSeason)return;if(!cmRealOK()){toast('The 2026 schedule can only be switched before the first game');return}
     openModal(`<div class="cm-conf"><div class="eyebrow">Commissioner · Schedule</div><div class="h2">${want?'Use the real 2026 schedule?':'Use a generated schedule?'}</div><p class="note">The 2026 schedule is rebuilt now, before any game is played. This change can’t be undone.</p><p class="cm-err" id="cmErr" role="alert" hidden></p><div class="btns cta"><button class="btn" id="cmYes">Rebuild schedule</button><button class="btn ghost" id="cmNo">Cancel</button></div></div>`);
     on('cmNo',closeModal);on('cmYes',()=>{const e=cmRealSwitch(want);if(e){cmErr(e);return}closeModal();rerender();toast('Schedule rebuilt · logged')})});
+  if(typeof cfeLeagueBind==='function')cfeLeagueBind();   /* 04m: CFP rankings and field */
   on('cmSl',()=>{SET_OPEN.add('play');showHub('settings');setTimeout(()=>{const e=document.querySelector('#set-play .sr-h');if(e)e.scrollIntoView({block:'start'})},60)})}
 function cmRealSwitch(want){
   const L=LG;if(!cmRealOK())return 'Only before the first game of 2026.';
@@ -15377,9 +15480,266 @@ function cmBracketHTML(N){
     const sf=[0,1].map(k=>gm(cc.sf[k],W(cc.qf[k?1:0]),W(cc.qf[k?2:3]),'Semifinal'));cols=col('First round',r1)+col('Quarterfinals',qf)+col('Semifinals',sf)}
   else{const sf=[0,1].map(k=>gm(cc.sf[k],s[k],s[3-k],k?'#2 vs #3':'#1 vs #4'));cols=col('Semifinals',sf)}
   const fin=gm(cc.final,W(cc.sf[0]),W(cc.sf[1]),'National Championship'),champ=L.champ!=null&&c?T(L.champ):null;
-  return `<div class="card cfp"><div class="setrow"><div><div class="eyebrow">${c?L.season+' College Football Playoff':'Projected · '+N+'-team format'}</div><div class="h2">College Football Playoff</div></div>${champ?`<div class="champ" style="--c1:${champ.c1}">${badge(champ,'lg')}<div><small>National champion</small><b>${esc(champ.city)}</b></div></div>`:''}</div>
+  return `<div class="card cfp"><div class="setrow"><div><div class="eyebrow">${c?L.season+' College Football Playoff':'Projected · '+N+'-team format'}</div><div class="h2">College Football Playoff</div></div>${champ?`<div class="champ" style="--c1:${champ.c1}">${badge(champ,'lg')}<div><small>National champion</small><b>${esc(champ.city)}</b></div></div>`:''}</div>${typeof cfePlayoffBar==='function'?cfePlayoffBar():''}
     <div class="bracket2">${cols}<div class="bcol fin"><div class="bhead">Championship</div><div class="bms">${fin}</div></div></div>
-    <p class="note">${N===4?'Commissioner rule: four teams, the top four of the final rankings, no automatic bids. Semifinals, then the title game.':'Commissioner rule: sixteen teams. Conference champions get the automatic bids the 12-team format gives, the highest-ranked teams fill the field, and seeds 1–8 host first-round games on campus.'}</p></div>${L.fcsp?fcsBracket():''}`}
+    <p class="note">${N===4?'Commissioner rule: four teams, the top four of the final rankings, no automatic bids. Semifinals, then the title game.':'Commissioner rule: sixteen teams. Conference champions get the automatic bids the 12-team format gives, the highest-ranked teams fill the field, and seeds 1–8 host first-round games on campus.'}${typeof cfeNote==='function'?cfeNote():''}</p></div>${L.fcsp?fcsBracket():''}`}
+
+/* =========================================================
+   04m · Commissioner CFP override: the weekly CFP rankings and the Selection Day field, set by hand.
+   Season › Rankings › CFP gets "Edit rankings" (any week the committee's rankings are out) and, once the field is picked
+   (LG.cfp), "Edit field" until the first playoff game is played. Both editors open as a full-screen sheet over the hub
+   (a compact title row, Cancel / Save, the list filling the rest): drag handles, ▲ / ▼, a "Move to #…" picker on the
+   number, Remove and Add (rankings), Swap (field). Team names and the meta lines wrap or shrink, never cut. With
+   Commissioner mode off the buttons explain how to turn it on. Every save is one Commissioner change (log kind f,
+   before → after) with an undo payload, so 04l's Undo takes it back.
+   State
+     LG.cfpEd    {k:'season:week', com:[…]} the committee's own order for the release that was edited: the refill source
+                 when a team is removed (stale, so ignored, once the next release replaces LG.cfpRank)
+     LG.cfp.com  the committee's seeds before the first field edit · LG.cfp.ed  number of field edits
+   A rankings save replaces LG.cfpRank (the Top 25 as edited, then everyone else in the committee's order), so the
+   projection (04 projectCFP), the tiebreakers and next week's committee inertia follow it. A field save rewrites the
+   seeds, byes, first-round hosts, cfpBowls and the scheduled CFP games in place (the very objects the week holds); a team
+   swapped in hands its bowl game to the best team swapped out.
+   ========================================================= */
+CM_KIND.f='CFP';
+const CFE={m:null,k:'',D:null,base:null,rm:null};
+const CFE_ICO={grip:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10M7 12h10M7 16h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>',
+  up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5 12 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  dn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>',
+  swap:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13l-3.5-3.5M19 15.5H6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>'};
+const cfeKey=L=>{L=L||LG;return L.season+':'+L.week};
+const cfeQuiet=m=>Object.assign(new Error(m),{quiet:1});   /* an undo that is simply too late: no console noise (04l cmUndo) */
+const cfeFBS=()=>LG.teams.filter(t=>!isFCS(t)).map(t=>t.id);
+/* the committee's own order for this release (before any commissioner edit) */
+function cfeCom(L){L=L||LG;const e=L.cfpEd;return e&&e.k===cfeKey(L)&&Array.isArray(e.com)&&e.com.length?e.com:(L.cfpRank||[]).slice()}
+/* '' = the rankings can be edited; 'season' = the season is over; 'none' = no CFP rankings yet */
+function cfeRankState(L){L=L||LG;if(L.phase!=='regular')return 'season';const c=ensureCFP(L);return c&&c.length?'':'none'}
+/* '' = the field can be edited; 'none' = not picked yet; 'played' = a playoff game is final; 'live' = a game is in progress */
+function cfeFieldState(L){L=L||LG;const c=L.cfp;if(!c||!Array.isArray(c.seeds)||!c.seeds.length)return 'none';
+  const gs=[].concat(c.r1||[],c.qf||[],c.sf||[],c.final?[c.final]:[]);if(L.phase!=='regular'||L.champ!=null||gs.some(g=>g&&g.hs!=null))return 'played';
+  return L.live?'live':''}
+const cfeLockMsg=s=>({none:'The field is picked on Selection Day.',played:'A playoff game has been played, so the field is locked.',live:'Finish the game in progress first.',season:'The season is over: these rankings are final.'})[s]||'Not available right now.';
+const CFE_CF={'Mountain West':'MWC','Conference USA':'C-USA','FBS Independents':'Independent','FCS Independents':'Independent'};
+const cfeCf=t=>{const n=confName(t.conf);return CFE_CF[n]||n};
+/* a meta line: pieces joined by ' · ' that wrap between pieces, never inside one ("Big Ten" stays together) */
+const cfeMeta=(...a)=>a.filter(Boolean).map(x=>`<span>${x}</span>`).join(' · ');
+/* shrink text that still overflows its box after wrapping (one long word in a narrow column), so nothing is ever cut;
+   watch: refit whenever the box changes size (logos arriving, a rotation), through one ResizeObserver per render */
+function cfeFitOne(e){const min=+e.dataset.fit||9;e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize)||14,n=0;
+  while(e.scrollWidth>e.clientWidth+1&&f>min&&n++<24){f-=.5;e.style.fontSize=f+'px'}}
+let CFE_RO=null;
+function cfeFit(root,sel,min,watch){if(!root)return;root.querySelectorAll(sel).forEach(e=>{e.dataset.fit=min||9;cfeFitOne(e);if(watch&&CFE_RO)CFE_RO.observe(e)})}
+/* brackets on the Playoff tab, the CFP board and the reveal: long names shrink to fit their cell */
+function cfeFitBrackets(root){root=root||document;if(CFE_RO)CFE_RO.disconnect();CFE_RO=typeof ResizeObserver==='function'?new ResizeObserver(es=>es.forEach(x=>{if(x.target.isConnected)cfeFitOne(x.target)})):null;
+  cfeFit(root,'.bracket2 .bt .nm',9,true);cfeFit(root,'.cfb-t b',10,true);
+  if(document.fonts&&document.fonts.status==='loading')document.fonts.ready.then(()=>root.querySelectorAll('[data-fit]').forEach(e=>{if(e.isConnected)cfeFitOne(e)}))}
+/* a font cut first used on this screen arrives after the fit (wider text, same box): refit everything fitted */
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>document.querySelectorAll('[data-fit]').forEach(e=>{if(e.isConnected)cfeFitOne(e)}));
+const cfeEdited=()=>!!((LG.cfpEd&&LG.cfpEd.k===cfeKey())||(LG.cfp&&LG.cfp.ed));
+
+/* the postseason games held by object in two places (LG.cfp.r1 … and the week's list) are copies after a save reload:
+   point the bracket back at the week's own objects, so results reach it (called from Saves.load and before an edit) */
+function cfpRelink(L){
+  if(!L||!Array.isArray(L.weeks))return L;
+  for(const key of ['cfp','fcsp']){const c=L[key];if(!c)continue;const pool=[];
+    for(let w=L.R||0;w<L.weeks.length;w++){const W=L.weeks[w];if(W&&Array.isArray(W.games))for(const g of W.games)if(g&&g[key])pool.push(g)}
+    const fix=g=>{if(!g||pool.includes(g))return g;return pool.find(x=>x.h===g.h&&x.a===g.a&&x.tag===g.tag)||g};
+    for(const k of ['r1','r2','qf','sf'])if(Array.isArray(c[k]))c[k]=c[k].map(fix);
+    if(c.final)c.final=fix(c.final)}
+  return L}
+/* after the seeds change: first-round pairings, hosts and tags (and a 4-team field's semifinals once scheduled) */
+function cfpRebuild(L){
+  cfpRelink(L);const c=L.cfp,s=c.seeds,N=c.n||12;
+  const R1=N===16?[0,1,2,3,4,5,6,7].map(j=>[j,15-j]):N===4?[]:[0,1,2,3].map(j=>[4+j,11-j]);
+  (c.r1||[]).forEach((g,j)=>{if(!g||g.hs!=null||!R1[j])return;const [x,y]=R1[j];g.h=s[x];g.a=s[y];g.neutral=false;g.tag=`CFP First Round · #${x+1} vs #${y+1}`;delete g.pre;delete g.ko;delete g.tz;delete g.site;delete g.sl});
+  if(N===4)(c.sf||[]).forEach((g,k)=>{if(!g||g.hs!=null)return;const [a,b]=k?[1,2]:[0,3];g.h=s[a];g.a=s[b];delete g.pre})}
+/* the bowl game a team still has to play this postseason */
+function cfeBowlOf(L,id){for(let w=Math.max(L.R||0,L.week);w<L.weeks.length;w++){const W=L.weeks[w];if(!W||!W.games)continue;const g=W.games.find(g=>g.bowl&&g.hs==null&&(g.h===id||g.a===id));if(g)return {g,wi:w,id}}return null}
+const cfeTier=g=>{const b=LG.kind==='ncaa'&&typeof BOWLS26!=='undefined'?BOWLS26[g.bi]:null;return b&&Number.isFinite(b[5])?b[5]*100+(g.bi|0):900+(g.bi|0)};
+/* teams whose spot changed: all of them when few; otherwise only those outside the longest run kept in order (the ones
+   actually moved, not the ones that slid a spot to make room) */
+function cfeMoved(a,b){
+  const both=b.filter(id=>a.includes(id)),ch=both.filter(id=>a.indexOf(id)!==b.indexOf(id));if(ch.length<=6)return ch;
+  const pos=both.map(id=>a.indexOf(id)),n=pos.length,len=Array(n).fill(1),prv=Array(n).fill(-1);let best=0;
+  for(let i=0;i<n;i++){for(let j=0;j<i;j++)if(pos[j]<pos[i]&&len[j]+1>len[i]){len[i]=len[j]+1;prv[i]=j}if(len[i]>len[best])best=i}
+  const keep=new Set();for(let i=best;i>=0;i=prv[i])keep.add(both[i]);return ch.filter(id=>!keep.has(id))}
+
+/* ---------- weekly rankings ---------- */
+function cfpRankSave(D){
+  const L=LG,st=cfeRankState(L);if(st)return cfeLockMsg(st);
+  const fbs=new Set(cfeFBS()),n=Math.min(25,fbs.size);
+  if(!Array.isArray(D)||D.length!==n||new Set(D).size!==n||D.some(id=>!fbs.has(id)))return `The Top 25 needs ${n} different FBS teams.`;
+  const old=L.cfpRank.slice(),before=old.slice(0,25),k=cfeKey(L);if(before.join()===D.join())return 'Nothing has changed yet.';
+  const com=cfeCom(L),full=D.concat(com.filter(id=>!D.includes(id)));for(const id of old)if(!full.includes(id))full.push(id);
+  const at=(arr,id)=>{const i=arr.indexOf(id);return i<0?null:i+1},f=p=>p==null?'Unranked':p<=25?'#'+p:`Unranked (#${p})`,wk=cfpData()?cfpData().label:cmWk(),rows=[];
+  for(const id of cfeMoved(before,D))rows.push([`CFP rankings · ${wk} · ${T(id).city}`,f(at(old,id)),f(at(full,id))]);
+  for(const id of D)if(!before.includes(id))rows.push([`CFP rankings · ${wk} · ${T(id).city} (added)`,f(at(old,id)),f(at(full,id))]);
+  for(const id of before)if(!D.includes(id))rows.push([`CFP rankings · ${wk} · ${T(id).city} (removed)`,f(at(old,id)),f(at(full,id))]);
+  const ed=L.cfpEd?JSON.parse(JSON.stringify(L.cfpEd)):null;
+  if(!L.cfpEd||L.cfpEd.k!==k)L.cfpEd={k,com:old.slice()};
+  L.cfpRank=full;cmCommit('f',rows,{op:'cfpr',k,rank:old,ed});return ''}
+
+/* ---------- the field ---------- */
+function cfeWarns(D){const c=LG.cfp;return (c&&c.auto||[]).filter(id=>!D.includes(id)).map(id=>{const t=T(id);return `${t.city} won the ${confName(t.conf)} (automatic bid)`})}
+function cfpFieldSave(D){
+  const L=LG,c=L.cfp,st=cfeFieldState(L);if(st)return cfeLockMsg(st);
+  const N=c.n||12,fbs=new Set(cfeFBS());
+  if(!Array.isArray(D)||D.length!==N||new Set(D).size!==N||D.some(id=>!fbs.has(id)))return `The field needs ${N} different FBS teams.`;
+  cfpRelink(L);const old=c.seeds.slice();if(old.join()===D.join())return 'Nothing has changed yet.';
+  const IN=D.filter(id=>!old.includes(id)),OUT=old.filter(id=>!D.includes(id)),ord=selOrder(L),rk=id=>{const i=ord.indexOf(id);return i<0?999:i};
+  /* bowls: each team coming in gives its bowl game to a team going out (the best-ranked one takes the best bowl) */
+  const vac=IN.map(id=>cfeBowlOf(L,id)).filter(Boolean).sort((a,b)=>cfeTier(a.g)-cfeTier(b.g)),outs=OUT.slice().sort((a,b)=>rk(a)-rk(b)),bw=[];
+  vac.forEach((v,i)=>{const to=outs[i];if(to!=null)bw.push([v.wi,v.g.tag,v.g.h===v.id?'h':'a',v.id,to])});
+  const ob=c.bw||cfpBowls(L,old),nb=cfpBowls(L,D),rows=[],ab=id=>T(id).abbr,sd=(arr,id)=>arr.indexOf(id)+1,cr=id=>{const i=ord.indexOf(id);return i<0?'unranked':'CFP #'+(i+1)};
+  for(const id of cfeMoved(old,D))rows.push([`CFP field · seed · ${T(id).city}`,'#'+sd(old,id),'#'+sd(D,id)]);
+  for(const id of IN)rows.push([`CFP field · ${T(id).city} (in)`,`Out (${cr(id)})`,'Seed #'+sd(D,id)]);
+  for(const id of OUT)rows.push([`CFP field · ${T(id).city} (out)`,'Seed #'+sd(old,id),'Out']);
+  for(const id of (c.auto||[]))if(old.includes(id)&&!D.includes(id))rows.push([`CFP field · automatic bid · ${T(id).city} (${confName(T(id).conf)} champion)`,'In the field','Left out']);
+  if(N===12){const b0=old.slice(0,4).map(ab).join(', '),b1=D.slice(0,4).map(ab).join(', ');if(b0!==b1)rows.push(['CFP field · byes (seeds 1–4)',b0,b1])}
+  if(N!==4){const h=s=>(N===16?s.slice(0,8):s.slice(4,8)).map(ab).join(', '),h0=h(old),h1=h(D);if(h0!==h1)rows.push([`CFP field · first-round hosts (seeds ${N===16?'1–8':'5–8'})`,h0,h1])}
+  (nb.qf||[]).forEach((q,k)=>{const was=(ob.qf||[]).findIndex(x=>x.n===q.n);if(N===12&&(was<0?null:old[was])!==D[k])rows.push([`CFP field · ${q.n} (quarterfinal)`,was<0?'—':ab(old[was]),ab(D[k])])});
+  for(const [,tag,,from,to] of bw)rows.push([`Bowls · ${tag}`,T(from).city,T(to).city]);
+  /* apply */
+  for(const [wi,tag,side,from,to] of bw){const g=L.weeks[wi].games.find(g=>g.bowl&&g.tag===tag&&g[side]===from);if(g)g[side]=to}
+  for(const id of IN)L.teams[id].playoffApps=(L.teams[id].playoffApps||0)+1;for(const id of OUT)L.teams[id].playoffApps=Math.max(0,(L.teams[id].playoffApps||0)-1);
+  const com0=!c.com,ed0=c.ed||0;if(com0)c.com=old.slice();c.ed=ed0+1;c.seeds=D.slice();c.bw=nb;cfpRebuild(L);
+  cmCommit('f',rows,{op:'cfpf',seeds:old,bw,IN,OUT,com0,ed0});return ''}
+CM_UNDO.cfpr=u=>{const L=LG;if(u.k!==cfeKey(L)||cfeRankState(L))throw cfeQuiet('a newer release replaced these rankings');L.cfpRank=u.rank.slice();if(u.ed)L.cfpEd=u.ed;else delete L.cfpEd};
+CM_UNDO.cfpf=u=>{const L=LG,c=L.cfp;if(!c||u.s!==L.season||cfeFieldState(L))throw cfeQuiet('the playoff has started');cfpRelink(L);
+  const back=u.bw.map(([wi,tag,side,from,to])=>{const W=L.weeks[wi],g=W&&W.games.find(g=>g.bowl&&g.tag===tag&&g[side]===to);if(!g||g.hs!=null)throw cfeQuiet('that bowl game is played');return [g,side,from]});
+  for(const [g,side,from] of back)g[side]=from;
+  for(const id of u.IN)L.teams[id].playoffApps=Math.max(0,(L.teams[id].playoffApps||0)-1);for(const id of u.OUT)L.teams[id].playoffApps=(L.teams[id].playoffApps||0)+1;
+  c.seeds=u.seeds.slice();c.bw=cfpBowls(L,c.seeds);if(u.com0)delete c.com;if(u.ed0)c.ed=u.ed0;else delete c.ed;cfpRebuild(L)};
+
+/* ---------- opening, the bar on the board and on the bracket ---------- */
+function cfeNeedOn(m){
+  openModal(`<div class="cm-conf"><div class="eyebrow">Commissioner mode is off</div><div class="h2">${m==='field'?'Edit the playoff field':'Edit the CFP rankings'}</div>
+    <p class="note">${m==='field'?'Reordering the seeds and swapping teams in or out of the field':'Moving, adding and removing teams in the CFP Top 25'} is a commissioner tool. Turn on <b>Commissioner mode</b> in Settings › Commissioner, then come back to this board.</p>
+    <p class="note">Every change goes into the Commissioner log with before → after, and Undo takes back the last one.</p>
+    <div class="btns cta"><button class="btn" id="cfeSet">Open Settings</button><button class="btn ghost" id="cfeNo">Not now</button></div></div>`);
+  on('cfeNo',closeModal);on('cfeSet',()=>{closeModal();showHub('settings');setTimeout(()=>{const e=document.querySelector('#cmModeSw');if(e)e.scrollIntoView({block:'center'})},60)})}
+function cfeOpen(m){
+  if(!cmOn()){cfeNeedOn(m);return}
+  if(m==='rank'){const s=cfeRankState();if(s){toast(s==='none'?'The first CFP rankings are not out yet':cfeLockMsg(s));return}
+    CFE.D=LG.cfpRank.slice(0,25);CFE.rm=new Set()}
+  else{const s=cfeFieldState();if(s){toast(cfeLockMsg(s));return}CFE.D=LG.cfp.seeds.slice()}
+  RANK_MODE='cfp';if(typeof cfpClose==='function'&&$('#cfpShow'))cfpClose(true);if(closeModal&&!$('#modal').hidden)closeModal();
+  if(TAB!=='rankings')showHub('rankings');else rerender();   /* the board under the sheet, so Cancel and Save land on it */
+  CFE.m=m;CFE.k=cfeKey()+m;CFE.base=CFE.D.slice();cfeMount();const b=$('#cfeBody');if(b)b.scrollTop=0}
+function cfeActive(){
+  if(!CFE.m)return false;const ok=cmOn()&&CFE.k===cfeKey()+CFE.m&&(CFE.m==='rank'?!cfeRankState():!cfeFieldState())&&!!$('#cfe');if(!ok)cfeClose();return ok}
+/* the sheet: built once per open, its content redrawn after every move (the list keeps its scroll position) */
+function cfeMount(){
+  let el=$('#cfe');if(!el){el=document.createElement('section');el.id='cfe';el.className='cfe cfes';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');$('#hub').appendChild(el);
+    try{if(!PAD_LAYERS.includes('#cfe'))PAD_LAYERS.splice(Math.max(0,PAD_LAYERS.indexOf('#hub')),0,'#cfe')}catch(e){}}   /* controllers: the sheet is a menu layer (06b) */
+  el.dataset.m=CFE.m;el.setAttribute('aria-label',CFE.m==='rank'?'Edit the CFP rankings':'Edit the playoff field');
+  const b0=$('#cfeBody'),y=b0?b0.scrollTop:0;el.innerHTML=cfeHTML();cfeBind();const b=$('#cfeBody');if(b)b.scrollTop=y;cfeFit(el,'.cfe-t b',11)}
+function cfeClose(){CFE.m=null;const el=$('#cfe');if(el)el.remove()}
+function cfeBar(noRank){
+  if(LG.phase!=='regular')return '';const on=cmOn(),r=!noRank&&!cfeRankState(),fs=cfeFieldState(),u=on&&LG.cm&&LG.cm.u,cu=u&&/^cfp/.test(u.op||'');
+  let h='';
+  if(r)h+=`<button class="btn sm ghost" id="cfeRank">${CM_ICO.edit}<span>Edit rankings</span></button>`;
+  if(fs===''||fs==='live')h+=`<button class="btn sm" id="cfeField">${CM_ICO.edit}<span>Edit field</span></button>`;
+  else if(fs==='played'&&on)h+=`<span class="note cfe-lk">Field locked: the playoff has started</span>`;
+  if(cu)h+=`<button class="btn sm ghost" id="cfeUndo">${CM_ICO.undo}<span>Undo</span></button>`;
+  if(cfeEdited())h+=`<span class="tag cm-flag">Commissioner edit</span>`;
+  return h?`<div class="cfe-bar">${h}</div>`:''}
+function cfeBindBar(){
+  on('cfeRank',()=>cfeOpen('rank'));on('cfeField',()=>cfeOpen('field'));
+  on('cfeUndo',()=>{const e=cmUndo();toast(e||'Undone');rerender()})}
+/* the bracket (Season › Playoff): Edit field, and a line when the commissioner set the field */
+function cfePlayoffBar(){if(!LG.cfp)return '';const b=cfeBar(true);return b?`<div class="cfe-pbar">${b}</div>`:''}
+const cfeNote=()=>LG.cfp&&LG.cfp.ed?' <b>Commissioner edit:</b> the field, the seeds and the matchups were set by hand.':'';
+
+/* ---------- the editors ---------- */
+function cfeRow(id,i,n,rank,ctx){
+  const t=T(id),cp=ctx.cpos[id],ch=ctx.base[i]!==id,N=n;
+  let sub;
+  if(rank){const moved=cp&&cp!==i+1?`<em title="The committee had it at #${cp}">from #${cp}</em>`:!cp?'<em>added</em>':'';sub=cfeMeta(moved,recStr(t),esc(cfeCf(t)))}
+  else{const tg=[];   /* byes read from the gold seed numbers, as on the board */
+    if(ctx.auto.has(id))tg.push('<i class="cfe-tg au">Auto bid</i>');if(!ctx.base.includes(id))tg.push('<i class="cfe-tg nw">New</i>');
+    sub=tg.join('')+cfeMeta(recStr(t),ctx.rpos[id]?'CFP #'+ctx.rpos[id]:'unranked',esc(cfeCf(t)))}
+  const opts=Array.from({length:n},(_,k)=>`<option value="${k}"${k===i?' selected':''}>${rank?'#'+(k+1):'Seed '+(k+1)}</option>`).join('');
+  return `<div class="cfe-r${ch?' ch':''}${!rank&&N===12&&i<4?' bye':''}" role="listitem" data-id="${id}" style="--c1:${t.c1}">`
+    +`<button type="button" class="cfe-h" aria-label="Drag ${esc(t.city)} to a new spot">${CFE_ICO.grip}</button>`
+    +`<label class="cfe-n"><b>${i+1}</b><select data-mv="${i}" aria-label="Move ${esc(t.city)} to ${rank?'#…':'seed…'}">${opts}</select></label>`
+    +`<span class="cfe-m">${cfpMark(t,30)}</span><span class="cfe-t">${cfpNm(t)}<small>${sub}</small></span>`
+    +`<button type="button" class="cfe-b" data-up="${i}" aria-label="Move ${esc(t.city)} up"${i?'':' disabled'}>${CFE_ICO.up}</button>`
+    +`<button type="button" class="cfe-b" data-dn="${i}" aria-label="Move ${esc(t.city)} down"${i<n-1?'':' disabled'}>${CFE_ICO.dn}</button>`
+    +(rank?`<button type="button" class="cfe-b cfe-x" data-rm="${i}" aria-label="Remove ${esc(t.city)} from the Top 25">${CFE_ICO.x}</button>`
+      :`<button type="button" class="cfe-b cfe-sw" data-sw="${i}" aria-label="Swap ${esc(t.city)} out of the field">${CFE_ICO.swap}</button>`)+`</div>`}
+function cfeHTML(){
+  const rank=CFE.m==='rank',D=CFE.D,n=D.length,d=cfpData(),N=rank?n:(LG.cfp.n||12);
+  const cpos={},rpos={};if(rank)cfeCom().forEach((id,i)=>cpos[id]=i+1);selOrder(LG).forEach((id,i)=>rpos[id]=i+1);
+  const ctx={cpos,rpos,base:CFE.base,auto:new Set(LG.cfp&&LG.cfp.auto||[])},dirty=D.join()!==CFE.base.join();
+  const w=rank?[]:cfeWarns(D);
+  const warn=w.length?`<div class="cfe-warn" role="alert"><b>${w.length>1?'Conference champions are left out':'A conference champion is left out'}</b><span>${w.map(esc).join('. ')}. You can still save this field.</span></div>`:'';
+  const help=rank?`Drag a handle, tap ▲ ▼, or tap a number to move a team. Remove sends a team out; the committee’s next team moves up to #25.${LG.cfp?' The field is set, so this changes the final rankings only.':' The projected field follows.'}`
+    :`Reorder seeds 1–${N} or swap teams in and out.${N===12?' Gold seeds 1–4 get byes; 5–8 host the first round.':N===16?' Seeds 1–8 host the first round.':''} Games and bowls follow on save.`;
+  const rows=D.map((id,i)=>cfeRow(id,i,n,rank,ctx)).join('');
+  let more='';
+  if(rank)more=`<div class="cfe-add"><button class="btn sm ghost" id="cfeAdd">${CFE_ICO.plus}<span>Add a team from outside the 25</span></button></div>`;
+  else{const out=selOrder(LG).filter(id=>!D.includes(id)).slice(0,6);
+    more=`<div class="cfe-outs"><div class="cfe-oh">First teams out<small>Swap one in for any seed, or search every FBS team.</small></div>${out.map(id=>{const t=T(id);
+      return `<div class="cfe-o" style="--c1:${t.c1}"><b class="cfe-on">${rpos[id]||''}</b><span class="cfe-m">${cfpMark(t,30)}</span><span class="cfe-t">${cfpNm(t)}<small>${ctx.auto.has(id)?'<i class="cfe-tg au">Auto bid</i>':''}${cfeMeta(recStr(t),esc(cfeCf(t)))}</small></span><button type="button" class="btn sm ghost" data-in="${id}" aria-label="Swap ${esc(t.city)} into the field">${CFE_ICO.swap}<span>Swap in</span></button></div>`}).join('')}
+      <div class="cfe-add"><button class="btn sm ghost" id="cfeFind">Search all FBS teams</button></div></div>`}
+  return `<div class="cfe-top"><div class="cfe-hd"><div class="eyebrow">Commissioner · ${rank?esc(d?d.label:'This week')+' CFP rankings':'Selection Day'}</div><div class="h2">${rank?'Edit the Top 25':`Edit the ${N}-team field`}</div></div></div>
+    <div class="cfe-acts"><span class="cfe-st${dirty?' on':''}">${dirty?'Unsaved changes':'No changes yet'}</span><button type="button" class="btn ghost" id="cfeX">Cancel</button><button type="button" class="btn" id="cfeSave"${dirty?'':' disabled'}>${rank?'Save rankings':'Save field'}</button></div>
+    <div class="cfe-body" id="cfeBody"><p class="note cfe-help">${help}</p>${warn}<div class="cfe-list" id="cfeList" role="list">${rows}</div>${more}</div>`}
+/* a team picker sheet with a search box */
+function cfePick(o){
+  const draw=q=>{q=String(q||'').trim().toLowerCase();const ids=o.ids().filter(id=>{const t=T(id);return !q||(t.city+' '+t.name+' '+t.abbr).toLowerCase().includes(q)}).slice(0,40);
+    return ids.map(id=>{const t=T(id);return `<button type="button" class="lrow cm-row cfe-pk" data-pk="${id}"><span class="l">${badge(t,'sm')}<span><b>${esc(t.city)}</b><br><small class="note">${o.sub(id)}</small></span></span><span class="cfe-go">${esc(o.go)}</span></button>`}).join('')||'<p class="note">No teams match.</p>'};
+  openModal(`<div class="cm-ed cfe-pick" id="cfePick"><div class="eyebrow">${esc(o.eyebrow)}</div><div class="h2">${esc(o.title)}</div><p class="note">${o.note}</p>
+    ${o.search===false?'':`<div class="cm-q"><input type="search" id="cfePQ" placeholder="Search FBS teams" autocomplete="off" enterkeyhint="search" aria-label="Search teams"></div>`}
+    <div class="list cm-list" id="cfePL">${draw('')}</div><div class="btns cta"><button type="button" class="btn ghost" id="cfePX">Cancel</button></div></div>`,true);
+  const L=$('#cfePL'),q=$('#cfePQ');if(q)q.oninput=()=>{L.innerHTML=draw(q.value)};
+  L.onclick=e=>{const b=e.target.closest('[data-pk]');if(b){closeModal();o.pick(+b.dataset.pk)}};on('cfePX',closeModal)}
+function cfeRedraw(){if($('#cfe'))cfeMount()}
+const cfeRecSub=id=>{const ord=selOrder(LG),i=ord.indexOf(id),t=T(id);return cfeMeta(i<0?'Unranked':'CFP #'+(i+1),recStr(t),esc(cfeCf(t)))};
+function cfeRemove(i){const D=CFE.D,[x]=D.splice(i,1);CFE.rm.add(x);const nx=cfeCom().find(id=>!D.includes(id)&&!CFE.rm.has(id)&&!isFCS(T(id)));if(nx!=null)D.push(nx);
+  toast(`${T(x).city} out of the Top 25${nx!=null?` · ${T(nx).city} moves up to #25`:''}`)}
+function cfeAddTeam(id){const D=CFE.D;if(D.includes(id))return;if(D.length>=Math.min(25,cfeFBS().length))D.pop();D.push(id);CFE.rm.delete(id);toast(`${T(id).city} added at #${D.length}`)}
+function cfeSwap(k,id){const D=CFE.D,old=D[k];if(D.includes(id)||old==null)return;D[k]=id;toast(`${T(id).city} in at seed ${k+1} · ${T(old).city} out`)}
+function cfeSeedPick(id){const t=T(id);cfePick({eyebrow:'Swap in '+t.city,title:'Which seed does it replace?',note:`${esc(t.city)} takes that seed; the team in it leaves the field.`,go:'Replace',search:false,
+  ids:()=>CFE.D.slice(),sub:sid=>cfeMeta('Seed '+(CFE.D.indexOf(sid)+1))+' · '+cfeRecSub(sid),pick:sid=>{cfeSwap(CFE.D.indexOf(sid),id);cfeRedraw()}})}
+function cfeBind(){
+  const el=$('#cfe');if(!el)return;const D=CFE.D,mv=(i,to)=>{if(to<0||to>=D.length||to===i)return;const [x]=D.splice(i,1);D.splice(to,0,x);cfeRedraw()};
+  el.onclick=e=>{const b=e.target.closest('button[data-up],button[data-dn],button[data-rm],button[data-sw],button[data-in]');if(!b||b.disabled)return;const d=b.dataset;
+    if(d.up!=null)mv(+d.up,+d.up-1);else if(d.dn!=null)mv(+d.dn,+d.dn+1);else if(d.rm!=null){cfeRemove(+d.rm);cfeRedraw()}
+    else if(d.sw!=null){const k=+d.sw,t=T(D[k]);cfePick({eyebrow:`Seed ${k+1} · ${t.city}`,title:'Swap in a team',note:`Pick the team that takes seed ${k+1}. ${esc(t.city)} leaves the field.`,go:'Swap in',
+      ids:()=>selOrder(LG).filter(id=>!CFE.D.includes(id)),sub:cfeRecSub,pick:id=>{cfeSwap(k,id);cfeRedraw()}})}
+    else if(d.in!=null)cfeSeedPick(+d.in)};
+  el.querySelectorAll('select[data-mv]').forEach(s=>s.onchange=()=>mv(+s.dataset.mv,+s.value));
+  el.querySelectorAll('.cfe-h').forEach(h=>h.onpointerdown=e=>cfeDrag(h,e));
+  on('cfeX',()=>{cfeClose();rerender()});
+  on('cfeSave',()=>{const m=CFE.m,e=m==='rank'?cfpRankSave(D.slice()):cfpFieldSave(D.slice());if(e){toast(e);return}cfeClose();toast(m==='rank'?'CFP rankings saved · logged':'Playoff field saved · logged');rerender()});
+  on('cfeAdd',()=>cfePick({eyebrow:'CFP rankings · add a team',title:'Add a team to the Top 25',note:'It comes in at #25 (the team there drops out). Move it up from there.',go:'Add',
+    ids:()=>{const D0=CFE.D;return cfeCom().filter(id=>!D0.includes(id)&&!isFCS(T(id)))},sub:id=>{const i=cfeCom().indexOf(id),t=T(id);return cfeMeta('Committee #'+(i+1),recStr(t),esc(cfeCf(t)))},pick:id=>{cfeAddTeam(id);cfeRedraw()}}));
+  on('cfeFind',()=>cfePick({eyebrow:'Selection Day · swap a team in',title:'Pick a team to bring in',note:'Next you pick the seed it replaces.',go:'Pick',
+    ids:()=>selOrder(LG).filter(id=>!CFE.D.includes(id)),sub:cfeRecSub,pick:id=>cfeSeedPick(id)}))}
+/* drag by the handle: the row follows the finger through the list (the list scrolls at the edges), dropped where let go */
+function cfeDrag(h,e){
+  if(e.button>0)return;e.preventDefault();const list=$('#cfeList'),row=h.closest('.cfe-r'),sc=$('#cfeBody');if(!list||!row||!sc)return;
+  row.classList.add('drag');list.classList.add('dragging');let y=e.clientY,raf=0;
+  const place=()=>{const sb=sc.getBoundingClientRect();if(y<sb.top+44)sc.scrollTop-=10;else if(y>sb.bottom-44)sc.scrollTop+=10;
+    let before=null;for(const r of list.children){if(r===row)continue;const b=r.getBoundingClientRect();if(y<b.top+b.height/2){before=r;break}}
+    if(before===null?row!==list.lastElementChild:before!==row.nextElementSibling){list.insertBefore(row,before);[...list.children].forEach((r,i)=>{const b=r.querySelector('.cfe-n b');if(b)b.textContent=i+1})}};
+  const tick=()=>{place();raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+  const mvF=ev=>{y=ev.clientY},up=()=>{cancelAnimationFrame(raf);window.removeEventListener('pointermove',mvF);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+    place();row.classList.remove('drag');list.classList.remove('dragging');const ids=[...list.children].map(r=>+r.dataset.id);
+    if(ids.length===CFE.D.length&&ids.every(id=>CFE.D.includes(id)))CFE.D.splice(0,CFE.D.length,...ids);cfeRedraw()};
+  window.addEventListener('pointermove',mvF);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
+
+/* ---------- Commissioner › League: where the two editors live in the commissioner tools ---------- */
+function cfeLeagueHTML(){
+  const rs=cfeRankState(),fs=cfeFieldState();
+  return `<section class="card set"><div class="h2">College Football Playoff</div>
+     ${cmRow('CFP rankings',`<button class="btn sm ghost" id="cmCfpR"${rs?' disabled':''}>Edit rankings</button>`,rs==='none'?`The first rankings come out after Week ${cfpFrom(LG)}`:rs?'The season is over':'Reorder, add or remove teams in this week’s Top 25 (the projected field follows)')}
+     ${cmRow('Playoff field',`<button class="btn sm ghost" id="cmCfpF"${fs?' disabled':''}>Edit field</button>`,fs==='none'?'Opens on Selection Day, once the field is picked':fs==='played'?'Locked: a playoff game has been played':fs==='live'?'Finish the game in progress first':'Reorder the seeds and swap teams in or out until the first playoff game')}</section>`}
+function cfeLeagueBind(){on('cmCfpR',()=>cfeOpen('rank'));on('cmCfpF',()=>cfeOpen('field'))}
 
 /* =========================================================
    05 · Game engine (v5)
@@ -19710,6 +20070,7 @@ function padBack(L){
   if(id==='celebSheet'){L.hidden=true;return}
   if(id==='pcx')return click('#pcxX');
   if(id==='cfpShow')return click('#cfpSkip');
+  if(id==='cfe')return click('#cfeX');   /* 04m CFP editor sheet: ○ cancels */
   if(id==='ssShow')return click('#ssSkip');
   if(id==='hsTrk')return click('#hsX');
   if(id==='hcer')return click('#hcSkip');
