@@ -28,10 +28,10 @@ ok(off.btn&&off.modal&&off.closed,'Commissioner mode off: the board has Edit ran
 await p.evaluate(()=>{LG.settings.commish=true;cmState().ok=1;cmNav();showHub('rankings')});
 
 /* 2. Cancel keeps the committee order */
-const cx=await p.evaluate(()=>{const o={},r0=LG.cfpRank.join();document.querySelector('#cfeRank').click();o.ed=!!document.querySelector('#cfe[data-m="rank"]');o.rows=document.querySelectorAll('#cfeList .cfe-r').length;
+const cx=await p.evaluate(()=>{const o={},r0=LG.cfpRank.join();document.querySelector('#cfeRank').click();o.ed=!!document.querySelector('#cfe[data-m="rank"]');o.rows=document.querySelectorAll('#cfeList .cfe-r').length;const sh=document.querySelector('#cfe'),hb=document.querySelector('#hub').getBoundingClientRect();o.sheet=sh.offsetTop===0&&sh.offsetLeft===0&&sh.offsetHeight>=hb.height-1&&sh.offsetWidth>=hb.width-1&&hb.height>=innerHeight-1;   /* layout box (the entry slide is a transform) */
   o.saveOff=document.querySelector('#cfeSave').disabled;document.querySelector('#cfeList [data-up="1"]').click();o.dirty=!document.querySelector('#cfeSave').disabled;
   document.querySelector('#cfeX').click();o.same=LG.cfpRank.join()===r0&&!document.querySelector('#cfe')&&!!document.querySelector('.cfpb .cfpr');return o});
-ok(cx.ed&&cx.rows===25,'Edit rankings opens the Top 25 editor on the board ('+cx.rows+' rows)');ok(cx.saveOff&&cx.dirty,'Save is off until something changes');ok(cx.same,'Cancel leaves the official ranking alone');
+ok(cx.ed&&cx.rows===25&&cx.sheet,'Edit rankings opens the Top 25 editor as a full-screen sheet ('+cx.rows+' rows)');ok(cx.saveOff&&cx.dirty,'Save is off until something changes');ok(cx.same,'Cancel leaves the official ranking alone');
 
 /* 3. the edit: ▲, ▼, Move to #…, a pointer drag, Remove, Add */
 const st=await p.evaluate(()=>{document.querySelector('#cfeRank').click();return {com:LG.cfpRank.slice(),key:cfeKey()}});
@@ -39,7 +39,7 @@ const D=()=>p.evaluate(()=>CFE.D.slice());
 await p.click('#cfeList [data-up="2"]');let d=await D();ok(d[1]===st.com[2]&&d[2]===st.com[1],'▲ moves #3 up to #2');
 await p.click('#cfeList [data-dn="0"]');d=await D();ok(d[0]===st.com[2]&&d[1]===st.com[0],'▼ moves #1 down to #2');
 await p.selectOption('#cfeList select[data-mv="9"]','0');d=await D();const mv10=st.com[9];ok(d[0]===mv10,'Move to #… puts #10 at #1');
-await p.evaluate(()=>{document.querySelector('#cfeList .cfe-r:nth-child(3)').scrollIntoView({block:'start'})});await p.waitForTimeout(150);   /* rows 3–8 clear of the header and the Save bar */
+await p.evaluate(()=>{document.querySelector('#cfeList .cfe-r:nth-child(2)').scrollIntoView({block:'start'})});await p.waitForTimeout(150);   /* rows 2–8 inside the sheet's list, clear of its edge auto-scroll */
 const before=await D();const hb=await p.$$eval('#cfeList .cfe-r',rs=>rs.map(r=>{const h=r.querySelector('.cfe-h').getBoundingClientRect(),b=r.getBoundingClientRect();return {x:h.x+h.width/2,y:h.y+h.height/2,top:b.top}}));
 await p.mouse.move(hb[7].x,hb[7].y);await p.mouse.down();for(let k=1;k<=10;k++){await p.mouse.move(hb[7].x,hb[7].y+(hb[3].top+6-hb[7].y)*k/10);await p.waitForTimeout(40)}
 await p.waitForTimeout(150);await p.mouse.up();await p.waitForTimeout(150);d=await D();
@@ -86,7 +86,7 @@ await p.click('#cfeList [data-sw="11"]');await p.waitForSelector('#cfePQ');
 const xc=await p.evaluate(x=>T(x).city,f0.X);await p.fill('#cfePQ',xc);await p.click(`#cfePL [data-pk="${f0.X}"]`);
 d=await D();ok(d[11]===f0.X&&!d.includes(f0.S0[11]),'seed #12 swapped with an outside team ('+xc+')');
 const wn=await p.evaluate(a=>{const w=document.querySelector('#cfe .cfe-warn'),u=a.find(id=>CFE.D.includes(id)),t=CFE.D.slice();t[t.indexOf(u)]=selOrder(LG).find(id=>!t.includes(id));
-  return {shown:!!w&&/A conference champion is left out/.test(w.textContent),unit:cfeWarns(t).length===1&&/automatic bid/.test(cfeWarns(t)[0]),newTag:/New/.test(document.querySelector('#cfeList .cfe-r:nth-child(12)').textContent)}},f0.auto);
+  return {shown:!!w&&/A conference champion is left out/.test(w.textContent),unit:cfeWarns(t).length===cfeWarns(CFE.D).length+1&&cfeWarns(t).every(x=>/automatic bid/.test(x)),newTag:/New/.test(document.querySelector('#cfeList .cfe-r:nth-child(12)').textContent)}},f0.auto);
 const s12auto=f0.auto.includes(f0.S0[11]);
 ok(wn.shown===s12auto,`warning "A conference champion is left out" ${s12auto?'shown (seed #12 held an automatic bid)':'not shown (seed #12 was an at-large team)'}`);
 ok(wn.unit,'leaving any automatic-bid champion out raises the warning');ok(wn.newTag,'the team swapped in is tagged New');

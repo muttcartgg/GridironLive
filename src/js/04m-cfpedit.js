@@ -1,8 +1,9 @@
 /* =========================================================
    04m · Commissioner CFP override: the weekly CFP rankings and the Selection Day field, set by hand.
    Season › Rankings › CFP gets "Edit rankings" (any week the committee's rankings are out) and, once the field is picked
-   (LG.cfp), "Edit field" until the first playoff game is played. Both editors sit on the board itself: drag handles,
-   ▲ / ▼, a "Move to #…" picker on the number, Remove and Add (rankings), Swap (field), then Save or Cancel. With
+   (LG.cfp), "Edit field" until the first playoff game is played. Both editors open as a full-screen sheet over the hub
+   (a compact title row, Cancel / Save, the list filling the rest): drag handles, ▲ / ▼, a "Move to #…" picker on the
+   number, Remove and Add (rankings), Swap (field). Team names and the meta lines wrap or shrink, never cut. With
    Commissioner mode off the buttons explain how to turn it on. Every save is one Commissioner change (log kind f,
    before → after) with an undo payload, so 04l's Undo takes it back.
    State
@@ -34,6 +35,15 @@ function cfeFieldState(L){L=L||LG;const c=L.cfp;if(!c||!Array.isArray(c.seeds)||
   const gs=[].concat(c.r1||[],c.qf||[],c.sf||[],c.final?[c.final]:[]);if(L.phase!=='regular'||L.champ!=null||gs.some(g=>g&&g.hs!=null))return 'played';
   return L.live?'live':''}
 const cfeLockMsg=s=>({none:'The field is picked on Selection Day.',played:'A playoff game has been played, so the field is locked.',live:'Finish the game in progress first.',season:'The season is over: these rankings are final.'})[s]||'Not available right now.';
+const CFE_CF={'Mountain West':'MWC','Conference USA':'C-USA','FBS Independents':'Independent','FCS Independents':'Independent'};
+const cfeCf=t=>{const n=confName(t.conf);return CFE_CF[n]||n};
+/* a meta line: pieces joined by ' · ' that wrap between pieces, never inside one ("Big Ten" stays together) */
+const cfeMeta=(...a)=>a.filter(Boolean).map(x=>`<span>${x}</span>`).join(' · ');
+/* shrink text that still overflows its box after wrapping (one long word in a narrow column), so nothing is ever cut */
+function cfeFit(root,sel,min){if(!root)return;root.querySelectorAll(sel).forEach(e=>{e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize)||14,n=0;
+  while(e.scrollWidth>e.clientWidth+1&&f>(min||9)&&n++<24){f-=.5;e.style.fontSize=f+'px'}})}
+/* brackets on the Playoff tab and the CFP board: long names shrink to fit their cell */
+function cfeFitBrackets(root){root=root||document;cfeFit(root,'.bracket2 .bt .nm',9);cfeFit(root,'.cfb-t b',10)}
 const cfeEdited=()=>!!((LG.cfpEd&&LG.cfpEd.k===cfeKey())||(LG.cfp&&LG.cfp.ed));
 
 /* the postseason games held by object in two places (LG.cfp.r1 … and the week's list) are copies after a save reload:
@@ -122,10 +132,18 @@ function cfeOpen(m){
   if(m==='rank'){const s=cfeRankState();if(s){toast(s==='none'?'The first CFP rankings are not out yet':cfeLockMsg(s));return}
     CFE.D=LG.cfpRank.slice(0,25);CFE.rm=new Set()}
   else{const s=cfeFieldState();if(s){toast(cfeLockMsg(s));return}CFE.D=LG.cfp.seeds.slice()}
-  CFE.m=m;CFE.k=cfeKey()+m;CFE.base=CFE.D.slice();RANK_MODE='cfp';if(typeof cfpClose==='function'&&$('#cfpShow'))cfpClose(true);
-  if(TAB!=='rankings')showHub('rankings');else rerender();const e=$('#cfe');if(e)e.scrollIntoView({block:'start'})}
+  RANK_MODE='cfp';if(typeof cfpClose==='function'&&$('#cfpShow'))cfpClose(true);if(closeModal&&!$('#modal').hidden)closeModal();
+  if(TAB!=='rankings')showHub('rankings');else rerender();   /* the board under the sheet, so Cancel and Save land on it */
+  CFE.m=m;CFE.k=cfeKey()+m;CFE.base=CFE.D.slice();cfeMount();const b=$('#cfeBody');if(b)b.scrollTop=0}
 function cfeActive(){
-  if(!CFE.m)return false;const ok=cmOn()&&CFE.k===cfeKey()+CFE.m&&(CFE.m==='rank'?!cfeRankState():!cfeFieldState());if(!ok)CFE.m=null;return ok}
+  if(!CFE.m)return false;const ok=cmOn()&&CFE.k===cfeKey()+CFE.m&&(CFE.m==='rank'?!cfeRankState():!cfeFieldState())&&!!$('#cfe');if(!ok)cfeClose();return ok}
+/* the sheet: built once per open, its content redrawn after every move (the list keeps its scroll position) */
+function cfeMount(){
+  let el=$('#cfe');if(!el){el=document.createElement('section');el.id='cfe';el.className='cfe cfes';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');$('#hub').appendChild(el);
+    try{if(!PAD_LAYERS.includes('#cfe'))PAD_LAYERS.splice(Math.max(0,PAD_LAYERS.indexOf('#hub')),0,'#cfe')}catch(e){}}   /* controllers: the sheet is a menu layer (06b) */
+  el.dataset.m=CFE.m;el.setAttribute('aria-label',CFE.m==='rank'?'Edit the CFP rankings':'Edit the playoff field');
+  const b0=$('#cfeBody'),y=b0?b0.scrollTop:0;el.innerHTML=cfeHTML();cfeBind();const b=$('#cfeBody');if(b)b.scrollTop=y;cfeFit(el,'.cfe-t b',11)}
+function cfeClose(){CFE.m=null;const el=$('#cfe');if(el)el.remove()}
 function cfeBar(noRank){
   if(LG.phase!=='regular')return '';const on=cmOn(),r=!noRank&&!cfeRankState(),fs=cfeFieldState(),u=on&&LG.cm&&LG.cm.u,cu=u&&/^cfp/.test(u.op||'');
   let h='';
@@ -146,10 +164,10 @@ const cfeNote=()=>LG.cfp&&LG.cfp.ed?' <b>Commissioner edit:</b> the field, the s
 function cfeRow(id,i,n,rank,ctx){
   const t=T(id),cp=ctx.cpos[id],ch=ctx.base[i]!==id,N=n;
   let sub;
-  if(rank){const moved=cp&&cp!==i+1?`<em title="The committee had it at #${cp}">from #${cp}</em> · `:!cp?'<em>added</em> · ':'';sub=`${moved}${recStr(t)} · ${esc(confName(t.conf))}`}
+  if(rank){const moved=cp&&cp!==i+1?`<em title="The committee had it at #${cp}">from #${cp}</em>`:!cp?'<em>added</em>':'';sub=cfeMeta(moved,recStr(t),esc(cfeCf(t)))}
   else{const tg=[];   /* byes read from the gold seed numbers, as on the board */
     if(ctx.auto.has(id))tg.push('<i class="cfe-tg au">Auto bid</i>');if(!ctx.base.includes(id))tg.push('<i class="cfe-tg nw">New</i>');
-    sub=`${tg.join('')}<span>${recStr(t)} · ${ctx.rpos[id]?'CFP #'+ctx.rpos[id]:'unranked'} · ${esc(confName(t.conf))}</span>`}
+    sub=tg.join('')+cfeMeta(recStr(t),ctx.rpos[id]?'CFP #'+ctx.rpos[id]:'unranked',esc(cfeCf(t)))}
   const opts=Array.from({length:n},(_,k)=>`<option value="${k}"${k===i?' selected':''}>${rank?'#'+(k+1):'Seed '+(k+1)}</option>`).join('');
   return `<div class="cfe-r${ch?' ch':''}${!rank&&N===12&&i<4?' bye':''}" role="listitem" data-id="${id}" style="--c1:${t.c1}">`
     +`<button type="button" class="cfe-h" aria-label="Drag ${esc(t.city)} to a new spot">${CFE_ICO.grip}</button>`
@@ -172,11 +190,11 @@ function cfeHTML(){
   if(rank)more=`<div class="cfe-add"><button class="btn sm ghost" id="cfeAdd">${CFE_ICO.plus}<span>Add a team from outside the 25</span></button></div>`;
   else{const out=selOrder(LG).filter(id=>!D.includes(id)).slice(0,6);
     more=`<div class="cfe-outs"><div class="cfe-oh">First teams out<small>Swap one in for any seed, or search every FBS team.</small></div>${out.map(id=>{const t=T(id);
-      return `<div class="cfe-o" style="--c1:${t.c1}"><b class="cfe-on">${rpos[id]||''}</b><span class="cfe-m">${cfpMark(t,30)}</span><span class="cfe-t">${cfpNm(t)}<small>${ctx.auto.has(id)?'<i class="cfe-tg au">Auto bid</i>':''}${recStr(t)} · ${esc(confName(t.conf))}</small></span><button type="button" class="btn sm ghost" data-in="${id}" aria-label="Swap ${esc(t.city)} into the field">${CFE_ICO.swap}<span>Swap in</span></button></div>`}).join('')}
+      return `<div class="cfe-o" style="--c1:${t.c1}"><b class="cfe-on">${rpos[id]||''}</b><span class="cfe-m">${cfpMark(t,30)}</span><span class="cfe-t">${cfpNm(t)}<small>${ctx.auto.has(id)?'<i class="cfe-tg au">Auto bid</i>':''}${cfeMeta(recStr(t),esc(cfeCf(t)))}</small></span><button type="button" class="btn sm ghost" data-in="${id}" aria-label="Swap ${esc(t.city)} into the field">${CFE_ICO.swap}<span>Swap in</span></button></div>`}).join('')}
       <div class="cfe-add"><button class="btn sm ghost" id="cfeFind">Search all FBS teams</button></div></div>`}
-  return `<section class="cfpb cfe" id="cfe" data-m="${CFE.m}"><div class="cfe-hd"><div class="eyebrow">Commissioner · ${rank?esc(d?d.label:'This week')+' CFP rankings':'Selection Day'}</div><div class="h2">${rank?'Edit the Top 25':`Edit the ${N}-team field`}</div></div>
-    <p class="note cfe-help">${help}</p>${warn}<div class="cfe-list" id="cfeList" role="list">${rows}</div>${more}
-    <div class="cfe-foot"><span class="cfe-st${dirty?' on':''}">${dirty?'Unsaved changes':'No changes yet'}</span><button type="button" class="btn ghost" id="cfeX">Cancel</button><button type="button" class="btn" id="cfeSave"${dirty?'':' disabled'}>${rank?'Save rankings':'Save field'}</button></div></section>`}
+  return `<div class="cfe-top"><div class="cfe-hd"><div class="eyebrow">Commissioner · ${rank?esc(d?d.label:'This week')+' CFP rankings':'Selection Day'}</div><div class="h2">${rank?'Edit the Top 25':`Edit the ${N}-team field`}</div></div></div>
+    <div class="cfe-acts"><span class="cfe-st${dirty?' on':''}">${dirty?'Unsaved changes':'No changes yet'}</span><button type="button" class="btn ghost" id="cfeX">Cancel</button><button type="button" class="btn" id="cfeSave"${dirty?'':' disabled'}>${rank?'Save rankings':'Save field'}</button></div>
+    <div class="cfe-body" id="cfeBody"><p class="note cfe-help">${help}</p>${warn}<div class="cfe-list" id="cfeList" role="list">${rows}</div>${more}</div>`}
 /* a team picker sheet with a search box */
 function cfePick(o){
   const draw=q=>{q=String(q||'').trim().toLowerCase();const ids=o.ids().filter(id=>{const t=T(id);return !q||(t.city+' '+t.name+' '+t.abbr).toLowerCase().includes(q)}).slice(0,40);
@@ -186,14 +204,14 @@ function cfePick(o){
     <div class="list cm-list" id="cfePL">${draw('')}</div><div class="btns cta"><button type="button" class="btn ghost" id="cfePX">Cancel</button></div></div>`,true);
   const L=$('#cfePL'),q=$('#cfePQ');if(q)q.oninput=()=>{L.innerHTML=draw(q.value)};
   L.onclick=e=>{const b=e.target.closest('[data-pk]');if(b){closeModal();o.pick(+b.dataset.pk)}};on('cfePX',closeModal)}
-function cfeRedraw(){const el=$('#cfe');if(!el)return;const sc=$('#hubScroll'),y=sc.scrollTop;el.outerHTML=cfeHTML();cfeBind();sc.scrollTop=y}
-const cfeRecSub=id=>{const ord=selOrder(LG),i=ord.indexOf(id),t=T(id);return `${i<0?'Unranked':'CFP #'+(i+1)} · ${recStr(t)} · ${esc(confName(t.conf))}`};
+function cfeRedraw(){if($('#cfe'))cfeMount()}
+const cfeRecSub=id=>{const ord=selOrder(LG),i=ord.indexOf(id),t=T(id);return cfeMeta(i<0?'Unranked':'CFP #'+(i+1),recStr(t),esc(cfeCf(t)))};
 function cfeRemove(i){const D=CFE.D,[x]=D.splice(i,1);CFE.rm.add(x);const nx=cfeCom().find(id=>!D.includes(id)&&!CFE.rm.has(id)&&!isFCS(T(id)));if(nx!=null)D.push(nx);
   toast(`${T(x).city} out of the Top 25${nx!=null?` · ${T(nx).city} moves up to #25`:''}`)}
 function cfeAddTeam(id){const D=CFE.D;if(D.includes(id))return;if(D.length>=Math.min(25,cfeFBS().length))D.pop();D.push(id);CFE.rm.delete(id);toast(`${T(id).city} added at #${D.length}`)}
 function cfeSwap(k,id){const D=CFE.D,old=D[k];if(D.includes(id)||old==null)return;D[k]=id;toast(`${T(id).city} in at seed ${k+1} · ${T(old).city} out`)}
 function cfeSeedPick(id){const t=T(id);cfePick({eyebrow:'Swap in '+t.city,title:'Which seed does it replace?',note:`${esc(t.city)} takes that seed; the team in it leaves the field.`,go:'Replace',search:false,
-  ids:()=>CFE.D.slice(),sub:sid=>`Seed ${CFE.D.indexOf(sid)+1} · ${cfeRecSub(sid)}`,pick:sid=>{cfeSwap(CFE.D.indexOf(sid),id);cfeRedraw()}})}
+  ids:()=>CFE.D.slice(),sub:sid=>cfeMeta('Seed '+(CFE.D.indexOf(sid)+1))+' · '+cfeRecSub(sid),pick:sid=>{cfeSwap(CFE.D.indexOf(sid),id);cfeRedraw()}})}
 function cfeBind(){
   const el=$('#cfe');if(!el)return;const D=CFE.D,mv=(i,to)=>{if(to<0||to>=D.length||to===i)return;const [x]=D.splice(i,1);D.splice(to,0,x);cfeRedraw()};
   el.onclick=e=>{const b=e.target.closest('button[data-up],button[data-dn],button[data-rm],button[data-sw],button[data-in]');if(!b||b.disabled)return;const d=b.dataset;
@@ -203,17 +221,17 @@ function cfeBind(){
     else if(d.in!=null)cfeSeedPick(+d.in)};
   el.querySelectorAll('select[data-mv]').forEach(s=>s.onchange=()=>mv(+s.dataset.mv,+s.value));
   el.querySelectorAll('.cfe-h').forEach(h=>h.onpointerdown=e=>cfeDrag(h,e));
-  on('cfeX',()=>{CFE.m=null;rerender()});
-  on('cfeSave',()=>{const m=CFE.m,e=m==='rank'?cfpRankSave(D.slice()):cfpFieldSave(D.slice());if(e){toast(e);return}CFE.m=null;toast(m==='rank'?'CFP rankings saved · logged':'Playoff field saved · logged');rerender()});
+  on('cfeX',()=>{cfeClose();rerender()});
+  on('cfeSave',()=>{const m=CFE.m,e=m==='rank'?cfpRankSave(D.slice()):cfpFieldSave(D.slice());if(e){toast(e);return}cfeClose();toast(m==='rank'?'CFP rankings saved · logged':'Playoff field saved · logged');rerender()});
   on('cfeAdd',()=>cfePick({eyebrow:'CFP rankings · add a team',title:'Add a team to the Top 25',note:'It comes in at #25 (the team there drops out). Move it up from there.',go:'Add',
-    ids:()=>{const D0=CFE.D;return cfeCom().filter(id=>!D0.includes(id)&&!isFCS(T(id)))},sub:id=>{const i=cfeCom().indexOf(id),t=T(id);return `Committee #${i+1} · ${recStr(t)} · ${esc(confName(t.conf))}`},pick:id=>{cfeAddTeam(id);cfeRedraw()}}));
+    ids:()=>{const D0=CFE.D;return cfeCom().filter(id=>!D0.includes(id)&&!isFCS(T(id)))},sub:id=>{const i=cfeCom().indexOf(id),t=T(id);return cfeMeta('Committee #'+(i+1),recStr(t),esc(cfeCf(t)))},pick:id=>{cfeAddTeam(id);cfeRedraw()}}));
   on('cfeFind',()=>cfePick({eyebrow:'Selection Day · swap a team in',title:'Pick a team to bring in',note:'Next you pick the seed it replaces.',go:'Pick',
     ids:()=>selOrder(LG).filter(id=>!CFE.D.includes(id)),sub:cfeRecSub,pick:id=>cfeSeedPick(id)}))}
 /* drag by the handle: the row follows the finger through the list (the list scrolls at the edges), dropped where let go */
 function cfeDrag(h,e){
-  if(e.button>0)return;e.preventDefault();const list=$('#cfeList'),row=h.closest('.cfe-r'),sc=$('#hubScroll');if(!list||!row)return;
+  if(e.button>0)return;e.preventDefault();const list=$('#cfeList'),row=h.closest('.cfe-r'),sc=$('#cfeBody');if(!list||!row||!sc)return;
   row.classList.add('drag');list.classList.add('dragging');let y=e.clientY,raf=0;
-  const place=()=>{const sb=sc.getBoundingClientRect();if(y<sb.top+48)sc.scrollTop-=10;else if(y>sb.bottom-84)sc.scrollTop+=10;
+  const place=()=>{const sb=sc.getBoundingClientRect();if(y<sb.top+44)sc.scrollTop-=10;else if(y>sb.bottom-44)sc.scrollTop+=10;
     let before=null;for(const r of list.children){if(r===row)continue;const b=r.getBoundingClientRect();if(y<b.top+b.height/2){before=r;break}}
     if(before===null?row!==list.lastElementChild:before!==row.nextElementSibling){list.insertBefore(row,before);[...list.children].forEach((r,i)=>{const b=r.querySelector('.cfe-n b');if(b)b.textContent=i+1})}};
   const tick=()=>{place();raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);

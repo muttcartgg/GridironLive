@@ -283,6 +283,7 @@ const navOf=v=>NAV.find(n=>n[2].includes(v))||NAV[0];
 function showHub(tab){
   const prev=TAB,wasHidden=$('#hub').hidden;if(tab==='roster')tab='team';
   if(tab&&tab!=='rankings'&&typeof cfpClose==='function'&&$('#cfpShow'))cfpClose(true);
+  if(tab&&typeof cfeClose==='function'&&$('#cfe'))cfeClose();   /* 04m: leaving for another screen drops an open CFP editor */
   invalidate();hideAll();if(tab&&VIEWS[tab])TAB=tab;if(LG.rtg&&(TAB==='recruit'||TAB==='program'))TAB='home';S.phase='hub';applyStyle();ensureCareer(LG);
   if(typeof cmNav==='function')cmNav();   /* 04l: More › Commissioner while commissioner mode is on */
   const u=T(LG.user);applyTeamTheme(u);
@@ -708,7 +709,7 @@ function bindHub(){
   if((TAB==='playbook'||TAB==='practice')&&typeof pbBind==='function')pbBind();   /* 10e */
   if(TAB==='commish'&&typeof cmBind==='function')cmBind();   /* 04l */
   if(TAB==='rankings'&&RANK_MODE==='cfp'&&typeof cfpBind==='function')cfpBind();
-  if(TAB==='playoff'&&typeof cfeBindBar==='function')cfeBindBar();   /* 04m: Edit field on the bracket */
+  if(TAB==='playoff'&&typeof cfeBindBar==='function'){cfeBindBar();cfeFitBrackets($('#hubBody'))}   /* 04m: Edit field on the bracket; long names shrink to fit */
   if(TAB==='home'&&!LG.rtg){bindDecision();bindTour();if(typeof cfpHomeBind==='function')cfpHomeBind();on('homeNews',()=>{showHub('feed');$('#hubScroll').scrollTop=0})}
   document.querySelectorAll('details.more').forEach(d=>d.ontoggle=()=>{d.open?SET_OPEN.add(d.dataset.k):SET_OPEN.delete(d.dataset.k)});
   on('setHelp',()=>{showHub('help');$('#hubScroll').scrollTop=0});on('setNew',openWhatsNew);

@@ -312,7 +312,7 @@ table.box{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 .btn.sm[aria-pressed="true"]{background:var(--team);color:var(--btn-ink)}
 /* ---------- v6.1: rankings, results, playoff bracket ---------- */
 .rtab td,.rtab th{white-space:nowrap}
-@media (max-width:620px){.hide-s{display:none}}@media (max-width:540px){.bt .badge{display:none}.bt{grid-template-columns:18px 1fr auto}.bracket2{grid-template-columns:repeat(4,minmax(150px,1fr))}}
+@media (max-width:620px){.hide-s{display:none}}@media (max-width:540px){.bt .badge{display:none}.bt{grid-template-columns:18px minmax(0,1fr) auto}.bracket2{grid-template-columns:repeat(4,minmax(150px,1fr))}}
 .res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .res-g{background:var(--panel2);border:1px solid var(--line);border-radius:2px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
 .res-g.me{border-color:var(--team)}
@@ -328,9 +328,9 @@ table.box{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 .bcol:not(.fin) .bmatch::after{content:"";position:absolute;right:-19px;top:50%;width:18px;height:2px;background:rgba(255,255,255,.18)}
 .bcol.fin .bmatch{border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,210,63,.3),0 4px 12px rgba(0,0,0,.45)}
 .blab{font:700 10px var(--body);letter-spacing:0;text-transform:none;color:var(--gold);padding:5px 10px 3px;background:rgba(0,0,0,.25)}
-.bt{display:grid;grid-template-columns:18px auto 1fr auto;align-items:center;gap:7px;padding:6px 10px;border-left:4px solid var(--c1,transparent);cursor:pointer}
+.bt{display:grid;grid-template-columns:18px auto minmax(0,1fr) auto;align-items:center;gap:7px;padding:6px 10px;border-left:4px solid var(--c1,transparent);cursor:pointer}
 .bt+.bt{border-top:1px solid var(--line)}
-.bt .sd{font:800 11px var(--body);color:var(--mute);text-align:right}.bt .nm{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bt .sd{font:800 11px var(--body);color:var(--mute);text-align:right}.bt .nm{font-size:13.5px;line-height:1.15;min-width:0;font-weight:600}/* long names wrap at spaces; one long word shrinks to fit (04m cfeFitBrackets) */
 .bt b{font:900 16px var(--disp);font-variant-numeric:tabular-nums}.bt.w{background:color-mix(in srgb,var(--c1) 22%,transparent)}.bt.w .nm{font-weight:800}.bt.l{opacity:.5}.bt.me .nm{color:var(--gold)}
 .bt.tbd{color:var(--mute);font-style:normal}.bt .cc{font-style:normal;color:var(--gold);margin-left:4px;font-size:11px}
 /* v7: src/css/*.css is inlined here by tools/build_web.py (later files override earlier rules) */

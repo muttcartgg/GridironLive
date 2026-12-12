@@ -55,13 +55,12 @@ function cfpBracketAlt(d){
 function cfpBoardHTML(){
   const d=cfpData();
   if(!d)return `<div class="card"><div class="h2">CFP rankings</div><p class="note">${LG.phase==='offseason'?'No CFP rankings were kept for this season.':`The first rankings come out after Week ${cfpFrom(LG)}. Until then the playoff projection uses the AP Top 25.`}</p></div>`;
-  if(typeof cfeActive==='function'&&cfeActive())return cfeHTML();   /* 04m: the commissioner's rankings / field editor */
   return `<section class="cfpb">${cfpLock(d)}<div class="cfpb-act"><button class="btn ghost sm" id="cfpReplay">Replay show</button></div>${typeof cfeBar==='function'?cfeBar():''}${cfpListHTML(d,true)}${cfpOutHTML(d)}${d.sel?cfpBracketHTML(d):''}
     <p class="note cfpb-note">The committee ranks résumés and starts fresh every week. ${d.ed?`The commissioner set the ${d.N}-team field and its seeds by hand.`:d.sel?`These final rankings pick and seed the ${d.N}-team field.`:d.N===12?'The field shown is the projection if the season ended today: five conference champions get automatic bids, and seeds 1–4 get byes.':d.N===4?'The field shown is the projection if the season ended today: the top four teams, no automatic bids.':'The field shown is the projection if the season ended today: five conference champions get automatic bids, and nobody gets a bye.'}</p></section>`;
 }
 function cfpBind(){
-  if(typeof cfeActive==='function'&&cfeActive()){cfeBind();return}
-  on('cfpReplay',()=>cfpShow(true));if(typeof cfeBindBar==='function')cfeBindBar();
+  on('cfpReplay',()=>cfpShow(true));if(typeof cfeBindBar==='function')cfeBindBar();   /* 04m: Edit rankings / Edit field */
+  if(typeof cfeFitBrackets==='function')cfeFitBrackets($('#hubBody'));
   const d=cfpUnseen();if(d)setTimeout(()=>{if(TAB==='rankings'&&RANK_MODE==='cfp'&&!$('#hub').hidden&&!$('#cfpShow')&&!(typeof cfeActive==='function'&&cfeActive()))cfpShow()},120);
 }
 /* the reveal */
@@ -87,7 +86,7 @@ function cfpNext(){
     if(d.sel){CFPS.stage='br0';$('#cfpsHint').textContent='Tap for the bracket';CFPS.t=setTimeout(cfpNext,1800);return}
     return cfpDone();
   }
-  if(CFPS.stage==='br0'){const br=el.querySelector('.cfps-br');CFPS.stage='br';br.innerHTML=cfpBracketHTML(d);br.hidden=false;el.classList.add('brk');
+  if(CFPS.stage==='br0'){const br=el.querySelector('.cfps-br');CFPS.stage='br';br.innerHTML=cfpBracketHTML(d);br.hidden=false;el.classList.add('brk');if(typeof cfeFitBrackets==='function')cfeFitBrackets(br);
     br.querySelectorAll('.cfb-path').forEach(p=>p.classList.add('pre'));CFPS.i=0;$('#cfpsN').textContent='';}
   if(CFPS.stage==='br'){const p=el.querySelectorAll('.cfb-path')[CFPS.i];if(p){p.classList.remove('pre');p.classList.add('rv');p.scrollIntoView({block:'nearest'});CFPS.i++;$('#cfpsHint').textContent=CFPS.i<el.querySelectorAll('.cfb-path').length?'Tap for the next path':'';
       const np=el.querySelectorAll('.cfb-path').length;if(CFPS.i<np){CFPS.t=setTimeout(cfpNext,1600);return}}
@@ -97,7 +96,7 @@ function cfpNext(){
 function cfpAll(){
   const el=$('#cfpShow'),d=CFPS.d;if(!el||!d)return;clearTimeout(CFPS.t);
   el.querySelectorAll('.pre').forEach(r=>r.classList.remove('pre'));
-  if(d.sel){const br=el.querySelector('.cfps-br');if(br.hidden){br.innerHTML=cfpBracketHTML(d);br.hidden=false}el.classList.add('brk')}
+  if(d.sel){const br=el.querySelector('.cfps-br');if(br.hidden){br.innerHTML=cfpBracketHTML(d);br.hidden=false}el.classList.add('brk');if(typeof cfeFitBrackets==='function')cfeFitBrackets(br)}
   $('#cfpsBody').scrollTop=0;cfpDone();
 }
 function cfpDone(){CFPS.stage='done';const el=$('#cfpShow');if(!el)return;$('#cfpsHint').textContent=CFPS.d.sel?'The field is set':`${CFPS.d.label} rankings`;$('#cfpsN').textContent='';$('#cfpSkip').textContent='Done';

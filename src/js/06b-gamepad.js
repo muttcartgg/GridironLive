@@ -143,6 +143,7 @@ function padBack(L){
   if(id==='celebSheet'){L.hidden=true;return}
   if(id==='pcx')return click('#pcxX');
   if(id==='cfpShow')return click('#cfpSkip');
+  if(id==='cfe')return click('#cfeX');   /* 04m CFP editor sheet: ○ cancels */
   if(id==='ssShow')return click('#ssSkip');
   if(id==='hsTrk')return click('#hsX');
   if(id==='hcer')return click('#hcSkip');
