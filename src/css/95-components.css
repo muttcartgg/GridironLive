@@ -225,6 +225,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .bhead{font:600 12.5px/1.2 var(--f-text);letter-spacing:0;text-transform:none;color:var(--c-mute);text-align:left}
 .bt.w{background:color-mix(in srgb,var(--c1) 26%,transparent)}
 .bt.me .nm{color:var(--c-acc)}
+.bt>.nm{grid-column:3}.bt>b{grid-column:4}
+@media (max-width:540px){.bracket2:not(.fcs){grid-template-columns:repeat(4,minmax(calc((100% - 18px)/2),1fr))}}   /* phones: exactly two rounds per screen, so no column sits half under the edge (the base rule after index.html's media query kept 165px) */   /* names always in the flexible column (a TBD row or a hidden badge left them in a 0px auto one) */
 .cfp .champ{border-radius:0;background:color-mix(in srgb,var(--c1) 40%,var(--c-raise))}
 .cfp .champ small{font:600 11.5px var(--f-text);letter-spacing:0;text-transform:none;color:var(--c-acc)}
 .cfp .champ b{font:800 22px var(--f-disp)}

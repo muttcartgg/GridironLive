@@ -39,11 +39,18 @@ const CFE_CF={'Mountain West':'MWC','Conference USA':'C-USA','FBS Independents':
 const cfeCf=t=>{const n=confName(t.conf);return CFE_CF[n]||n};
 /* a meta line: pieces joined by ' · ' that wrap between pieces, never inside one ("Big Ten" stays together) */
 const cfeMeta=(...a)=>a.filter(Boolean).map(x=>`<span>${x}</span>`).join(' · ');
-/* shrink text that still overflows its box after wrapping (one long word in a narrow column), so nothing is ever cut */
-function cfeFit(root,sel,min){if(!root)return;root.querySelectorAll(sel).forEach(e=>{e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize)||14,n=0;
-  while(e.scrollWidth>e.clientWidth+1&&f>(min||9)&&n++<24){f-=.5;e.style.fontSize=f+'px'}})}
-/* brackets on the Playoff tab and the CFP board: long names shrink to fit their cell */
-function cfeFitBrackets(root){root=root||document;cfeFit(root,'.bracket2 .bt .nm',9);cfeFit(root,'.cfb-t b',10)}
+/* shrink text that still overflows its box after wrapping (one long word in a narrow column), so nothing is ever cut;
+   watch: refit whenever the box changes size (logos arriving, a rotation), through one ResizeObserver per render */
+function cfeFitOne(e){const min=+e.dataset.fit||9;e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize)||14,n=0;
+  while(e.scrollWidth>e.clientWidth+1&&f>min&&n++<24){f-=.5;e.style.fontSize=f+'px'}}
+let CFE_RO=null;
+function cfeFit(root,sel,min,watch){if(!root)return;root.querySelectorAll(sel).forEach(e=>{e.dataset.fit=min||9;cfeFitOne(e);if(watch&&CFE_RO)CFE_RO.observe(e)})}
+/* brackets on the Playoff tab, the CFP board and the reveal: long names shrink to fit their cell */
+function cfeFitBrackets(root){root=root||document;if(CFE_RO)CFE_RO.disconnect();CFE_RO=typeof ResizeObserver==='function'?new ResizeObserver(es=>es.forEach(x=>{if(x.target.isConnected)cfeFitOne(x.target)})):null;
+  cfeFit(root,'.bracket2 .bt .nm',9,true);cfeFit(root,'.cfb-t b',10,true);
+  if(document.fonts&&document.fonts.status==='loading')document.fonts.ready.then(()=>root.querySelectorAll('[data-fit]').forEach(e=>{if(e.isConnected)cfeFitOne(e)}))}
+/* a font cut first used on this screen arrives after the fit (wider text, same box): refit everything fitted */
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>document.querySelectorAll('[data-fit]').forEach(e=>{if(e.isConnected)cfeFitOne(e)}));
 const cfeEdited=()=>!!((LG.cfpEd&&LG.cfpEd.k===cfeKey())||(LG.cfp&&LG.cfp.ed));
 
 /* the postseason games held by object in two places (LG.cfp.r1 … and the week's list) are copies after a save reload:
@@ -89,7 +96,7 @@ function cfpRankSave(D){
   L.cfpRank=full;cmCommit('f',rows,{op:'cfpr',k,rank:old,ed});return ''}
 
 /* ---------- the field ---------- */
-function cfeWarns(D){const c=LG.cfp;return (c&&c.auto||[]).filter(id=>!D.includes(id)).map(id=>{const t=T(id);return `${t.city} won the ${confName(t.conf)} and holds an automatic bid`})}
+function cfeWarns(D){const c=LG.cfp;return (c&&c.auto||[]).filter(id=>!D.includes(id)).map(id=>{const t=T(id);return `${t.city} won the ${confName(t.conf)} (automatic bid)`})}
 function cfpFieldSave(D){
   const L=LG,c=L.cfp,st=cfeFieldState(L);if(st)return cfeLockMsg(st);
   const N=c.n||12,fbs=new Set(cfeFBS());
@@ -182,9 +189,9 @@ function cfeHTML(){
   const cpos={},rpos={};if(rank)cfeCom().forEach((id,i)=>cpos[id]=i+1);selOrder(LG).forEach((id,i)=>rpos[id]=i+1);
   const ctx={cpos,rpos,base:CFE.base,auto:new Set(LG.cfp&&LG.cfp.auto||[])},dirty=D.join()!==CFE.base.join();
   const w=rank?[]:cfeWarns(D);
-  const warn=w.length?`<div class="cfe-warn" role="alert"><b>${w.length>1?'Conference champions are left out':'A conference champion is left out'}</b><span>${w.map(esc).join('. ')}. You can still save: the commissioner may break the rule.</span></div>`:'';
+  const warn=w.length?`<div class="cfe-warn" role="alert"><b>${w.length>1?'Conference champions are left out':'A conference champion is left out'}</b><span>${w.map(esc).join('. ')}. You can still save this field.</span></div>`:'';
   const help=rank?`Drag a handle, tap ▲ ▼, or tap a number to move a team. Remove sends a team out; the committee’s next team moves up to #25.${LG.cfp?' The field is set, so this changes the final rankings only.':' The projected field follows.'}`
-    :`Reorder seeds 1–${N} and swap teams in or out.${N===12?' Gold seeds 1–4 get byes, 5–8 host the first round.':N===16?' Seeds 1–8 host the first round.':''} Byes, hosts, bowls and games follow on save.`;
+    :`Reorder seeds 1–${N} or swap teams in and out.${N===12?' Gold seeds 1–4 get byes; 5–8 host the first round.':N===16?' Seeds 1–8 host the first round.':''} Games and bowls follow on save.`;
   const rows=D.map((id,i)=>cfeRow(id,i,n,rank,ctx)).join('');
   let more='';
   if(rank)more=`<div class="cfe-add"><button class="btn sm ghost" id="cfeAdd">${CFE_ICO.plus}<span>Add a team from outside the 25</span></button></div>`;
