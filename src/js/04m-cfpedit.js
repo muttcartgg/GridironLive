@@ -126,8 +126,8 @@ function cfeOpen(m){
   if(TAB!=='rankings')showHub('rankings');else rerender();const e=$('#cfe');if(e)e.scrollIntoView({block:'start'})}
 function cfeActive(){
   if(!CFE.m)return false;const ok=cmOn()&&CFE.k===cfeKey()+CFE.m&&(CFE.m==='rank'?!cfeRankState():!cfeFieldState());if(!ok)CFE.m=null;return ok}
-function cfeBar(){
-  if(LG.phase!=='regular')return '';const on=cmOn(),r=!cfeRankState(),fs=cfeFieldState(),u=on&&LG.cm&&LG.cm.u,cu=u&&/^cfp/.test(u.op||'');
+function cfeBar(noRank){
+  if(LG.phase!=='regular')return '';const on=cmOn(),r=!noRank&&!cfeRankState(),fs=cfeFieldState(),u=on&&LG.cm&&LG.cm.u,cu=u&&/^cfp/.test(u.op||'');
   let h='';
   if(r)h+=`<button class="btn sm ghost" id="cfeRank">${CM_ICO.edit}<span>Edit rankings</span></button>`;
   if(fs===''||fs==='live')h+=`<button class="btn sm" id="cfeField">${CM_ICO.edit}<span>Edit field</span></button>`;
@@ -139,19 +139,19 @@ function cfeBindBar(){
   on('cfeRank',()=>cfeOpen('rank'));on('cfeField',()=>cfeOpen('field'));
   on('cfeUndo',()=>{const e=cmUndo();toast(e||'Undone');rerender()})}
 /* the bracket (Season › Playoff): Edit field, and a line when the commissioner set the field */
-function cfePlayoffBar(){if(!LG.cfp)return '';const b=cfeBar();return b?`<div class="cfe-pbar">${b}</div>`:''}
+function cfePlayoffBar(){if(!LG.cfp)return '';const b=cfeBar(true);return b?`<div class="cfe-pbar">${b}</div>`:''}
 const cfeNote=()=>LG.cfp&&LG.cfp.ed?' <b>Commissioner edit:</b> the field, the seeds and the matchups were set by hand.':'';
 
 /* ---------- the editors ---------- */
 function cfeRow(id,i,n,rank,ctx){
   const t=T(id),cp=ctx.cpos[id],ch=ctx.base[i]!==id,N=n;
   let sub;
-  if(rank){const moved=cp&&cp!==i+1?`<em>Committee #${cp}</em> · `:!cp?'<em>Added</em> · ':'';sub=`${moved}${recStr(t)} · ${esc(confName(t.conf))}`}
-  else{const tg=[];if(N===12&&i<4)tg.push('<i class="cfe-tg by">Bye</i>');else if((N===12&&i<8)||(N===16&&i<8))tg.push('<i class="cfe-tg ho">Host</i>');
+  if(rank){const moved=cp&&cp!==i+1?`<em title="The committee had it at #${cp}">from #${cp}</em> · `:!cp?'<em>added</em> · ':'';sub=`${moved}${recStr(t)} · ${esc(confName(t.conf))}`}
+  else{const tg=[];   /* byes read from the gold seed numbers, as on the board */
     if(ctx.auto.has(id))tg.push('<i class="cfe-tg au">Auto bid</i>');if(!ctx.base.includes(id))tg.push('<i class="cfe-tg nw">New</i>');
-    sub=`${tg.join('')}${recStr(t)} · ${esc(confName(t.conf))} · ${ctx.rpos[id]?'CFP #'+ctx.rpos[id]:'unranked'}`}
+    sub=`${tg.join('')}<span>${recStr(t)} · ${ctx.rpos[id]?'CFP #'+ctx.rpos[id]:'unranked'} · ${esc(confName(t.conf))}</span>`}
   const opts=Array.from({length:n},(_,k)=>`<option value="${k}"${k===i?' selected':''}>${rank?'#'+(k+1):'Seed '+(k+1)}</option>`).join('');
-  return `<div class="cfe-r${ch?' ch':''}" role="listitem" data-id="${id}" style="--c1:${t.c1}">`
+  return `<div class="cfe-r${ch?' ch':''}${!rank&&N===12&&i<4?' bye':''}" role="listitem" data-id="${id}" style="--c1:${t.c1}">`
     +`<button type="button" class="cfe-h" aria-label="Drag ${esc(t.city)} to a new spot">${CFE_ICO.grip}</button>`
     +`<label class="cfe-n"><b>${i+1}</b><select data-mv="${i}" aria-label="Move ${esc(t.city)} to ${rank?'#…':'seed…'}">${opts}</select></label>`
     +`<span class="cfe-m">${cfpMark(t,30)}</span><span class="cfe-t">${cfpNm(t)}<small>${sub}</small></span>`
@@ -164,9 +164,9 @@ function cfeHTML(){
   const cpos={},rpos={};if(rank)cfeCom().forEach((id,i)=>cpos[id]=i+1);selOrder(LG).forEach((id,i)=>rpos[id]=i+1);
   const ctx={cpos,rpos,base:CFE.base,auto:new Set(LG.cfp&&LG.cfp.auto||[])},dirty=D.join()!==CFE.base.join();
   const w=rank?[]:cfeWarns(D);
-  const warn=w.length?`<div class="cfe-warn" role="alert"><b>${w.length>1?'Conference champions are left out':'A conference champion is left out'}</b><span>${w.map(esc).join('. ')}. As commissioner you can break the automatic-bid rule; the field saves as shown.</span></div>`:'';
-  const help=rank?`Drag a team by its handle, tap ▲ ▼, or tap its number to move it to any spot. Remove sends a team out and the next team in the committee’s order moves up to #25.${LG.cfp?' The field is already set: this changes the final rankings only (Edit field changes the bracket).':' The projected field follows your order.'}`
-    :`Reorder seeds 1–${N} and swap teams in or out.${N===12?' Seeds 1–4 get byes and seeds 5–8 host the first round.':N===16?' Seeds 1–8 host the first round.':''} Byes, hosts, bowl sites and the scheduled games follow when you save.`;
+  const warn=w.length?`<div class="cfe-warn" role="alert"><b>${w.length>1?'Conference champions are left out':'A conference champion is left out'}</b><span>${w.map(esc).join('. ')}. You can still save: the commissioner may break the rule.</span></div>`:'';
+  const help=rank?`Drag a handle, tap ▲ ▼, or tap a number to move a team. Remove sends a team out; the committee’s next team moves up to #25.${LG.cfp?' The field is set, so this changes the final rankings only.':' The projected field follows.'}`
+    :`Reorder seeds 1–${N} and swap teams in or out.${N===12?' Gold seeds 1–4 get byes, 5–8 host the first round.':N===16?' Seeds 1–8 host the first round.':''} Byes, hosts, bowls and games follow on save.`;
   const rows=D.map((id,i)=>cfeRow(id,i,n,rank,ctx)).join('');
   let more='';
   if(rank)more=`<div class="cfe-add"><button class="btn sm ghost" id="cfeAdd">${CFE_ICO.plus}<span>Add a team from outside the 25</span></button></div>`;
