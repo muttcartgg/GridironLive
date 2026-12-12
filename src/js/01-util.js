@@ -197,7 +197,7 @@ const Saves={
     const L=this.load(slot);if(L)this._pre={n:slot,raw,live,L}},
   load(slot){
     const p=this._pre;if(p){this._pre=null;if(p.n===slot&&KV.get('gl3.slot'+slot)===p.raw&&(KV.get('gl3.live'+slot)||'')===p.live)return p.L}
-    try{const L=migrate(unpack(KV.get('gl3.slot'+slot)));if(!L)return null;if(typeof stdRefresh==='function')stdRefresh(L);let live=null;try{live=JSON.parse(KV.get('gl3.live'+slot)||'null')}catch(e){}L.live=live&&live.wk===L.week&&L.phase==='regular'?live:null;return L}
+    try{const L=migrate(unpack(KV.get('gl3.slot'+slot)));if(!L)return null;if(typeof stdRefresh==='function')stdRefresh(L);if(typeof cfpRelink==='function')cfpRelink(L);let live=null;try{live=JSON.parse(KV.get('gl3.live'+slot)||'null')}catch(e){}L.live=live&&live.wk===L.week&&L.phase==='regular'?live:null;return L}
     catch(e){console.error(e);return null}
   },
   save(slot,L){

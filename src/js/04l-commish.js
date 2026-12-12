@@ -65,7 +65,7 @@ const CM_UNDO={
   pt(u){const tp=LG.off&&LG.off.tp;if(!tp)throw new Error('portal closed');if(u.add!=null)tp.e=tp.e.filter(e=>e.id!==u.add);if(u.es)for(const e of u.es)if(!tp.e.some(x=>x.id===e.id))tp.e.push(e)}};
 function cmUndo(){
   const c=cmState(),u=c.u;if(!u)return 'Nothing to undo';
-  try{CM_UNDO[u.op](u)}catch(e){console.error(e);return 'That change can no longer be undone'}
+  try{CM_UNDO[u.op](u)}catch(e){if(!e||!e.quiet)console.error(e);return 'That change can no longer be undone'}   /* quiet: simply too late (04m) */
   const n=c.log.filter(e=>e[6]===u.g);c.log=c.log.filter(e=>e[6]!==u.g);
   if(c.ed[u.s]){c.ed[u.s]--;if(c.ed[u.s]<=0)delete c.ed[u.s]}
   c.u=null;invalidate();saveNow();return n.length?'':'Undone'}
@@ -544,6 +544,7 @@ function cmLeagueHTML(){
      ${cmRow('Coaches can be fired',tg('cmFire',!s.noFire,'Coaches can be fired'),'Off: no firings, midseason or after the season (you included)')}
      ${cmRow('Playoff size',sg('cmPo',[[4,'4 teams'],[12,'12 teams'],[16,'16 teams']],po),poNow?'Used when the field is picked this season':'Used from next season (this year’s field is set)')}
      ${cmRow('Conference title games',tg('cmCg',s.ccg!==false,'Conference title games'),'Off: the standings leader is champion'+(cgNow?'':' · from next season'))}</section>
+   ${typeof cfeLeagueHTML==='function'?cfeLeagueHTML():''}
    <section class="card set"><div class="h2">Schedule</div>
      ${cmRow('2026 schedule',sg('cmRS',[['real','Real 2026'],['gen','Generated']],real?'real':'gen'),rok?'Switching rebuilds the 2026 schedule before kickoff':LG.kind!=='ncaa'?'Real schedules need the college league':'Set before the first game of 2026. Later seasons use the generator with the pack’s rules (rivalries, protected games, home-and-home).')}
      ${rok?'':'<p class="note">Schedules keep working after edits: game moves, adds and removes stay inside these rules, and next season is built fresh by the generator.</p>'}</section></div>`}
@@ -559,6 +560,7 @@ function cmBindLeague(){
   seg('cmRS',v=>{const want=v==='real';if(want===!!LG.realSeason)return;if(!cmRealOK()){toast('The 2026 schedule can only be switched before the first game');return}
     openModal(`<div class="cm-conf"><div class="eyebrow">Commissioner · Schedule</div><div class="h2">${want?'Use the real 2026 schedule?':'Use a generated schedule?'}</div><p class="note">The 2026 schedule is rebuilt now, before any game is played. This change can’t be undone.</p><p class="cm-err" id="cmErr" role="alert" hidden></p><div class="btns cta"><button class="btn" id="cmYes">Rebuild schedule</button><button class="btn ghost" id="cmNo">Cancel</button></div></div>`);
     on('cmNo',closeModal);on('cmYes',()=>{const e=cmRealSwitch(want);if(e){cmErr(e);return}closeModal();rerender();toast('Schedule rebuilt · logged')})});
+  if(typeof cfeLeagueBind==='function')cfeLeagueBind();   /* 04m: CFP rankings and field */
   on('cmSl',()=>{SET_OPEN.add('play');showHub('settings');setTimeout(()=>{const e=document.querySelector('#set-play .sr-h');if(e)e.scrollIntoView({block:'start'})},60)})}
 function cmRealSwitch(want){
   const L=LG;if(!cmRealOK())return 'Only before the first game of 2026.';
@@ -622,6 +624,6 @@ function cmBracketHTML(N){
     const sf=[0,1].map(k=>gm(cc.sf[k],W(cc.qf[k?1:0]),W(cc.qf[k?2:3]),'Semifinal'));cols=col('First round',r1)+col('Quarterfinals',qf)+col('Semifinals',sf)}
   else{const sf=[0,1].map(k=>gm(cc.sf[k],s[k],s[3-k],k?'#2 vs #3':'#1 vs #4'));cols=col('Semifinals',sf)}
   const fin=gm(cc.final,W(cc.sf[0]),W(cc.sf[1]),'National Championship'),champ=L.champ!=null&&c?T(L.champ):null;
-  return `<div class="card cfp"><div class="setrow"><div><div class="eyebrow">${c?L.season+' College Football Playoff':'Projected · '+N+'-team format'}</div><div class="h2">College Football Playoff</div></div>${champ?`<div class="champ" style="--c1:${champ.c1}">${badge(champ,'lg')}<div><small>National champion</small><b>${esc(champ.city)}</b></div></div>`:''}</div>
+  return `<div class="card cfp"><div class="setrow"><div><div class="eyebrow">${c?L.season+' College Football Playoff':'Projected · '+N+'-team format'}</div><div class="h2">College Football Playoff</div></div>${champ?`<div class="champ" style="--c1:${champ.c1}">${badge(champ,'lg')}<div><small>National champion</small><b>${esc(champ.city)}</b></div></div>`:''}</div>${typeof cfePlayoffBar==='function'?cfePlayoffBar():''}
     <div class="bracket2">${cols}<div class="bcol fin"><div class="bhead">Championship</div><div class="bms">${fin}</div></div></div>
-    <p class="note">${N===4?'Commissioner rule: four teams, the top four of the final rankings, no automatic bids. Semifinals, then the title game.':'Commissioner rule: sixteen teams. Conference champions get the automatic bids the 12-team format gives, the highest-ranked teams fill the field, and seeds 1–8 host first-round games on campus.'}</p></div>${L.fcsp?fcsBracket():''}`}
+    <p class="note">${N===4?'Commissioner rule: four teams, the top four of the final rankings, no automatic bids. Semifinals, then the title game.':'Commissioner rule: sixteen teams. Conference champions get the automatic bids the 12-team format gives, the highest-ranked teams fill the field, and seeds 1–8 host first-round games on campus.'}${typeof cfeNote==='function'?cfeNote():''}</p></div>${L.fcsp?fcsBracket():''}`}

@@ -283,6 +283,7 @@ const navOf=v=>NAV.find(n=>n[2].includes(v))||NAV[0];
 function showHub(tab){
   const prev=TAB,wasHidden=$('#hub').hidden;if(tab==='roster')tab='team';
   if(tab&&tab!=='rankings'&&typeof cfpClose==='function'&&$('#cfpShow'))cfpClose(true);
+  if(tab&&typeof cfeClose==='function'&&$('#cfe'))cfeClose();   /* 04m: leaving for another screen drops an open CFP editor */
   invalidate();hideAll();if(tab&&VIEWS[tab])TAB=tab;if(LG.rtg&&(TAB==='recruit'||TAB==='program'))TAB='home';S.phase='hub';applyStyle();ensureCareer(LG);
   if(typeof cmNav==='function')cmNav();   /* 04l: More › Commissioner while commissioner mode is on */
   const u=T(LG.user);applyTeamTheme(u);
@@ -497,9 +498,9 @@ function hubPlayoff(){
   const fin=c.final?game(c.final,null,null,fl):game(null,W(c.sf[0]),W(c.sf[1]),fl);
   const champ=LG.champ!=null&&LG.cfp?T(LG.champ):null;
   const bw=LG.weeks[LG.R+1]?LG.weeks[LG.R+1].games.filter(g=>g.bowl):[];
-  return `<div class="card cfp"><div class="setrow"><div><div class="eyebrow">${c.projected?(c.src==='cfp'?'Projected · from this week’s CFP rankings':'Projected · from the AP Top 25 (CFP rankings start after Week '+cfpFrom(LG)+')'):LG.season+' College Football Playoff'}</div><div class="h2">College Football Playoff</div></div>${champ?`<div class="champ" style="--c1:${champ.c1}">${badge(champ,'lg')}<div><small>National champion</small><b>${esc(champ.city)}</b></div></div>`:''}</div>
+  return `<div class="card cfp"><div class="setrow"><div><div class="eyebrow">${c.projected?(c.src==='cfp'?'Projected · from this week’s CFP rankings':'Projected · from the AP Top 25 (CFP rankings start after Week '+cfpFrom(LG)+')'):LG.season+' College Football Playoff'}</div><div class="h2">College Football Playoff</div></div>${champ?`<div class="champ" style="--c1:${champ.c1}">${badge(champ,'lg')}<div><small>National champion</small><b>${esc(champ.city)}</b></div></div>`:''}</div>${typeof cfePlayoffBar==='function'?cfePlayoffBar():''}
     <div class="bracket2"><div class="bcol"><div class="bhead">First round</div><div class="bms">${r1.join('')}</div></div><div class="bcol"><div class="bhead">Quarterfinals</div><div class="bms">${qf.join('')}</div></div><div class="bcol"><div class="bhead">Semifinals</div><div class="bms">${sf.join('')}</div></div><div class="bcol fin"><div class="bhead">Championship</div><div class="bms">${fin}</div></div></div>
-    <p class="note">Twelve teams picked from the final CFP rankings: ${p4Set(LG).size>=LG.confs.filter(x=>x.div==='FBS'&&!x.ind).length?'every conference champion gets an automatic bid':'each Power 4 champion and the highest-ranked Group of 5 champion get automatic bids, Notre Dame is in if ranked in the top 12,'} and the highest-ranked teams left fill the field (★ conference champion). Straight seeding by ranking: seeds 1–4 get byes and seeds 5–8 host first-round games on campus.${LG.kind==='ncaa'?' First round Dec 18–19; quarterfinals at the Fiesta, Peach, Rose and Cotton bowls; semifinals at the Orange and Sugar bowls; title game Jan. 25, 2027 at Allegiant Stadium, Las Vegas.':''} Swipe sideways to see the whole bracket.</p></div>
+    <p class="note">Twelve teams picked from the final CFP rankings: ${p4Set(LG).size>=LG.confs.filter(x=>x.div==='FBS'&&!x.ind).length?'every conference champion gets an automatic bid':'each Power 4 champion and the highest-ranked Group of 5 champion get automatic bids, Notre Dame is in if ranked in the top 12,'} and the highest-ranked teams left fill the field (★ conference champion). Straight seeding by ranking: seeds 1–4 get byes and seeds 5–8 host first-round games on campus.${LG.kind==='ncaa'?' First round Dec 18–19; quarterfinals at the Fiesta, Peach, Rose and Cotton bowls; semifinals at the Orange and Sugar bowls; title game Jan. 25, 2027 at Allegiant Stadium, Las Vegas.':''}${typeof cfeNote==='function'?cfeNote():''} Swipe sideways to see the whole bracket.</p></div>
     ${c.projected?`<div class="card"><div class="h2">Bubble watch</div>${cfpBubble(LG,c)||'<p class="note">Bubble watch starts in November.</p>'}</div>`:''}
     ${bw.length?`<div class="card"><div class="h2">Bowl season · ${bw.length} games</div><div class="res-grid">${bw.map(g=>{const H=T(g.h),A=T(g.a),done=g.hs!=null;return `<div class="res-g"><div class="rt ${done&&g.as>g.hs?'w':''}" data-team="${A.id}">${badge(A,'sm')}<span>${esc(A.city)}</span><b>${done?g.as:''}</b></div><div class="rt ${done&&g.hs>g.as?'w':''}" data-team="${H.id}">${badge(H,'sm')}<span>${esc(H.city)}</span><b>${done?g.hs:''}</b></div><small class="note">${esc(g.tag+(g.date?' · '+g.date:''))}</small></div>`}).join('')}</div></div>`:''}
     ${LG.fcsp?fcsBracket():''}`;
@@ -708,6 +709,7 @@ function bindHub(){
   if((TAB==='playbook'||TAB==='practice')&&typeof pbBind==='function')pbBind();   /* 10e */
   if(TAB==='commish'&&typeof cmBind==='function')cmBind();   /* 04l */
   if(TAB==='rankings'&&RANK_MODE==='cfp'&&typeof cfpBind==='function')cfpBind();
+  if(TAB==='playoff'&&typeof cfeBindBar==='function'){cfeBindBar();cfeFitBrackets($('#hubBody'))}   /* 04m: Edit field on the bracket; long names shrink to fit */
   if(TAB==='home'&&!LG.rtg){bindDecision();bindTour();if(typeof cfpHomeBind==='function')cfpHomeBind();on('homeNews',()=>{showHub('feed');$('#hubScroll').scrollTop=0})}
   document.querySelectorAll('details.more').forEach(d=>d.ontoggle=()=>{d.open?SET_OPEN.add(d.dataset.k):SET_OPEN.delete(d.dataset.k)});
   on('setHelp',()=>{showHub('help');$('#hubScroll').scrollTop=0});on('setNew',openWhatsNew);

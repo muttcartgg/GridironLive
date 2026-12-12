@@ -184,7 +184,7 @@
 .tvl.hl img{inset:0;width:100%;height:100%}
 .tlogo{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 #drv .tvl{--s:14px}
-@media (max-width:540px){.bt .badge.hl.ok{display:grid;--s:18px}.bt:has(.badge.hl.ok){grid-template-columns:18px 18px 1fr auto}}
+@media (max-width:540px){.bt .badge.hl.ok{display:grid;--s:18px}.bt:has(.badge.hl.ok){grid-template-columns:18px 18px minmax(0,1fr) auto}}
 
 /* ---------- next game / pregame: the show's matchup board ---------- */
 :is(.screen,#modal) .card.ng{border-radius:4px;overflow:hidden;background:var(--g-panel);box-shadow:var(--bevel)}

@@ -221,10 +221,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .res-g .rt b,.bt b{font:800 18px/1 var(--f-disp)}
 .bmatch{background:var(--c-raise);border:0;border-radius:0;box-shadow:none}
 .bcol.fin .bmatch{box-shadow:inset 0 0 0 1px var(--c-acc)}
-.blab{background:none;color:var(--c-mute);font:600 11.5px/1.2 var(--f-text);padding:6px 10px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blab{background:none;color:var(--c-mute);font:600 11.5px/1.25 var(--f-text);padding:6px 10px 2px;white-space:normal;overflow-wrap:break-word}   /* the venue wraps to a second line, never cut */
 .bhead{font:600 12.5px/1.2 var(--f-text);letter-spacing:0;text-transform:none;color:var(--c-mute);text-align:left}
 .bt.w{background:color-mix(in srgb,var(--c1) 26%,transparent)}
 .bt.me .nm{color:var(--c-acc)}
+.bt>.nm{grid-column:3}.bt>b{grid-column:4}
+@media (max-width:540px){.bracket2:not(.fcs){grid-template-columns:repeat(4,minmax(calc((100% - 18px)/2),1fr))}}   /* phones: exactly two rounds per screen, so no column sits half under the edge (the base rule after index.html's media query kept 165px) */   /* names always in the flexible column (a TBD row or a hidden badge left them in a 0px auto one) */
 .cfp .champ{border-radius:0;background:color-mix(in srgb,var(--c1) 40%,var(--c-raise))}
 .cfp .champ small{font:600 11.5px var(--f-text);letter-spacing:0;text-transform:none;color:var(--c-acc)}
 .cfp .champ b{font:800 22px var(--f-disp)}
@@ -411,11 +413,11 @@ table.box td{font-size:13.5px}
 .cfb-t{display:grid;grid-template-columns:20px 28px minmax(0,1fr);align-items:center;gap:8px;min-height:34px;padding:2px 8px 2px 0;background:#1D1E21;box-shadow:inset 4px 0 0 var(--c1)}
 .cfb-t+.cfb-t{margin-top:2px}
 .cfb-t i{font:800 17px/1 var(--f-disp);font-style:normal;text-align:right;color:var(--c-mute)}
-.cfb-t b{font:800 17px/1 var(--f-disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfb-t b{font:800 17px/1 var(--f-disp);text-transform:uppercase;min-width:0}   /* wraps at spaces; one long word shrinks to fit (04m cfeFitBrackets) */
 .cfb-t .cfpr-mono,.cfb-t img{width:28px;height:28px;font-size:11px}
 .cfb-bye .cfb-t{min-height:72px;background:#232427}.cfb-bye .cfb-t b{font-size:21px}
 .cfpr-t b.l1{font-size:20px}.cfpr-t b.l2{font-size:17px}/* long names in the bracket wrap to two tight lines instead of being cut */
-.cfb-t b.l1,.cfb-t b.l2{white-space:normal;line-height:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.cfb-t b.l1{font-size:15px}.cfb-t b.l2{font-size:14px}.cfb-bye .cfb-t b.l1{font-size:19px}.cfb-bye .cfb-t b.l2{font-size:17px}.cfb-bye .cfb-t i{color:#D8B257;font-size:22px}
+.cfb-t b.l1,.cfb-t b.l2{white-space:normal;line-height:.92}.cfb-t b.l1{font-size:15px}.cfb-t b.l2{font-size:14px}.cfb-bye .cfb-t b.l1{font-size:19px}.cfb-bye .cfb-t b.l2{font-size:17px}.cfb-bye .cfb-t i{color:#D8B257;font-size:22px}
 .cfb-qf b{display:block;font:800 18px/1.05 var(--f-disp);text-transform:uppercase}
 .cfb-path.one{grid-template-columns:1fr}.cfb-path.one .cfb-r1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}.cfb-path.one .cfb-r1 small{grid-column:1/-1}   /* 4- and 16-team fields (04e cfpBracketAlt): one game per row, the two teams side by side */
 @media (max-width:560px){.cfb-path{grid-template-columns:1fr 1fr}.cfb-path.one{grid-template-columns:1fr}.cfb-qf{grid-column:1/-1;display:flex;align-items:baseline;gap:8px}.cfb-qf small{margin:0}}
