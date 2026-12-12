@@ -8,8 +8,9 @@ const CFPS={t:0,i:0,d:null,stage:''};
 function cfpData(){
   const c=ensureCFP(LG);if(!c||!c.length)return null;
   const sel=!!LG.cfp,fin=sel||LG.week>LG.R||LG.phase==='offseason',P=LG.cfp||projectCFP(LG),N=LG.cfp&&LG.cfp.n||(typeof cmPoN==='function'?cmPoN(LG):12),seeds=(P.seeds||[]).slice(0,N);
-  const last=LG.week>0&&LG.weeks[LG.week-1]?LG.weeks[LG.week-1].label:'',out=c.filter(id=>!seeds.includes(id));
-  return {list:c.slice(0,25),seeds,N,auto:new Set(P.auto||[]),sel,fin,label:fin?'Final':last||'This week',key:LG.season+':'+(sel?'sel':'w'+LG.week),
+  const last=LG.week>0&&LG.weeks[LG.week-1]?LG.weeks[LG.week-1].label:'',out=c.filter(id=>!seeds.includes(id)),au=P.auto||[];
+  /* a commissioner-edited field (04m) can leave an automatic-bid champion out: flagged, never shown as an auto bid */
+  return {list:c.slice(0,25),seeds,N,auto:new Set(au.filter(id=>seeds.includes(id))),left:new Set(au.filter(id=>!seeds.includes(id))),sel,fin,ed:!!(sel&&LG.cfp.ed),label:fin?'Final':last||'This week',key:LG.season+':'+(sel?'sel':'w'+LG.week),
     out1:out.slice(0,4),out2:out.slice(4,8),prev:LG.cfpPrev||[],pos:id=>c.indexOf(id)+1};
 }
 const cfpUnseen=()=>{const d=LG&&!LG.rtg&&LG.phase!=='offseason'?cfpData():null;return d&&LG.cfpSeen!==d.key?d:null};
@@ -19,7 +20,7 @@ function cfpNm(t){const n=(t.city||'').length;return `<b${n>15?' class="l2"':n>1
 function cfpRow(d,id,i,link){
   const t=T(id),sd=d.seeds.indexOf(id)+1,au=d.auto.has(id),pv=d.prev.indexOf(id);
   const mv=!d.prev.length?'':pv<0?'<i class="nw">New</i>':pv>i?`<i class="up">Up ${pv-i}</i>`:pv<i?`<i class="dn">Down ${i-pv}</i>`:'';
-  const bye=d.N===12&&sd&&sd<=4,tags=(bye?'<span class="cft bye">Bye</span>':'')+(sd&&!bye?`<span class="cft sd">Seed ${sd}</span>`:'')+(au?'<span class="cft au">Auto bid</span>':'')+(!sd&&i<d.N?'<span class="cft out">Out</span>':'');
+  const lo=!sd&&d.left&&d.left.has(id),bye=d.N===12&&sd&&sd<=4,tags=(bye?'<span class="cft bye">Bye</span>':'')+(sd&&!bye?`<span class="cft sd">Seed ${sd}</span>`:'')+(au?'<span class="cft au">Auto bid</span>':'')+(lo?'<span class="cft out">Champion left out</span>':!sd&&i<d.N?'<span class="cft out">Out</span>':'');
   return `<div class="cfpr${sd?' in':''}${bye?' bye':''}${id===LG.user?' me':''}" data-r="${i+1}"${link?` data-team="${id}"`:''} style="--c1:${t.c1}">`
     +`<b class="cfpr-n">${i+1}</b><span class="cfpr-m">${cfpMark(t)}</span><span class="cfpr-t">${cfpNm(t)}<small>${recStr(t)} · ${esc(confName(t.conf))}${mv?' '+mv:''}</small></span><span class="cfpr-x">${tags}</span></div>`;
 }
@@ -28,7 +29,7 @@ function cfpLock(d,big){
 }
 function cfpListHTML(d,link){
   const rows=d.list.map((id,i)=>cfpRow(d,id,i,link));
-  rows.splice(Math.min(d.N,rows.length),0,`<div class="cfpb-cut" aria-hidden="true"><span>${d.sel?'Playoff field above this line':'Projected field above this line'}</span></div>`);
+  rows.splice(Math.min(d.N,rows.length),0,`<div class="cfpb-cut" aria-hidden="true"><span>${d.ed?`Top ${d.N} above this line · the commissioner set the field`:d.sel?'Playoff field above this line':'Projected field above this line'}</span></div>`);
   return `<div class="cfpb-list">${rows.join('')}</div>`;
 }
 function cfpOutHTML(d){
@@ -54,12 +55,14 @@ function cfpBracketAlt(d){
 function cfpBoardHTML(){
   const d=cfpData();
   if(!d)return `<div class="card"><div class="h2">CFP rankings</div><p class="note">${LG.phase==='offseason'?'No CFP rankings were kept for this season.':`The first rankings come out after Week ${cfpFrom(LG)}. Until then the playoff projection uses the AP Top 25.`}</p></div>`;
-  return `<section class="cfpb">${cfpLock(d)}<div class="cfpb-act"><button class="btn ghost sm" id="cfpReplay">Replay show</button></div>${cfpListHTML(d,true)}${cfpOutHTML(d)}${d.sel?cfpBracketHTML(d):''}
-    <p class="note cfpb-note">The committee ranks résumés and starts fresh every week. ${d.sel?`These final rankings pick and seed the ${d.N}-team field.`:d.N===12?'The field shown is the projection if the season ended today: five conference champions get automatic bids, and seeds 1–4 get byes.':d.N===4?'The field shown is the projection if the season ended today: the top four teams, no automatic bids.':'The field shown is the projection if the season ended today: five conference champions get automatic bids, and nobody gets a bye.'}</p></section>`;
+  if(typeof cfeActive==='function'&&cfeActive())return cfeHTML();   /* 04m: the commissioner's rankings / field editor */
+  return `<section class="cfpb">${cfpLock(d)}<div class="cfpb-act"><button class="btn ghost sm" id="cfpReplay">Replay show</button></div>${typeof cfeBar==='function'?cfeBar():''}${cfpListHTML(d,true)}${cfpOutHTML(d)}${d.sel?cfpBracketHTML(d):''}
+    <p class="note cfpb-note">The committee ranks résumés and starts fresh every week. ${d.ed?`The commissioner set the ${d.N}-team field and its seeds by hand.`:d.sel?`These final rankings pick and seed the ${d.N}-team field.`:d.N===12?'The field shown is the projection if the season ended today: five conference champions get automatic bids, and seeds 1–4 get byes.':d.N===4?'The field shown is the projection if the season ended today: the top four teams, no automatic bids.':'The field shown is the projection if the season ended today: five conference champions get automatic bids, and nobody gets a bye.'}</p></section>`;
 }
 function cfpBind(){
-  on('cfpReplay',()=>cfpShow(true));
-  const d=cfpUnseen();if(d)setTimeout(()=>{if(TAB==='rankings'&&RANK_MODE==='cfp'&&!$('#hub').hidden&&!$('#cfpShow'))cfpShow()},120);
+  if(typeof cfeActive==='function'&&cfeActive()){cfeBind();return}
+  on('cfpReplay',()=>cfpShow(true));if(typeof cfeBindBar==='function')cfeBindBar();
+  const d=cfpUnseen();if(d)setTimeout(()=>{if(TAB==='rankings'&&RANK_MODE==='cfp'&&!$('#hub').hidden&&!$('#cfpShow')&&!(typeof cfeActive==='function'&&cfeActive()))cfpShow()},120);
 }
 /* the reveal */
 function cfpShow(){

@@ -1,0 +1,75 @@
+/* =========================================================
+   48b · Commissioner CFP override (04m): the edit bar on the CFP board and the bracket, the rankings and field editors
+   (rows with a drag handle, the number as a "Move to" picker, ▲ ▼, remove / swap), the warning, the sticky Save bar and
+   the team picker. Soft shapes like the rest of the menus: pill buttons, 14px rows, no outlines; team colour on the
+   row's left edge; goalpost yellow only for what changed.
+   ========================================================= */
+.cfe-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0}
+.cfe-bar .btn{display:inline-flex;align-items:center;gap:6px}
+.cfe-bar .btn svg,.cfe-add .btn svg,.cfe-o .btn svg{width:17px;height:17px;flex:none}
+.cfe-bar .tag{white-space:nowrap}
+.cfe-lk{margin:0;font-size:12.5px}
+.cfe-pbar .cfe-bar{margin:6px 0 10px}
+
+/* the editor keeps the board's studio look; clip instead of hidden so the Save bar can stick to the bottom of the screen */
+:root .cfpb.cfe,:root[data-ui] .cfpb.cfe{overflow:clip;padding-bottom:0}
+.cfe-hd .eyebrow{color:var(--accent,var(--c-acc))}
+.cfe-hd .h2{margin:4px 0 0;font:800 30px/1 var(--f-disp);text-transform:uppercase;color:var(--c-chalk)}
+.cfe-help{margin:8px 0 12px;max-width:62ch}
+.cfe-warn{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:11px 14px 12px;border-radius:var(--r-row,14px);background:color-mix(in srgb,var(--c-warn) 17%,#16130e);box-shadow:inset 4px 0 0 var(--c-warn)}
+.cfe-warn b{font:800 18px/1.05 var(--f-disp);text-transform:uppercase;color:#F7C873}
+.cfe-warn span{font:500 13.5px/1.35 var(--f-text);color:var(--c-chalk)}
+
+.cfe-list{display:flex;flex-direction:column;gap:4px}
+.cfe-r,.cfe-o{display:flex;align-items:center;gap:2px;min-height:56px;padding:4px 4px 4px 6px;border-radius:var(--r-row,14px);background:color-mix(in srgb,var(--c-chalk) 7%,#121315);box-shadow:inset 4px 0 0 var(--c1)}
+.cfe-r.ch{background:color-mix(in srgb,var(--c-acc) 9%,color-mix(in srgb,var(--c-chalk) 7%,#121315))}
+.cfe-r.drag{position:relative;z-index:2;background:color-mix(in srgb,var(--c-chalk) 15%,#121315);box-shadow:inset 4px 0 0 var(--c1),0 16px 30px -10px rgba(0,0,0,.85);transform:scale(1.012)}
+.cfe-list.dragging{user-select:none;-webkit-user-select:none}
+.cfe-h,.cfe-b{flex:none;display:grid;place-items:center;width:40px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:var(--c-chalk);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cfe-h{color:var(--c-mute);cursor:grab;touch-action:none}
+.cfe-r.drag .cfe-h{cursor:grabbing;color:var(--c-chalk)}
+.cfe-h svg,.cfe-b svg{width:21px;height:21px}
+.cfe-b:disabled{opacity:.22;cursor:default}
+.cfe-b:not(:disabled):active,.cfe-h:active{background:var(--soft2,rgba(255,255,255,.14))}
+.cfe-x{color:#F0868A}
+.cfe-sw{color:var(--accent,var(--c-acc))}
+/* the number is the "Move to #…" picker: a native select laid over it */
+.cfe-n{position:relative;flex:none;display:flex;align-items:center;justify-content:center;gap:3px;width:50px;height:44px;margin-right:4px;border-radius:12px;background:var(--soft,rgba(255,255,255,.09));cursor:pointer}
+.cfe-n b{font:800 25px/1 var(--f-disp);color:var(--c-chalk);font-variant-numeric:tabular-nums}
+.cfe-n::after{content:"";width:0;height:0;margin-top:3px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--c-mute)}
+.cfe-n select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none}
+.cfe-n:focus-within{box-shadow:inset 0 0 0 2px var(--accent,var(--c-acc))}
+.cfe-m{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-right:2px}
+.cfe-m img,.cfe-m .cfpr-mono{width:30px;height:30px;font-size:11px}
+.cfe-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:0 4px}
+.cfe-t b{font:800 20px/1 var(--f-disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c-chalk)}
+.cfe-t b.l1{font-size:18px}.cfe-t b.l2{font-size:16px}
+.cfe-t small{display:block;font:600 12px/1.25 var(--f-text);color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfe-t small em{font-style:normal;color:var(--c-acc)}
+.cfe-tg{display:inline-block;margin-right:5px;padding:1px 7px 1px;border-radius:999px;font:700 10.5px/1.45 var(--f-text);font-style:normal;vertical-align:1px;background:var(--soft2,rgba(255,255,255,.14));color:var(--c-chalk)}
+.cfe-tg.by{background:#D8B257;color:#1B1404}
+.cfe-tg.ho{background:color-mix(in srgb,var(--c-info) 34%,transparent)}
+.cfe-tg.au{background:#C9CBCF;color:#18181A}
+.cfe-tg.nw{background:color-mix(in srgb,var(--c-acc) 30%,transparent)}
+.cfe-add{margin:12px 0 0}
+.cfe-add .btn{display:inline-flex;align-items:center;gap:6px}
+.cfe-outs{margin-top:20px;display:flex;flex-direction:column;gap:4px}
+.cfe-oh{margin:0 0 6px;font:800 20px/1 var(--f-disp);text-transform:uppercase;color:var(--c-chalk)}
+.cfe-oh small{display:block;margin-top:5px;font:500 12.5px/1.3 var(--f-text);text-transform:none;color:var(--c-mute)}
+.cfe-o{gap:6px;padding-right:6px}
+.cfe-on{flex:none;width:30px;text-align:right;font:800 20px/1 var(--f-disp);color:var(--c-mute)}
+.cfe-o .btn{flex:none;display:inline-flex;align-items:center;gap:5px;padding:0 12px}
+/* the Save bar sticks to the bottom of the hub while the list scrolls */
+.cfe-foot{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:18px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb,var(--c-base) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 -12px 22px -16px rgba(0,0,0,.8)}
+.cfe-st{flex:1;min-width:0;font:600 13px/1.2 var(--f-text);color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfe-st.on{color:var(--c-acc)}
+.cfe-foot .btn{flex:none;min-height:44px;padding:0 20px}
+.cfe-foot .btn:disabled{opacity:.45}
+/* picker sheet */
+.cfe-pick .h2{margin:4px 0 6px}
+.cfe-pk{gap:10px}
+.cfe-go{flex:none;padding:9px 14px;border-radius:999px;background:var(--soft,rgba(255,255,255,.09));font:700 13px/1 var(--f-text);color:var(--c-chalk)}
+@media (max-width:540px){.cfe-m{display:none}.cfe-r{padding-left:4px}}
+@media (max-width:400px){.cfe-st{display:none}.cfe-foot .btn{flex:1}.cfe-hd .h2{font-size:27px}}
+@media (min-width:900px){.cfe-list,.cfe-outs{max-width:760px}}
